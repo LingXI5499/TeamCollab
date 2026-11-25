@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.log
+_preview-*
+_verify-*
+
+# Local build / dependency output
+node_modules/
+dist/
+build/
+.cache/
+
+# Env / secrets
+.env
+.env.*
+!.env.example

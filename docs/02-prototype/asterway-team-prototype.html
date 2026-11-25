@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asterway Team · 可交互原型</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#315efb;
+  --primary-2:#6f8cff;
+  --primary-weak:#eef2ff;
+  --teal:#0fa88a;
+  --teal-weak:#e8f8f4;
+  --amber:#d99112;
+  --amber-weak:#fff5df;
+  --red:#d94b4b;
+  --red-weak:#fdeeee;
+  --violet:#7c5ce5;
+  --violet-weak:#f2edff;
+  --ink:#172033;
+  --muted:#6e7890;
+  --soft:#98a2b8;
+  --line:#e5eaf2;
+  --bg:#f3f6fb;
+  --card:#fff;
+  --shadow:0 8px 28px rgba(23,32,51,.08);
+  --shadow-sm:0 2px 10px rgba(23,32,51,.05);
+  --r:14px;
+}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  font-size:14px;line-height:1.55;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+.svg-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:18px;height:18px;display:inline-block;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+/* ---------- 外壳 ---------- */
+.app{height:100dvh;display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr);overflow:hidden}
+.sidebar{
+  grid-row:1/3;background:#fff;border-right:1px solid var(--line);
+  padding:18px 14px 14px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;z-index:45;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#dfe5ef;border-radius:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 6px}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--primary),#7ea2ff);box-shadow:0 6px 16px rgba(49,94,251,.28);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;position:relative;overflow:hidden}
+.brand-mark::after{content:"";position:absolute;width:20px;height:20px;border:2px solid rgba(255,255,255,.55);border-radius:50%;right:-6px;bottom:-6px}
+.brand-text strong{display:block;font-size:15px;letter-spacing:.2px}
+.brand-text small{display:block;font-size:11px;color:var(--soft);letter-spacing:.8px;margin-top:1px}
+.team-switch{
+  width:100%;text-align:left;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#f7f9ff,#edf2ff);border:1px solid #dce6ff;
+  border-radius:12px;padding:10px 11px;transition:.18s;
+}
+.team-switch:hover{border-color:#bed0ff;box-shadow:var(--shadow-sm)}
+.team-logo{width:34px;height:34px;border-radius:9px;background:#fff;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(49,94,251,.12)}
+.team-copy{min-width:0;flex:1}
+.team-copy strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-copy small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.team-chevron{color:var(--soft)}
+.nav-group{display:flex;flex-direction:column;gap:3px}
+.nav-label{font-size:11px;color:var(--soft);letter-spacing:.8px;padding:0 8px 5px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;color:var(--muted);font-size:13.5px;font-weight:500;transition:.16s}
+.nav-item:hover{background:#f5f7fd;color:var(--ink)}
+.nav-item.active{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(49,94,251,.25)}
+.nav-item.active .icon{stroke:#fff}
+.nav-item .nav-badge{margin-left:auto;font-size:10px;background:#eef2ff;color:var(--primary);border-radius:99px;padding:1px 6px;font-weight:700}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.2);color:#fff}
+.sidebar-bottom{margin-top:auto;display:flex;flex-direction:column;gap:9px;padding-top:4px}
+.side-note{padding:11px 12px;border:1px dashed #d8e2f2;border-radius:10px;background:#fbfcff}
+.side-note strong{display:block;font-size:12px;margin-bottom:3px}
+.side-note p{font-size:11px;color:var(--muted);line-height:1.55}
+.side-user{display:flex;align-items:center;gap:9px;padding:8px 6px;border-top:1px solid var(--line)}
+.side-user .avatar{width:30px;height:30px;font-size:12px}
+.side-user strong{display:block;font-size:12px}
+.side-user small{display:block;font-size:11px;color:var(--soft)}
+.topbar{
+  grid-column:2;display:flex;align-items:center;gap:14px;padding:0 24px;
+  background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);z-index:10;min-width:0;
+}
+.topbar-brand{display:none;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.topbar-brand .brand-mark{width:30px;height:30px;border-radius:8px;font-size:14px}
+.crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);min-width:0}
+.crumb strong{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb .sep{color:#b7c0d2}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:7px}
+.icon-btn{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:.16s}
+.icon-btn:hover{background:#f2f5fc;color:var(--primary)}
+.topbar > .icon-btn[data-action="menu"]{display:none}
+.icon-btn .dot{position:absolute;right:7px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.live-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:2px;vertical-align:1px}
+.realtime-pill{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;background:var(--teal-weak);color:#057a63;font-size:11.5px;font-weight:600;white-space:nowrap}
+.realtime-pill i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(15,168,138,.12);animation:pulse 1.8s infinite}
+.role-pill{display:inline-flex;align-items:center;gap:6px;height:31px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12px;color:var(--muted)}
+.role-pill strong{color:var(--ink);font-weight:600}
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex:0 0 auto;box-shadow:0 3px 10px rgba(23,32,51,.12)}
+.avatar.sm{width:26px;height:26px;font-size:10px;box-shadow:none}
+.avatar.lg{width:46px;height:46px;font-size:16px}
+.avatar-stack{display:flex;align-items:center}
+.avatar-stack .avatar{margin-left:-7px;border:2px solid #fff}
+.avatar-stack .avatar:first-child{margin-left:0}
+.page{grid-column:2;overflow-y:auto;scroll-behavior:smooth}
+.page::-webkit-scrollbar{width:9px}
+.page::-webkit-scrollbar-thumb{background:#d9e1ee;border-radius:9px}
+.page-inner{max-width:1280px;margin:0 auto;padding:26px 32px 48px}
+.mobile-nav{display:none}
+.scrim{display:none;position:fixed;inset:0;background:rgba(20,30,50,.35);backdrop-filter:blur(2px);z-index:40}
+.nav-open .scrim,.drawer-open .scrim{display:block}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(15,168,138,.12)}50%{opacity:.65;box-shadow:0 0 0 6px rgba(15,168,138,.04)}}
+
+/* ---------- 通用 ---------- */
+.page-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.page-head .grow{flex:1;min-width:200px}
+.page-head h1{font-size:23px;letter-spacing:.2px;line-height:1.25}
+.page-head .sub{font-size:12.5px;color:var(--muted);margin-top:5px}
+.eyebrow{font-size:11px;letter-spacing:1.3px;color:var(--primary);font-weight:700;text-transform:uppercase;margin-bottom:5px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid transparent;white-space:nowrap;transition:.16s}
+.btn.primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(49,94,251,.22)}
+.btn.primary:hover{background:#244bd6}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:#cbd8f3;color:var(--primary)}
+.btn.soft{background:var(--primary-weak);color:var(--primary)}
+.btn.soft:hover{background:#e4eaff}
+.btn.danger{background:var(--red-weak);color:var(--red)}
+.btn.success{background:var(--teal);color:#fff}
+.btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn.xs{height:25px;padding:0 8px;font-size:11px;border-radius:7px}
+.btn.block{width:100%;height:42px}
+.btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.input,.select,.textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none;transition:.16s}
+.input,.select{height:38px;padding:0 11px;font-size:13px}
+.select{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,#8c97ad 50%),linear-gradient(135deg,#8c97ad 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px;background-repeat:no-repeat}
+.textarea{padding:10px 11px;resize:vertical;min-height:82px;font-size:13px}
+.input:focus,.select:focus,.textarea:focus{border-color:#9db9ff;box-shadow:0 0 0 3px rgba(49,94,251,.11)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.field .hint{font-size:11px;color:var(--soft);margin-top:4px}
+.input.search{background:#fff;padding-left:34px}
+.search-wrap{position:relative}
+.search-wrap .icon{position:absolute;left:11px;top:10px;color:var(--soft);width:16px;height:16px}
+.form-error{display:none;background:var(--red-weak);color:var(--red);border-radius:8px;padding:8px 10px;font-size:11.5px;margin-bottom:10px}
+.form-error.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm)}
+.card-pad{padding:18px}
+.card-head{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-head h3{font-size:14px}
+.card-head .grow{flex:1}
+.card-head .count{font-size:11px;color:var(--muted);background:#f2f5fb;border-radius:99px;padding:2px 8px}
+.card-body{padding:16px 18px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.section-title h2{font-size:15px;letter-spacing:.1px}
+.section-title .link{font-size:11.5px;color:var(--primary);font-weight:600}
+.muted{color:var(--muted)}
+.soft{color:var(--soft)}
+.tiny{font-size:11px}
+.small{font-size:12px}
+.mono{font-family:ui-monospace,Consolas,"SFMono-Regular",monospace}
+.pill{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.blue{background:var(--primary-weak);color:var(--primary)}
+.pill.green{background:var(--teal-weak);color:#087a63}
+.pill.amber{background:var(--amber-weak);color:#9a6a0a}
+.pill.red{background:var(--red-weak);color:var(--red)}
+.pill.gray{background:#f0f2f7;color:#6b758a}
+.pill.violet{background:var(--violet-weak);color:var(--violet)}
+.pill.line{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.tag{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:5px;background:#f2f5fb;color:var(--muted);font-size:10.5px;font-weight:600;white-space:nowrap}
+.tag.blue{background:var(--primary-weak);color:var(--primary)}
+.tag.green{background:var(--teal-weak);color:#087a63}
+.tag.amber{background:var(--amber-weak);color:#9a6a0a}
+.priority{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.priority i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.priority.high i{background:var(--red)}
+.priority.mid i{background:var(--amber)}
+.priority.low i{background:#4c9aff}
+.progress{height:7px;border-radius:99px;background:#edf1f8;overflow:hidden}
+.progress > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--primary-2));transition:width .35s ease}
+.progress.teal > i{background:linear-gradient(90deg,var(--teal),#55d6bd)}
+.progress.amber > i{background:linear-gradient(90deg,#e5a51c,#f5c65a)}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:46px 18px;color:var(--muted)}
+.empty .empty-icon{width:52px;height:52px;border-radius:16px;background:var(--primary-weak);color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.empty h3{font-size:15px;color:var(--ink);margin-bottom:4px}
+.empty p{font-size:12.5px;max-width:380px;line-height:1.7}
+.empty .btn{margin-top:14px}
+
+/* ---------- 登录 ---------- */
+.is-login .sidebar,.is-login .topbar,.is-login .mobile-nav{display:none}
+.is-login .app{display:block;height:100dvh}
+.is-login .page{height:100dvh;overflow:auto;padding:0}
+.login-page{min-height:100dvh;display:grid;grid-template-columns:1.08fr .92fr;background:#f4f7ff}
+.login-hero{padding:54px 5vw 44px;background:
+  radial-gradient(800px 420px at 10% 8%,rgba(49,94,251,.18),transparent 62%),
+  radial-gradient(700px 460px at 95% 100%,rgba(15,168,138,.14),transparent 60%),
+  linear-gradient(145deg,#f7f9ff 0%,#eef3ff 52%,#f8fbff 100%);
+  display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login-hero::before{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(49,94,251,.14);border-radius:50%;right:-180px;top:-160px}
+.login-hero::after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(15,168,138,.12);border-radius:50%;left:-120px;bottom:-140px}
+.login-brand{display:flex;align-items:center;gap:11px;position:relative;z-index:2}
+.login-brand .brand-mark{width:42px;height:42px;border-radius:13px;font-size:19px}
+.login-brand strong{display:block;font-size:16px;letter-spacing:.2px}
+.login-brand small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--soft)}
+.login-copy{position:relative;z-index:2;max-width:530px;margin:36px 0}
+.login-copy h1{font-size:clamp(28px,3.4vw,48px);line-height:1.18;letter-spacing:-1px;margin-bottom:16px}
+.login-copy h1 span{color:var(--primary)}
+.login-copy p{font-size:14px;color:var(--muted);line-height:1.85;max-width:480px}
+.login-points{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px}
+.login-point{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.login-point i{width:26px;height:26px;border-radius:8px;background:#fff;border:1px solid #dfe8ff;display:flex;align-items:center;justify-content:center;color:var(--primary)}
+.login-mini{position:relative;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.login-mini .mini-card{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(8px);border-radius:11px;padding:10px 12px;box-shadow:var(--shadow-sm)}
+.login-mini .mini-card b{display:block;font-size:17px;line-height:1.2}
+.login-mini .mini-card span{font-size:10px;color:var(--muted)}
+.login-side{display:flex;align-items:center;justify-content:center;padding:34px 5vw;background:#fff}
+.login-card{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 30px 26px;box-shadow:0 24px 60px rgba(23,32,51,.12)}
+.login-card h2{font-size:21px;margin-bottom:5px}
+.login-card .login-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.login-tabs{display:flex;background:#f4f7fc;border-radius:9px;padding:3px;margin-bottom:18px}
+.login-tab{flex:1;height:32px;border-radius:7px;font-size:12px;color:var(--muted);font-weight:600}
+.login-tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 6px rgba(23,32,51,.08)}
+.login-form .field{margin-bottom:12px}
+.login-form .input{height:40px}
+.login-role-row{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.login-role{height:28px;padding:0 9px;border-radius:7px;background:#f4f7fc;color:var(--muted);font-size:11px;border:1px solid transparent;font-weight:600}
+.login-role.active{background:var(--primary-weak);color:var(--primary);border-color:#cfdcff}
+.login-foot{text-align:center;font-size:10px;color:var(--soft);line-height:1.7;margin-top:14px}
+.qr{width:150px;height:150px;margin:8px auto 14px;border-radius:12px;border:1px solid var(--line);background:
+  linear-gradient(90deg,#172033 2px,transparent 2px) 0 0/10px 10px,
+  linear-gradient(#172033 2px,transparent 2px) 0 0/10px 10px,#fff;
+  position:relative;overflow:hidden;box-shadow:inset 0 0 0 10px #fff,inset 0 0 0 11px #eef2fa}
+.qr::after{content:"";position:absolute;inset:28px;background:linear-gradient(135deg,var(--primary),var(--teal));border-radius:6px;opacity:.78}
+.qr-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
+.qr-center span{width:34px;height:34px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--primary);font-weight:800;font-size:12px;box-shadow:0 3px 12px rgba(23,32,51,.12)}
+@media(max-width:900px){
+  .login-page{grid-template-columns:1fr;min-height:100dvh}
+  .login-hero{padding:34px 22px 26px;min-height:300px}
+  .login-copy{margin:28px 0 18px}
+  .login-copy h1{font-size:30px}
+  .login-copy p{font-size:13px}
+  .login-points{display:none}
+  .login-side{padding:18px 16px 34px;align-items:flex-start}
+  .login-card{padding:24px 21px;border-radius:15px;box-shadow:0 12px 34px rgba(23,32,51,.10)}
+  .login-mini{display:none}
+}
+
+/* ---------- 工作台 ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.45fr);gap:16px;margin-bottom:18px}
+.hero-main{background:
+  radial-gradient(500px 240px at 100% 0%,rgba(111,140,255,.3),transparent 60%),
+  linear-gradient(135deg,#18234b 0%,#253b86 48%,#315efb 100%);
+  border-radius:18px;padding:24px 26px;color:#fff;position:relative;overflow:hidden;box-shadow:0 16px 34px rgba(49,94,251,.22)}
+.hero-main::after{content:"";position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.14);border-radius:50%;right:-90px;bottom:-120px}
+.hero-main .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:2}
+.hero-main .hero-top .date{font-size:11px;color:rgba(255,255,255,.68)}
+.hero-main h2{font-size:26px;line-height:1.2;margin:4px 0 3px}
+.hero-main p{font-size:12.5px;color:rgba(255,255,255,.72);max-width:520px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px;position:relative;z-index:2}
+.hero-stat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:11px 12px;backdrop-filter:blur(8px)}
+.hero-stat b{display:block;font-size:25px;line-height:1.1}
+.hero-stat span{font-size:10.5px;color:rgba(255,255,255,.64)}
+.hero-side{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow-sm)}
+.hero-side .ring{width:132px;height:132px;border-radius:50%;margin:2px auto 10px;background:conic-gradient(var(--teal) 0 62%,#e8edf6 62% 100%);position:relative;display:flex;align-items:center;justify-content:center}
+.hero-side .ring::after{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}
+.hero-side .ring .ring-center{position:relative;z-index:2;text-align:center}
+.hero-side .ring .ring-center b{display:block;font-size:28px;line-height:1.1}
+.hero-side .ring .ring-center span{font-size:10px;color:var(--muted)}
+.hero-side .ring-label{text-align:center;font-size:11px;color:var(--muted);margin-bottom:2px}
+.hero-side .ring-sub{text-align:center;font-size:10px;color:var(--soft)}
+.work-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,.7fr);gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px}
+.work-list{display:flex;flex-direction:column}
+.work-row{display:grid;grid-template-columns:30px minmax(0,1fr) 94px auto;gap:11px;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f3f9;transition:.15s;cursor:pointer}
+.work-row:hover{background:#fbfcff}
+.work-row:last-child{border-bottom:0}
+.check-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid #cfd8e8;display:flex;align-items:center;justify-content:center;color:transparent;flex:0 0 auto}
+.check-dot.done{border-color:var(--teal);background:var(--teal-weak);color:var(--teal)}
+.check-dot.blocked{border-color:#f0c36a;background:var(--amber-weak);color:var(--amber)}
+.work-row h4{font-size:13px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work-row .meta{display:flex;gap:8px;align-items:center;font-size:10.5px;color:var(--soft);flex-wrap:wrap}
+.work-row .due{font-size:11px;color:var(--muted);white-space:nowrap;text-align:right}
+.work-row .due.over{color:var(--red);font-weight:600}
+.project-pulse{display:flex;flex-direction:column;gap:13px}
+.pulse-item{cursor:pointer}
+.pulse-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.pulse-top .name{font-size:12.5px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pulse-top .pct{font-size:11px;color:var(--muted)}
+.pulse-bottom{display:flex;align-items:center;gap:8px}
+.pulse-bottom .progress{flex:1}
+.pulse-bottom .avatars{margin-left:2px}
+.activity-list{display:flex;flex-direction:column;gap:12px}
+.activity-item{display:flex;gap:10px;align-items:flex-start}
+.activity-item .avatar{width:28px;height:28px;font-size:10px}
+.activity-copy{min-width:0;flex:1}
+.activity-copy p{font-size:12px;line-height:1.5;color:#455168}
+.activity-copy p b{color:var(--ink);font-weight:600}
+.activity-copy span{font-size:10px;color:var(--soft)}
+.realtime-tag{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:var(--teal);background:var(--teal-weak);padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:2px}
+.realtime-tag i{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 1.8s infinite}
+.confirm-list{display:flex;flex-direction:column;gap:10px}
+.confirm-card{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff}
+.confirm-card .ct{display:flex;align-items:flex-start;gap:8px}
+.confirm-card .ct .grow{flex:1;min-width:0}
+.confirm-card h4{font-size:12px;font-weight:600;line-height:1.45;margin-bottom:3px}
+.confirm-card .meta{font-size:10.5px;color:var(--soft)}
+.confirm-actions{display:flex;gap:6px;margin-top:9px}
+.notice-card{border-radius:11px;padding:12px 13px;background:var(--amber-weak);border:1px solid #f4dfb5}
+.notice-card .notice-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#93620a;margin-bottom:5px}
+.notice-card p{font-size:11.5px;color:#7a5b1a;line-height:1.6}
+@media(max-width:1100px){.hero{grid-template-columns:1fr}.hero-side{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:14px}.hero-side .ring{margin:0}.hero-side .ring-label,.hero-side .ring-sub{text-align:left}.work-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.hero-main{padding:20px}.hero-main h2{font-size:22px}.hero-stats{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:18px}.hero-stat{padding:9px}.hero-stat b{font-size:20px}.hero-side{grid-template-columns:112px 1fr;padding:14px}.hero-side .ring{width:102px;height:102px}.hero-side .ring .ring-center b{font-size:22px}.work-row{grid-template-columns:26px minmax(0,1fr) auto;padding:11px 13px}.work-row .due{display:none}.work-row .pill{justify-self:end}}
+
+/* ---------- 项目 ---------- */
+.filter-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.filter-chip{height:30px;padding:0 11px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:11.5px;color:var(--muted);font-weight:600}
+.filter-chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.filter-chip .n{opacity:.7;margin-left:4px}
+.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.project-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;text-align:left;position:relative;overflow:hidden;transition:.18s;box-shadow:var(--shadow-sm);cursor:pointer}
+.project-card:hover{transform:translateY(-2px);border-color:#cfdcff;box-shadow:var(--shadow)}
+.project-card .pc-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:11px}
+.project-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;flex:0 0 auto}
+.project-card h3{font-size:14px;line-height:1.35;margin-bottom:3px}
+.project-card .code{font-size:10px;color:var(--soft);font-family:ui-monospace,Consolas,monospace}
+.project-card .owner{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);margin:10px 0}
+.project-card .owner .avatar{width:22px;height:22px;font-size:9px}
+.project-card .pc-progress{display:flex;align-items:center;gap:9px;margin:10px 0 9px}
+.project-card .pc-progress .progress{flex:1}
+.project-card .pc-progress b{font-size:12px}
+.project-card .pc-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px dashed var(--line);padding-top:9px;margin-top:9px;font-size:10.5px;color:var(--soft)}
+.project-card .due{color:var(--muted)}
+.project-card .due.over{color:var(--red);font-weight:600}
+@media(max-width:1100px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.project-grid{grid-template-columns:1fr}.project-card{padding:15px}}
+
+/* ---------- 项目详情 ---------- */
+.project-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--soft);margin-bottom:11px}
+.breadcrumb button{color:var(--soft)}
+.breadcrumb button:hover{color:var(--primary)}
+.breadcrumb .icon{width:14px;height:14px}
+.project-title-row{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.project-title-row h1{font-size:23px;line-height:1.25}
+.project-title-row .head-actions{margin-left:auto}
+.project-meta{display:flex;align-items:center;gap:13px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:10px}
+.project-meta .avatar{width:26px;height:26px;font-size:10px}
+.project-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0 4px}
+.kpi{background:#f7f9fd;border:1px solid #edf1f8;border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;line-height:1.2}
+.kpi span{font-size:10px;color:var(--soft)}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:14px 0 16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:10px 14px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.project-detail-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.62fr);gap:16px;align-items:start}
+.stage-line{display:flex;flex-direction:column;gap:0}
+.stage-row{display:grid;grid-template-columns:32px minmax(0,1fr) 88px 68px;gap:11px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f3f9}
+.stage-row:last-child{border-bottom:0}
+.stage-row.current{background:#f7f9ff;margin:0 -12px;padding:12px;border-radius:10px;border-bottom-color:transparent}
+.stage-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#f2f5fb;color:var(--muted)}
+.stage-num.done{background:var(--teal-weak);color:#087a63}
+.stage-num.current{background:var(--primary);color:#fff}
+.stage-main h4{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.stage-main .stage-meta{display:flex;gap:9px;flex-wrap:wrap;font-size:10.5px;color:var(--soft);margin-top:3px}
+.stage-track{display:flex;align-items:center;gap:7px}
+.stage-track .progress{width:100%}
+.stage-track b{font-size:10.5px;color:var(--muted);min-width:32px;text-align:right}
+.health-card{display:flex;flex-direction:column;gap:12px}
+.health-metric{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.health-metric b{font-size:12px;color:var(--ink)}
+.risk-box{background:var(--amber-weak);border:1px solid #f4dfb5;border-radius:10px;padding:10px 11px}
+.risk-box strong{display:flex;align-items:center;gap:5px;font-size:11px;color:#93620a;margin-bottom:3px}
+.risk-box p{font-size:11px;color:#7a5b1a;line-height:1.55}
+.member-line{display:flex;align-items:center;gap:8px;padding:6px 0}
+.member-line .avatar{width:26px;height:26px;font-size:10px}
+.member-line .grow{min-width:0}
+.member-line strong{display:block;font-size:11.5px}
+.member-line small{display:block;font-size:10px;color:var(--soft)}
+.task-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.task-quick .q{background:#f7f9fd;border-radius:9px;padding:9px;text-align:center}
+.task-quick .q b{display:block;font-size:18px;line-height:1.2}
+.task-quick .q span{font-size:9.5px;color:var(--soft)}
+.deliverable-mini{display:flex;flex-direction:column;gap:8px}
+.deliverable-mini-row{display:flex;align-items:center;gap:8px;font-size:11px}
+.deliverable-mini-row .icon-box{width:26px;height:26px;border-radius:7px;background:#f2f5fb;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 auto}
+.deliverable-mini-row .grow{flex:1;min-width:0}
+.deliverable-mini-row strong{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deliverable-mini-row small{display:block;font-size:9.5px;color:var(--soft)}
+.notice-mini{background:#f7f9ff;border:1px solid #e3eaff;border-radius:10px;padding:11px 12px}
+.notice-mini strong{font-size:11px;display:flex;gap:5px;align-items:center;margin-bottom:4px}
+.notice-mini p{font-size:10.5px;color:var(--muted);line-height:1.6}
+@media(max-width:1000px){.project-detail-grid{grid-template-columns:1fr}.project-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.project-head{padding:16px}.project-title-row h1{font-size:19px}.project-title-row .head-actions{margin-left:0;width:100%}.stage-row{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}.stage-track{display:none}.project-kpis{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- 任务 ---------- */
+.task-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.task-toolbar .search-wrap{flex:1;min-width:180px;max-width:300px}
+.task-toolbar .select{width:auto;min-width:104px;height:34px;font-size:11.5px}
+.view-toggle{display:flex;background:#f3f6fc;border-radius:8px;padding:3px}
+.view-btn{height:28px;padding:0 9px;border-radius:6px;font-size:11px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:4px}
+.view-btn.active{background:#fff;color:var(--primary);box-shadow:0 2px 6px rgba(23,32,51,.07)}
+.task-list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.task-row{display:grid;grid-template-columns:26px minmax(0,1fr) 118px 102px 86px 30px;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid #f0f3f9;cursor:pointer;transition:.14s}
+.task-row:hover{background:#fbfcff}
+.task-row:last-child{border-bottom:0}
+.task-row .task-title{min-width:0}
+.task-row h4{font-size:12.5px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-row .task-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10px;color:var(--soft)}
+.task-row .task-assignee{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+.task-row .task-assignee .avatar{width:24px;height:24px;font-size:9px}
+.task-row .task-due{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.task-row .task-due.over{color:var(--red);font-weight:600}
+.task-row .task-more{color:var(--soft);display:flex;justify-content:flex-end}
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
+.board-col{background:#eef2f8;border-radius:12px;padding:9px;min-height:240px}
+.board-head{display:flex;align-items:center;gap:7px;padding:3px 3px 9px;font-size:11px;font-weight:700;color:#506078}
+.board-head .n{font-size:9px;background:#fff;color:var(--muted);border-radius:99px;padding:1px 6px}
+.board-card{background:#fff;border:1px solid #e2e8f2;border-radius:9px;padding:10px;margin-bottom:7px;cursor:pointer;transition:.15s;box-shadow:0 1px 4px rgba(23,32,51,.04)}
+.board-card:hover{border-color:#cbd8f3;transform:translateY(-1px)}
+.board-card h4{font-size:11.5px;line-height:1.45;margin-bottom:6px}
+.board-card .bc-meta{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--soft);flex-wrap:wrap}
+.board-card .bc-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed #eef2f8}
+.board-card .bc-foot .avatar{width:22px;height:22px;font-size:9px}
+.task-empty{padding:44px 18px}
+@media(max-width:1000px){.task-row{grid-template-columns:26px minmax(0,1fr) 88px 72px}.task-row .task-assignee{display:none}.task-row .task-more{display:none}}
+@media(max-width:640px){.task-toolbar{padding:9px}.task-toolbar .select{min-width:88px;flex:1}.task-toolbar .view-toggle{margin-left:auto}.task-row{grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding:11px 12px}.task-row .task-assignee,.task-row .task-due,.task-row .task-more{display:none}.task-row h4{font-size:12px}.board{grid-template-columns:repeat(5,260px);margin-right:-16px;padding-right:16px}.task-list{border-radius:11px}}
+
+/* ---------- 任务详情 ---------- */
+.task-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px 21px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.task-head .breadcrumb{margin-bottom:9px}
+.task-title-row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.task-title-row h1{font-size:21px;line-height:1.35;flex:1;min-width:220px}
+.task-title-row .head-actions{margin-left:auto}
+.task-meta-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--muted)}
+.task-meta-line .pill,.task-meta-line .tag{cursor:default}
+.task-detail-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.62fr);gap:16px;align-items:start}
+.detail-card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-bottom:14px}
+.detail-card .card-head{padding:13px 16px}
+.detail-card .card-body{padding:14px 16px}
+.condition{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px dashed #eef2f8;cursor:pointer}
+.condition:last-child{border-bottom:0}
+.condition .check-box{width:19px;height:19px;border-radius:6px;border:1.5px solid #cfd8e8;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px;color:transparent}
+.condition .check-box.checked{border-color:var(--teal);background:var(--teal-weak);color:var(--teal)}
+.condition .cond-copy{min-width:0;flex:1}
+.condition h4{font-size:12px;font-weight:500;line-height:1.45}
+.condition .cond-meta{display:flex;gap:7px;align-items:center;margin-top:4px;font-size:9.5px;color:var(--soft)}
+.condition .cond-meta .must{color:var(--red);font-weight:600}
+.cond-progress{display:flex;align-items:center;gap:9px;margin:2px 0 8px}
+.cond-progress .progress{flex:1}
+.cond-progress b{font-size:11px;color:var(--muted);white-space:nowrap}
+.deliverable-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed #eef2f8}
+.deliverable-item:last-child{border-bottom:0}
+.file-icon{width:31px;height:31px;border-radius:8px;background:#f2f5fb;color:var(--muted);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.deliverable-item .grow{flex:1;min-width:0}
+.deliverable-item strong{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deliverable-item small{display:block;font-size:9.5px;color:var(--soft);margin-top:2px}
+.comment{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #f2f5fa}
+.comment:last-child{border-bottom:0}
+.comment .avatar{width:26px;height:26px;font-size:9px}
+.comment .c-body{min-width:0;flex:1}
+.comment .c-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.comment .c-top strong{font-size:11px}
+.comment .c-top span{font-size:9.5px;color:var(--soft)}
+.comment p{font-size:11.5px;color:#4f5b71;line-height:1.6}
+.comment .c-actions{display:flex;gap:8px;margin-top:4px;font-size:9.5px;color:var(--soft)}
+.comment-input{display:flex;gap:8px;margin-top:11px;align-items:flex-end}
+.comment-input .textarea{min-height:44px;height:44px;resize:none;padding:9px 10px}
+.comment-input .btn{height:44px;flex:0 0 auto}
+.activity-timeline{display:flex;flex-direction:column;gap:9px}
+.timeline-item{display:flex;gap:9px}
+.timeline-item .dot-line{width:18px;display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
+.timeline-item .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);margin-top:4px;flex:0 0 auto}
+.timeline-item .dot-line i{width:1px;flex:1;background:#e7ecf5;margin-top:3px}
+.timeline-item .t-copy{font-size:10.5px;color:var(--muted);line-height:1.55;padding-bottom:6px}
+.timeline-item .t-copy b{color:var(--ink);font-weight:600}
+.task-side .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 15px;margin-bottom:13px}
+.task-side .side-card h4{font-size:11px;color:var(--soft);font-weight:600;letter-spacing:.3px;margin-bottom:9px}
+.side-person{display:flex;align-items:center;gap:9px}
+.side-person .avatar{width:34px;height:34px;font-size:12px}
+.side-person .grow{flex:1;min-width:0}
+.side-person strong{display:block;font-size:12px}
+.side-person small{display:block;font-size:10px;color:var(--soft)}
+.side-meta{display:flex;flex-direction:column;gap:8px}
+.side-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.side-meta-row strong{font-size:11.5px;color:var(--ink);font-weight:600}
+.watchers{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.side-actions{display:flex;flex-direction:column;gap:7px}
+.gate-mini{background:#f7f9fd;border:1px solid #e8edf6;border-radius:9px;padding:9px 10px;font-size:10.5px;color:var(--muted);line-height:1.6}
+.gate-mini strong{display:flex;align-items:center;gap:5px;color:var(--ink);font-size:11px;margin-bottom:3px}
+@media(max-width:1000px){.task-detail-grid{grid-template-columns:1fr}.task-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.task-side .side-card{margin-bottom:0}.task-side .side-card:last-child{grid-column:1/-1}}
+@media(max-width:640px){.task-head{padding:16px}.task-title-row h1{font-size:18px}.task-title-row .head-actions{margin-left:0;width:100%}.task-side{grid-template-columns:1fr}.comment-input .textarea{height:40px}.comment-input .btn{height:40px;padding:0 11px}}
+
+/* ---------- 交付物 / 报表 / 团队 / 平台 ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:16px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.stat-card .st-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;color:var(--soft)}
+.stat-card b{display:block;font-size:24px;line-height:1.2;margin:3px 0 2px}
+.stat-card small{font-size:10px;color:var(--muted)}
+.stat-card .mini-trend{font-size:9px;color:var(--teal);background:var(--teal-weak);border-radius:99px;padding:1px 5px}
+.deliverable-list{display:flex;flex-direction:column;gap:0}
+.deliverable-row{display:grid;grid-template-columns:36px minmax(0,1fr) 88px 80px 100px 30px;gap:10px;align-items:center;padding:12px 15px;border-bottom:1px solid #f0f3f9;cursor:pointer}
+.deliverable-row:hover{background:#fbfcff}
+.deliverable-row:last-child{border-bottom:0}
+.deliverable-row .file-icon{width:32px;height:32px}
+.deliverable-row h4{font-size:12px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deliverable-row .meta{display:flex;gap:7px;flex-wrap:wrap;font-size:9.5px;color:var(--soft)}
+.deliverable-row .ver{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.report-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:16px;align-items:start}
+.report-bars{display:flex;flex-direction:column;gap:13px;padding:3px 0}
+.report-bar-row{display:grid;grid-template-columns:76px minmax(0,1fr) 38px;gap:9px;align-items:center;font-size:10.5px;color:var(--muted)}
+.report-bar-row b{font-size:10.5px;color:var(--ink);text-align:right}
+.report-bar-row .progress{height:8px}
+.quality-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.quality-tile{background:#f8fafd;border:1px solid #edf1f8;border-radius:9px;padding:10px}
+.quality-tile b{display:block;font-size:19px;line-height:1.2}
+.quality-tile span{font-size:9.5px;color:var(--soft)}
+.quality-tile .delta{font-size:9px;color:var(--teal);margin-left:3px}
+.audit-list{display:flex;flex-direction:column}
+.audit-row{display:grid;grid-template-columns:26px minmax(0,1fr) 92px;gap:9px;align-items:center;padding:10px 0;border-bottom:1px dashed #eef2f8}
+.audit-row:last-child{border-bottom:0}
+.audit-row .icon-box{width:26px;height:26px;border-radius:7px;background:#f2f5fb;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.audit-row p{font-size:10.5px;color:#4f5b71;line-height:1.5}
+.audit-row p b{color:var(--ink)}
+.audit-row span{font-size:9.5px;color:var(--soft);text-align:right}
+.team-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:linear-gradient(135deg,#fff,#f5f8ff);border:1px solid var(--line);border-radius:16px;padding:19px 21px;margin-bottom:15px;box-shadow:var(--shadow-sm)}
+.team-hero .th-main{display:flex;align-items:center;gap:13px}
+.team-hero .team-logo.big{width:52px;height:52px;border-radius:14px;font-size:18px;background:var(--primary-weak);color:var(--primary)}
+.team-hero h1{font-size:21px;line-height:1.25}
+.team-hero .meta{display:flex;gap:9px;flex-wrap:wrap;font-size:10.5px;color:var(--soft);margin-top:4px}
+.team-hero .head-actions{justify-content:flex-end}
+.team-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.6fr);gap:16px;align-items:start}
+.member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.member-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;transition:.15s}
+.member-card:hover{border-color:#cfdcff;box-shadow:var(--shadow-sm)}
+.member-card .avatar{width:34px;height:34px;font-size:12px}
+.member-card .grow{flex:1;min-width:0}
+.member-card strong{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.3}
+.member-card small{display:block;font-size:9.5px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-card .tags{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.member-card .online{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(15,168,138,.12)}
+.settings-list{display:flex;flex-direction:column;gap:0}
+.setting-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f0f3f9}
+.setting-row:last-child{border-bottom:0}
+.setting-row .grow{flex:1;min-width:0}
+.setting-row strong{display:block;font-size:11.5px;margin-bottom:2px}
+.setting-row small{display:block;font-size:10px;color:var(--soft);line-height:1.5}
+.switch{width:38px;height:22px;border-radius:99px;background:#dfe5ef;position:relative;transition:.18s;flex:0 0 auto}
+.switch::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;left:2px;top:2px;transition:.18s;box-shadow:0 1px 3px rgba(23,32,51,.18)}
+.switch.on{background:var(--teal)}
+.switch.on::after{left:18px}
+.invite-box{background:#f7f9ff;border:1px dashed #cfdcff;border-radius:10px;padding:11px 12px;margin-top:10px}
+.invite-box .code{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--primary);word-break:break-all;margin-bottom:8px}
+.platform-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:16px;align-items:start}
+.platform-team{display:grid;grid-template-columns:32px minmax(0,1fr) 72px 72px 90px;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #f0f3f9}
+.platform-team:last-child{border-bottom:0}
+.platform-team .team-logo{width:29px;height:29px;border-radius:8px;font-size:11px}
+.platform-team h4{font-size:12px;margin-bottom:2px}
+.platform-team small{font-size:9.5px;color:var(--soft)}
+.platform-team .num{font-size:11px;color:var(--muted);text-align:center}
+.platform-team .status{justify-self:start}
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.report-grid,.team-grid,.platform-grid{grid-template-columns:1fr}.member-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.deliverable-row{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:11px 12px}.deliverable-row .ver,.deliverable-row .deliverable-owner,.deliverable-row .deliverable-time,.deliverable-row .deliverable-more{display:none}.member-grid{grid-template-columns:1fr}.team-hero{grid-template-columns:1fr}.team-hero .head-actions{justify-content:flex-start}.platform-team{grid-template-columns:30px minmax(0,1fr) auto;gap:8px}.platform-team .num,.platform-team .platform-team-more{display:none}.report-grid{gap:12px}}
+
+/* ---------- 导览 ---------- */
+.guide-hero{background:linear-gradient(135deg,#18234b,#315efb);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:16px;box-shadow:0 14px 30px rgba(49,94,251,.2)}
+.guide-hero .eyebrow{color:#a9c0ff}
+.guide-hero h1{font-size:25px;margin:3px 0 7px}
+.guide-hero p{font-size:12px;color:rgba(255,255,255,.72);max-width:760px;line-height:1.7}
+.guide-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.6fr);gap:16px;align-items:start}
+.page-list{display:flex;flex-direction:column}
+.page-list-row{display:grid;grid-template-columns:82px minmax(0,1fr) 78px 64px;gap:9px;align-items:center;padding:9px 0;border-bottom:1px dashed #eef2f8}
+.page-list-row:last-child{border-bottom:0}
+.page-list-row .pid{font-size:10px;color:var(--primary);font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.page-list-row strong{font-size:11.5px;display:block}
+.page-list-row small{font-size:9.5px;color:var(--soft);display:block;margin-top:1px}
+.page-list-row .role-tag{font-size:9.5px;color:var(--muted);background:#f2f5fb;border-radius:5px;padding:2px 5px;text-align:center}
+.flow-card{border-left:3px solid var(--primary);background:#f7f9ff;border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:9px}
+.flow-card strong{display:block;font-size:11.5px;margin-bottom:2px}
+.flow-card p{font-size:10.5px;color:var(--muted);line-height:1.6}
+.state-row{display:flex;gap:6px;flex-wrap:wrap}
+.state-chip{font-size:10px;border-radius:6px;padding:3px 7px;background:#f2f5fb;color:var(--muted)}
+.state-chip.good{background:var(--teal-weak);color:#087a63}
+.state-chip.warn{background:var(--amber-weak);color:#9a6a0a}
+.state-chip.bad{background:var(--red-weak);color:var(--red)}
+@media(max-width:900px){.guide-grid{grid-template-columns:1fr}.page-list-row{grid-template-columns:70px minmax(0,1fr) 56px}.page-list-row .role-tag{display:none}}
+
+/* ---------- 抽屉 / 弹窗 / Toast ---------- */
+.drawer{position:fixed;top:0;right:0;width:min(380px,92vw);height:100dvh;background:#fff;z-index:50;transform:translateX(105%);transition:transform .24s ease;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(23,32,51,.16)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.drawer-head h2{font-size:16px;flex:1}
+.drawer-head .icon-btn{width:30px;height:30px}
+.drawer-body{flex:1;overflow-y:auto;padding:14px 16px 24px}
+.drawer-body::-webkit-scrollbar{width:6px}
+.drawer-body::-webkit-scrollbar-thumb{background:#dfe5ef;border-radius:6px}
+.notify-item{display:flex;gap:9px;padding:11px 6px;border-bottom:1px dashed #eef2f8;cursor:pointer}
+.notify-item:hover{background:#fbfcff}
+.notify-item.unread .notify-dot{background:var(--primary)}
+.notify-dot{width:7px;height:7px;border-radius:50%;background:#dfe5ef;margin-top:5px;flex:0 0 auto}
+.notify-icon{width:29px;height:29px;border-radius:8px;background:var(--primary-weak);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.notify-copy{min-width:0;flex:1}
+.notify-copy strong{display:block;font-size:11.5px;line-height:1.4}
+.notify-copy p{font-size:10px;color:var(--muted);line-height:1.5;margin-top:2px}
+.notify-copy span{font-size:9px;color:var(--soft);display:block;margin-top:4px}
+.drawer-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(20,30,50,.38);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.modal-card{width:min(560px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 26px 70px rgba(23,32,51,.24);animation:modalIn .18s ease}
+.modal-card.wide{width:min(760px,100%)}
+.modal-card::-webkit-scrollbar{width:7px}
+.modal-card::-webkit-scrollbar-thumb{background:#dfe5ef;border-radius:7px}
+.modal-head{display:flex;align-items:flex-start;gap:10px;padding:17px 18px 13px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:16px;flex:1;line-height:1.4}
+.modal-head p{font-size:10.5px;color:var(--soft);margin-top:3px}
+.modal-body{padding:16px 18px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
+@keyframes modalIn{from{opacity:.5;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:80;background:#172033;color:#fff;border-radius:10px;padding:10px 15px;font-size:12px;box-shadow:0 12px 30px rgba(23,32,51,.25);opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.success{background:#0b7c66}
+.toast.error{background:#b53535}
+.toast .icon{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.role-option{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:#fff;text-align:left}
+.role-option:hover{border-color:#cfdcff;background:#fbfcff}
+.role-option.active{border-color:#bcd0ff;background:var(--primary-weak)}
+.role-option .avatar{width:32px;height:32px;font-size:11px}
+.role-option .grow{flex:1;min-width:0}
+.role-option strong{display:block;font-size:12px}
+.role-option small{display:block;font-size:10px;color:var(--soft);margin-top:2px}
+.role-option .icon{color:var(--soft)}
+.search-item{display:flex;align-items:center;gap:9px;padding:10px 4px;border-bottom:1px dashed #eef2f8;cursor:pointer}
+.search-item:hover{background:#fbfcff}
+.search-item .icon-box{width:28px;height:28px;border-radius:7px;background:#f2f5fb;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.search-item .grow{flex:1;min-width:0}
+.search-item strong{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-item small{display:block;font-size:9.5px;color:var(--soft);margin-top:1px}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:980px){
+  .app{grid-template-columns:1fr;grid-template-rows:58px minmax(0,1fr)}
+  .topbar > .icon-btn[data-action="menu"]{display:flex}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;transform:translateX(-105%);transition:transform .24s ease;box-shadow:18px 0 44px rgba(23,32,51,.18);grid-row:auto}
+  .nav-open .sidebar{transform:translateX(0)}
+  .topbar{grid-column:1;grid-row:1;padding:0 14px;gap:10px}
+  .topbar-brand{display:flex}
+  .topbar .crumb{display:none}
+  .topbar-actions{gap:3px}
+  .topbar-actions .realtime-pill{display:none}
+  .topbar-actions .role-pill{display:none}
+  .page{grid-column:1;grid-row:2;padding-bottom:76px}
+  .page-inner{padding:20px 20px 30px}
+  .mobile-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);justify-content:space-around}
+  .mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);padding:5px 10px;border-radius:8px;min-width:58px}
+  .mobile-nav a.active{color:var(--primary);background:var(--primary-weak);font-weight:600}
+  .mobile-nav .icon{width:19px;height:19px}
+  .modal{align-items:flex-end;padding:0}
+  .modal-card,.modal-card.wide{width:100%;max-height:88dvh;border-radius:16px 16px 0 0;animation:sheetIn .22s ease}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+}
+@media(max-width:640px){
+  .page-head h1{font-size:20px}
+  .page-head{margin-bottom:15px}
+  .head-actions .btn{height:34px;font-size:12px}
+  .stats-grid{gap:8px}
+  .stat-card{padding:11px}
+  .stat-card b{font-size:21px}
+  .card-pad,.detail-card .card-body{padding:13px}
+  .task-title-row h1{font-size:18px}
+  .project-head,.task-head{padding:15px}
+  .project-meta{gap:8px}
+  .hero-side{grid-template-columns:96px 1fr}
+  .hero-side .ring{width:88px;height:88px}
+  .hero-side .ring .ring-center b{font-size:20px}
+  .hero-side .ring-label{font-size:10px}
+  .hero-side .ring-sub{font-size:9px}
+  .login-copy h1{font-size:27px}
+  .login-copy p{font-size:12px}
+  .login-card{padding:21px 18px}
+  .guide-hero{padding:19px}
+  .guide-hero h1{font-size:21px}
+  .page-list-row{grid-template-columns:62px minmax(0,1fr)}
+  .page-list-row .role-tag{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 10 8-7 8 7v9a1 1 0 0 1-1 1h-5v-5H9v5H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6M21 20a5 5 0 0 0-5-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.6-2.8l1.5-1.1-2-3.4-1.7.7a7 7 0 0 0-2.4-1.4L13.5 2h-3l-.3 2a7 7 0 0 0-2.4 1.4L6 4.7l-2 3.4 1.5 1.1A7 7 0 0 0 5 12c0 1 .2 2 .6 2.8l-1.5 1.1 2 3.4 1.7-.7a7 7 0 0 0 2.4 1.4l.3 2h3l.3-2a7 7 0 0 0 2.4-1.4l1.7.7 2-3.4-1.5-1.1A7 7 0 0 0 19 12z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M14 8l4 4-4 4M18 12H9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 3 20h18z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a15 15 0 0 1 18 0M5 13a11 11 0 0 1 14 0M8 17a6 6 0 0 1 8 0"/><circle cx="12" cy="21" r="1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="7" rx="1"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <header class="topbar" id="topbar"></header>
+  <main class="page" id="page"></main>
+  <nav class="mobile-nav" id="mobileNav"></nav>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal" id="modal" aria-hidden="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Asterway Team · 原型演示数据与页面渲染
+   说明：这是纯前端原型，不连接后端；所有操作均为模拟。
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+const initials = (name) => String(name || '?').trim().slice(0, 1);
+
+const people = [
+  { id:'zhang', name:'张伟', short:'张', role:'组长', tags:['后端','项目管理'], color:'#315efb', online:true },
+  { id:'lin', name:'林晓', short:'林', role:'副组长', tags:['产品','设计'], color:'#0fa88a', online:true },
+  { id:'chen', name:'陈默', short:'陈', role:'组员', tags:['前端'], color:'#7c5ce5', online:true },
+  { id:'zhou', name:'周宁', short:'周', role:'组员', tags:['测试'], color:'#d99112', online:false },
+  { id:'su', name:'苏禾', short:'苏', role:'组员', tags:['设计'], color:'#d94b4b', online:true },
+  { id:'li', name:'李哲', short:'李', role:'组员', tags:['运维'], color:'#0ea5e9', online:false },
+  { id:'fang', name:'方圆', short:'方', role:'组员', tags:['后端'], color:'#0f9d8a', online:true },
+  { id:'he', name:'何夕', short:'何', role:'组员', tags:['前端'], color:'#b7791f', online:false },
+];
+const person = (id) => id === 'admin'
+  ? { id:'admin', name:'平台管理员', short:'管', role:'平台超管', tags:[], color:'#315efb', online:true }
+  : (people.find(p => p.id === id) || { id, name:'未指派', short:'?', role:'组员', tags:[], color:'#98a2b8', online:false });
+const avatar = (id, cls = '') => {
+  const p = person(id);
+  return `<span class="avatar ${cls}" style="background:linear-gradient(135deg,${p.color},${p.color}bb)">${esc(p.short || initials(p.name))}</span>`;
+};
+
+const projects = [
+  { id:'asterway', name:'Asterway Team 协作平台', code:'AST-001', status:'进行中', progress:62, owner:'zhang', stages:5, tasks:18, done:11, due:'2026-12-20', template:'标准 5 阶段', color:'#315efb', desc:'把阶段、任务、完成条件与交付证据串成一条可追溯的软件研发链路。' },
+  { id:'portal', name:'客户门户重构', code:'POR-002', status:'进行中', progress:38, owner:'lin', stages:5, tasks:14, done:6, due:'2027-01-15', template:'标准 5 阶段', color:'#0fa88a', desc:'面向客户的自助门户，重点是多端体验与权限边界。' },
+  { id:'quality', name:'质量基线专项', code:'QLT-003', status:'规划中', progress:0, owner:'chen', stages:1, tasks:6, done:0, due:'2027-02-10', template:'轻量 1 阶段', color:'#7c5ce5', desc:'把测试报告、缺陷关闭与返工率纳入阶段门禁。' },
+];
+
+const stages = [
+  { id:'s1', name:'需求分析', status:'已完成', owner:'lin', gate:'已通过', progress:100, start:'11-01', end:'11-10', tasks:5, done:5, deliverables:'3/3' },
+  { id:'s2', name:'设计', status:'已完成', owner:'su', gate:'已通过', progress:100, start:'11-11', end:'11-18', tasks:4, done:4, deliverables:'3/3' },
+  { id:'s3', name:'开发', status:'进行中', owner:'zhang', gate:'未提交', progress:62, start:'11-19', end:'12-08', tasks:6, done:4, deliverables:'2/3' },
+  { id:'s4', name:'测试', status:'未开始', owner:'zhou', gate:'未开始', progress:0, start:'12-09', end:'12-15', tasks:3, done:0, deliverables:'0/2' },
+  { id:'s5', name:'发布', status:'未开始', owner:'li', gate:'未开始', progress:0, start:'12-16', end:'12-20', tasks:0, done:0, deliverables:'0/2' },
+];
+
+const tasks = [
+  { id:'T-101', title:'完成 PRD 阶段 02 需求卡评审', project:'asterway', stage:'需求分析', assignee:'zhang', status:'待确认', priority:'高', type:'文档', due:'今天', estimate:'4h', actual:'3.5h', conditions:[
+    { text:'M01–M12 需求卡齐全', done:true, required:true },
+    { text:'REQ 编号与追溯表一致', done:true, required:true },
+    { text:'组长确认评审结论', done:true, required:true },
+  ], comments:3 },
+  { id:'T-102', title:'阶段门禁规则与快照实现', project:'asterway', stage:'开发', assignee:'zhang', status:'进行中', priority:'高', type:'开发', due:'明天', estimate:'8h', actual:'5h', conditions:[
+    { text:'必选任务 100% 检查', done:true, required:true },
+    { text:'交付物验收状态检查', done:true, required:true },
+    { text:'阶段快照生成', done:false, required:true },
+  ], comments:1 },
+  { id:'T-103', title:'WebSocket 频道与断线补偿', project:'asterway', stage:'开发', assignee:'chen', status:'进行中', priority:'高', type:'开发', due:'12-02', estimate:'12h', actual:'6h', conditions:[
+    { text:'团队/项目/阶段/任务频道', done:true, required:true },
+    { text:'断线重连与增量补偿', done:false, required:true },
+    { text:'跨团队订阅拦截', done:false, required:true },
+  ], comments:5 },
+  { id:'T-104', title:'任务完成条件交互与提交校验', project:'asterway', stage:'开发', assignee:'chen', status:'阻塞', priority:'中', type:'开发', due:'12-03', estimate:'6h', actual:'2h', blocker:'等待后端完成条件接口联调', conditions:[
+    { text:'必选项未完成时阻断提交', done:true, required:true },
+    { text:'交付物缺失提示', done:false, required:true },
+  ], comments:2 },
+  { id:'T-105', title:'小程序任务详情适配', project:'asterway', stage:'开发', assignee:'su', status:'待办', priority:'中', type:'设计', due:'12-05', estimate:'4h', actual:'0h', conditions:[
+    { text:'375px 宽度任务详情布局', done:false, required:true },
+    { text:'完成条件与评论可用', done:false, required:true },
+  ], comments:0 },
+  { id:'T-106', title:'阶段 02 测试报告归档', project:'asterway', stage:'测试', assignee:'zhou', status:'待办', priority:'中', type:'测试', due:'12-12', estimate:'3h', actual:'0h', conditions:[
+    { text:'测试用例执行记录', done:false, required:true },
+    { text:'遗留缺陷清单', done:false, required:true },
+  ], comments:0 },
+  { id:'T-107', title:'平台后台团队生命周期', project:'asterway', stage:'开发', assignee:'zhang', status:'已取消', priority:'低', type:'开发', due:'12-06', estimate:'6h', actual:'0h', conditions:[], comments:0 },
+  { id:'T-108', title:'客户门户登录态联调', project:'portal', stage:'开发', assignee:'lin', status:'进行中', priority:'高', type:'开发', due:'12-01', estimate:'6h', actual:'3h', conditions:[
+    { text:'PC 登录态同步', done:true, required:true },
+    { text:'小程序授权链路', done:false, required:true },
+  ], comments:2 },
+  { id:'T-109', title:'质量基线检查项模板', project:'quality', stage:'需求分析', assignee:'chen', status:'待办', priority:'中', type:'文档', due:'12-10', estimate:'2h', actual:'0h', conditions:[
+    { text:'检查项模板初稿', done:false, required:true },
+  ], comments:0 },
+  { id:'T-110', title:'阶段 01 项目立项文档归档', project:'asterway', stage:'需求分析', assignee:'lin', status:'已完成', priority:'中', type:'文档', due:'11-10', estimate:'3h', actual:'2.5h', conditions:[
+    { text:'立项文档已评审', done:true, required:true },
+    { text:'归档到项目资料库', done:true, required:true },
+  ], comments:1 },
+  { id:'T-111', title:'需求卡字段模板与校验', project:'asterway', stage:'需求分析', assignee:'zhang', status:'已完成', priority:'中', type:'开发', due:'11-09', estimate:'4h', actual:'4h', conditions:[
+    { text:'字段模板覆盖 9 类输入', done:true, required:true },
+  ], comments:0 },
+  { id:'T-112', title:'阶段 01 原型走查记录', project:'asterway', stage:'设计', assignee:'su', status:'已完成', priority:'低', type:'设计', due:'11-18', estimate:'2h', actual:'2h', conditions:[
+    { text:'走查问题全部关闭', done:true, required:true },
+  ], comments:1 },
+];
+
+let deliverables = [
+  { id:'D-01', title:'阶段 02 需求规格说明书', project:'asterway', stage:'需求分析', type:'需求文档', version:'v2', status:'已验收', owner:'lin', updated:'今天 09:42', link:'docs/req-v2' },
+  { id:'D-02', title:'阶段门禁与快照设计说明', project:'asterway', stage:'设计', type:'设计说明', version:'v1', status:'已验收', owner:'su', updated:'昨天 18:20', link:'docs/design' },
+  { id:'D-03', title:'任务完成条件接口说明', project:'asterway', stage:'开发', type:'设计说明', version:'v1', status:'已提交', owner:'zhang', updated:'今天 11:05', link:'docs/api' },
+  { id:'D-04', title:'WebSocket 联调记录', project:'asterway', stage:'开发', type:'其他', version:'v1', status:'草稿', owner:'chen', updated:'今天 10:12', link:'docs/ws' },
+  { id:'D-05', title:'阶段 02 测试报告', project:'asterway', stage:'测试', type:'测试报告', version:'v1', status:'草稿', owner:'zhou', updated:'未提交', link:'—' },
+  { id:'D-06', title:'上线记录与回滚预案', project:'asterway', stage:'发布', type:'上线记录', version:'v1', status:'草稿', owner:'li', updated:'未提交', link:'—' },
+];
+
+let notifications = [
+  { id:'n1', unread:true, icon:'check-circle', title:'阶段验收待确认', text:'“开发”阶段门禁已满足，等待你确认', time:'5 分钟前', route:'/project/asterway' },
+  { id:'n2', unread:true, icon:'message', title:'陈默 在任务中 @了你', text:'T-104 需要确认阻塞解除条件', time:'18 分钟前', route:'/task/T-104' },
+  { id:'n3', unread:true, icon:'alert', title:'任务已逾期', text:'T-104 已超过截止日期 1 天', time:'1 小时前', route:'/task/T-104' },
+  { id:'n4', unread:false, icon:'users', title:'林晓 加入团队', text:'已加入星舟研发组，角色为副组长', time:'昨天', route:'/team' },
+];
+
+const realtimeEvents = [
+  { text:'陈默 更新了 T-103 状态为进行中', time:'12:04' },
+  { text:'林晓 评论了 T-101', time:'11:52' },
+  { text:'系统 推送了阶段门禁提醒', time:'11:40' },
+];
+
+const commentsSeed = {
+  'T-101': [
+    { by:'lin', text:'M01–M12 的需求编号和追溯表已经核对，建议今天走确认。', time:'今天 10:24' },
+    { by:'zhang', text:'收到，最后一项“组长确认”我来处理，确认后同步到阶段门禁。', time:'今天 10:31' },
+    { by:'chen', text:'前端会按这批需求卡做任务详情，评论和完成条件先按 P0 实现。', time:'今天 10:46' },
+  ],
+  'T-102': [
+    { by:'zhang', text:'快照字段先按阶段报告、任务清单、交付物、门禁记录四块来。', time:'昨天 17:08' },
+  ],
+  'T-103': [
+    { by:'chen', text:'断线补偿的事件窗口先做 24 小时，超过窗口拉最新快照。', time:'今天 09:40' },
+    { by:'zhang', text:'可以，跨团队订阅必须直接断开并写安全审计。', time:'今天 09:52' },
+  ],
+  'T-104': [
+    { by:'chen', text:'当前卡在后端接口联调，完成条件字段的返回结构还没定。', time:'今天 09:18' },
+    { by:'zhang', text:'先按“检查项 + 交付物 + 确认”三类展示，接口用 mock 顶一下。', time:'今天 09:25' },
+  ],
+};
+
+const pageList = [
+  { id:'PRT-PAGE-001', name:'登录 / 入驻', role:'全部', purpose:'账号密码、微信登录与演示身份选择', route:'/login' },
+  { id:'PRT-PAGE-002', name:'我的工作台', role:'组长/组员', purpose:'今日聚焦、我的任务、待我确认、协作动态', route:'/workbench' },
+  { id:'PRT-PAGE-003', name:'项目列表', role:'全团队', purpose:'项目卡片、进度、筛选与新建入口', route:'/projects' },
+  { id:'PRT-PAGE-004', name:'项目详情', role:'项目成员', purpose:'阶段门禁、项目健康、任务/交付物/动态', route:'/project/asterway' },
+  { id:'PRT-PAGE-005', name:'任务中心', role:'项目成员', purpose:'列表/看板、筛选与快速进入任务', route:'/tasks' },
+  { id:'PRT-PAGE-006', name:'任务详情', role:'任务负责人/协作人', purpose:'完成条件、证据、评论、确认与退回', route:'/task/T-101' },
+  { id:'PRT-PAGE-007', name:'研发交付物', role:'项目成员', purpose:'版本、验收状态、附件/链接与归档', route:'/deliverables' },
+  { id:'PRT-PAGE-008', name:'报表与审计', role:'组长/项目负责人', purpose:'进度、成员负载、质量指标、审计日志', route:'/reports' },
+  { id:'PRT-PAGE-009', name:'团队与成员', role:'组长/副组长', purpose:'成员角色、标签、设置与邀请', route:'/team' },
+  { id:'PRT-PAGE-010', name:'平台后台', role:'平台超管', purpose:'团队生命周期、配额、平台审计', route:'/platform' },
+  { id:'PRT-PAGE-011', name:'通知中心', role:'全部', purpose:'站内通知、已读/未读、深链', route:'/workbench' },
+  { id:'PRT-PAGE-012', name:'原型导览', role:'评审者', purpose:'页面清单、关键流程、交互与状态说明', route:'/guide' },
+];
+
+const state = {
+  role:'leader', team:'星舟研发组', loginTab:'account', loginRole:'leader',
+  taskView:'list', taskFilter:'全部', taskProject:'全部',
+  projectFilter:'全部', projectTab:'overview', reportTab:'progress', deliverableFilter:'全部',
+  notifications, realtimeEvents:[...realtimeEvents],
+  teamConfirm:true, timeTracking:true,
+  timerRunning:false, timerLabel:'00:00',
+  drawer:null, modalOpen:false,
+};
+
+const roleLabel = () => ({ leader:'组长', member:'组员', admin:'平台超管' })[state.role] || '组长';
+const teamMeta = () => state.team === '云岚工作室'
+  ? { code:'YL-2026', owner:'林晓', members:7, projects:2, created:'2026-03', initial:'云' }
+  : { code:'XZ-2026', owner:'张伟', members:8, projects:3, created:'2026-01', initial:'星' };
+const currentUser = () => state.role === 'member' ? person('lin') : state.role === 'admin' ? { id:'admin', name:'平台管理员', short:'管', role:'平台超管', tags:[], color:'#315efb' } : person('zhang');
+const project = (id) => projects.find(p => p.id === id) || projects[0];
+const task = (id) => tasks.find(t => t.id === id);
+const stageOf = (name) => stages.find(s => s.name === name);
+
+const statusMeta = {
+  '待办':{ cls:'gray', icon:'clock' },
+  '进行中':{ cls:'blue', icon:'play' },
+  '阻塞':{ cls:'amber', icon:'alert' },
+  '待确认':{ cls:'violet', icon:'check-circle' },
+  '已完成':{ cls:'green', icon:'check' },
+  '已取消':{ cls:'gray', icon:'x' },
+  '未开始':{ cls:'gray', icon:'clock' },
+  '待验收':{ cls:'violet', icon:'check-circle' },
+};
+const pill = (label, cls) => `<span class="pill ${cls || 'gray'}">${esc(label)}</span>`;
+const statusPill = (status) => {
+  const m = statusMeta[status] || { cls:'gray' };
+  return `<span class="pill ${m.cls}">${status === '进行中' ? '<span class="live-dot"></span>' : ''}${esc(status)}</span>`;
+};
+
+function projectStatusClass(status){ return status === '进行中' ? 'blue' : status === '已完成' ? 'green' : status === '已归档' ? 'gray' : 'amber'; }
+function projectColor(id){ return project(id).color; }
+
+function navItems(){
+  if (state.role === 'admin') return [
+    { path:'/platform', icon:'shield', label:'平台后台' },
+    { path:'/guide', icon:'info', label:'原型导览' },
+  ];
+  return [
+    { path:'/workbench', icon:'home', label:'工作台' },
+    { path:'/projects', icon:'folder', label:'项目' },
+    { path:'/tasks', icon:'list', label:'任务', badge:tasks.filter(t => t.status !== '已完成' && t.status !== '已取消').length },
+    { path:'/deliverables', icon:'file', label:'交付物' },
+    { path:'/reports', icon:'chart', label:'报表与审计' },
+    { path:'/team', icon:'users', label:'团队与成员' },
+    { path:'/guide', icon:'info', label:'原型导览' },
+  ];
+}
+
+function activePath(){
+  const hash = location.hash.replace('#','') || '/login';
+  if (hash.startsWith('/project/')) return '/projects';
+  if (hash.startsWith('/task/')) return '/tasks';
+  return hash;
+}
+
+function renderSidebar(){
+  const active = activePath();
+  const items = navItems();
+  $('#sidebar').innerHTML = `
+    <div class="brand">
+      <span class="brand-mark">A</span>
+      <span class="brand-text"><strong>Asterway</strong><small>TEAM OS · PROTOTYPE</small></span>
+    </div>
+    ${state.role === 'admin' ? `
+      <div class="side-note" style="background:#f5f7ff;border-color:#d9e2ff">
+        <strong style="display:flex;align-items:center;gap:5px">${icon('shield')} 平台控制台</strong>
+        <p>平台角色不读取团队业务正文；这里只展示团队生命周期与平台审计。</p>
+      </div>` : `
+      <button class="team-switch" data-action="team-menu">
+        <span class="team-logo">${esc(teamMeta().initial)}</span>
+        <span class="team-copy"><strong>${esc(state.team)}</strong><small>${teamMeta().members} 人 · ${teamMeta().projects} 个项目</small></span>
+        ${icon('chevron-down','team-chevron')}
+      </button>`}
+    <div class="nav-group">
+      <div class="nav-label">工作空间</div>
+      ${items.map(item => `
+        <a class="nav-item ${active === item.path ? 'active' : ''}" href="#${item.path}">
+          ${icon(item.icon)}<span>${item.label}</span>
+          ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+        </a>`).join('')}
+    </div>
+    <div class="sidebar-bottom">
+      <div class="side-note">
+        <strong>${icon('spark')} 原型说明</strong>
+        <p>纯前端演示，数据为模拟；重点验证阶段门禁、任务完成条件、双端布局和角色边界。</p>
+      </div>
+      <div class="side-user">
+        ${avatar(currentUser().id)}
+        <div style="min-width:0;flex:1"><strong>${esc(currentUser().name)}</strong><small>${state.role === 'admin' ? '平台超管 · 全平台' : `${esc(roleLabel())} · ${esc(state.team)}`}</small></div>
+        <button class="icon-btn" data-action="role-menu" title="切换演示视角">${icon('more')}</button>
+      </div>
+      <div style="font-size:10px;color:var(--soft);padding:0 6px">V1.3 · 2026-11-25 · 阶段 03</div>
+    </div>`;
+}
+
+function renderTopbar(){
+  const active = activePath();
+  const routeTitle = {
+    '/workbench':'工作台','/projects':'项目','/tasks':'任务','/deliverables':'交付物',
+    '/reports':'报表与审计','/team':'团队与成员','/platform':'平台后台','/guide':'原型导览'
+  }[active] || (active.startsWith('/project') ? '项目详情' : active.startsWith('/task') ? '任务详情' : '工作台');
+  const unread = state.notifications.filter(n => n.unread).length;
+  $('#topbar').innerHTML = `
+    <button class="icon-btn" data-action="menu" aria-label="打开菜单">${icon('menu')}</button>
+    <div class="topbar-brand"><span class="brand-mark">A</span><span>Asterway</span></div>
+    <div class="crumb">
+      <span>${state.role === 'admin' ? '平台控制台' : esc(state.team)}</span>
+      <span class="sep">/</span><strong>${routeTitle}</strong>
+    </div>
+    <div class="topbar-actions">
+      <button class="realtime-pill" data-action="realtime"><i></i>实时连接</button>
+      <button class="icon-btn" data-action="search" aria-label="搜索">${icon('search')}</button>
+      <button class="icon-btn" data-action="notifications" aria-label="通知">${icon('bell')}${unread ? `<span class="dot"></span>` : ''}</button>
+      <button class="role-pill" data-action="role-menu">${icon('users')}<span>${esc(roleLabel())}</span>${icon('chevron-down')}</button>
+      <button class="icon-btn" data-action="role-menu" style="padding:0" aria-label="切换视角">${avatar(currentUser().id)}</button>
+    </div>`;
+}
+
+function renderMobileNav(){
+  const active = activePath();
+  const items = state.role === 'admin' ? [
+    { path:'/platform', icon:'shield', label:'平台' },
+    { path:'/guide', icon:'info', label:'导览' },
+  ] : [
+    { path:'/workbench', icon:'home', label:'工作台' },
+    { path:'/projects', icon:'folder', label:'项目' },
+    { path:'/tasks', icon:'list', label:'任务' },
+    { path:'/team', icon:'users', label:'团队' },
+  ];
+  $('#mobileNav').innerHTML = items.map(item => `<a href="#${item.path}" class="${active === item.path ? 'active' : ''}">${icon(item.icon)}<span>${item.label}</span></a>`).join('');
+}
+
+function pageHead(title, sub, actions = '', eyebrow = '') {
+  return `<div class="page-head">
+    <div class="grow">${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>
+    ${actions ? `<div class="head-actions">${actions}</div>` : ''}
+  </div>`;
+}
+
+function renderLogin(){
+  const roles = [
+    { id:'leader', name:'张伟', desc:'组长 · 星舟研发组', color:'#315efb' },
+    { id:'member', name:'林晓', desc:'组员 · 参与项目', color:'#0fa88a' },
+    { id:'admin', name:'平台管理员', desc:'SUPER_ADMIN · 平台后台', color:'#7c5ce5' },
+  ];
+  return `
+  <div class="login-page">
+    <section class="login-hero">
+      <div class="login-brand"><span class="brand-mark">A</span><div><strong>Asterway Team</strong><small>SOFTWARE DELIVERY OS</small></div></div>
+      <div class="login-copy">
+        <h1>让软件研发的<br><span>阶段、任务与证据</span><br>一处闭环。</h1>
+        <p>面向 3–10 人软件研发团队：先划分阶段，再拆任务；每个任务有完成条件，每个阶段有门禁，所有交付证据可追溯。</p>
+        <div class="login-points">
+          <div class="login-point"><i>${icon('folder')}</i>阶段可选 0 / 1 / N</div>
+          <div class="login-point"><i>${icon('check-circle')}</i>任务完成条件</div>
+          <div class="login-point"><i>${icon('wifi')}</i>自建 WebSocket</div>
+          <div class="login-point"><i>${icon('shield')}</i>多团队隔离</div>
+        </div>
+      </div>
+      <div class="login-mini">
+        <div class="mini-card"><b>5</b><span>标准阶段</span></div>
+        <div class="mini-card"><b>45</b><span>业务需求</span></div>
+        <div class="mini-card"><b>2</b><span>端同权</span></div>
+        <div class="mini-card"><b>0</b><span>专门评审人</span></div>
+      </div>
+    </section>
+    <section class="login-side">
+      <div class="login-card">
+        <h2>进入 Asterway</h2>
+        <p class="login-sub">原型演示 · 选择身份后即可浏览对应视图</p>
+        <div class="login-tabs">
+          <button class="login-tab ${state.loginTab === 'account' ? 'active' : ''}" data-action="login-tab" data-tab="account">账号登录</button>
+          <button class="login-tab ${state.loginTab === 'wechat' ? 'active' : ''}" data-action="login-tab" data-tab="wechat">微信登录</button>
+        </div>
+        ${state.loginTab === 'account' ? `
+          <div class="login-form" id="loginForm">
+            <div class="form-error" id="loginError">请先填写手机号和密码</div>
+            <div class="field"><label>手机号</label><input class="input" id="loginPhone" value="138 0000 8000" autocomplete="tel"></div>
+            <div class="field"><label>密码</label><input class="input" id="loginPassword" type="password" value="Asterway2026" autocomplete="current-password"></div>
+            <div class="login-role-row">
+              ${roles.map(r => `<button class="login-role ${state.loginRole === r.id ? 'active' : ''}" data-action="login-role" data-role="${r.id}">${r.name}</button>`).join('')}
+            </div>
+            <button class="btn primary block" data-action="login" style="margin-top:12px">以 ${roles.find(r => r.id === state.loginRole).desc.split(' · ')[0]} 身份进入</button>
+            <div class="login-foot">演示账号已预填；不会发送短信，也不会连接真实后端。</div>
+          </div>` : `
+          <div style="text-align:center">
+            <div class="qr"><div class="qr-center"><span>A</span></div></div>
+            <p class="small" style="color:var(--muted);line-height:1.7">微信扫码登录 / 绑定手机号<br><span class="tiny soft">演示版展示登录入口与绑定引导</span></p>
+            <button class="btn primary block" data-action="login" style="margin-top:16px">模拟微信授权进入</button>
+            <div class="login-foot">微信只承担小程序登录与订阅消息，不承担内部评论/@。</div>
+          </div>`}
+      </div>
+    </section>
+  </div>`;
+}
+
+function renderWorkbench(){
+  const me = currentUser();
+  const mine = tasks.filter(t => t.assignee === me.id && t.status !== '已完成' && t.status !== '已取消');
+  const pending = tasks.filter(t => t.status === '待确认');
+  const overdue = tasks.filter(t => t.due === '12-03' || t.due === '昨天');
+  const activeProjects = projects.filter(p => p.status === '进行中');
+  const confirmLabel = state.role === 'member' ? '待确认' : '待我确认';
+  const today = new Date();
+  const dateText = `${today.getFullYear()} 年 ${today.getMonth()+1} 月 ${today.getDate()} 日 · 周三`;
+  return `
+  ${pageHead(`早上好，${esc(me.name)}`, `${dateText} · 当前团队 ${esc(state.team)}`, `<button class="btn ghost" data-action="new-task">${icon('plus')} 新建任务</button><button class="btn primary" data-action="open-project" data-id="asterway">${icon('folder')} 进入项目</button>`, 'MY WORKSPACE')}
+  <div class="hero">
+    <div class="hero-main">
+      <div class="hero-top"><div><div class="date">TODAY FOCUS</div><h2>今天先推进 3 件事</h2><p>阶段门禁已接近满足；先把待确认任务收口，再处理阻塞项。</p></div><span class="tag" style="background:rgba(255,255,255,.14);color:#fff">实时同步中</span></div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>${mine.length}</b><span>我的待办</span></div>
+        <div class="hero-stat"><b>${pending.length}</b><span>${confirmLabel}</span></div>
+        <div class="hero-stat"><b>${overdue.length || 1}</b><span>已逾期</span></div>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="ring"><div class="ring-center"><b>62%</b><span>项目进度</span></div></div>
+      <div><div class="ring-label">Asterway Team 协作平台</div><div class="ring-sub">5 阶段 · 已完成 2 个</div><div class="progress" style="margin-top:8px"><i style="width:62%"></i></div><div class="tiny soft" style="margin-top:6px">距阶段门禁还差 2 个必选任务</div></div>
+    </div>
+  </div>
+  <div class="work-grid">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>我的任务</h3><span class="count">${mine.length}</span><div class="grow"></div><a class="link tiny" href="#/tasks" style="color:var(--primary);font-weight:600">查看全部 ${icon('chevron-right')}</a></div>
+        <div class="work-list">
+          ${mine.slice(0,5).map(t => {
+            const p = project(t.project);
+            return `<div class="work-row" data-route="/task/${t.id}">
+              <span class="check-dot ${t.status === '阻塞' ? 'blocked' : t.status === '待确认' ? 'done' : ''}">${icon(t.status === '阻塞' ? 'alert' : 'check')}</span>
+              <div style="min-width:0"><h4>${esc(t.title)}</h4><div class="meta"><span>${esc(p.name)}</span><span>·</span><span>${esc(t.stage)}</span><span>·</span><span>${esc(t.type)}</span></div></div>
+              <div class="due ${t.due === '昨天' ? 'over' : ''}">${esc(t.due)}</div>
+              ${statusPill(t.status)}
+            </div>`;
+          }).join('') || `<div class="empty"><div class="empty-icon">${icon('check')}</div><h3>今天没有待办</h3><p>可以去项目里看看阶段门禁，或者帮团队确认待验收任务。</p></div>`}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>项目脉搏</h3><div class="grow"></div><span class="pill green">${activeProjects.length} 个进行中</span></div>
+        <div class="card-body project-pulse">
+          ${projects.map(p => `<div class="pulse-item" data-route="/project/${p.id}">
+            <div class="pulse-top"><span class="name">${esc(p.name)}</span><span class="pct">${p.progress}%</span></div>
+            <div class="pulse-bottom"><div class="progress ${p.progress < 40 ? 'amber' : ''}"><i style="width:${p.progress}%"></i></div><span class="avatars avatar-stack">${avatar(p.owner,'sm')}${p.id === 'asterway' ? avatar('chen','sm') + avatar('su','sm') : ''}</span></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>协作动态</h3><div class="realtime-tag"><i></i>WebSocket 已连接</div><div class="grow"></div><button class="btn xs ghost" data-action="realtime">查看连接</button></div>
+        <div class="card-body activity-list">
+          ${state.realtimeEvents.slice(0,4).map((e, i) => `<div class="activity-item">${avatar(i === 0 ? 'chen' : i === 1 ? 'lin' : 'zhang')}<div class="activity-copy"><p>${esc(e.text)}</p><span>${esc(e.time)} · 实时推送</span></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>${confirmLabel}</h3><span class="count">${pending.length}</span></div>
+        <div class="card-body confirm-list">
+          ${pending.slice(0,3).map(t => `<div class="confirm-card"><div class="ct"><span class="check-dot done">${icon('check')}</span><div class="grow"><h4>${esc(t.title)}</h4><div class="meta">${esc(t.id)} · ${esc(t.stage)} · 提交于今天 10:20</div></div></div>${state.role === 'member' ? `<div class="tiny soft" style="margin-top:8px">${icon('clock')} 等待项目/阶段负责人确认，你暂无确认权限。</div>` : `<div class="confirm-actions"><button class="btn xs success" data-action="confirm-task" data-id="${t.id}">确认完成</button><button class="btn xs ghost" data-action="return-task" data-id="${t.id}">退回</button></div>`}</div>`).join('') || `<div class="empty"><div class="empty-icon">${icon('check-circle')}</div><h3>没有待确认</h3><p>任务提交后会出现在这里。</p></div>`}
+        </div>
+      </div>
+      <div class="notice-card"><div class="notice-top">${icon('alert')} 需要关注</div><p>T-104 因接口联调阻塞 1 天；开发阶段门禁还差 2 个必选任务与 1 项交付物验收。</p><button class="btn xs ghost" style="margin-top:8px" data-route="/task/T-104">去处理 ${icon('arrow-right')}</button></div>
+      <div class="card">
+        <div class="card-head"><h3>快捷入口</h3></div>
+        <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn ghost" data-route="/tasks">${icon('list')} 任务中心</button>
+          <button class="btn ghost" data-route="/deliverables">${icon('file')} 交付物</button>
+          <button class="btn ghost" data-route="/reports">${icon('chart')} 进度报表</button>
+          <button class="btn ghost" data-route="/team">${icon('users')} 团队成员</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderProjects(){
+  const filter = state.projectFilter;
+  const filtered = projects.filter(p => filter === '全部' || p.status === filter);
+  return `
+  ${pageHead('项目', '软件研发项目是阶段、任务、交付物和报表的容器。', `${state.role !== 'member' ? `<button class="btn primary" data-action="new-project">${icon('plus')} 新建项目</button>` : ''}`, 'PROJECTS')}
+  <div class="filter-row">
+    ${['全部','进行中','规划中','已完成'].map(f => `<button class="filter-chip ${filter === f ? 'active' : ''}" data-action="project-filter" data-filter="${f}">${f}<span class="n">${f === '全部' ? projects.length : projects.filter(p => p.status === f).length}</span></button>`).join('')}
+    <span class="tiny soft" style="margin-left:auto">团队项目默认全员可见 · 未参与组员只读</span>
+  </div>
+  <div class="project-grid">
+    ${filtered.map(p => `<div class="project-card" data-route="/project/${p.id}">
+      <div class="pc-top"><div class="project-icon" style="background:linear-gradient(135deg,${p.color},${p.color}bb)">${esc(p.name.slice(0,1))}</div><div style="min-width:0;flex:1"><h3>${esc(p.name)}</h3><div class="code">${esc(p.code)} · ${esc(p.template)}</div></div><span class="pill ${projectStatusClass(p.status)}">${esc(p.status)}</span></div>
+      <div class="owner">${avatar(p.owner,'sm')} <span>负责人 ${esc(person(p.owner).name)}</span><span style="margin-left:auto" class="tiny soft">${p.stages} 阶段 · ${p.tasks} 任务</span></div>
+      <div class="pc-progress"><div class="progress"><i style="width:${p.progress}%"></i></div><b>${p.progress}%</b></div>
+      <div style="font-size:10.5px;color:var(--soft);line-height:1.6;min-height:32px">${esc(p.desc)}</div>
+      <div class="pc-foot"><span class="due ${p.status === '规划中' ? '' : ''}">截止 ${esc(p.due)}</span><span>${p.done}/${p.tasks} 已完成</span></div>
+    </div>`).join('') || `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">${icon('folder')}</div><h3>这个筛选下没有项目</h3><p>切换筛选，或者新建一个软件研发项目。</p><button class="btn primary" data-action="new-project">${icon('plus')} 新建项目</button></div>`}
+  </div>`;
+}
+
+function stageStatusPill(st){ return statusPill(st.status); }
+
+function renderProject(id){
+  const p = project(id);
+  const tab = state.projectTab;
+  const tabs = [['overview','概览'],['stages','阶段'],['tasks','任务'],['deliverables','交付物'],['activity','动态']];
+  return `
+  <div class="project-head">
+    <div class="breadcrumb"><button data-route="/projects">${icon('arrow-left')} 项目</button><span>/</span><span>${esc(p.code)}</span></div>
+    <div class="project-title-row"><div style="min-width:0;flex:1"><div class="eyebrow" style="margin-bottom:3px">${esc(p.code)} · SOFTWARE PROJECT</div><h1>${esc(p.name)}</h1><div class="project-meta"><span class="pill ${projectStatusClass(p.status)}">${esc(p.status)}</span><span>${avatar(p.owner,'sm')} ${esc(person(p.owner).name)}</span><span>${icon('calendar')} ${esc(p.due)}</span><span>${icon('folder')} ${esc(p.template)}</span></div></div>
+      <div class="head-actions">${state.role !== 'member' ? `<button class="btn ghost" data-action="edit-project" data-id="${p.id}">${icon('settings')} 项目设置</button>` : ''}<button class="btn primary" data-action="new-task" data-project="${p.id}">${icon('plus')} 新建任务</button></div>
+    </div>
+    <div class="project-kpis">
+      <div class="kpi"><b>${p.progress}%</b><span>项目进度</span></div>
+      <div class="kpi"><b>${p.tasks}</b><span>任务总数</span></div>
+      <div class="kpi"><b>${p.done}</b><span>已完成</span></div>
+      <div class="kpi"><b>1</b><span>风险 / 阻塞</span></div>
+    </div>
+    <div class="tabs">${tabs.map(([key,label]) => `<button class="tab ${tab === key ? 'active' : ''}" data-action="project-tab" data-tab="${key}">${label}</button>`).join('')}</div>
+  </div>
+  ${tab === 'overview' ? renderProjectOverview(p) : ''}
+  ${tab === 'stages' ? renderProjectStages(p) : ''}
+  ${tab === 'tasks' ? renderProjectTasks(p) : ''}
+  ${tab === 'deliverables' ? renderProjectDeliverables(p) : ''}
+  ${tab === 'activity' ? renderProjectActivity(p) : ''}`;
+}
+
+function renderProjectOverview(p){
+  return `
+  <div class="project-detail-grid">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h3>阶段门禁</h3><span class="pill ${stages[2].status === '进行中' ? 'blue' : 'gray'}">当前：${esc(stages[2].name)}</span><div class="grow"></div><button class="btn sm soft" data-action="submit-stage">${icon('check-circle')} 提交阶段验收</button></div>
+        <div class="card-body stage-line">
+          ${stages.map((s, i) => `<div class="stage-row ${s.status === '进行中' ? 'current' : ''}">
+            <div class="stage-num ${s.status === '已完成' ? 'done' : s.status === '进行中' ? 'current' : ''}">${s.status === '已完成' ? icon('check') : i+1}</div>
+            <div class="stage-main"><h4>${esc(s.name)} ${s.status === '进行中' ? '<span class="pill blue" style="height:19px">进行中</span>' : ''}</h4><div class="stage-meta"><span>${esc(person(s.owner).name)}</span><span>${esc(s.start)} – ${esc(s.end)}</span><span>${s.tasks} 任务 / ${s.done} 完成</span><span>交付物 ${esc(s.deliverables)}</span></div></div>
+            <div class="stage-track"><div class="progress ${s.status === '已完成' ? 'teal' : ''}"><i style="width:${s.progress}%"></i></div><b>${s.progress}%</b></div>
+            ${stageStatusPill(s)}
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>任务分布</h3><div class="grow"></div><a class="tiny" style="color:var(--primary);font-weight:600" href="#/tasks">任务中心 ${icon('chevron-right')}</a></div>
+        <div class="card-body">
+          <div class="task-quick">
+            <div class="q"><b>4</b><span>待办</span></div><div class="q"><b>5</b><span>进行中</span></div><div class="q"><b>2</b><span>待确认</span></div><div class="q"><b>7</b><span>已完成</span></div>
+          </div>
+          <div class="divider"></div>
+          <div class="deliverable-mini">
+            ${deliverables.slice(0,3).map(d => `<div class="deliverable-mini-row"><span class="icon-box">${icon('file')}</span><div class="grow"><strong>${esc(d.title)}</strong><small>${esc(d.type)} · ${esc(d.version)} · ${esc(d.status)}</small></div>${pill(d.status, d.status === '已验收' ? 'green' : d.status === '已提交' ? 'blue' : 'gray')}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="card-head"><h3>项目健康</h3><span class="pill green">可控</span></div><div class="card-body health-card">
+        <div class="health-metric"><span>进度</span><b>62%</b></div><div class="progress"><i style="width:62%"></i></div>
+        <div class="health-metric"><span>逾期任务</span><b style="color:var(--red)">1</b></div>
+        <div class="health-metric"><span>返工任务</span><b>2</b></div>
+        <div class="health-metric"><span>必选交付物</span><b>2 / 3</b></div>
+        <div class="risk-box"><strong>${icon('alert')} 风险提示</strong><p>测试环境延迟 1 天；开发阶段仍有 2 个必选任务未完成，门禁提交会被阻断。</p></div>
+      </div></div>
+      <div class="card"><div class="card-head"><h3>项目成员</h3><span class="count">5</span></div><div class="card-body">
+        ${['zhang','lin','chen','su','zhou'].map(id => `<div class="member-line">${avatar(id)}<div class="grow"><strong>${esc(person(id).name)}</strong><small>${esc(person(id).tags.join(' / '))}</small></div><span class="tag">${esc(person(id).role)}</span></div>`).join('')}
+      </div></div>
+      <div class="notice-mini"><strong>${icon('message')} 项目公告</strong><p>周五 16:00 做阶段 02 原型走查，请各负责人提前更新任务完成条件与交付物链接。</p></div>
+    </div>
+  </div>`;
+}
+
+function renderProjectStages(p){
+  return `<div class="card">
+    <div class="card-head"><h3>阶段计划与门禁</h3><span class="pill line">${stages.length} 阶段</span><div class="grow"></div><span class="tiny soft">阶段默认串行；项目负责人可开启并行</span></div>
+    <div class="card-body stage-line">
+      ${stages.map((s,i) => `<div class="stage-row ${s.status === '进行中' ? 'current' : ''}" style="grid-template-columns:32px minmax(0,1fr) 140px 96px">
+        <div class="stage-num ${s.status === '已完成' ? 'done' : s.status === '进行中' ? 'current' : ''}">${s.status === '已完成' ? icon('check') : i+1}</div>
+        <div class="stage-main"><h4>${esc(s.name)} ${stageStatusPill(s)}</h4><div class="stage-meta"><span>负责人 ${esc(person(s.owner).name)}</span><span>${esc(s.start)} – ${esc(s.end)}</span><span>门禁：${esc(s.gate)}</span></div></div>
+        <div><div class="tiny soft" style="margin-bottom:4px">任务 ${s.done}/${s.tasks} · 交付物 ${esc(s.deliverables)}</div><div class="progress"><i style="width:${s.progress}%"></i></div></div>
+        <div style="text-align:right"><button class="btn xs ${s.status === '进行中' ? 'soft' : 'ghost'}" data-action="${s.status === '进行中' ? 'submit-stage' : 'stage-detail'}" data-id="${s.id}">${s.status === '进行中' ? '提交验收' : '查看门禁'}</button></div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderTaskRows(list){
+  return `<div class="task-list">${list.map(t => {
+    const p = project(t.project);
+    return `<div class="task-row" data-route="/task/${t.id}">
+      <span class="check-dot ${t.status === '已完成' ? 'done' : t.status === '阻塞' ? 'blocked' : ''}">${icon(t.status === '阻塞' ? 'alert' : 'check')}</span>
+      <div class="task-title"><h4>${esc(t.title)}</h4><div class="task-meta"><span>${esc(t.id)}</span><span>${esc(p.name)}</span><span>${esc(t.stage)}</span><span class="tag">${esc(t.type)}</span></div></div>
+      <div class="task-assignee">${avatar(t.assignee,'sm')}<span>${esc(person(t.assignee).name)}</span></div>
+      <div>${statusPill(t.status)}</div>
+      <div class="task-due ${t.due === '昨天' || t.due === '12-03' ? 'over' : ''}">${esc(t.due)}</div>
+      <div class="task-more">${icon('more')}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderProjectTasks(p){
+  const filtered = tasks.filter(t => t.project === p.id);
+  return `<div class="card"><div class="card-head"><h3>项目任务</h3><span class="count">${filtered.length}</span><div class="grow"></div><button class="btn sm primary" data-action="new-task" data-project="${p.id}">${icon('plus')} 新建任务</button></div><div class="card-body" style="padding:0">${renderTaskRows(filtered)}</div></div>`;
+}
+
+function renderProjectDeliverables(p){
+  const filtered = deliverables.filter(d => d.project === p.id);
+  return `<div class="card"><div class="card-head"><h3>项目交付物</h3><span class="count">${filtered.length}</span><div class="grow"></div><button class="btn sm soft" data-action="new-deliverable">${icon('plus')} 新增交付物</button></div><div class="deliverable-list">${filtered.map(d => deliverableRow(d)).join('')}</div></div>`;
+}
+
+function renderProjectActivity(p){
+  return `<div class="card"><div class="card-head"><h3>项目动态</h3><span class="pill green">实时</span></div><div class="card-body activity-list">
+    ${state.realtimeEvents.concat([{text:'阶段“开发”门禁检查未通过：还差 2 个必选任务',time:'今天 09:35'},{text:'交付物“任务完成条件接口说明”提交 v1',time:'今天 11:05'}]).map((e,i) => `<div class="activity-item">${avatar(i % 2 ? 'lin' : 'chen')}<div class="activity-copy"><p>${esc(e.text)}</p><span>${esc(e.time)} · 项目活动流</span></div></div>`).join('')}
+  </div></div>`;
+}
+
+function renderTasks(){
+  const view = state.taskView;
+  const filter = state.taskFilter;
+  const projFilter = state.taskProject;
+  let list = tasks.filter(t => {
+    const okStatus = filter === '全部' || t.status === filter;
+    const okProject = projFilter === '全部' || t.project === projFilter;
+    return okStatus && okProject;
+  });
+  const statusFilters = ['全部','待办','进行中','阻塞','待确认','已完成'];
+  return `
+  ${pageHead('任务', '任务必须属于一个阶段；完成条件齐全后才能提交。', `<button class="btn ghost" data-action="new-task">${icon('plus')} 新建任务</button><div class="view-toggle"><button class="view-btn ${view === 'list' ? 'active' : ''}" data-action="view" data-view="list">${icon('list')} 列表</button><button class="view-btn ${view === 'board' ? 'active' : ''}" data-action="view" data-view="board">${icon('board')} 看板</button></div>`, 'TASKS')}
+  <div class="task-toolbar">
+    <div class="search-wrap">${icon('search')}<input class="input search" id="taskSearch" placeholder="搜索任务标题、编号" data-action="task-search"></div>
+    <select class="select" data-action="task-project"><option value="全部">全部项目</option>${projects.map(p => `<option value="${p.id}" ${projFilter === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+    <span class="tiny soft" style="margin-left:auto">${list.length} 条</span>
+  </div>
+  <div class="filter-row">${statusFilters.map(s => `<button class="filter-chip ${filter === s ? 'active' : ''}" data-action="task-filter" data-filter="${s}">${s}<span class="n">${s === '全部' ? tasks.length : tasks.filter(t => t.status === s).length}</span></button>`).join('')}</div>
+  ${view === 'list' ? renderTaskRows(list) : renderBoard(list)}`;
+}
+
+function renderBoard(list){
+  const cols = ['待办','进行中','阻塞','待确认','已完成'];
+  return `<div class="board">${cols.map(col => `<div class="board-col"><div class="board-head">${col}<span class="n">${list.filter(t => t.status === col).length}</span></div>${list.filter(t => t.status === col).map(t => {
+    const p = project(t.project);
+    return `<div class="board-card" data-route="/task/${t.id}"><h4>${esc(t.title)}</h4><div class="bc-meta"><span>${esc(t.id)}</span><span>${esc(p.name)}</span></div><div class="bc-foot">${avatar(t.assignee,'sm')}<span class="tiny soft">${esc(t.due)}</span>${t.priority === '高' ? '<span class="priority high"><i></i>高</span>' : ''}</div></div>`;
+  }).join('') || `<div class="tiny soft" style="padding:10px 4px">暂无任务</div>`}</div>`).join('')}</div>`;
+}
+
+function renderTask(id){
+  const t = task(id);
+  if (!t) return `<div class="empty"><div class="empty-icon">${icon('alert')}</div><h3>任务不存在</h3><p>它可能已被取消或不属于当前团队。</p><button class="btn primary" data-route="/tasks">返回任务中心</button></div>`;
+  const p = project(t.project);
+  const comments = commentsSeed[t.id] || [];
+  const requiredDone = t.conditions.filter(c => c.required && c.done).length;
+  const requiredTotal = t.conditions.filter(c => c.required).length;
+  const canSubmit = requiredDone === requiredTotal && requiredTotal > 0;
+  const isPending = t.status === '待确认';
+  const canReview = state.role !== 'member' && state.role !== 'admin';
+  return `
+  <div class="task-head">
+    <div class="breadcrumb"><button data-route="/tasks">${icon('arrow-left')} 任务</button><span>/</span><span>${esc(t.id)}</span></div>
+    <div class="task-title-row"><div style="min-width:0;flex:1"><div class="eyebrow" style="margin-bottom:3px">${esc(p.name)} · ${esc(t.stage)}</div><h1>${esc(t.title)}</h1><div class="task-meta-line"><span class="pill ${projectStatusClass(p.status)}">${esc(p.status)}</span><span class="tag">${esc(t.type)}</span>${statusPill(t.status)}<span class="priority ${t.priority === '高' ? 'high' : t.priority === '中' ? 'mid' : 'low'}"><i></i>${esc(t.priority)}优先级</span><span>${icon('clock')} 截止 ${esc(t.due)}</span></div></div>
+      <div class="head-actions">${isPending ? (canReview ? `<button class="btn success" data-action="confirm-task" data-id="${t.id}">${icon('check')} 确认完成</button><button class="btn ghost" data-action="return-task" data-id="${t.id}">退回</button>` : `<span class="pill violet">${icon('clock')} 等待负责人确认</span>`) : `<button class="btn primary" data-action="submit-task" data-id="${t.id}">${icon('send')} 提交完成</button>`}<button class="icon-btn" data-action="task-more" data-id="${t.id}">${icon('more')}</button></div>
+    </div>
+  </div>
+  <div class="task-detail-grid">
+    <div class="stack">
+      <div class="card detail-card">
+        <div class="card-head"><h3>完成条件</h3><span class="count">${requiredDone}/${requiredTotal} 必选</span><div class="grow"></div><span class="tiny soft">至少 1 条必选 · 提交时逐项校验</span></div>
+        <div class="card-body">
+          <div class="cond-progress"><div class="progress ${canSubmit ? 'teal' : ''}"><i style="width:${requiredTotal ? requiredDone / requiredTotal * 100 : 0}%"></i></div><b>${canSubmit ? '已满足' : '未满足'}</b></div>
+          ${t.conditions.map((c,i) => `<div class="condition" data-action="toggle-condition" data-id="${t.id}" data-index="${i}"><span class="check-box ${c.done ? 'checked' : ''}">${icon('check')}</span><div class="cond-copy"><h4>${esc(c.text)}</h4><div class="cond-meta"><span class="must">${c.required ? '必选' : '可选'}</span><span>·</span><span>${c.done ? '已完成' : '待完成'}</span></div></div></div>`).join('') || `<div class="tiny soft">该任务没有完成条件，需先补充。</div>`}
+          ${t.blocker ? `<div class="risk-box" style="margin-top:10px"><strong>${icon('alert')} 当前阻塞</strong><p>${esc(t.blocker)}</p></div>` : ''}
+        </div>
+      </div>
+      <div class="card detail-card">
+        <div class="card-head"><h3>交付物</h3><span class="count">${t.id === 'T-101' ? '2' : '1'}</span><div class="grow"></div><button class="btn xs ghost" data-action="new-deliverable">${icon('plus')} 关联</button></div>
+        <div class="card-body">
+          ${t.id === 'T-101' ? `<div class="deliverable-item"><span class="file-icon">${icon('file')}</span><div class="grow"><strong>阶段 02 需求规格说明书</strong><small>需求文档 · v2 · 已验收</small></div>${pill('已验收','green')}</div>` : ''}
+          <div class="deliverable-item"><span class="file-icon">${icon('link')}</span><div class="grow"><strong>${t.id === 'T-101' ? 'REQ 编号与追溯表' : '任务证据链接'}</strong><small>外部链接 · 提交时校验可访问</small></div>${pill('已提交','blue')}</div>
+        </div>
+      </div>
+      <div class="card detail-card">
+        <div class="card-head"><h3>评论与协作</h3><span class="count">${comments.length}</span><div class="grow"></div><span class="pill green">WebSocket 实时</span></div>
+        <div class="card-body">
+          ${comments.map(c => `<div class="comment">${avatar(c.by)}<div class="c-body"><div class="c-top"><strong>${esc(person(c.by).name)}</strong><span>${esc(c.time)}</span></div><p>${esc(c.text)}</p><div class="c-actions"><span>回复</span><span>@提及</span></div></div></div>`).join('') || `<div class="tiny soft">还没有评论，先发起讨论。</div>`}
+          <div class="comment-input"><div class="avatar">${esc(currentUser().short)}</div><textarea class="textarea" id="commentInput" placeholder="写下评论，支持 @团队成员…"></textarea><button class="btn primary" data-action="add-comment" data-id="${t.id}">${icon('send')} 发送</button></div>
+        </div>
+      </div>
+      <div class="card detail-card">
+        <div class="card-head"><h3>活动记录</h3></div>
+        <div class="card-body activity-timeline">
+          <div class="timeline-item"><div class="dot-line"><span class="dot"></span><i></i></div><div class="t-copy"><b>${esc(person(t.assignee).name)}</b> 更新任务状态为 ${esc(t.status)} · 今天 10:20</div></div>
+          <div class="timeline-item"><div class="dot-line"><span class="dot"></span><i></i></div><div class="t-copy"><b>系统</b> 校验完成条件：${requiredDone}/${requiredTotal} 必选通过 · 今天 10:18</div></div>
+          <div class="timeline-item"><div class="dot-line"><span class="dot"></span></div><div class="t-copy"><b>${esc(person('lin').name)}</b> 关联交付物“阶段 02 需求规格说明书” · 昨天 18:20</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="task-side">
+      <div class="side-card"><h4>负责人</h4><div class="side-person">${avatar(t.assignee,'lg')}<div class="grow"><strong>${esc(person(t.assignee).name)}</strong><small>${esc(person(t.assignee).tags.join(' / '))}</small></div><button class="icon-btn" data-action="reassign" data-id="${t.id}">${icon('more')}</button></div></div>
+      <div class="side-card"><h4>任务信息</h4><div class="side-meta"><div class="side-meta-row"><span>所属项目</span><strong>${esc(p.name)}</strong></div><div class="side-meta-row"><span>所属阶段</span><strong>${esc(t.stage)}</strong></div><div class="side-meta-row"><span>预估 / 实际</span><strong>${esc(t.estimate)} / ${esc(t.actual)}</strong></div><div class="side-meta-row"><span>截止日期</span><strong>${esc(t.due)}</strong></div></div></div>
+      <div class="side-card"><h4>协作与关注</h4><div class="watchers">${avatar('chen','sm')}${avatar('su','sm')}${avatar('zhou','sm')}<span class="tag">+2 关注</span></div><div class="divider"></div><div class="tiny soft">任何成员可自行关注任务，关注者只读并接收通知。</div></div>
+      <div class="side-card"><h4>工时</h4><div class="health-metric"><span>已登记</span><b>${esc(t.actual)}</b></div><div class="progress teal" style="margin:7px 0"><i style="width:${t.actual === '0h' ? 0 : 62}%"></i></div><div class="side-actions"><button class="btn sm ${state.timerRunning ? 'danger' : 'ghost'}" data-action="timer">${icon(state.timerRunning ? 'pause' : 'play')} ${state.timerRunning ? '暂停计时 ' + state.timerLabel : '开始计时'}</button></div></div>
+      <div class="side-card"><h4>阶段门禁</h4><div class="gate-mini"><strong>${icon('shield')} 开发阶段 · 未通过</strong>必选任务 4/6 · 交付物 2/3<br>当前任务完成后仍需补齐 2 项。</div><button class="btn sm soft block" style="margin-top:8px" data-action="submit-stage">${icon('check-circle')} 查看门禁</button></div>
+    </div>
+  </div>`;
+}
+
+function deliverableRow(d){
+  const p = project(d.project);
+  return `<div class="deliverable-row" data-action="deliverable-detail" data-id="${d.id}">
+    <span class="file-icon">${icon(d.type === '设计说明' ? 'grid' : d.type === '测试报告' ? 'check-circle' : d.type === '上线记录' ? 'upload' : 'file')}</span>
+    <div style="min-width:0"><h4>${esc(d.title)}</h4><div class="meta"><span>${esc(p.name)}</span><span>·</span><span>${esc(d.stage)}</span><span>·</span><span>${esc(d.type)}</span></div></div>
+    <span class="ver">${esc(d.version)}</span>
+    <span>${pill(d.status, d.status === '已验收' ? 'green' : d.status === '已提交' ? 'blue' : 'gray')}</span>
+    <span class="deliverable-owner tiny soft">${esc(person(d.owner).name)} · ${esc(d.updated)}</span>
+    <span class="deliverable-more" style="text-align:right;color:var(--soft)">${icon('chevron-right')}</span>
+  </div>`;
+}
+
+function renderDeliverables(){
+  const counts = { total:deliverables.length, accepted:deliverables.filter(d => d.status === '已验收').length, submitted:deliverables.filter(d => d.status === '已提交').length, draft:deliverables.filter(d => d.status === '草稿').length };
+  const filter = state.deliverableFilter;
+  const types = ['全部','需求文档','设计说明','测试报告','上线记录'];
+  const list = deliverables.filter(d => filter === '全部' || d.type === filter);
+  return `
+  ${pageHead('研发交付物', '每个交付物都有版本、状态与验收人；阶段门禁只认最新已验收版本。', `<button class="btn primary" data-action="new-deliverable">${icon('plus')} 新增交付物</button>`, 'DELIVERABLES')}
+  <div class="stats-grid">
+    <div class="stat-card"><div class="st-top">全部交付物 ${icon('file')}</div><b>${counts.total}</b><small>挂载在任务 / 阶段 / 项目</small></div>
+    <div class="stat-card"><div class="st-top">已验收 ${icon('check-circle')}</div><b style="color:var(--teal)">${counts.accepted}</b><small>阶段门禁可用</small></div>
+    <div class="stat-card"><div class="st-top">已提交 ${icon('send')}</div><b style="color:var(--primary)">${counts.submitted}</b><small>等待负责人验收</small></div>
+    <div class="stat-card"><div class="st-top">草稿 ${icon('file')}</div><b>${counts.draft}</b><small>尚未提交，不计入门禁</small></div>
+  </div>
+  <div class="filter-row">${types.map(t => `<button class="filter-chip ${filter === t ? 'active' : ''}" data-action="deliverable-filter" data-filter="${t}">${t}</button>`).join('')}<span class="tiny soft" style="margin-left:auto">代码仓库只存链接，不托管代码</span></div>
+  ${list.length ? `<div class="card"><div class="deliverable-list">${list.map(d => deliverableRow(d)).join('')}</div></div>` : `<div class="empty" style="background:#fff;border:1px solid var(--line);border-radius:12px"><div class="empty-icon">${icon('file')}</div><h3>这个类型下没有交付物</h3><p>切换筛选，或新增一个交付物。</p><button class="btn primary" data-action="new-deliverable">${icon('plus')} 新增交付物</button></div>`}`;
+}
+
+function renderReports(){
+  const tab = state.reportTab;
+  const tabs = [['progress','项目进度'],['load','成员负载'],['audit','审计日志']];
+  const memberLoads = [
+    ['zhang','张伟',78],['lin','林晓',65],['chen','陈默',82],['zhou','周宁',54],['su','苏禾',61],['li','李哲',45]
+  ];
+  return `
+  ${pageHead('报表与审计', '用任务这一最小口径，逐层汇总进度、负载、质量和操作记录。', `<button class="btn ghost" data-action="export">${icon('download')} 导出报表</button>`, 'INSIGHTS')}
+  <div class="tabs">${tabs.map(([key,label]) => `<button class="tab ${tab === key ? 'active' : ''}" data-action="report-tab" data-tab="${key}">${label}</button>`).join('')}</div>
+  ${tab === 'progress' ? `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="st-top">项目进度 ${icon('chart')}</div><b>62%</b><small>5 阶段完成 2 个</small></div>
+      <div class="stat-card"><div class="st-top">任务完成率 ${icon('check-circle')}</div><b>61%</b><small>11 / 18 · 已取消不计入</small></div>
+      <div class="stat-card"><div class="st-top">逾期率 ${icon('alert')}</div><b style="color:var(--red)">8%</b><small>1 个任务逾期</small></div>
+      <div class="stat-card"><div class="st-top">返工率 ${icon('refresh')}</div><b style="color:var(--amber)">11%</b><small>退回 + 重开</small></div>
+    </div>
+    <div class="report-grid">
+      <div class="card"><div class="card-head"><h3>阶段进度</h3><span class="pill blue">按任务数等权</span><div class="grow"></div><span class="tiny soft">可切换工时加权</span></div><div class="card-body">
+        <div class="report-bars">${stages.map(s => `<div class="report-bar-row"><span>${esc(s.name)}</span><div class="progress ${s.status === '已完成' ? 'teal' : ''}"><i style="width:${s.progress}%"></i></div><b>${s.progress}%</b></div>`).join('')}</div>
+        <div class="divider"></div>
+        <div class="quality-grid"><div class="quality-tile"><b>2</b><span>已完成阶段</span></div><div class="quality-tile"><b>2</b><span>待验收 / 退回</span></div><div class="quality-tile"><b>1</b><span>阻塞任务</span></div><div class="quality-tile"><b>80%</b><span>缺陷关闭率</span></div></div>
+      </div></div>
+      <div class="card"><div class="card-head"><h3>风险与门禁</h3><span class="pill amber">2 项</span></div><div class="card-body stack">
+        <div class="risk-box"><strong>${icon('alert')} 开发阶段门禁未满足</strong><p>必选任务 4/6；必选交付物 2/3。预计影响 12-08 阶段完成。</p></div>
+        <div class="risk-box" style="background:var(--red-weak);border-color:#f3cccc"><strong style="color:var(--red)">${icon('clock')} T-104 逾期 1 天</strong><p>阻塞原因：等待后端完成条件接口联调。</p></div>
+        <div class="notice-mini"><strong>${icon('info')} 口径说明</strong><p>任务完成率 = 已完成 / 有效任务；已取消任务不计入分母。日报快照每日 00:00 生成。</p></div>
+      </div></div>
+    </div>` : ''}
+  ${tab === 'load' ? `
+    <div class="report-grid">
+      <div class="card"><div class="card-head"><h3>成员负载</h3><span class="pill line">本周</span><div class="grow"></div><span class="tiny soft">未完成 + 逾期 + 本周工时</span></div><div class="card-body">
+        <div class="report-bars">${memberLoads.map(([id,name,v]) => `<div class="report-bar-row"><span style="display:flex;align-items:center;gap:5px">${avatar(id,'sm')}${esc(name)}</span><div class="progress ${v > 75 ? 'amber' : ''}"><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('')}</div>
+        <div class="divider"></div>
+        <div class="empty" style="padding:14px;align-items:flex-start;text-align:left"><p class="tiny soft" style="max-width:none">负载只用于协调，不做绩效排名；超过阈值会进入风险预警，不自动改任务分配。</p></div>
+      </div></div>
+      <div class="card"><div class="card-head"><h3>工时与预估</h3><span class="pill blue">实际 / 预估</span></div><div class="card-body stack">
+        <div class="health-metric"><span>项目实际工时</span><b>86.5h</b></div><div class="progress teal"><i style="width:72%"></i></div>
+        <div class="health-metric"><span>预估工时</span><b>120h</b></div><div class="progress"><i style="width:56%"></i></div>
+        <div class="notice-mini"><strong>${icon('clock')} 计时状态</strong><p>同一用户同时只能有 1 个计时器；小程序切后台暂停，回前台补录。</p></div>
+      </div></div>
+    </div>` : ''}
+  ${tab === 'audit' ? `
+    <div class="card"><div class="card-head"><h3>团队审计日志</h3><span class="pill line">保留 180 天</span><div class="grow"></div><div class="search-wrap" style="max-width:220px">${icon('search')}<input class="input search" placeholder="搜索操作者 / 对象"></div></div><div class="card-body audit-list">
+      ${[
+        ['check','张伟 确认了任务 T-101 完成','今天 10:31'],
+        ['send','陈默 提交了任务 T-103 完成条件','今天 10:12'],
+        ['alert','系统 标记 T-104 逾期','今天 09:00'],
+        ['users','林晓 将陈默加入项目 Asterway Team 协作平台','昨天 18:42'],
+        ['shield','张伟 提交开发阶段门禁检查（未通过）','昨天 17:20'],
+        ['file','苏禾 新增交付物“阶段门禁与快照设计说明”v1','昨天 16:08'],
+      ].map(([ic,text,time]) => `<div class="audit-row"><span class="icon-box">${icon(ic)}</span><p>${esc(text)}</p><span>${esc(time)}</span></div>`).join('')}
+    </div></div>` : ''}`;
+}
+
+function renderTeam(){
+  const canManage = state.role !== 'member';
+  const teamPeople = people.slice(0, teamMeta().members);
+  const leadCount = teamPeople.filter(p => p.role === '组长').length;
+  const deputyCount = teamPeople.filter(p => p.role === '副组长').length;
+  const memberCount = teamPeople.length - leadCount - deputyCount;
+  return `
+  ${pageHead('团队与成员', '一个团队只保留组长、副组长、组员三个角色；负责人靠指派。', `${canManage ? `<button class="btn ghost" data-action="team-settings">${icon('settings')} 团队设置</button><button class="btn primary" data-action="invite">${icon('plus')} 邀请成员</button>` : '<span class="pill line">只读视角</span>'}`, 'TEAM')}
+  <div class="team-hero"><div class="th-main"><span class="team-logo big" style="width:52px;height:52px;border-radius:14px;font-size:18px;background:var(--primary-weak);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800">${esc(teamMeta().initial)}</span><div><h1>${esc(state.team)}</h1><div class="meta"><span>团队编码 ${esc(teamMeta().code)}</span><span>组长 ${esc(teamMeta().owner)}</span><span>${teamMeta().members} 名成员</span><span>${teamMeta().projects} 个项目</span><span>创建于 ${esc(teamMeta().created)}</span></div></div></div><div class="head-actions"><span class="pill green">正常</span><span class="pill line">完成需确认 · 开</span></div></div>
+  <div class="team-grid">
+    <div class="card"><div class="card-head"><h3>成员</h3><span class="count">${teamPeople.length}</span><div class="grow"></div><span class="tiny soft">组长 ${leadCount} · 副组长 ${deputyCount} · 组员 ${memberCount}</span></div><div class="card-body"><div class="member-grid">
+      ${teamPeople.map(p => `<div class="member-card"><span class="avatar" style="background:linear-gradient(135deg,${p.color},${p.color}bb)">${esc(p.short)}</span><div class="grow"><strong>${esc(p.name)} ${p.online ? '<span class="online"></span>' : ''}</strong><small>${esc(p.role)} · ${p.id === 'zhang' ? '2 个项目' : p.id === 'lin' ? '2 个项目' : '1 个项目'}</small><div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>${canManage && p.id !== 'zhang' ? `<button class="icon-btn" data-action="member-menu" data-id="${p.id}">${icon('more')}</button>` : ''}</div>`).join('')}
+    </div></div></div>
+    <div class="stack">
+      <div class="card"><div class="card-head"><h3>团队设置</h3><span class="pill line">组长 / 副组长</span></div><div class="card-body settings-list">
+        <div class="setting-row"><div class="grow"><strong>任务完成需确认</strong><small>开启后，任务提交进入待确认；关闭则提交即完成。</small></div><button class="switch ${state.teamConfirm ? 'on' : ''}" data-action="toggle-setting" data-key="confirm" ${canManage ? '' : 'disabled'}></button></div>
+        <div class="setting-row"><div class="grow"><strong>工时登记</strong><small>支持手动登记与计时；关闭后保留历史工时。</small></div><button class="switch ${state.timeTracking ? 'on' : ''}" data-action="toggle-setting" data-key="time" ${canManage ? '' : 'disabled'}></button></div>
+        <div class="setting-row"><div class="grow"><strong>默认阶段模板</strong><small>标准 5 阶段；项目创建时可切换为 0/1/7/14。</small></div><span class="tag blue">标准 5 阶段</span></div>
+        <div class="setting-row"><div class="grow"><strong>加入需确认</strong><small>演示版默认关闭，邀请链接直接加入为组员。</small></div><span class="tag">关闭</span></div>
+      </div></div>
+      <div class="card"><div class="card-head"><h3>邀请成员</h3><span class="pill green">7 天有效</span></div><div class="card-body"><div class="invite-box"><div class="code">https://asterway.demo/join/XZ-2026-7K2M</div><div style="display:flex;gap:7px"><button class="btn sm soft" data-action="copy-invite">${icon('link')} 复制链接</button><span class="tiny soft" style="align-self:center">最多 20 人</span></div></div><div class="tiny soft" style="margin-top:9px">邀请链接可撤销；被邀请人登录后加入，默认组员。</div></div></div>
+    </div>
+  </div>`;
+}
+
+function renderPlatform(){
+  if (state.role !== 'admin') return renderForbidden('平台后台', '平台后台只对平台超级管理员开放；团队角色不能读取平台数据。');
+  const platformTeams = [
+    ['星舟研发组','XZ-2026','张伟',8,3,'正常'],
+    ['云岚工作室','YL-2026','林晓',7,2,'正常'],
+    ['北辰实验室','BC-2025','陈默',5,1,'已归档'],
+  ];
+  return `
+  ${pageHead('平台后台', '平台超管只管理团队生命周期、配额与平台审计，不读取团队业务正文。', `<button class="btn ghost" data-action="export">${icon('download')} 导出平台审计</button><span class="pill violet">SUPER_ADMIN</span>`, 'PLATFORM')}
+  <div class="stats-grid">
+    <div class="stat-card"><div class="st-top">团队总数 ${icon('users')}</div><b>3</b><small>正常 2 · 归档 1</small></div>
+    <div class="stat-card"><div class="st-top">平台用户 ${icon('users')}</div><b>20</b><small>跨团队账号去重</small></div>
+    <div class="stat-card"><div class="st-top">项目总数 ${icon('folder')}</div><b>6</b><small>只统计元数据</small></div>
+    <div class="stat-card"><div class="st-top">平台可用性 ${icon('wifi')}</div><b style="color:var(--teal)">99.9%</b><small>过去 30 天</small></div>
+  </div>
+  <div class="platform-grid">
+    <div class="card"><div class="card-head"><h3>团队清单</h3><span class="count">3</span><div class="grow"></div><div class="search-wrap" style="max-width:220px">${icon('search')}<input class="input search" placeholder="搜索团队名称"></div></div><div class="platform-team" style="font-size:10px;color:var(--soft);background:#f8fafd"><span></span><span>团队</span><span class="num">成员</span><span class="num">项目</span><span>状态 / 操作</span></div>
+      ${platformTeams.map(([name,code,owner,members,projs,status]) => `<div class="platform-team"><span class="team-logo">${esc(name.slice(0,1))}</span><div><h4>${esc(name)}</h4><small>${esc(code)} · 组长 ${esc(owner)}</small></div><span class="num">${members}</span><span class="num">${projs}</span><div style="display:flex;align-items:center;gap:6px"><span class="pill ${status === '正常' ? 'green' : 'gray'}">${status}</span><button class="btn xs ghost" data-action="platform-team" data-name="${esc(name)}">${status === '正常' ? '管理' : '查看'}</button></div></div>`).join('')}
+    </div>
+    <div class="stack">
+      <div class="card"><div class="card-head"><h3>平台审计</h3><span class="pill line">不可编辑</span></div><div class="card-body audit-list">
+        ${[
+          ['shield','SUPER_ADMIN 停用团队“北辰实验室”','今天 09:12'],
+          ['users','SUPER_ADMIN 调整“星舟研发组”配额至 50 人','昨天 16:20'],
+          ['check-circle','PLATFORM_OPS 发布平台公告','昨天 11:05'],
+        ].map(([ic,text,time]) => `<div class="audit-row"><span class="icon-box">${icon(ic)}</span><p>${esc(text)}</p><span>${esc(time)}</span></div>`).join('')}
+      </div></div>
+      <div class="notice-mini"><strong>${icon('shield')} 数据边界</strong><p>平台角色只能看到团队名称、组长、人数、项目数、状态与配额；任务、评论、交付物正文不进入平台视图。</p></div>
+      <div class="card"><div class="card-head"><h3>平台公告</h3></div><div class="card-body"><div class="notice-mini" style="margin:0"><strong>${icon('bell')} 本周维护通知</strong><p>周六 02:00–04:00 进行对象存储维护，期间附件上传可能短暂失败。</p></div><button class="btn sm ghost block" style="margin-top:9px" data-action="platform-announce">${icon('plus')} 发布平台公告</button></div></div>
+    </div>
+  </div>`;
+}
+
+function renderGuide(){
+  return `
+  <div class="guide-hero"><div class="eyebrow">PROTOTYPE GUIDE · 阶段 03</div><h1>Asterway Team 可交互原型</h1><p>版本 V1.3 · 2026-11-25 · 高保真可交互原型。覆盖阶段 01/02 确认的核心业务：团队三角色、阶段 0/1/N、任务完成条件、阶段门禁、交付物、自建 WebSocket、双端同权与平台后台。</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="tag" style="background:rgba(255,255,255,.14);color:#fff">12 个页面</span><span class="tag" style="background:rgba(255,255,255,.14);color:#fff">3 条关键流程</span><span class="tag" style="background:rgba(255,255,255,.14);color:#fff">模拟数据</span><span class="tag" style="background:rgba(255,255,255,.14);color:#fff">手机适配</span></div></div>
+  <div class="guide-grid">
+    <div class="stack">
+      <div class="card"><div class="card-head"><h3>页面清单</h3><span class="count">PRT-PAGE</span><div class="grow"></div><span class="tiny soft">点击页面名称可直接进入</span></div><div class="card-body page-list">
+        ${pageList.map(p => `<div class="page-list-row"><span class="pid">${esc(p.id)}</span><div><strong><button data-route="${p.route}" style="color:var(--ink);font-weight:600">${esc(p.name)} ${icon('chevron-right')}</button></strong><small>${esc(p.purpose)}</small></div><span class="role-tag">${esc(p.role)}</span><span class="tiny soft">已绘制</span></div>`).join('')}
+      </div></div>
+      <div class="card"><div class="card-head"><h3>关键用户流程</h3><span class="count">PRT-FLOW</span></div><div class="card-body">
+        <div class="flow-card"><strong>PRT-FLOW-001 · 组长完成阶段验收</strong><p>项目详情 → 阶段门禁 → 检查必选任务/交付物 → 提交验收 → 项目负责人确认 → 生成阶段快照。</p></div>
+        <div class="flow-card"><strong>PRT-FLOW-002 · 任务负责人提交完成</strong><p>任务详情 → 勾选必选完成条件 → 关联交付物 → 提交 → 待确认 → 项目/阶段负责人确认或退回。</p></div>
+        <div class="flow-card"><strong>PRT-FLOW-003 · 成员加入与实时协作</strong><p>邀请链接/扫码 → 登录绑定 → 加入团队 → WebSocket 鉴权 → 订阅团队/项目/阶段/任务频道 → 增量补偿。</p></div>
+      </div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="card-head"><h3>关键交互</h3><span class="count">PRT-ACT</span></div><div class="card-body">
+        <div class="audit-list">
+          ${[
+            ['home','工作台“待我确认” → 确认/退回任务','PRT-ACT-001'],
+            ['folder','项目详情“提交阶段验收” → 门禁清单弹窗','PRT-ACT-002'],
+            ['check-circle','任务详情勾选完成条件 → 提交按钮可用','PRT-ACT-003'],
+            ['message','评论输入 → 发送并实时追加','PRT-ACT-004'],
+            ['users','邀请成员 → 复制链接/二维码','PRT-ACT-005'],
+            ['shield','平台后台停用/恢复团队 → 二次确认','PRT-ACT-006'],
+          ].map(([ic,text,id]) => `<div class="audit-row"><span class="icon-box">${icon(ic)}</span><p>${esc(text)}</p><span class="mono">${id}</span></div>`).join('')}
+        </div>
+      </div></div>
+      <div class="card"><div class="card-head"><h3>页面状态</h3></div><div class="card-body">
+        <div class="state-row"><span class="state-chip good">初始</span><span class="state-chip">加载中</span><span class="state-chip good">正常</span><span class="state-chip">空数据</span><span class="state-chip bad">校验失败</span><span class="state-chip warn">无权限</span><span class="state-chip">提交中</span><span class="state-chip good">成功</span></div>
+        <div class="divider"></div>
+        <div class="tiny soft" style="line-height:1.8">原型内置：登录校验、项目筛选空状态、任务完成条件阻断、阶段门禁阻断、角色无权限、平台二次确认、Toast 成功反馈。加载态以按钮禁用/进度条模拟。</div>
+      </div></div>
+      <div class="card"><div class="card-head"><h3>模拟数据说明</h3></div><div class="card-body tiny soft" style="line-height:1.8">
+        团队“星舟研发组”、项目“Asterway Team 协作平台”、5 阶段、9 个任务、6 个交付物、6 名成员均为演示数据；不连接真实后端、数据库或微信接口。WebSocket 状态、在线人数、通知和审计均为模拟。
+      </div></div>
+    </div>
+  </div>`;
+}
+
+function renderForbidden(title, message){
+  return `<div class="empty" style="min-height:60vh;background:#fff;border:1px solid var(--line);border-radius:16px"><div class="empty-icon" style="background:var(--red-weak);color:var(--red)">${icon('lock')}</div><h3>${esc(title)} · 无权限</h3><p>${esc(message)}</p><button class="btn primary" data-action="role-menu">${icon('users')} 切换演示视角</button></div>`;
+}
+
+function renderPage(path){
+  if (path === '/login') return renderLogin();
+  if (path === '/workbench') return renderWorkbench();
+  if (path === '/projects') return renderProjects();
+  if (path.startsWith('/project/')) return renderProject(path.split('/')[2]);
+  if (path === '/tasks') return renderTasks();
+  if (path.startsWith('/task/')) return renderTask(path.split('/')[2]);
+  if (path === '/deliverables') return renderDeliverables();
+  if (path === '/reports') return renderReports();
+  if (path === '/team') return renderTeam();
+  if (path === '/platform') return renderPlatform();
+  if (path === '/guide') return renderGuide();
+  return renderWorkbench();
+}
+
+function render(){
+  const path = location.hash.replace('#','') || '/login';
+  document.body.classList.toggle('is-login', path === '/login');
+  if (path === '/login') {
+    $('#page').innerHTML = renderLogin();
+    return;
+  }
+  if (state.role === 'admin' && path !== '/platform' && path !== '/guide') {
+    renderSidebar(); renderTopbar(); renderMobileNav();
+    $('#page').innerHTML = `<div class="page-inner">${renderForbidden('团队业务', '平台超级管理员不读取团队业务正文；请切换到组长/组员视角查看项目与任务。')}</div>`;
+    return;
+  }
+  if (state.role !== 'admin' && path === '/platform') {
+    renderSidebar(); renderTopbar(); renderMobileNav();
+    $('#page').innerHTML = `<div class="page-inner">${renderForbidden('平台后台', '当前演示视角是团队角色，不能进入平台后台。')}</div>`;
+    return;
+  }
+  renderSidebar(); renderTopbar(); renderMobileNav();
+  $('#page').innerHTML = `<div class="page-inner">${renderPage(path)}</div>`;
+  // 保持页面滚动位置回到顶部，避免切换路由时跳到半截
+  $('#page').scrollTop = 0;
+}
+
+function go(path){ location.hash = '#' + path; }
+function showToast(text, type = 'success'){
+  const el = $('#toast');
+  el.className = `toast ${type} show`;
+  el.innerHTML = `${icon(type === 'error' ? 'alert' : 'check-circle')}${esc(text)}`;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.className = 'toast'; }, 2600);
+}
+
+function openDrawer(kind){
+  state.drawer = kind;
+  const drawer = $('#drawer');
+  if (kind === 'notifications') {
+    const unread = state.notifications.filter(n => n.unread).length;
+    drawer.innerHTML = `<div class="drawer-head"><h2>通知中心</h2><span class="pill ${unread ? 'blue' : 'gray'}">${unread} 未读</span><button class="icon-btn" data-action="close-drawer">${icon('x')}</button></div><div class="drawer-body">
+      ${state.notifications.map(n => `<div class="notify-item ${n.unread ? 'unread' : ''}" data-action="read-notification" data-id="${n.id}" data-route="${n.route}"><span class="notify-dot"></span><span class="notify-icon">${icon(n.icon)}</span><div class="notify-copy"><strong>${esc(n.title)}</strong><p>${esc(n.text)}</p><span>${esc(n.time)}</span></div></div>`).join('')}
+    </div><div class="drawer-foot"><button class="btn ghost block" data-action="mark-all-read">全部标为已读</button><button class="btn primary block" data-action="close-drawer">关闭</button></div>`;
+  } else {
+    drawer.innerHTML = `<div class="drawer-head"><h2>实时协作</h2><span class="pill green">已连接</span><button class="icon-btn" data-action="close-drawer">${icon('x')}</button></div><div class="drawer-body">
+      <div class="notice-mini" style="margin:0 0 14px"><strong>${icon('wifi')} WebSocket 连接正常</strong><p>PC 浏览器 · 微信小程序；按团队/项目/阶段/任务四级频道订阅。跨团队订阅会被关闭并写安全审计。</p></div>
+      <div class="card" style="box-shadow:none;margin-bottom:13px"><div class="card-head"><h3>在线设备</h3><span class="count">2</span></div><div class="card-body">
+        <div class="member-line">${avatar('zhang')}<div class="grow"><strong>张伟的 PC</strong><small>Chrome · 在线 · 当前页面</small></div><span class="pill green">在线</span></div>
+        <div class="member-line">${avatar('chen')}<div class="grow"><strong>陈默的微信小程序</strong><small>iOS · 前台 · 已订阅任务频道</small></div><span class="pill green">在线</span></div>
+      </div></div>
+      <div class="section-title" style="margin-top:4px"><h2 style="font-size:13px">最近事件</h2><span class="tiny soft">增量补偿 24h</span></div>
+      <div class="activity-list">${state.realtimeEvents.map((e,i) => `<div class="activity-item">${avatar(i === 0 ? 'chen' : i === 1 ? 'lin' : 'zhang')}<div class="activity-copy"><p>${esc(e.text)}</p><span>${esc(e.time)} · 序号 #${String(1042 - i)}</span></div></div>`).join('')}</div>
+      <button class="btn soft block" style="margin-top:14px" data-action="simulate-push">${icon('spark')} 模拟一条实时推送</button>
+      <div class="tiny soft" style="margin-top:10px;line-height:1.7">原型不建立真实 WebSocket；这里展示频道、在线状态、断线重连和增量补偿的界面反馈。</div>
+    </div>`;
+  }
+  drawer.setAttribute('aria-hidden','false');
+  drawer.classList.add('open');
+  document.body.classList.add('drawer-open');
+}
+
+function closeDrawer(){
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden','true');
+  document.body.classList.remove('drawer-open');
+  state.drawer = null;
+}
+
+function openModal(title, body, footer = '', wide = false){
+  const modal = $('#modal');
+  modal.innerHTML = `<div class="modal-card ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><div class="modal-head"><div style="min-width:0;flex:1"><h3>${title}</h3></div><button class="icon-btn" data-action="close-modal">${icon('x')}</button></div><div class="modal-body">${body}</div>${footer ? `<div class="modal-foot">${footer}</div>` : ''}</div>`;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+  state.modalOpen = true;
+}
+function closeModal(){
+  $('#modal').classList.remove('open');
+  $('#modal').setAttribute('aria-hidden','true');
+  state.modalOpen = false;
+}
+
+function openRoleMenu(){
+  const roles = [
+    ['leader','组长','团队管理、阶段门禁、项目治理','张'],
+    ['member','组员','执行任务、提交完成条件、评论','林'],
+    ['admin','平台超管','团队生命周期、平台审计，不读业务正文','管'],
+  ];
+  openModal('切换演示视角', `<p class="tiny soft" style="margin-bottom:12px">同一个用户可在不同团队/项目承担不同指派；这里切换团队角色，观察页面与操作边界。</p>${roles.map(([id,name,desc,short]) => `<button class="role-option ${state.role === id ? 'active' : ''}" data-action="select-role" data-role="${id}"><span class="avatar" style="background:${id === 'leader' ? '#315efb' : id === 'member' ? '#0fa88a' : '#7c5ce5'}">${short}</span><span class="grow"><strong>${name}</strong><small>${desc}</small></span>${state.role === id ? icon('check') : icon('chevron-right')}</button>`).join('')}`, `<button class="btn ghost" data-action="close-modal">取消</button>`, false);
+}
+
+function openTeamMenu(){
+  const teams = [['星舟研发组','XZ-2026','张伟','8 人 · 3 个项目'],['云岚工作室','YL-2026','林晓','7 人 · 2 个项目']];
+  openModal('切换团队', `<p class="tiny soft" style="margin-bottom:12px">一个用户可加入多个团队；切换后只显示该团队的数据。</p>${teams.map(([name,code,owner,meta]) => `<button class="role-option ${state.team === name ? 'active' : ''}" data-action="select-team" data-team="${name}"><span class="team-logo">${name.slice(0,1)}</span><span class="grow"><strong>${name}</strong><small>${code} · 组长 ${owner} · ${meta}</small></span>${state.team === name ? icon('check') : icon('chevron-right')}</button>`).join('')}`, `<button class="btn ghost" data-action="close-modal">取消</button>`, false);
+}
+
+function openTaskModal(projectId = 'asterway'){
+  openModal('新建任务', `
+    <div class="field"><label>任务标题</label><input class="input" id="ntTitle" placeholder="例如：补齐阶段门禁的必选任务校验"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <div class="field"><label>所属项目</label><select class="select" id="ntProject">${projects.map(p => `<option value="${p.id}" ${p.id === projectId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>所属阶段</label><select class="select" id="ntStage">${stages.map(s => `<option>${esc(s.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>负责人</label><select class="select" id="ntAssignee">${people.map(p => `<option value="${p.id}" ${p.id === 'zhang' ? 'selected' : ''}>${esc(p.name)} · ${esc(p.role)}</option>`).join('')}</select></div>
+      <div class="field"><label>类型</label><select class="select" id="ntType"><option>开发</option><option>需求</option><option>设计</option><option>测试</option><option>文档</option></select></div>
+    </div>
+    <div class="field"><label>必选完成条件</label><textarea class="textarea" id="ntCond" placeholder="至少写 1 条，提交任务时会逐项检查">例如：完成接口联调并通过自测</textarea><div class="hint">演示版只创建 1 条必选条件。</div></div>
+  `, `<button class="btn ghost" data-action="close-modal">取消</button><button class="btn primary" data-action="create-task">${icon('plus')} 创建任务</button>`, false);
+}
+
+function openStageGate(){
+  openModal('提交阶段验收', `
+    <div class="notice-mini" style="margin:0 0 13px"><strong>${icon('shield')} 开发阶段门禁检查</strong><p>阶段门禁不是“任务做完”自动通过；需要必选任务、必选交付物、无阻塞、负责人提交与确认。</p></div>
+    <div class="gate-mini" style="margin-bottom:8px"><strong>${icon('check-circle')} 必选任务 4 / 6</strong>仍有 2 个必选任务未完成</div>
+    <div class="gate-mini" style="margin-bottom:8px"><strong>${icon('file')} 必选交付物 2 / 3</strong>“任务完成条件接口说明”尚未验收</div>
+    <div class="gate-mini" style="margin-bottom:8px"><strong>${icon('alert')} 阻塞任务 1</strong>T-104 等待接口联调</div>
+    <div class="gate-mini"><strong>${icon('users')} 提交与确认</strong>阶段负责人提交；项目负责人/组长/副组长确认</div>
+    <div class="form-error show" style="margin-top:12px">当前门禁未满足，不能提交。演示可以点击“补齐并提交”模拟完成。</div>
+  `, `<button class="btn ghost" data-action="close-modal">取消</button><button class="btn primary" data-action="stage-demo">演示补齐并提交</button>`, false);
+}
+
+function openTaskAction(id){
+  const t = task(id);
+  openModal('任务操作', `<p class="tiny soft" style="margin-bottom:12px">${esc(t.id)} · ${esc(t.title)}</p><div class="stack"><button class="btn ghost" data-action="reassign" data-id="${id}">${icon('users')} 转派负责人</button><button class="btn ghost" data-action="timer">${icon('clock')} 登记工时</button><button class="btn danger" data-action="cancel-task" data-id="${id}">${icon('x')} 取消任务</button></div>`, `<button class="btn ghost" data-action="close-modal">关闭</button>`, false);
+}
+
+function openConfirmTask(id, mode){
+  const t = task(id);
+  openModal(mode === 'return' ? '退回任务' : '确认完成', `<p class="tiny soft" style="margin-bottom:10px">${esc(t.id)} · ${esc(t.title)}</p>${mode === 'return' ? `<div class="field"><label>退回原因</label><textarea class="textarea" id="returnReason" placeholder="写清楚需要补充什么，退回会计一次返工"></textarea></div>` : `<div class="notice-mini" style="margin:0"><strong>${icon('check-circle')} 确认前请核对</strong><p>完成条件已满足、交付物可访问、证据已归档。确认后任务完成，进入统计。</p></div>`}`, `<button class="btn ghost" data-action="close-modal">取消</button><button class="btn ${mode === 'return' ? 'danger' : 'success'}" data-action="${mode === 'return' ? 'do-return' : 'do-confirm'}" data-id="${id}">${mode === 'return' ? '确认退回' : '确认完成'}</button>`, false);
+}
+
+function openReassign(id){
+  openModal('转派任务', `<p class="tiny soft" style="margin-bottom:10px">选择新的任务负责人；原负责人将失去该任务的操作权限。</p><div class="stack">${people.filter(p => p.id !== 'zhang').map(p => `<button class="role-option" data-action="do-reassign" data-id="${id}" data-person="${p.id}"><span class="avatar" style="background:${p.color}">${p.short}</span><span class="grow"><strong>${p.name}</strong><small>${p.tags.join(' / ')} · ${p.role}</small></span>${icon('chevron-right')}</button>`).join('')}</div>`, `<button class="btn ghost" data-action="close-modal">取消</button>`, false);
+}
+
+function openDeliverableModal(){
+  openModal('新增交付物', `
+    <div class="field"><label>交付物标题</label><input class="input" id="ndTitle" placeholder="例如：阶段 02 需求规格说明书"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="field"><label>类型</label><select class="select" id="ndType"><option>需求文档</option><option>设计说明</option><option>代码仓库链接</option><option>测试报告</option><option>验收单</option><option>上线记录</option><option>复盘报告</option><option>其他</option></select></div><div class="field"><label>版本</label><input class="input" id="ndVersion" value="v1"></div></div>
+    <div class="field"><label>附件或外部链接</label><input class="input" id="ndLink" placeholder="https://… 或选择本地文件（演示不真实上传）"></div>
+    <div class="field"><label>是否必选</label><select class="select" id="ndRequired"><option>否</option><option>是，用于阶段门禁</option></select></div>
+  `, `<button class="btn ghost" data-action="close-modal">取消</button><button class="btn primary" data-action="create-deliverable">${icon('upload')} 保存交付物</button>`, false);
+}
+
+function openDeliverableDetail(id){
+  const d = deliverables.find(x => x.id === id);
+  const canReview = state.role !== 'member';
+  openModal(esc(d.title), `<div class="side-meta"><div class="side-meta-row"><span>类型</span><strong>${esc(d.type)}</strong></div><div class="side-meta-row"><span>所属</span><strong>${esc(project(d.project).name)} · ${esc(d.stage)}</strong></div><div class="side-meta-row"><span>版本 / 状态</span><strong>${esc(d.version)} · ${esc(d.status)}</strong></div><div class="side-meta-row"><span>负责人</span><strong>${esc(person(d.owner).name)}</strong></div><div class="side-meta-row"><span>更新时间</span><strong>${esc(d.updated)}</strong></div><div class="side-meta-row"><span>链接</span><strong class="mono" style="font-size:10px">${esc(d.link)}</strong></div></div><div class="divider"></div><div class="notice-mini"><strong>${icon('file')} 验收口径</strong><p>阶段门禁只认最新已验收版本；旧版本只读保留。代码仓库只保存链接，不托管代码。</p></div>`, `<button class="btn ghost" data-action="close-modal">关闭</button>${canReview && d.status === '已提交' ? `<button class="btn danger" data-action="reject-deliverable" data-id="${d.id}">退回</button><button class="btn success" data-action="accept-deliverable" data-id="${d.id}">${icon('check')} 验收通过</button>` : ''}`, false);
+}
+
+function openInvite(){
+  openModal('邀请成员', `<div class="notice-mini" style="margin:0 0 13px"><strong>${icon('link')} 邀请链接</strong><p>7 天有效、最多 20 人、可撤销。被邀请人登录后默认加入为组员。</p></div><div class="invite-box"><div class="code">https://asterway.demo/join/XZ-2026-7K2M</div><button class="btn sm soft" data-action="copy-invite">${icon('link')} 复制链接</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px"><div class="field"><label>加入角色</label><select class="select"><option>组员</option><option>副组长</option></select></div><div class="field"><label>加入方式</label><select class="select"><option>直接加入</option><option>需组长确认</option></select></div></div>`, `<button class="btn ghost" data-action="close-modal">关闭</button>`, false);
+}
+
+function openMemberMenu(id){
+  const p = person(id);
+  openModal('管理成员', `<div class="side-person" style="margin-bottom:13px">${avatar(id,'lg')}<div class="grow"><strong>${esc(p.name)}</strong><small>${esc(p.role)} · ${esc(p.tags.join(' / '))}</small></div></div><div class="stack"><button class="btn ghost" data-action="set-deputy" data-id="${id}">${icon('users')} 设为副组长</button><button class="btn danger" data-action="remove-member" data-id="${id}">${icon('x')} 移出团队</button></div><div class="tiny soft" style="margin-top:10px">组长不能被移除；副组长不能移除组长/副组长。</div>`, `<button class="btn ghost" data-action="close-modal">关闭</button>`, false);
+}
+
+function openProjectModal(){
+  openModal('新建项目', `<div class="field"><label>项目名称</label><input class="input" id="npName" placeholder="例如：Asterway Team 协作平台"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="field"><label>项目编码</label><input class="input" id="npCode" value="AST-004"></div><div class="field"><label>阶段模板</label><select class="select" id="npTemplate"><option>标准 5 阶段</option><option>轻量 1 阶段</option><option>完整 7 阶段</option><option>规范 14 阶段</option><option>0 阶段（默认阶段）</option></select></div></div><div class="field"><label>项目负责人</label><select class="select" id="npOwner">${people.map(p => `<option value="${p.id}">${esc(p.name)} · ${esc(p.role)}</option>`).join('')}</select></div><div class="field"><label>项目简介</label><textarea class="textarea" id="npDesc" placeholder="一句话说明项目交付什么"></textarea></div>`, `<button class="btn ghost" data-action="close-modal">取消</button><button class="btn primary" data-action="create-project">${icon('plus')} 创建项目</button>`, false);
+}
+
+function openSearch(){
+  openModal('搜索', `<div class="search-wrap">${icon('search')}<input class="input search" id="globalSearch" placeholder="搜索项目、任务、成员…" autofocus></div><div id="searchResults" style="margin-top:12px">${searchResultsHTML('')}</div>`, `<button class="btn ghost" data-action="close-modal">关闭</button>`, false);
+  setTimeout(() => { const el = $('#globalSearch'); if (el) el.focus(); }, 50);
+}
+function searchResultsHTML(q){
+  const kw = q.trim().toLowerCase();
+  const items = [
+    ...projects.filter(p => !kw || p.name.toLowerCase().includes(kw) || p.code.toLowerCase().includes(kw)).map(p => ({ type:'项目', name:p.name, meta:`${p.code} · ${p.status}`, route:`/project/${p.id}`, icon:'folder' })),
+    ...tasks.filter(t => !kw || t.title.toLowerCase().includes(kw) || t.id.toLowerCase().includes(kw)).map(t => ({ type:'任务', name:t.title, meta:`${t.id} · ${t.stage} · ${t.status}`, route:`/task/${t.id}`, icon:'check-circle' })),
+    ...people.filter(p => !kw || p.name.includes(kw)).map(p => ({ type:'成员', name:p.name, meta:`${p.role} · ${p.tags.join(' / ')}`, route:'/team', icon:'users' })),
+  ].slice(0, 10);
+  if (!items.length) return `<div class="tiny soft" style="padding:14px 0">没有匹配结果，换个关键词试试。</div>`;
+  return items.map(item => `<div class="search-item" data-route="${item.route}"><span class="icon-box">${icon(item.icon)}</span><div class="grow"><strong>${esc(item.name)}</strong><small>${esc(item.type)} · ${esc(item.meta)}</small></div>${icon('chevron-right')}</div>`).join('');
+}
+
+function openPlatformTeam(name){
+  openModal(name, `<div class="side-meta"><div class="side-meta-row"><span>团队状态</span><strong>${name === '北辰实验室' ? '已归档' : '正常'}</strong></div><div class="side-meta-row"><span>组长</span><strong>${name === '云岚工作室' ? '林晓' : name === '北辰实验室' ? '陈默' : '张伟'}</strong></div><div class="side-meta-row"><span>成员 / 项目</span><strong>${name === '星舟研发组' ? '8 / 3' : name === '云岚工作室' ? '7 / 2' : '5 / 1'}</strong></div><div class="side-meta-row"><span>配额</span><strong>50 人</strong></div><div class="side-meta-row"><span>数据边界</span><strong>仅元数据，不读业务正文</strong></div></div><div class="divider"></div><div class="tiny soft" style="line-height:1.7">平台超管可停用/恢复/归档团队，调整配额，发布平台公告；删除团队需已归档且超过保留期，并进行二次确认。</div>`, `<button class="btn ghost" data-action="close-modal">关闭</button><button class="btn ${name === '北辰实验室' ? 'soft' : 'danger'}" data-action="platform-toggle" data-name="${esc(name)}">${name === '北辰实验室' ? '恢复团队' : '停用团队'}</button>`, false);
+}
+
+/* ---------- 事件分发 ---------- */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action], [data-route]');
+  if (!el) return;
+  if (el.dataset.route && !el.dataset.action) {
+    go(el.dataset.route);
+    return;
+  }
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+  switch(action){
+    case 'login-tab': state.loginTab = el.dataset.tab; render(); break;
+    case 'login-role': state.loginRole = el.dataset.role; render(); break;
+    case 'login': {
+      const role = state.loginRole;
+      state.role = role;
+      closeDrawer();
+      go(role === 'admin' ? '/platform' : '/workbench');
+      showToast(role === 'admin' ? '已进入平台后台演示' : `已进入 ${role === 'member' ? '组员' : '组长'} 视角`);
+      break;
+    }
+    case 'menu': document.body.classList.add('nav-open'); break;
+    case 'close-nav': document.body.classList.remove('nav-open'); break;
+    case 'role-menu': openRoleMenu(); break;
+    case 'team-menu': openTeamMenu(); break;
+    case 'select-role': {
+      state.role = el.dataset.role;
+      closeModal();
+      go(state.role === 'admin' ? '/platform' : (state.role === 'member' ? '/workbench' : '/workbench'));
+      showToast(`已切换到 ${roleLabel()} 视角`);
+      break;
+    }
+    case 'select-team': {
+      state.team = el.dataset.team;
+      closeModal();
+      render();
+      showToast(`已切换到 ${state.team}，数据按团队隔离`);
+      break;
+    }
+    case 'notifications': openDrawer('notifications'); break;
+    case 'realtime': openDrawer('realtime'); break;
+    case 'close-drawer': closeDrawer(); break;
+    case 'mark-all-read': state.notifications.forEach(n => n.unread = false); openDrawer('notifications'); renderTopbar(); showToast('全部通知已标为已读'); break;
+    case 'read-notification': {
+      const n = state.notifications.find(x => x.id === id);
+      if (n) n.unread = false;
+      closeDrawer(); renderTopbar();
+      if (el.dataset.route) go(el.dataset.route);
+      break;
+    }
+    case 'simulate-push': {
+      const text = '林晓 刚刚评论了 T-101：原型走查前请补齐交付物链接';
+      state.realtimeEvents.unshift({ text, time:'刚刚' });
+      state.notifications.unshift({ id:'n' + Date.now(), unread:true, icon:'message', title:'新评论', text, time:'刚刚', route:'/task/T-101' });
+      openDrawer('realtime'); renderTopbar();
+      showToast('已模拟一条 WebSocket 实时推送');
+      break;
+    }
+    case 'search': openSearch(); break;
+    case 'project-filter': state.projectFilter = el.dataset.filter; render(); break;
+    case 'project-tab': state.projectTab = el.dataset.tab; render(); break;
+    case 'task-filter': state.taskFilter = el.dataset.filter; render(); break;
+    case 'deliverable-filter': state.deliverableFilter = el.dataset.filter; render(); break;
+    case 'view': state.taskView = el.dataset.view; render(); break;
+    case 'task-project': if (el.value) { state.taskProject = el.value; render(); } break;
+    case 'report-tab': state.reportTab = el.dataset.tab; render(); break;
+    case 'new-task': openTaskModal(el.dataset.project || 'asterway'); break;
+    case 'create-task': {
+      const title = ($('#ntTitle')?.value || '').trim();
+      const cond = ($('#ntCond')?.value || '').trim();
+      if (!title || !cond) { showToast('请填写任务标题和至少 1 条必选完成条件', 'error'); break; }
+      const projectId = $('#ntProject')?.value || 'asterway';
+      const stage = $('#ntStage')?.value || '开发';
+      const assignee = $('#ntAssignee')?.value || 'zhang';
+      const type = $('#ntType')?.value || '开发';
+      const newTask = { id:'T-' + (110 + tasks.length), title, project:projectId, stage, assignee, status:'待办', priority:'中', type, due:'待排期', estimate:'—', actual:'0h', conditions:[{ text:cond, done:false, required:true }], comments:0 };
+      tasks.unshift(newTask);
+      closeModal();
+      if (location.hash === '#/tasks') render(); else go('/tasks');
+      showToast('任务已创建，默认进入待办');
+      break;
+    }
+    case 'new-project': openProjectModal(); break;
+    case 'create-project': {
+      const name = ($('#npName')?.value || '').trim();
+      if (!name) { showToast('请填写项目名称', 'error'); break; }
+      projects.unshift({ id:'p' + Date.now(), name, code:($('#npCode')?.value || 'NEW-001'), status:'规划中', progress:0, owner:($('#npOwner')?.value || 'zhang'), stages:1, tasks:0, done:0, due:'待排期', template:($('#npTemplate')?.value || '标准 5 阶段'), color:'#315efb', desc:($('#npDesc')?.value || '新建软件研发项目') });
+      closeModal();
+      if (location.hash === '#/projects') render(); else go('/projects');
+      showToast('项目已创建，可进入阶段计划');
+      break;
+    }
+    case 'edit-project': openModal('项目设置', `<div class="field"><label>项目名称</label><input class="input" value="${esc(project(id).name)}"></div><div class="field"><label>项目负责人</label><select class="select">${people.map(p => `<option ${p.id === project(id).owner ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>项目截止日期</label><input class="input" value="${esc(project(id).due)}"></div><div class="tiny soft">演示版仅展示设置入口；阶段模板在首个阶段启动前可更换。</div>`, `<button class="btn ghost" data-action="close-modal">取消</button><button class="btn primary" data-action="save-project" data-id="${id}">保存</button>`, false); break;
+    case 'save-project': closeModal(); showToast('项目设置已保存'); break;
+    case 'submit-stage': openStageGate(); break;
+    case 'stage-demo': {
+      stages[2].status = '待验收'; stages[2].gate = '待确认'; closeModal(); render(); showToast('已模拟补齐门禁，阶段进入待验收');
+      break;
+    }
+    case 'stage-detail': showToast('阶段门禁详情已展示在项目概览中'); break;
+    case 'toggle-condition': {
+      const t = task(id); const i = Number(el.dataset.index);
+      if (t && t.conditions[i]) { t.conditions[i].done = !t.conditions[i].done; render(); }
+      break;
+    }
+    case 'submit-task': {
+      const t = task(id);
+      if (!t) break;
+      const req = t.conditions.filter(c => c.required);
+      if (req.some(c => !c.done)) { showToast('还有必选完成条件未完成，不能提交', 'error'); break; }
+      t.status = state.teamConfirm ? '待确认' : '已完成';
+      render(); showToast(state.teamConfirm ? '已提交完成，等待负责人确认' : '团队关闭确认，任务直接完成');
+      break;
+    }
+    case 'confirm-task': openConfirmTask(id, 'confirm'); break;
+    case 'do-confirm': {
+      const t = task(id); if (t) { t.status = '已完成'; }
+      closeModal(); render(); showToast('任务已完成并计入统计');
+      break;
+    }
+    case 'return-task': openConfirmTask(id, 'return'); break;
+    case 'do-return': {
+      const t = task(id); if (t) { t.status = '进行中'; }
+      closeModal(); render(); showToast('任务已退回，返工 +1');
+      break;
+    }
+    case 'task-more': openTaskAction(id); break;
+    case 'cancel-task': { const t = task(id); if (t) t.status = '已取消'; closeModal(); render(); showToast('任务已取消，不计入完成率分母'); break; }
+    case 'reassign': openReassign(id); break;
+    case 'do-reassign': { const t = task(id); if (t) t.assignee = el.dataset.person; closeModal(); render(); showToast('任务已转派，原负责人失去权限'); break; }
+    case 'add-comment': {
+      const input = $('#commentInput'); const text = (input?.value || '').trim();
+      if (!text) { showToast('评论不能为空', 'error'); break; }
+      (commentsSeed[id] = commentsSeed[id] || []).push({ by: state.role === 'member' ? 'lin' : 'zhang', text, time:'刚刚' });
+      render(); showToast('评论已发送，在线成员实时可见');
+      break;
+    }
+    case 'timer': {
+      state.timerRunning = !state.timerRunning;
+      if (state.timerRunning) { state.timerLabel = '00:12'; showToast('计时已开始'); } else showToast('计时已暂停，时长保留');
+      render();
+      break;
+    }
+    case 'new-deliverable': openDeliverableModal(); break;
+    case 'create-deliverable': {
+      const title = ($('#ndTitle')?.value || '').trim();
+      if (!title) { showToast('请填写交付物标题', 'error'); break; }
+      deliverables.unshift({ id:'D-' + (10 + deliverables.length), title, project:'asterway', stage:'开发', type:($('#ndType')?.value || '其他'), version:($('#ndVersion')?.value || 'v1'), status:'草稿', owner: state.role === 'member' ? 'lin' : 'zhang', updated:'刚刚', link:($('#ndLink')?.value || '—') });
+      closeModal(); render(); showToast('交付物已保存为草稿');
+      break;
+    }
+    case 'deliverable-detail': openDeliverableDetail(id); break;
+    case 'accept-deliverable': { const d = deliverables.find(x => x.id === id); if (d) d.status = '已验收'; closeModal(); render(); showToast('交付物已验收，可用于阶段门禁'); break; }
+    case 'reject-deliverable': { const d = deliverables.find(x => x.id === id); if (d) d.status = '已退回'; closeModal(); render(); showToast('交付物已退回，需重新提交'); break; }
+    case 'invite': openInvite(); break;
+    case 'copy-invite': {
+      const text = 'https://asterway.demo/join/XZ-2026-7K2M';
+      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      showToast('邀请链接已复制（演示）');
+      break;
+    }
+    case 'member-menu': openMemberMenu(id); break;
+    case 'set-deputy': closeModal(); showToast('演示：副组长名额未满，已设为副组长'); break;
+    case 'remove-member': closeModal(); showToast('演示：成员已移出团队，其项目指派待重新分配'); break;
+    case 'toggle-setting': {
+      if (state.role === 'member') { showToast('当前是组员视角，无团队设置权限', 'error'); break; }
+      if (el.dataset.key === 'confirm') state.teamConfirm = !state.teamConfirm;
+      if (el.dataset.key === 'time') state.timeTracking = !state.timeTracking;
+      render(); showToast('团队设置已更新');
+      break;
+    }
+    case 'team-settings': openModal('团队设置', `<div class="settings-list"><div class="setting-row"><div class="grow"><strong>任务完成需确认</strong><small>开启后任务提交进入待确认</small></div><button class="switch ${state.teamConfirm ? 'on' : ''}" data-action="toggle-setting" data-key="confirm"></button></div><div class="setting-row"><div class="grow"><strong>工时登记</strong><small>手动 + 计时；关闭保留历史</small></div><button class="switch ${state.timeTracking ? 'on' : ''}" data-action="toggle-setting" data-key="time"></button></div><div class="setting-row"><div class="grow"><strong>默认阶段模板</strong><small>项目创建时可改</small></div><span class="tag blue">标准 5 阶段</span></div></div>`, `<button class="btn ghost" data-action="close-modal">关闭</button>`, false); break;
+    case 'platform-team': openPlatformTeam(el.dataset.name); break;
+    case 'platform-toggle': closeModal(); showToast('演示：团队状态已更新，平台审计已记录'); break;
+    case 'platform-announce': closeModal(); showToast('演示：平台公告已发布'); break;
+    case 'export': showToast('演示：报表/审计导出任务已生成'); break;
+    case 'close-modal': closeModal(); break;
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'globalSearch') {
+    const box = $('#searchResults');
+    if (box) box.innerHTML = searchResultsHTML(e.target.value);
+  }
+  if (e.target.id === 'taskSearch') {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.task-row').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-action="task-project"]')) {
+    state.taskProject = e.target.value;
+    render();
+  }
+});
+
+$('#scrim').addEventListener('click', () => {
+  document.body.classList.remove('nav-open');
+  closeDrawer();
+  closeModal();
+});
+$('#modal').addEventListener('click', (e) => {
+  if (e.target.id === 'modal') closeModal();
+});
+
+window.addEventListener('hashchange', render);
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 980) document.body.classList.remove('nav-open');
+});
+
+// 初始路由：无 hash 时进入登录页
+if (!location.hash) location.hash = '#/login';
+render();
+</script>
+</body>
+</html>

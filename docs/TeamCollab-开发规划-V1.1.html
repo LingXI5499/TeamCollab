@@ -637,7 +637,7 @@
           <tr><td>邀请 / 移除成员</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
           <tr><td>创建 / 配置角色</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
           <tr><td>创建项目</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
-          <tr><td>编辑 / 归档项目</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>编辑项目 / 结项归档</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 本项目</td><td class="center no">—</td></tr>
           <tr><td>删除项目</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td><td class="center no">—</td></tr>
           <tr><td>项目组岗位分配</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 本项目</td><td class="center no">—</td></tr>
           <tr><td>阶段规划</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 本项目</td><td class="center no">—</td></tr>
@@ -761,7 +761,7 @@
           <tr><td>F05</td><td>组建项目组</td><td>项目负责人</td><td>从团队选人 → 选岗位标签（产品/后端/测试/施工/律师…）→ 保存</td><td>ProjectMember；岗位标签只用于筛选与统计，不授权</td></tr>
           <tr><td>F06</td><td>阶段规划</td><td>项目负责人 → 阶段负责人</td><td>按模板生成或手工增删阶段 → 排序 → 指派阶段负责人 → 设起止</td><td>Phase；顺序唯一；日期在项目周期内；默认串行</td></tr>
           <tr><td>F07</td><td>任务拆解</td><td>项目 / 阶段负责人 → 任务负责人</td><td>建任务 → 填标题、说明、优先级、预估、截止 → 加完成条件 → 指派负责人/协作者</td><td>Task、CheckItem；负责人唯一；必选条件 ≥ 1</td></tr>
-          <tr><td>F08</td><td>执行与完成</td><td>任务负责人、协作者 → 确认人</td><td>开始 → 进行中 → 勾检查项/传附件 → 提交待确认 → 确认完成或退回</td><td>TaskEvent；必选未满足禁止提交；退回填原因；重开重置条件</td></tr>
+          <tr><td>F08</td><td>执行与完成</td><td>任务负责人、协作者 → 项目 / 阶段负责人（确认）</td><td>开始 → 进行中 → 勾检查项/传附件 → 提交待确认 → 确认完成或退回</td><td>TaskEvent；必选未满足禁止提交；退回填原因；重开重置条件</td></tr>
           <tr><td>F09</td><td>周计划</td><td>项目 / 阶段负责人 → 成员</td><td>选周 → 把任务排进本周 → 指定执行成员与计划工时 → 发布</td><td>WeekPlan；日期在阶段内；一个任务同一时间只在一个周计划</td></tr>
           <tr><td>F10</td><td>日计划与日报</td><td>成员</td><td>从本周任务挑今天要做的 → 填计划工时 → 更新实际工时 → 下班前提交日报</td><td>DailyPlan；每人每天一份；只能排自己的任务；提交后锁定</td></tr>
           <tr><td>F11</td><td>阶段验收</td><td>阶段负责人 → 项目负责人</td><td>阶段任务全部完成 → 提交验收 → 项目负责人确认</td><td>PhaseAcceptance；有阻塞/未完成拒绝；确认后锁定</td></tr>

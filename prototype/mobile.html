@@ -265,6 +265,8 @@
   .phase-chip .progress{margin-top:7px}
   .phase-chip span{display:block;font-size:8px;color:#94a3b8;margin-top:5px}
   .proj-task-list{display:flex;flex-direction:column;gap:7px}
+  .empty-m{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#fff;border:1px dashed #dbe3ee;border-radius:11px;padding:24px 12px;color:#94a3b8;font-size:9px;text-align:center}
+  .empty-m .i{width:28px;height:28px;color:#cbd5e1}
   .proj-task{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #edf1f8;border-radius:10px;padding:10px 11px}
   .proj-task .dot{width:7px;height:7px}
   .proj-task-main{flex:1;min-width:0}
@@ -407,8 +409,8 @@
   .form-card{background:#fff;border:1px solid #edf1f8;border-radius:13px;padding:13px;margin-bottom:10px}
   .form-card label{display:block;font-size:10px;font-weight:600;color:#475569;margin-bottom:6px}
   .form-card label span{font-weight:400;color:#94a3b8}
-  .input,.textarea{width:100%;border:1px solid var(--line);background:#fbfcff;border-radius:8px;padding:9px 10px;font-size:10px;color:#334155;outline:none}
-  .input:focus,.textarea:focus{border-color:#a5b4fc;background:#fff}
+  .input,.textarea,.select{width:100%;border:1px solid var(--line);background:#fbfcff;border-radius:8px;padding:9px 10px;font-size:10px;color:#334155;outline:none}
+  .input:focus,.textarea:focus,.select:focus{border-color:#a5b4fc;background:#fff}
   .textarea{resize:none;min-height:72px;line-height:1.7}
   .template-m{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .tpl-m{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px;text-align:left}
@@ -417,6 +419,89 @@
   .tpl-m span{display:block;font-size:8px;color:#94a3b8;margin-top:2px}
   .create-note{font-size:8px;color:#94a3b8;line-height:1.6;margin:4px 0 12px}
   .create-submit{width:100%;padding:12px;font-size:12px;border-radius:10px}
+  .form-hint{font-size:8px;color:#94a3b8;line-height:1.55;margin-top:5px}
+  .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .member-pills{display:flex;flex-wrap:wrap;gap:5px}
+  .member-pill{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 7px 3px 3px;font-size:8px;color:#64748b}
+  .member-pill .avatar{width:20px;height:20px;font-size:7px;border:0}
+  .member-pill.active{border-color:#a5b4fc;background:#f4f6ff;color:#4338ca}
+  .member-pill .tick{width:11px;height:11px;border:1px solid #cbd5e1;border-radius:50%;display:grid;place-items:center;color:#fff}
+  .member-pill.active .tick{background:var(--indigo);border-color:var(--indigo)}
+  .member-pill .tick .i{width:7px;height:7px;stroke-width:2.4}
+  .phase-mini{display:flex;flex-direction:column;gap:5px;background:#f8faff;border:1px solid #eef2f8;border-radius:10px;padding:9px}
+  .phase-mini-row{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #eef2f8;border-radius:7px;padding:7px 8px}
+  .phase-mini-row b{width:18px;height:18px;border-radius:50%;background:#eef0ff;color:#5b5bf7;display:grid;place-items:center;font-size:7px;flex:0 0 auto}
+  .phase-mini-row span{font-size:8px;color:#334155}
+  .phase-mini-row em{font-style:normal;font-size:7px;color:#94a3b8;margin-left:auto}
+  .m-cond-list{display:flex;flex-direction:column;gap:6px}
+  .m-cond-row{display:flex;align-items:center;gap:6px}
+  .m-cond-row .input{flex:1;font-size:9px;padding:7px 8px}
+  .m-cond-row .req{display:flex;align-items:center;gap:3px;font-size:7px;color:#64748b;white-space:nowrap}
+  .m-cond-row .icon-btn{width:26px;height:26px;flex:0 0 auto;color:#94a3b8}
+  .m-add-cond{display:inline-flex;align-items:center;gap:4px;border:1px dashed #c7d2fe;background:#f8faff;color:#4338ca;border-radius:7px;padding:6px 8px;font-size:8px;margin-top:7px}
+  .task-preview-mini{background:linear-gradient(135deg,#f8faff,#fff);border:1px solid #e0e7ff;border-radius:11px;padding:10px}
+  .task-preview-mini .badges{margin-bottom:5px}
+  .task-preview-mini h3{font-size:11px;margin:0 0 4px;line-height:1.4}
+  .task-preview-mini p{font-size:8px;color:#94a3b8;margin:0;line-height:1.6}
+
+  /* billing & payment */
+  .m-bill-hero{background:linear-gradient(135deg,#0f172a,#1e293b 58%,#312e81);border-radius:16px;padding:15px;color:#fff;margin:10px 0 11px;position:relative;overflow:hidden;box-shadow:0 18px 40px -26px rgba(15,23,42,.7)}
+  .m-bill-hero:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-60px;top:-70px;background:radial-gradient(circle,rgba(94,234,212,.22),transparent 66%)}
+  .m-bill-hero .badges{display:flex;gap:5px;align-items:center;position:relative;z-index:1}
+  .m-bill-hero .badge{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:7px;padding:2px 6px}
+  .m-bill-hero h1{position:relative;z-index:1;font-size:18px;letter-spacing:-.5px;margin:9px 0 4px}
+  .m-bill-hero p{position:relative;z-index:1;font-size:8px;line-height:1.6;color:rgba(255,255,255,.56);margin:0}
+  .m-bill-price{position:relative;z-index:1;display:flex;align-items:flex-end;gap:4px;margin-top:10px}
+  .m-bill-price b{font-size:26px;line-height:1;letter-spacing:-1px}
+  .m-bill-price span{font-size:8px;color:rgba(255,255,255,.55);margin-bottom:2px}
+  .m-bill-usage{position:relative;z-index:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px;margin-top:11px}
+  .m-bill-usage .usage-row{display:flex;justify-content:space-between;font-size:8px;color:rgba(255,255,255,.7);margin-bottom:5px}
+  .m-bill-usage .usage-row b{color:#fff}
+  .m-bill-usage .progress{height:5px;background:rgba(255,255,255,.16);margin-bottom:8px}
+  .m-bill-usage .progress i{background:linear-gradient(90deg,#5eead4,#a5b4fc)}
+  .m-bill-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+  .m-bill-stat{background:#fff;border:1px solid #edf1f8;border-radius:10px;padding:9px}
+  .m-bill-stat b{display:block;font-size:13px;letter-spacing:-.3px}
+  .m-bill-stat span{display:block;font-size:7px;color:#94a3b8;margin-top:3px}
+  .m-plan-stack{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+  .m-plan-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #edf1f8;border-radius:11px;padding:11px}
+  .m-plan-card.current{border-color:#a5b4fc;background:#f8faff}
+  .m-plan-icon{width:32px;height:32px;border-radius:9px;background:#eef0ff;color:#5b5bf7;display:grid;place-items:center;flex:0 0 auto}
+  .m-plan-main{flex:1;min-width:0}
+  .m-plan-main b{display:block;font-size:10px;color:#334155}
+  .m-plan-main span{display:block;font-size:7px;color:#94a3b8;margin-top:2px}
+  .m-plan-price{font-size:13px;font-weight:700;color:#334155;white-space:nowrap}
+  .m-plan-price small{font-size:7px;color:#94a3b8;font-weight:400}
+  .m-order-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f1f5f9}
+  .m-order-row:last-child{border-bottom:0}
+  .m-order-main{flex:1;min-width:0}
+  .m-order-main b{display:block;font-size:9px;color:#334155}
+  .m-order-main span{display:block;font-size:7px;color:#94a3b8;margin-top:2px}
+  .m-order-amount{font-size:10px;font-weight:700;color:#334155}
+  .m-pay-plan{background:#fff;border:1px solid #e0e7ff;border-radius:13px;padding:13px;margin-bottom:10px;position:relative;overflow:hidden}
+  .m-pay-plan:before{content:"";position:absolute;right:-34px;top:-44px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#eef0ff,transparent 66%)}
+  .m-pay-plan .badges{margin-bottom:7px}
+  .m-pay-plan h2{font-size:15px;margin:0 0 3px}
+  .m-pay-plan p{font-size:8px;color:#94a3b8;margin:0;line-height:1.6}
+  .m-pay-summary{background:#fff;border:1px solid #edf1f8;border-radius:12px;padding:11px 12px;margin-bottom:10px}
+  .m-pay-row{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#64748b;padding:5px 0}
+  .m-pay-row b{color:#334155}
+  .m-pay-row.total{border-top:1px solid #eef2f8;margin-top:4px;padding-top:8px;font-size:11px}
+  .m-pay-row.total b{font-size:17px;color:#be123c;letter-spacing:-.4px}
+  .m-pay-method{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #edf1f8;border-radius:10px;padding:10px;margin-bottom:6px;width:100%;text-align:left}
+  .m-pay-method.active{border-color:#a5b4fc;background:#f8faff}
+  .m-pay-method .pay-ico{width:28px;height:28px;border-radius:8px;background:#eef0ff;color:#5b5bf7;display:grid;place-items:center;flex:0 0 auto}
+  .m-pay-method div{flex:1;min-width:0}
+  .m-pay-method b{display:block;font-size:10px;color:#334155}
+  .m-pay-method span{display:block;font-size:7px;color:#94a3b8;margin-top:2px}
+  .m-pay-success{text-align:center;padding:38px 18px 20px;animation:pageIn .35s ease both}
+  .m-pay-success .success-ico{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#ecfdf5;color:#10b981;border:1px solid #a7f3d0;margin:0 auto 14px}
+  .m-pay-success h1{font-size:19px;margin:0}
+  .m-pay-success p{font-size:9px;color:#64748b;line-height:1.7;margin:8px 0 14px}
+  .m-pay-success .summary-mini{display:inline-flex;gap:8px;background:#f8fafc;border:1px solid #edf1f8;border-radius:99px;padding:6px 10px;font-size:8px;color:#64748b}
+  .screen[data-screen="newtask"] .phone-body{padding-bottom:82px}
+  .screen[data-screen="pay"] .phone-body{padding-bottom:82px}
+  .screen[data-screen="billing"] .phone-body{padding-bottom:20px}
 
   /* toast and responsiveness */
   @media(max-width:960px){
@@ -464,6 +549,10 @@
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 13h6M9 17h4"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.6-2.5 2-2.5 4M12 17.2v.1"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 8 5 4 4-8 4 8 5-4-2 11H5z"/><path d="M5 19h14"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
   </defs>
 </svg>
 
@@ -486,7 +575,10 @@
       <button class="side-item" data-go="notifications"><span class="n">07</span>通知中心</button>
       <button class="side-item" data-go="team"><span class="n">08</span>团队与成员</button>
       <button class="side-item" data-go="create"><span class="n">09</span>新建项目</button>
-      <button class="side-item" data-go="profile"><span class="n">10</span>我的</button>
+      <button class="side-item" data-go="newtask"><span class="n">10</span>新建任务</button>
+      <button class="side-item" data-go="billing"><span class="n">11</span>套餐与账单</button>
+      <button class="side-item" data-go="pay"><span class="n">12</span>确认支付</button>
+      <button class="side-item" data-go="profile"><span class="n">13</span>我的</button>
     </div>
     <div class="side-note"><b>演示说明：</b>点击页面内任意项目卡、任务卡、底部 Tab 浏览；右上角胶囊与微信授权为视觉占位。示例数据，无后端。</div>
   </aside>
@@ -607,9 +699,9 @@
             <div class="sec-head"><h2>任务 <span id="mpTaskLabel">5 项进行中</span></h2><a href="#" data-toast="演示版：项目任务按状态筛选">筛选</a></div>
             <div class="proj-task-list" id="mpTasks"></div>
             <div class="sec-head"><h2>项目成员</h2><a href="#" data-toast="演示版：项目组岗位只做分类，不参与授权">管理</a></div>
-            <div class="proj-members-row"><div class="proj-members" id="mpMembers"></div><span>9 人 · 3 个岗位</span></div>
+            <div class="proj-members-row"><div class="proj-members" id="mpMembers"></div><span id="mpMemberMeta">9 人 · 3 个岗位</span></div>
           </div>
-          <div class="project-bottom"><button class="btn ghost" data-toast="演示版：项目动态会按任务事件聚合">项目动态</button><button class="btn primary" data-toast="演示版：移动端新建任务会复用项目/阶段选择">新建任务</button></div>
+          <div class="project-bottom"><button class="btn ghost" data-toast="演示版：项目动态会按任务事件聚合">项目动态</button><button class="btn primary" data-go="newtask"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新建任务</button></div>
         </div>
 
         <!-- ===== 05 TASK DETAIL ===== -->
@@ -682,6 +774,7 @@
           <div class="page" style="padding-top:0">
             <div class="profile-card">
               <div class="menu-row" data-go="team"><div class="menu-icon"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div><b>团队与成员</b><span>12 人 · 2 个待接受邀请</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
+              <div class="menu-row" data-go="billing"><div class="menu-icon amber"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-card"></use></svg></div><div><b>套餐与账单</b><span>Business · 20 席位 · 12/20</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-toast="演示版：角色与权限在 PC 端配置，小程序只读"><div class="menu-icon teal"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-shield"></use></svg></div><div><b>角色与权限</b><span>所有者 · 可配置 RBAC</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-toast="演示版：审计日志在小程序只读，完整查询在 PC 端"><div class="menu-icon amber"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chart"></use></svg></div><div><b>审计日志</b><span>近 7 天 · 128 条</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-toast="演示版：通知偏好包含指派、逾期、@ 与周报"><div class="menu-icon slate"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-bell"></use></svg></div><div><b>通知设置</b><span>任务指派、逾期、@ 我</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
@@ -710,17 +803,87 @@
           </div>
         </div>
 
-        <!-- ===== 10 CREATE ===== -->
+        <!-- ===== 10 CREATE PROJECT ===== -->
         <div class="screen-page" data-screen="create" hidden>
           <div class="page create-page">
             <div class="page-title"><div><h1>新建项目</h1><p>项目就是目标 · 选模板自动生成阶段</p></div><span class="badge line">5 + 1</span></div>
-            <div class="form-card"><label>项目名称</label><input class="input" id="mcName" value="校园二手交易平台 2.0" /></div>
-            <div class="form-card"><label>项目目标 <span>20–500 字</span></label><textarea class="textarea" id="mcGoal">在 4 周内完成校园二手交易平台 2.0 的搜索、订单与站内沟通闭环，支持 500 名种子用户试用。</textarea></div>
-            <div class="form-card"><label>项目模板</label><div class="template-m" id="mcTemplates"><button class="tpl-m active" data-template="软件项目"><b>软件项目</b><span>需求 → 发布</span></button><button class="tpl-m" data-template="工程项目"><b>工程项目</b><span>立项 → 验收</span></button><button class="tpl-m" data-template="法律项目"><b>法律项目</b><span>接案 → 归档</span></button><button class="tpl-m" data-template="期末设计项目"><b>期末设计</b><span>选题 → 答辩</span></button></div></div>
-            <div class="form-card"><label>起止日期</label><div style="display:flex;gap:7px"><input class="input" type="date" value="2026-12-01" /><input class="input" type="date" value="2026-12-31" /></div></div>
-            <div class="create-note">创建后会生成阶段、岗位标签与建议交付物；模板后续变化不影响已建项目。</div>
+            <div class="form-card"><label>项目名称</label><input class="input" id="mcName" value="校园二手交易平台 2.0" /><div class="form-hint">项目名称会进入项目头部与通知标题。</div></div>
+            <div class="form-card"><label>项目目标 <span>20–500 字</span></label><textarea class="textarea" id="mcGoal">在 4 周内完成校园二手交易平台 2.0 的搜索、订单与站内沟通闭环，支持 500 名种子用户试用。</textarea><div class="form-hint">目标要能验收：写清交付物、范围与成功标准。</div></div>
+            <div class="form-card"><label>项目负责人 <span>唯一，可后续移交</span></label><select class="select" id="mcOwner"><option>林知远（产品 / 所有者）</option><option>周予安（前端 / 管理员）</option><option>陈一诺（后端 / 成员）</option><option>赵明（后端 / 成员）</option></select></div>
+            <div class="form-card"><label>项目模板</label><div class="template-m" id="mcTemplates"><button class="tpl-m active" data-template="软件项目"><b>软件项目</b><span>需求 → 发布</span></button><button class="tpl-m" data-template="工程项目"><b>工程项目</b><span>立项 → 验收</span></button><button class="tpl-m" data-template="法律项目"><b>法律项目</b><span>接案 → 归档</span></button><button class="tpl-m" data-template="经济项目"><b>经济项目</b><span>立项 → 评审</span></button><button class="tpl-m" data-template="期末设计项目"><b>期末设计</b><span>选题 → 答辩</span></button><button class="tpl-m" data-template="自定义"><b>自定义</b><span>默认阶段</span></button></div></div>
+            <div class="form-card"><label>起止日期</label><div class="form-grid-2"><input class="input" type="date" id="mcStart" value="2026-12-01" /><input class="input" type="date" id="mcEnd" value="2026-12-31" /></div><div class="form-hint">周期决定周计划生成范围，创建后仍可调整。</div></div>
+            <div class="form-card"><label>项目成员 <span>先选人，项目内再指派负责人</span></label><div class="member-pills" id="mcMembers"><label class="member-pill active" data-mm="林知远"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span><span class="avatar av-1">林</span>林知远</label><label class="member-pill active" data-mm="周予安"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span><span class="avatar av-2">周</span>周予安</label><label class="member-pill active" data-mm="陈一诺"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span><span class="avatar av-3">陈</span>陈一诺</label><label class="member-pill active" data-mm="李可"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span><span class="avatar av-6">李</span>李可</label><label class="member-pill" data-mm="赵明"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span><span class="avatar av-4">赵</span>赵明</label><label class="member-pill" data-mm="许棠"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span><span class="avatar av-8">许</span>许棠</label></div></div>
+            <div class="form-card"><label>阶段预览 <span>创建后仍可增删 / 改名</span></label><div class="phase-mini" id="mcPhasePreview"></div></div>
+            <div class="form-card"><label>计划规则</label><label class="tiny" style="display:flex;gap:7px;align-items:center;font-weight:400;margin:0 0 7px"><input type="checkbox" checked /> 启用阶段门禁：上一阶段未验收不进入下一阶段</label><label class="tiny" style="display:flex;gap:7px;align-items:center;font-weight:400;margin:0"><input type="checkbox" checked /> 创建后生成周计划草稿，成员可补充日计划</label></div>
+            <div class="create-note">创建后会写入项目快照：模板 JSON、默认阶段、成员与计划规则都会被冻结；模板后续变化不影响已建项目。</div>
             <button class="btn primary create-submit" id="mcCreate"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>创建项目</button>
           </div>
+        </div>
+
+        <!-- ===== 11 NEW TASK ===== -->
+        <div class="screen-page" data-screen="newtask" hidden>
+          <div class="page create-page">
+            <div class="page-title"><div><h1>新建任务</h1><p>任务必须挂在阶段上 · 至少 1 条必选条件</p></div><span class="badge line">M08</span></div>
+            <div class="form-card" style="padding:11px"><label>任务标题</label><input class="input" id="mntTitle" value="首页信息流推荐策略联调" /><div class="form-hint">标题以动词开头，一眼能看出交付物。</div></div>
+            <div class="form-card"><div class="form-grid-2"><div><label>所属项目</label><select class="select" id="mntProject"><option>校园二手交易平台</option><option>市政道路巡检系统</option><option>2027 届毕业设计 · 知识图谱</option><option>供应商合同审查</option></select></div><div><label>所属阶段</label><select class="select" id="mntPhase"><option>需求与原型</option><option>设计</option><option>开发</option><option>测试</option><option>发布与复盘</option></select></div></div><div class="form-grid-2" style="margin-top:8px"><div><label>负责人</label><select class="select" id="mntOwner"><option>周予安</option><option>陈一诺</option><option>赵明</option><option>李可</option><option>许棠</option></select></div><div><label>优先级</label><select class="select" id="mntPriority"><option>高</option><option selected>中</option><option>低</option></select></div></div><div class="form-grid-2" style="margin-top:8px"><div><label>截止日期</label><input class="input" type="date" id="mntDue" value="2026-12-04" /></div><div><label>预估工时</label><input class="input" type="number" id="mntEstimate" value="8" min="0.5" step="0.5" /></div></div></div>
+            <div class="form-card"><label>任务说明 <span>背景、范围与验收口径</span></label><textarea class="textarea" id="mntDesc">联调推荐策略接口，补齐推荐 / 最新 / 附近三栏切换、空状态与埋点。</textarea></div>
+            <div class="form-card"><label>完成条件 <span>至少 1 条必选</span></label><div class="m-cond-list" id="mntConditions"><div class="m-cond-row"><input class="input" value="三栏切换通过自测" /><label class="req"><input type="checkbox" checked />必选</label><button class="icon-btn" data-mremove-cond type="button"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div><div class="m-cond-row"><input class="input" value="375px 宽度无横向滚动" /><label class="req"><input type="checkbox" checked />必选</label><button class="icon-btn" data-mremove-cond type="button"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div><div class="m-cond-row"><input class="input" value="埋点上报成功" /><label class="req"><input type="checkbox" />必选</label><button class="icon-btn" data-mremove-cond type="button"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div></div><button class="m-add-cond" type="button" id="mntAddCondition"><svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>添加条件</button></div>
+            <div class="form-card" style="padding:11px"><div class="task-preview-mini"><div class="badges"><span class="badge amber" id="mntPreviewPriority">中</span><span class="badge line">待开始</span></div><h3 id="mntPreviewTitle">首页信息流推荐策略联调</h3><p id="mntPreviewMeta">校园二手交易平台 · 开发 · 12/04 截止</p></div><div class="form-hint" style="margin-top:7px">提交后进入「待开始」，负责人收到通知；完成条件未满足不能提交。</div></div>
+          </div>
+          <div class="task-bottom"><button class="btn ghost" data-go="projects">取消</button><button class="btn primary" id="mntCreate"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>创建任务</button></div>
+        </div>
+
+        <!-- ===== 12 BILLING ===== -->
+        <div class="screen-page" data-screen="billing" hidden>
+          <div class="page" style="padding-top:12px">
+            <div class="m-bill-hero">
+              <div class="badges"><span class="badge">Business 商业版</span><span class="badge">生效中</span><span class="badge">年付</span></div>
+              <h1>Business · 20 席位</h1>
+              <p>10–20 人交付团队。含 20 个项目、5GB 附件、180 天审计、API 与 Webhook。</p>
+              <div class="m-bill-price"><b>¥499</b><span>/ 月 · 下次续费 2026-12-20</span></div>
+              <div class="m-bill-usage"><div class="usage-row"><span>席位</span><b>12 / 20</b></div><div class="progress"><i style="width:60%"></i></div><div class="usage-row"><span>项目</span><b>4 / 20</b></div><div class="progress"><i style="width:20%"></i></div><div class="usage-row" style="margin-bottom:0"><span>附件存储</span><b>2.1 / 5 GB</b></div></div>
+            </div>
+            <div class="m-bill-stats"><div class="m-bill-stat"><b>¥499</b><span>当前月费</span></div><div class="m-bill-stat"><b>¥1,497</b><span>本周期已付</span></div><div class="m-bill-stat"><b>12/20</b><span>下次扣款</span></div></div>
+            <div class="sec-head"><h2>可选套餐 <span>年付 8 折</span></h2><a href="#" data-toast="演示版：价格含税，支持对公转账">说明</a></div>
+            <div class="m-plan-stack">
+              <div class="m-plan-card current"><div class="m-plan-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-crown"></use></svg></div><div class="m-plan-main"><b>Business 商业版 <span class="badge green" style="font-size:7px">当前</span></b><span>20 席位 · 20 项目 · API / Webhook</span></div><div class="m-plan-price">¥499<small>/月</small></div></div>
+              <div class="m-plan-card"><div class="m-plan-icon" style="background:#ecfdf5;color:#0f766e"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div class="m-plan-main"><b>Team 团队版</b><span>10 席位 · 10 项目 · 90 天审计</span></div><div class="m-plan-price">¥199<small>/月</small></div></div>
+              <div class="m-plan-card"><div class="m-plan-icon" style="background:#fff1f2;color:#be123c"><svg class="i" viewBox="0 0 24 24"><use href="#i-receipt"></use></svg></div><div class="m-plan-main"><b>Enterprise 企业版</b><span>20+ 席位 · SLA · 对公转账</span></div><div class="m-plan-price">定制<small>起</small></div></div>
+            </div>
+            <div class="m-plan-stack">
+              <button class="btn primary block" data-mpay-plan="Business"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-card"></use></svg>续费 12 个月 · 年付 8 折</button>
+              <button class="btn ghost block" data-mpay-plan="Enterprise">联系升级 Enterprise</button>
+            </div>
+            <div class="sec-head"><h2>订单与发票</h2><a href="#" data-toast="演示版：发票在支付成功后自动开具">全部</a></div>
+            <div class="card" style="padding:4px 12px">
+              <div class="m-order-row"><div class="m-order-main"><b>Business · 12 个月</b><span>ORD-20261120-018 · 微信支付</span></div><div style="text-align:right"><div class="m-order-amount">¥4,790</div><span class="badge green" style="font-size:7px">已支付</span></div></div>
+              <div class="m-order-row"><div class="m-order-main"><b>Business · 1 个月</b><span>ORD-20261020-011 · 微信支付</span></div><div style="text-align:right"><div class="m-order-amount">¥499</div><span class="badge green" style="font-size:7px">已支付</span></div></div>
+              <div class="m-order-row"><div class="m-order-main"><b>席位扩容 · 2 席</b><span>ORD-20260920-006 · 支付宝</span></div><div style="text-align:right"><div class="m-order-amount">¥100</div><span class="badge green" style="font-size:7px">已支付</span></div></div>
+            </div>
+            <div class="invite-note" style="margin-top:10px"><b>提示：</b>升级 / 续费只影响本租户；支付成功由服务端回调刷新套餐与席位，前端不直接改权益。</div>
+          </div>
+        </div>
+
+        <!-- ===== 13 PAY ===== -->
+        <div class="screen-page" data-screen="pay" hidden>
+          <div class="page" style="padding-top:12px">
+            <div id="mPayForm">
+              <div class="m-pay-plan"><div class="badges"><span class="badge indigo" id="mPayPlanBadge">Business</span><span class="badge green">年付 8 折</span></div><h2 id="mPayPlanName">Business · 20 席位</h2><p>订阅立即生效，有效期 12 个月；到期前 7 天可关闭自动续费。</p></div>
+              <div class="segment" style="margin-top:0"><button class="seg-btn active" data-mcycle="year">年付 · 8 折</button><button class="seg-btn" data-mcycle="month">月付</button></div>
+              <div class="m-pay-summary"><div class="m-pay-row"><span>套餐</span><b id="mPayBase">Business · 20 席位</b></div><div class="m-pay-row"><span>账期</span><b id="mPayCycle">12 个月</b></div><div class="m-pay-row"><span>小计</span><b id="mPaySubtotal">¥5,988</b></div><div class="m-pay-row"><span>年付优惠</span><b id="mPayDiscount" style="color:#0f766e">−¥1,198</b></div><div class="m-pay-row total"><span>应付</span><b id="mPayAmount">¥4,790</b></div></div>
+              <div class="sec-head" style="padding-top:0"><h2>支付方式</h2><span class="badge line">演示支付</span></div>
+              <button class="m-pay-method active" data-mmethod="微信支付"><span class="pay-ico"><svg class="i" viewBox="0 0 24 24"><use href="#i-wechat"></use></svg></span><div><b>微信支付</b><span>推荐 · 微信内一键支付</span></div><span class="badge green">可用</span></button>
+              <button class="m-pay-method" data-mmethod="支付宝"><span class="pay-ico" style="background:#eff6ff;color:#2563eb"><svg class="i" viewBox="0 0 24 24"><use href="#i-card"></use></svg></span><div><b>支付宝</b><span>扫码支付 · 支持花呗</span></div><span class="badge line">可用</span></button>
+              <button class="m-pay-method" data-mmethod="对公转账"><span class="pay-ico" style="background:#f8fafc;color:#64748b"><svg class="i" viewBox="0 0 24 24"><use href="#i-receipt"></use></svg></span><div><b>对公转账</b><span>合同 / 年付客户 · 人工核销</span></div><span class="badge line">需审核</span></button>
+              <label class="tiny" style="display:flex;gap:6px;align-items:flex-start;margin:12px 0 6px;line-height:1.5"><input type="checkbox" id="mPayAgree" /> 我已阅读《订阅协议》，同意按账期自动续费；到期前 7 天可关闭。</label>
+            </div>
+            <div id="mPaySuccess" hidden>
+              <div class="m-pay-success"><div class="success-ico"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></div><h1>支付成功</h1><p>Business 套餐已生效，20 个席位已刷新。<br />订单与发票已写入账单。</p><div class="summary-mini"><span>ORD-20261129-045</span><span>·</span><span>¥4,790</span><span>·</span><span>发票已生成</span></div></div>
+              <div class="form-card"><div class="m-pay-row"><span>套餐</span><b>Business · 20 席位</b></div><div class="m-pay-row"><span>有效期至</span><b>2027-11-29</b></div><div class="m-pay-row"><span>支付方式</span><b id="mPaySuccessMethod">微信支付</b></div></div>
+              <button class="btn primary block" data-go="billing">返回套餐与账单</button>
+            </div>
+          </div>
+          <div class="task-bottom" id="mPayBar"><button class="btn ghost" data-go="billing">取消</button><button class="btn primary" id="mPayNow"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-card"></use></svg>确认支付 ¥4,790</button></div>
         </div>
 
       </div>
@@ -748,7 +911,7 @@
   var stack = [];
   var current = 'login';
 
-  var TITLES = {login:'',home:'工作台',projects:'项目',project:'项目详情',task:'任务详情',plan:'计划',notifications:'通知',profile:'我的',team:'团队与成员',create:'新建项目'};
+  var TITLES = {login:'',home:'工作台',projects:'项目',project:'项目详情',task:'任务详情',plan:'计划',notifications:'通知',profile:'我的',team:'团队与成员',create:'新建项目',newtask:'新建任务',billing:'套餐与账单',pay:'确认订单'};
   var ROOT = ['home','projects','plan','profile'];
   var TABS = {home:'home',projects:'projects',plan:'plan',profile:'profile'};
 
@@ -882,6 +1045,7 @@
     document.getElementById('mpTask').textContent = p.task;
     document.getElementById('mpMember').textContent = p.member;
     document.getElementById('mpTaskLabel').textContent = p.task + ' 个任务';
+    document.getElementById('mpMemberMeta').textContent = p.member + ' 人 · ' + (p.member > 3 ? '3' : '2') + ' 个岗位';
     var icon = document.getElementById('mpIcon');
     icon.className = 'proj-hero-icon';
     var iconColors = {
@@ -894,10 +1058,10 @@
     document.getElementById('mpPhases').innerHTML = p.phases.map(function(ph){
       return '<div class="phase-chip ' + ph[3] + '"><div class="phase-chip-top"><b>' + ph[0] + '</b><span class="badge ' + (ph[3]==='done'?'green':ph[3]==='active'?'amber':'slate') + '">' + (ph[3]==='done'?'已完成':ph[3]==='active'?'进行中':'未开始') + '</span></div><div class="progress"><i style="width:' + ph[2] + '"></i></div><span>' + ph[1] + ' 任务 · ' + ph[2] + '</span></div>';
     }).join('');
-    document.getElementById('mpTasks').innerHTML = (p.tasks || []).map(function(t){
+    document.getElementById('mpTasks').innerHTML = (p.tasks || []).length ? (p.tasks || []).map(function(t){
       var openAttr = t.tid ? ' data-task="' + t.tid + '"' : '';
       return '<div class="proj-task"' + openAttr + '><span class="dot ' + (t.priorityClass==='rose'?'high':t.priorityClass==='amber'?'mid':'low') + '"></span><div class="proj-task-main"><b>' + t.title + '</b><span>' + t.assignee + ' · ' + t.due + '</span></div><span class="badge ' + (t.statusClass==='green'?'green':t.statusClass==='slate'?'slate':'amber') + '">' + t.status + '</span></div>';
-    }).join('');
+    }).join('') : '<div class="empty-m"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg><span>还没有任务。先按阶段拆出第一条可执行任务。</span></div>';
     var members = [['林','av-1'],['周','av-2'],['陈','av-3'],['赵','av-4'],['李','av-6'],['许','av-8'],['孙','av-7'],['顾','av-5'],['沈','av-1']];
     var memberCount = Math.min(members.length, parseInt(p.member, 10) || members.length);
     var more = Math.max(0, (parseInt(p.member, 10) || memberCount) - memberCount);
@@ -915,8 +1079,13 @@
     t12:{title:'下单主链路回归',status:'待确认',statusClass:'amber',priority:'高优先级',priorityClass:'rose',assignee:'李可',avatar:'av-6',due:'12/01',estimate:'6h',project:'校园二手交易平台',phase:'测试与发布',code:'TSK-029',desc:'覆盖浏览 → 详情 → 下单 → 支付 → 取消/退款主链路；验证并发库存、重复下单与超时关闭。'}
   };
 
+  var defaultMobileConditionsHtml = document.getElementById('mtConditions').innerHTML;
+
   function openTask(id){
     var t = TASKS[id] || TASKS.t1;
+    document.getElementById('mtConditions').innerHTML = t.conditions ? t.conditions.map(function(c){
+      return '<div class="cond"><button class="check" data-mreq="' + (c.req ? '1' : '0') + '"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button><div><b>' + c.text + '</b><span>创建任务时写入的完成条件</span></div><span class="badge line">' + (c.req ? '必选' : '可选') + '</span></div>';
+    }).join('') : defaultMobileConditionsHtml;
     document.getElementById('mtTitle').textContent = t.title;
     document.getElementById('mtStatus').textContent = t.status;
     document.getElementById('mtStatus').className = 'badge ' + (t.statusClass==='green'?'green':t.statusClass==='slate'?'slate':'amber');
@@ -945,12 +1114,12 @@
     document.getElementById('mtCondBar').style.width = (total ? Math.round(done/total*100) : 0) + '%';
   }
 
-  document.querySelectorAll('#mtConditions .cond .check').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.preventDefault();
-      btn.classList.toggle('on');
-      updateMobileConditions();
-    });
+  document.getElementById('mtConditions').addEventListener('click', function(e){
+    var btn = e.target.closest('.check');
+    if(!btn) return;
+    e.preventDefault();
+    btn.classList.toggle('on');
+    updateMobileConditions();
   });
 
   document.getElementById('mtSubmit').addEventListener('click', function(){
@@ -990,16 +1159,225 @@
   });
 
   // create project
+  var M_TEMPLATE_PHASES = {
+    '软件项目':['需求与原型','设计','开发','测试','发布与复盘'],
+    '工程项目':['立项','方案设计','采购准备','施工','验收'],
+    '法律项目':['接案','调查取证','文书方案','庭审谈判','结案归档'],
+    '经济项目':['立项','数据采集','建模分析','报告撰写','评审'],
+    '期末设计项目':['选题','开题','开发 / 实验','论文撰写','答辩'],
+    '自定义':['启动','规划','执行','验收','归档']
+  };
+  var mSelectedMembers = ['林知远','周予安','陈一诺','李可'];
   var selectedTemplate = '软件项目';
+  function renderMcPhases(){
+    var box = document.getElementById('mcPhasePreview');
+    var list = M_TEMPLATE_PHASES[selectedTemplate] || M_TEMPLATE_PHASES['自定义'];
+    box.innerHTML = list.map(function(name, i){
+      return '<div class="phase-mini-row"><b>' + String(i+1).padStart(2,'0') + '</b><span>' + name + '</span><em>' + (i === 0 ? '创建后开启' : '上一阶段验收后解锁') + '</em></div>';
+    }).join('');
+  }
+  renderMcPhases();
   document.querySelectorAll('#mcTemplates .tpl-m').forEach(function(btn){
     btn.addEventListener('click', function(){
       document.querySelectorAll('#mcTemplates .tpl-m').forEach(function(b){ b.classList.toggle('active', b === btn); });
       selectedTemplate = btn.dataset.template;
+      renderMcPhases();
     });
   });
+  document.getElementById('mcMembers').addEventListener('click', function(e){
+    var pill = e.target.closest('[data-mm]');
+    if(!pill) return;
+    var name = pill.dataset.mm;
+    var idx = mSelectedMembers.indexOf(name);
+    if(idx >= 0) mSelectedMembers.splice(idx, 1);
+    else mSelectedMembers.push(name);
+    document.querySelectorAll('#mcMembers .member-pill').forEach(function(p){ p.classList.toggle('active', mSelectedMembers.indexOf(p.dataset.mm) >= 0); });
+  });
+  function addProjectCardM(p, id){
+    var colors = {'软件项目':'linear-gradient(135deg,#4338ca,#7c3aed)','工程项目':'linear-gradient(135deg,#b45309,#f59e0b)','法律项目':'linear-gradient(135deg,#be123c,#f43f5e)','经济项目':'linear-gradient(135deg,#0f766e,#14b8a6)','期末设计项目':'linear-gradient(135deg,#0f766e,#0ea5e9)','自定义':'linear-gradient(135deg,#334155,#64748b)'};
+    var icon = {'软件项目':'i-folder','工程项目':'i-layers','法律项目':'i-file','经济项目':'i-chart','期末设计项目':'i-target','自定义':'i-settings'};
+    var item = document.createElement('div');
+    item.className = 'proj-item';
+    item.dataset.project = id;
+    item.style.animation = 'pageIn .28s ease both';
+    var avatarMap = {'林知远':'av-1','周予安':'av-2','陈一诺':'av-3','赵明':'av-4','李可':'av-6','许棠':'av-8'};
+    var avatars = mSelectedMembers.slice(0,3).map(function(n){ return '<span class="avatar ' + (avatarMap[n] || 'av-1') + '">' + n.charAt(0) + '</span>'; }).join('');
+    var more = Math.max(0, mSelectedMembers.length - 3);
+    if(more) avatars += '<span class="avatar more">+' + more + '</span>';
+    item.innerHTML = '<div class="proj-item-icon" style="background:' + (colors[p.template] || colors['软件项目']) + '"><svg class="i" viewBox="0 0 24 24"><use href="#' + (icon[p.template] || 'i-folder') + '"></use></svg></div><div class="proj-item-main"><div class="proj-item-top"><h3>' + p.title + '</h3><span class="badge green">进行中</span></div><p>' + p.goal + '</p><div class="progress"><i style="width:0%"></i></div><div class="proj-item-foot"><div class="proj-members">' + avatars + '</div><span>' + p.endText + ' 截止</span></div></div>';
+    var list = document.querySelector('.proj-list');
+    if(list) list.insertBefore(item, list.firstChild);
+  }
   document.getElementById('mcCreate').addEventListener('click', function(){
-    toast('已创建「' + (document.getElementById('mcName').value || '新项目') + '」：' + selectedTemplate + ' · 阶段已生成');
-    setTimeout(function(){ go('projects'); }, 500);
+    var name = document.getElementById('mcName').value.trim();
+    var goal = document.getElementById('mcGoal').value.trim();
+    var start = document.getElementById('mcStart').value;
+    var end = document.getElementById('mcEnd').value;
+    if(name.length < 2){ toast('项目名称至少 2 个字', true); return; }
+    if(goal.length < 20){ toast('项目目标至少 20 个字，写清验收口径', true); return; }
+    if(!start || !end || start > end){ toast('请确认起止日期，截止不能早于开始', true); return; }
+    if(mSelectedMembers.length === 0){ toast('至少选择 1 名项目成员', true); return; }
+    var owner = document.getElementById('mcOwner').value.split('（')[0];
+    var id = 'p' + (Object.keys(PROJECTS).length + 1);
+    var phases = (M_TEMPLATE_PHASES[selectedTemplate] || M_TEMPLATE_PHASES['自定义']).map(function(ph, i){
+      return [ph, '0', '0%', i === 0 ? 'active' : 'locked'];
+    });
+    PROJECTS[id] = {
+      title:name, template:selectedTemplate, status:'进行中', statusClass:'green', goal:goal,
+      progress:'0%', phase:'1 / ' + phases.length, task:'0', member:String(mSelectedMembers.length), bar:'0%',
+      icon:{'软件项目':'indigo','工程项目':'amber','法律项目':'rose','经济项目':'teal','期末设计项目':'teal','自定义':'indigo'}[selectedTemplate] || 'indigo',
+      phases:phases, tasks:[], owner:owner, endText:end.slice(5).replace('-','/')
+    };
+    addProjectCardM(PROJECTS[id], id);
+    var projectSelect = document.getElementById('mntProject');
+    if(projectSelect && !Array.prototype.some.call(projectSelect.options, function(o){ return o.value === name; })){
+      var option = document.createElement('option'); option.value = name; option.textContent = name; projectSelect.appendChild(option);
+    }
+    toast('已创建「' + name + '」：' + selectedTemplate + ' · ' + phases.length + ' 个阶段已生成');
+    setTimeout(function(){ openProject(id); }, 500);
+  });
+
+  // ===== 新建任务 =====
+  var MOBILE_OWNER_META = {'周予安':['av-2','周'],'陈一诺':['av-3','陈'],'赵明':['av-4','赵'],'李可':['av-6','李'],'许棠':['av-8','许']};
+  function mTaskPriorityClass(v){ return v === '高' ? 'rose' : v === '低' ? 'teal' : 'amber'; }
+  function syncMobileTaskPreview(){
+    var title = document.getElementById('mntTitle').value.trim() || '未命名任务';
+    var project = document.getElementById('mntProject').value;
+    var phase = document.getElementById('mntPhase').value;
+    var priority = document.getElementById('mntPriority').value;
+    var due = document.getElementById('mntDue').value;
+    document.getElementById('mntPreviewTitle').textContent = title;
+    document.getElementById('mntPreviewMeta').textContent = project + ' · ' + phase + (due ? ' · ' + due.slice(5).replace('-','/') + ' 截止' : '');
+    document.getElementById('mntPreviewPriority').textContent = priority;
+    document.getElementById('mntPreviewPriority').className = 'badge ' + mTaskPriorityClass(priority);
+  }
+  ['mntTitle','mntProject','mntPhase','mntPriority','mntDue'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){ el.addEventListener('input', syncMobileTaskPreview); el.addEventListener('change', syncMobileTaskPreview); }
+  });
+  function syncMobileTaskPhases(){
+    var projectName = document.getElementById('mntProject').value;
+    var found = null;
+    Object.keys(PROJECTS).forEach(function(k){ if(PROJECTS[k].title === projectName) found = PROJECTS[k]; });
+    var phases = found && found.phases ? found.phases.map(function(ph){ return ph[0]; }) : ['需求与原型','设计','开发','测试','发布与复盘'];
+    var select = document.getElementById('mntPhase');
+    var current = select.value;
+    select.innerHTML = phases.map(function(name){ return '<option>' + name + '</option>'; }).join('');
+    select.value = phases.indexOf(current) >= 0 ? current : phases[0];
+    syncMobileTaskPreview();
+  }
+  document.getElementById('mntProject').addEventListener('change', syncMobileTaskPhases);
+  syncMobileTaskPhases();
+  function addMobileConditionRow(){
+    var row = document.createElement('div');
+    row.className = 'm-cond-row';
+    row.innerHTML = '<input class="input" placeholder="写一条可验证的完成条件" /><label class="req"><input type="checkbox" checked />必选</label><button class="icon-btn" data-mremove-cond type="button"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button>';
+    document.getElementById('mntConditions').appendChild(row);
+  }
+  document.getElementById('mntAddCondition').addEventListener('click', function(){
+    if(document.querySelectorAll('#mntConditions .m-cond-row').length >= 8){ toast('最多 8 条完成条件', true); return; }
+    addMobileConditionRow();
+  });
+  document.getElementById('mntConditions').addEventListener('click', function(e){
+    var remove = e.target.closest('[data-mremove-cond]');
+    if(remove){
+      if(document.querySelectorAll('#mntConditions .m-cond-row').length <= 1){ toast('至少保留 1 条完成条件', true); return; }
+      remove.closest('.m-cond-row').remove();
+    }
+  });
+  document.getElementById('mntCreate').addEventListener('click', function(){
+    var title = document.getElementById('mntTitle').value.trim();
+    if(title.length < 2){ toast('任务标题至少 2 个字', true); return; }
+    var conds = [];
+    var required = 0;
+    document.querySelectorAll('#mntConditions .m-cond-row').forEach(function(row){
+      var text = row.querySelector('.input').value.trim();
+      var req = row.querySelector('.req input').checked;
+      if(text){ conds.push({text:text, req:req}); if(req) required++; }
+    });
+    if(conds.length === 0 || required === 0){ toast('至少填写 1 条必选完成条件', true); return; }
+    var project = document.getElementById('mntProject').value;
+    var phase = document.getElementById('mntPhase').value;
+    var owner = document.getElementById('mntOwner').value;
+    var priority = document.getElementById('mntPriority').value;
+    var due = document.getElementById('mntDue').value;
+    var estimate = (document.getElementById('mntEstimate').value || '0') + 'h';
+    var desc = document.getElementById('mntDesc').value.trim() || '暂无任务说明。';
+    var meta = MOBILE_OWNER_META[owner] || ['av-1','林'];
+    var newId = 't' + (Object.keys(TASKS).length + 1);
+    while(TASKS[newId]) newId = 't' + (Number(newId.slice(1)) + 1);
+    TASKS[newId] = {title:title,status:'待开始',statusClass:'slate',priority:priority + '优先级',priorityClass:mTaskPriorityClass(priority),assignee:owner,avatar:meta[0],due:due.slice(5).replace('-','/'),estimate:estimate,project:project,phase:phase,code:'TSK-030',desc:desc,conditions:conds};
+    var pid = null;
+    Object.keys(PROJECTS).forEach(function(k){ if(PROJECTS[k].title === project) pid = k; });
+    if(pid && PROJECTS[pid]){
+      PROJECTS[pid].tasks = PROJECTS[pid].tasks || [];
+      PROJECTS[pid].tasks.unshift({tid:newId,title:title,assignee:owner,due:due.slice(5).replace('-','/'),status:'待开始',statusClass:'slate',priorityClass:mTaskPriorityClass(priority)});
+      PROJECTS[pid].task = String(Number(PROJECTS[pid].task || 0) + 1);
+    }
+    toast('任务已创建：进入「待开始」，' + required + ' 条必选条件待完成');
+    openTask(newId);
+  });
+
+  // ===== 套餐与支付 =====
+  var M_PLAN_MONTHLY = {'Team':199,'Business':499,'Enterprise':1299};
+  var mPlan = 'Business';
+  var mCycle = 'year';
+  var mMethod = '微信支付';
+  function mMoney(n){ return '¥' + Math.round(n).toLocaleString('en-US'); }
+  function calcMobilePay(){
+    var monthly = M_PLAN_MONTHLY[mPlan] || 499;
+    var months = mCycle === 'year' ? 12 : 1;
+    var subtotal = monthly * months;
+    var discount = mCycle === 'year' ? Math.round(subtotal * 0.2) : 0;
+    var total = subtotal - discount;
+    document.getElementById('mPayPlanBadge').textContent = mPlan;
+    document.getElementById('mPayPlanName').textContent = mPlan + ' · 20 席位';
+    document.getElementById('mPayBase').textContent = mPlan + ' · 20 席位';
+    document.getElementById('mPayCycle').textContent = mCycle === 'year' ? '12 个月 · 年付 8 折' : '1 个月';
+    document.getElementById('mPaySubtotal').textContent = mMoney(subtotal);
+    document.getElementById('mPayDiscount').textContent = '−' + mMoney(discount);
+    document.getElementById('mPayAmount').textContent = mMoney(total);
+    document.getElementById('mPayNow').innerHTML = '<svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-card"></use></svg>确认支付 ' + mMoney(total);
+  }
+  function prepareMobilePay(plan){
+    mPlan = plan || 'Business';
+    mCycle = 'year';
+    mMethod = '微信支付';
+    document.getElementById('mPayForm').hidden = false;
+    document.getElementById('mPaySuccess').hidden = true;
+    document.getElementById('mPayBar').hidden = false;
+    document.getElementById('mPayAgree').checked = false;
+    document.querySelectorAll('[data-mcycle]').forEach(function(b){ b.classList.toggle('active', b.dataset.mcycle === 'year'); });
+    document.querySelectorAll('[data-mmethod]').forEach(function(b){ b.classList.toggle('active', b.dataset.mmethod === '微信支付'); });
+    calcMobilePay();
+  }
+  document.querySelectorAll('[data-mpay-plan]').forEach(function(btn){
+    btn.addEventListener('click', function(){ prepareMobilePay(btn.dataset.mpayPlan); go('pay'); });
+  });
+  document.querySelectorAll('[data-mcycle]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      mCycle = btn.dataset.mcycle;
+      document.querySelectorAll('[data-mcycle]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      calcMobilePay();
+    });
+  });
+  document.querySelectorAll('[data-mmethod]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      mMethod = btn.dataset.mmethod;
+      document.querySelectorAll('[data-mmethod]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+    });
+  });
+  document.getElementById('mPayNow').addEventListener('click', function(){
+    if(!document.getElementById('mPayAgree').checked){ toast('请先阅读并勾选订阅协议', true); return; }
+    var total = document.getElementById('mPayAmount').textContent;
+    var plan = document.getElementById('mPayPlanName').textContent;
+    document.getElementById('mPayForm').hidden = true;
+    document.getElementById('mPayBar').hidden = true;
+    document.getElementById('mPaySuccess').hidden = false;
+    document.getElementById('mPaySuccess').querySelector('p').innerHTML = plan + ' 已生效，席位已刷新。<br />订单与发票已写入账单。';
+    document.getElementById('mPaySuccess').querySelector('.summary-mini').innerHTML = '<span>ORD-20261129-045</span><span>·</span><span>' + total + '</span><span>·</span><span>发票已生成</span>';
+    document.getElementById('mPaySuccessMethod').textContent = mMethod;
+    toast('支付成功：套餐已生效，权益缓存已刷新');
   });
 
   // init
@@ -1008,6 +1386,9 @@
     openProject('p1');
   }else if(initial === 'task'){
     openTask('t1');
+  }else if(initial === 'pay'){
+    prepareMobilePay('Business');
+    go('pay');
   }else{
     go(initial && TITLES[initial] ? initial : 'login', false);
   }

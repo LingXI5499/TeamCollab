@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamCollab · 开发规划 V1.1</title>
+<style>
+  :root{
+    --bg:#f5f6fa;
+    --card:#ffffff;
+    --ink:#111827;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --line-soft:#f1f5f9;
+    --brand:#4f46e5;
+    --brand-2:#0891b2;
+    --brand-soft:#eef2ff;
+    --ok:#059669;
+    --ok-soft:#ecfdf5;
+    --warn:#d97706;
+    --warn-soft:#fffbeb;
+    --danger:#dc2626;
+    --danger-soft:#fef2f2;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 30px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .skip{position:absolute;left:-9999px;top:0;background:#fff;padding:10px 16px;z-index:100}
+  .skip:focus{left:16px;top:16px}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    position:fixed;inset:0 auto 0 0;width:256px;
+    background:#0b1220;color:#cbd5e1;
+    padding:26px 18px 22px;
+    overflow-y:auto;
+    z-index:30;
+    border-right:1px solid rgba(255,255,255,.06);
+  }
+  .brand{display:flex;gap:12px;align-items:center;padding:0 6px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand-mark{
+    width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+    display:grid;place-items:center;
+    background:linear-gradient(135deg,#6366f1,#0891b2);
+    color:#fff;font-weight:800;font-size:15px;letter-spacing:.5px;
+    box-shadow:0 6px 16px rgba(79,70,229,.35);
+  }
+  .brand-name{font-weight:700;color:#fff;font-size:16px;letter-spacing:.2px}
+  .brand-sub{font-size:12px;color:#94a3b8;margin-top:2px}
+  .nav-label{
+    margin:22px 6px 8px;font-size:11px;letter-spacing:.16em;
+    color:#64748b;text-transform:uppercase;font-weight:600;
+  }
+  .sidebar nav{display:flex;flex-direction:column;gap:2px}
+  .sidebar nav a{
+    display:flex;align-items:center;gap:10px;
+    padding:8px 10px;border-radius:9px;
+    font-size:13.5px;color:#cbd5e1;
+    transition:background .18s,color .18s;
+    border:1px solid transparent;
+  }
+  .sidebar nav a span{
+    width:22px;font-size:11.5px;color:#64748b;font-variant-numeric:tabular-nums;
+    flex:0 0 auto;
+  }
+  .sidebar nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  .sidebar nav a.active{
+    background:linear-gradient(90deg,rgba(99,102,241,.24),rgba(8,145,178,.10));
+    color:#fff;border-color:rgba(129,140,248,.28);
+  }
+  .sidebar nav a.active span{color:#a5b4fc}
+  .side-meta{
+    margin-top:26px;padding:14px;border-radius:12px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+    font-size:12px;color:#94a3b8;line-height:1.7;
+  }
+  .side-meta b{color:#e2e8f0;font-weight:600}
+
+  /* ---------- Layout ---------- */
+  main{margin-left:256px;padding:0 44px 90px;max-width:1240px}
+  .section{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:30px 34px;
+    margin:22px 0;box-shadow:var(--shadow);
+    scroll-margin-top:24px;
+  }
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .sec-no{
+    display:inline-grid;place-items:center;
+    min-width:40px;height:40px;padding:0 10px;border-radius:12px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;
+    box-shadow:0 6px 14px rgba(79,70,229,.25);
+  }
+  .sec-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
+  .sec-head .sub{color:var(--muted);font-size:13px;margin-left:auto;text-align:right}
+  h3{font-size:16px;margin:26px 0 10px;letter-spacing:-.005em}
+  h4{font-size:14px;margin:18px 0 8px;color:#374151}
+  p{margin:0 0 12px;color:#374151}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  strong{font-weight:650}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    margin-top:28px;border-radius:24px;padding:42px 44px 34px;
+    color:#fff;position:relative;overflow:hidden;
+    background:
+      radial-gradient(900px 360px at 12% -10%, rgba(99,102,241,.48), transparent 62%),
+      radial-gradient(700px 340px at 92% 8%, rgba(8,145,178,.36), transparent 60%),
+      linear-gradient(135deg,#0b1220 0%,#151a3a 52%,#0b3b47 100%);
+    box-shadow:0 22px 60px rgba(15,23,42,.22);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:#a5b4fc;font-weight:700;margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:18px;height:2px;background:#a5b4fc;border-radius:2px}
+  .hero h1{
+    margin:0;font-size:46px;line-height:1.06;letter-spacing:-.035em;font-weight:800;
+    background:linear-gradient(90deg,#fff,#c7d2fe 60%,#a5f3fc);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-sub{margin:10px 0 0;font-size:18px;color:#e2e8f0;font-weight:500}
+  .hero-desc{margin:16px 0 0;max-width:780px;color:#cbd5e1;font-size:14px;line-height:1.8}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{
+    padding:5px 12px;border-radius:999px;font-size:12px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;
+  }
+  .hero-stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;
+  }
+  .stat{
+    padding:14px 16px;border-radius:14px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(6px);
+  }
+  .stat b{display:block;font-size:22px;line-height:1.2;color:#fff;letter-spacing:-.02em}
+  .stat span{font-size:12px;color:#a8b3c7}
+  .doc-note{
+    margin-top:18px;padding:11px 14px;border-radius:10px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    font-size:12.5px;color:#cbd5e1;
+  }
+
+  /* ---------- Cards & grids ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{
+    border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff;
+  }
+  .card h4{margin:0 0 8px;font-size:14.5px;color:var(--ink)}
+  .card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.7}
+  .card.do{border-top:3px solid var(--ok)}
+  .card.dont{border-top:3px solid var(--danger)}
+  .card.info{border-top:3px solid var(--brand)}
+
+  .callout{
+    margin:16px 0;padding:14px 18px;border-radius:0 12px 12px 0;
+    background:var(--brand-soft);border-left:4px solid var(--brand);
+    font-size:13.5px;color:#3730a3;
+  }
+  .callout.warn{background:var(--warn-soft);border-color:var(--warn);color:#92400e}
+  .callout.danger{background:var(--danger-soft);border-color:var(--danger);color:#991b1b}
+  .callout.ok{background:var(--ok-soft);border-color:var(--ok);color:#065f46}
+  .callout b{font-weight:700}
+
+  /* ---------- Badges ---------- */
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:2px 8px;border-radius:999px;font-size:11px;font-weight:650;line-height:1.7;
+    white-space:nowrap;
+  }
+  .badge.p0{background:#fee2e2;color:#b91c1c}
+  .badge.p1{background:#fef3c7;color:#b45309}
+  .badge.owner-a{background:#eef2ff;color:#4338ca}
+  .badge.owner-b{background:#ecfeff;color:#0e7490}
+  .badge.owner-c{background:#f0fdf4;color:#15803d}
+  .badge.owner-t{background:#fff7ed;color:#c2410c}
+  .badge.owner-o{background:#f5f3ff;color:#6d28d9}
+  .badge.owner-d{background:#fdf2f8;color:#a21caf}
+  .badge.soft{background:#f1f5f9;color:#475569}
+  .badge.line{background:#fff;border:1px solid var(--line);color:#475569}
+
+  /* ---------- Tables ---------- */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+  th{
+    background:#f8fafc;text-align:left;font-weight:650;color:#334155;
+    padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:10px 13px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:#374151}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:#fafbff}
+  td.tight{white-space:nowrap}
+  .center{text-align:center}
+  .yes{color:var(--ok);font-weight:700}
+  .no{color:#cbd5e1}
+  .part{color:var(--warn);font-weight:700}
+
+  /* ---------- Model layers ---------- */
+  .layers{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+  .layer{
+    border:1px solid var(--line);border-left:4px solid var(--brand);
+    border-radius:12px;padding:14px 18px;background:#fff;
+  }
+  .layer b{display:inline-block;font-size:13px;letter-spacing:.02em;color:var(--brand);margin-right:10px}
+  .layer span{color:var(--muted);font-size:13px}
+  .layer.l2{margin-left:26px;border-left-color:#6366f1}
+  .layer.l2 b{color:#4f46e5}
+  .layer.l3{margin-left:52px;border-left-color:#0891b2}
+  .layer.l3 b{color:#0e7490}
+  .layer.l4{margin-left:78px;border-left-color:#059669}
+  .layer.l4 b{color:#047857}
+  .layer.l5{margin-left:104px;border-left-color:#d97706}
+  .layer.l5 b{color:#b45309}
+  .branch-note{
+    margin:6px 0 0 104px;padding:10px 14px;border-radius:10px;
+    background:#fffbeb;border:1px dashed #fcd34d;font-size:13px;color:#92400e;
+  }
+
+  /* ---------- Flow chips ---------- */
+  .flowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}
+  .flow-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);
+    font-size:12.5px;color:#334155;font-weight:550;
+  }
+  .flow-chip i{
+    width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);font-style:normal;font-size:10.5px;font-weight:800;
+  }
+  .flow-arrow{color:#94a3b8;font-size:12px}
+
+  /* ---------- Roles ---------- */
+  .role-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+  .role-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfcff}
+  .role-card b{display:block;font-size:14.5px;margin-bottom:2px}
+  .role-card .code{font-size:11.5px;color:var(--brand);letter-spacing:.06em}
+  .role-card p{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.65}
+
+  /* ---------- Template tabs ---------- */
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
+  .tab-btn{
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:7px 14px;font-size:13px;color:#475569;cursor:pointer;
+    transition:all .18s;font-family:inherit;font-weight:550;
+  }
+  .tab-btn:hover{border-color:#c7d2fe;background:#f8faff}
+  .tab-btn.active{
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#fff;border-color:transparent;box-shadow:0 5px 14px rgba(79,70,229,.25);
+  }
+  .template-panel{display:none}
+  .template-panel.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .tpl-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+  .tpl-block{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
+  .tpl-block h4{margin:0 0 10px;font-size:13px;color:#334155;letter-spacing:.03em}
+  .phase-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .phase-flow span{
+    padding:5px 10px;border-radius:8px;background:#eef2ff;color:#4338ca;
+    font-size:12.5px;font-weight:600;
+  }
+  .phase-flow em{color:#94a3b8;font-style:normal;font-size:11px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{
+    padding:4px 9px;border-radius:999px;background:#f8fafc;border:1px solid var(--line);
+    font-size:12px;color:#475569;
+  }
+  .list{display:flex;flex-direction:column;gap:6px}
+  .list span{
+    font-size:12.5px;color:#475569;padding-left:16px;position:relative;
+  }
+  .list span::before{
+    content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;
+    background:#a5b4fc;
+  }
+
+  /* ---------- Modules ---------- */
+  .filters{display:flex;gap:8px;margin:8px 0 16px}
+  .filter-btn{
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:5px 13px;font-size:12.5px;cursor:pointer;color:#475569;font-family:inherit;
+  }
+  .filter-btn.active{background:#111827;color:#fff;border-color:#111827}
+  .modules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .module{
+    border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff;
+    transition:transform .18s,box-shadow .18s,border-color .18s;
+    border-top:3px solid #c7d2fe;
+  }
+  .module:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,24,40,.07);border-color:#c7d2fe}
+  .module-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .mno{font-size:11.5px;font-weight:800;color:#64748b;letter-spacing:.08em}
+  .module h3{margin:0 0 6px;font-size:15.5px}
+  .module p{margin:0 0 10px;font-size:12.8px;color:var(--muted);line-height:1.65}
+  .module-tags{display:flex;flex-wrap:wrap;gap:5px}
+  .module-tags span{font-size:11px;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#64748b;border:1px solid var(--line)}
+  .module[data-priority="p1"]{border-top-color:#fcd34d}
+  .module[data-priority="p0p1"]{border-top-color:#fca5a5}
+
+  /* ---------- Architecture ---------- */
+  .arch{
+    border:1px solid var(--line);border-radius:16px;padding:20px;
+    background:linear-gradient(180deg,#fbfcff,#f8fafc);margin:16px 0 18px;
+  }
+  .arch-row{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:10px 16px;font-size:13px;color:#334155;text-align:center;
+  }
+  .arch-row b{color:#111827}
+  .arch-row.brand{border-color:#c7d2fe;background:#eef2ff;color:#3730a3;font-weight:650}
+  .arch-row.infra{background:#f8fafc}
+  .arch-arrow{text-align:center;color:#94a3b8;font-size:11.5px;padding:5px 0;letter-spacing:.04em}
+  .arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .arch-grid div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:12px;color:#475569}
+
+  /* ---------- Details ---------- */
+  details{
+    border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:0;margin:10px 0;overflow:hidden;
+  }
+  details summary{
+    cursor:pointer;padding:12px 16px;font-size:13.5px;font-weight:600;color:#334155;
+    background:#fbfcff;list-style:none;display:flex;align-items:center;gap:8px;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{
+    content:"+";display:inline-grid;place-items:center;
+    width:18px;height:18px;border-radius:50%;background:#eef2ff;color:var(--brand);
+    font-size:12px;font-weight:800;flex:0 0 auto;
+  }
+  details[open] summary::before{content:"−"}
+  details .details-body{padding:0 16px 10px}
+  details .details-body table{margin:0 0 8px}
+
+  /* ---------- Org / team ---------- */
+  .org{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+  .person{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
+  .person-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .avatar{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    font-weight:800;font-size:16px;color:#fff;flex:0 0 auto;
+  }
+  .a-a{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+  .a-b{background:linear-gradient(135deg,#0891b2,#06b6d4)}
+  .a-c{background:linear-gradient(135deg,#059669,#10b981)}
+  .a-t{background:linear-gradient(135deg,#ea580c,#f59e0b)}
+  .a-o{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+  .a-d{background:linear-gradient(135deg,#db2777,#ec4899)}
+  .person h3{margin:0;font-size:15px}
+  .person .domain{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .person ul{margin:8px 0 0;padding-left:16px}
+  .person li{font-size:12.5px;color:#4b5563;margin:3px 0;line-height:1.6}
+
+  /* ---------- Timeline ---------- */
+  .week-table td{font-size:12px;line-height:1.6}
+  .week-table th{font-size:12px}
+  .week-tag{
+    display:inline-block;padding:2px 8px;border-radius:6px;background:#eef2ff;
+    color:#4338ca;font-weight:700;font-size:11.5px;white-space:nowrap;
+  }
+  .milestones{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .milestone{
+    border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;
+    min-width:150px;
+  }
+  .milestone b{display:block;font-size:12px;color:var(--brand);letter-spacing:.05em}
+  .milestone span{font-size:11.5px;color:var(--muted)}
+
+  /* ---------- Steps ---------- */
+  .steps{counter-reset:step;display:flex;flex-direction:column;gap:0;margin:12px 0}
+  .step{
+    position:relative;padding:0 0 16px 36px;border-left:2px solid #e0e7ff;margin-left:12px;
+  }
+  .step:last-child{border-left-color:transparent;padding-bottom:0}
+  .step::before{
+    counter-increment:step;content:counter(step);
+    position:absolute;left:-13px;top:0;width:24px;height:24px;border-radius:50%;
+    background:var(--brand);color:#fff;font-size:11px;font-weight:800;
+    display:grid;place-items:center;box-shadow:0 3px 8px rgba(79,70,229,.3);
+  }
+  .step b{display:block;font-size:13.5px;margin-bottom:2px}
+  .step p{margin:0;font-size:12.5px;color:var(--muted)}
+
+  /* ---------- Misc ---------- */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcff}
+  .kpi b{display:block;font-size:18px;color:#111827}
+  .kpi span{font-size:11.5px;color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:22px 0}
+  code{
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:12px;background:#f1f5f9;border:1px solid #e2e8f0;
+    border-radius:5px;padding:1px 5px;color:#334155;white-space:nowrap;
+  }
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .tag-row span{font-size:12px;padding:4px 9px;border-radius:999px;background:#f8fafc;border:1px solid var(--line);color:#475569}
+  .footer{
+    margin:30px 0 0;padding:22px 0 0;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:12px;
+  }
+  .top-btn{
+    position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:12px;
+    background:#111827;color:#fff;display:grid;place-items:center;font-size:14px;
+    box-shadow:0 8px 24px rgba(15,23,42,.25);z-index:20;border:none;cursor:pointer;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .top-btn.show{opacity:1;pointer-events:auto}
+  .nav-toggle{display:none}
+
+  @media (max-width:1080px){
+    main{margin-left:0;padding:0 20px 80px}
+    .hero{margin-top:70px;padding:30px 24px}
+    .hero h1{font-size:34px}
+    .hero-stats{grid-template-columns:repeat(2,1fr)}
+    .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+    body.nav-open .sidebar{transform:none}
+    .nav-toggle{
+      display:grid;place-items:center;position:fixed;left:14px;top:14px;z-index:40;
+      width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
+      background:#fff;color:#111827;font-size:18px;box-shadow:var(--shadow);cursor:pointer;
+    }
+    .section{padding:22px 18px}
+    .grid-2,.tpl-grid,.modules,.org,.role-cards{grid-template-columns:1fr}
+    .grid-3{grid-template-columns:1fr 1fr}
+    .layer.l2{margin-left:14px}.layer.l3{margin-left:28px}
+    .layer.l4{margin-left:42px}.layer.l5{margin-left:56px}
+    .branch-note{margin-left:56px}
+  }
+  @media (max-width:640px){
+    .grid-3,.kpi-row{grid-template-columns:1fr}
+    .sec-head .sub{display:none}
+    .doc-note{font-size:12px}
+  }
+  @media print{
+    @page{margin:12mm}
+    .sidebar,.top-btn,.nav-toggle{display:none}
+    main{margin:0;padding:0;max-width:none}
+    body{background:#fff;font-size:12.5px}
+    .section{box-shadow:none;break-inside:auto;border-color:#d1d5db;padding:18px 20px;margin:12px 0}
+    .hero{padding:26px 24px;background:#111827 !important;color:#fff !important;-webkit-print-color-adjust:exact;break-inside:avoid}
+    .hero h1{-webkit-text-fill-color:#fff;color:#fff;font-size:36px}
+    .hero-stats{grid-template-columns:repeat(4,1fr)}
+    .grid-2{grid-template-columns:1fr 1fr}
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .role-cards{grid-template-columns:repeat(2,1fr)}
+    .modules{grid-template-columns:1fr 1fr}
+    .org{grid-template-columns:repeat(2,1fr)}
+    .tpl-grid{grid-template-columns:1.1fr 1fr}
+    .table-wrap{overflow:visible}
+    table{min-width:0}
+    thead{display:table-header-group}
+    tr{break-inside:avoid}
+    .module,.person,.card,.callout{break-inside:avoid}
+    .tab-btn{display:none}
+    .template-panel{display:none !important;break-inside:auto;margin-bottom:14px}
+    .template-panel.active{display:block !important}
+    h2,h3,h4{break-after:avoid}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<button class="nav-toggle" id="navToggle" aria-label="打开目录">☰</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">TC</div>
+    <div>
+      <div class="brand-name">TeamCollab</div>
+      <div class="brand-sub">开发规划 V1.1</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-label">产品定义</div>
+    <a href="#overview"><span>01</span>项目定位</a>
+    <a href="#model"><span>02</span>核心模型</a>
+    <a href="#roles"><span>03</span>角色与权限</a>
+    <a href="#templates"><span>04</span>项目模板</a>
+    <a href="#flows"><span>05</span>业务流程</a>
+    <a href="#modules"><span>06</span>功能模块</a>
+    <div class="nav-label">技术设计</div>
+    <a href="#architecture"><span>07</span>技术架构</a>
+    <a href="#database"><span>08</span>数据库</a>
+    <a href="#api"><span>09</span>接口设计</a>
+    <div class="nav-label">团队执行</div>
+    <a href="#team"><span>10</span>六人分工</a>
+    <a href="#plan"><span>11</span>迭代计划</a>
+    <a href="#acceptance"><span>12</span>验收与测试</a>
+    <a href="#risks"><span>13</span>风险与边界</a>
+  </nav>
+  <div class="side-meta">
+    <div><b>6 人</b> · 3 全栈 + 1 测试 + 1 运维 + 1 文档</div>
+    <div style="margin-top:6px"><b>6 周</b> · 2026-11-30 → 2027-01-10</div>
+    <div style="margin-top:6px">最后更新：2026-11-29</div>
+  </div>
+</aside>
+
+<main id="main">
+  <header class="hero">
+    <div class="eyebrow">开发规划 · 唯一基线</div>
+    <h1>TeamCollab</h1>
+    <p class="hero-sub">多租户团队协作任务管理平台</p>
+    <p class="hero-desc">面向软件、工程、法律、经济、期末设计等不同项目形态的协作系统：团队隔离、项目即目标、模板化阶段、任务完成条件、周/日计划。角色可自由配置，项目按行业模板创建。</p>
+    <div class="hero-chips">
+      <span>多租户 SaaS</span><span>RBAC 可配置</span><span>行业项目模板</span><span>周计划 / 日计划</span><span>任务完成条件</span><span>Redis + RabbitMQ</span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>6 人</b><span>3 全栈 · 1 测试 · 1 运维 · 1 文档</span></div>
+      <div class="stat"><b>13 个</b><span>功能模块 M01–M13</span></div>
+      <div class="stat"><b>5 + 1 类</b><span>项目模板（含自定义）</span></div>
+      <div class="stat"><b>6 周</b><span>从脚手架到可演示</span></div>
+    </div>
+    <div class="doc-note">这份 HTML 是团队唯一开发基线：产品、技术、分工、验收都只在这里维护；历史版本见 <a href="99-archive/README.md" style="color:#a5b4fc">docs/99-archive</a>。</div>
+  </header>
+
+  <!-- 01 -->
+  <section class="section" id="overview">
+    <div class="sec-head"><span class="sec-no">01</span><h2>项目定位</h2><div class="sub">先定义“做什么”，再定义“怎么做”</div></div>
+    <p><strong>一句话：</strong>一个平台承载多个互不干扰的团队；团队内可并行多个项目；项目按行业模板生成阶段，阶段下拆任务；成员用周/日计划推进，整个过程可审计。</p>
+
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card do">
+        <h4>做</h4>
+        <p>多租户团队隔离 · 可配置 RBAC · 行业项目模板 · 项目/阶段/任务 · 完成条件 · 周/日计划 · 评论协作 · 通知 · 审计 · 平台后台</p>
+      </div>
+      <div class="card dont">
+        <h4>不做</h4>
+        <p>AI / Agent / RAG · 教师评审 · 在线文档 · 微服务 · 部门岗位 · 甘特图 · 自动排程 · IM · 计费 · 小程序</p>
+      </div>
+    </div>
+
+    <h3>需求双视角：先客户，再开发</h3>
+    <div class="grid-2">
+      <div class="card info"><h4>客户 / 业务视角</h4><p>用业务语言说清“谁、在什么场景下、要完成什么、什么算完成”。产物是角色、场景、业务流程和验收标准。</p></div>
+      <div class="card info"><h4>开发 / 系统视角</h4><p>用系统语言说清“系统必须提供什么能力”。产物是模块、功能、实体、接口、状态机、权限和测试用例。</p></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:22%">业务问题</th><th style="width:24%">客户视角产物</th><th style="width:24%">开发视角产物</th><th>本项目落点</th></tr></thead>
+        <tbody>
+          <tr><td>谁用、为什么用</td><td>角色与场景</td><td>权限与用例</td><td>团队角色 + 项目指派 + 页面地图</td></tr>
+          <tr><td>要完成什么</td><td>业务流程</td><td>功能清单</td><td>F01–F14 + M01–M13</td></tr>
+          <tr><td>数据是什么</td><td>业务对象</td><td>实体与表</td><td>项目 / 阶段 / 任务 / 计划 / 成员</td></tr>
+          <tr><td>怎么判断做完了</td><td>验收标准</td><td>测试用例</td><td>10 条验收 + 越权 / 状态机 / MQ / 性能测试</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout"><b>参考方式：</b>按《软件工程统一开发规范 V3.1》的“客户视角先确认产品、开发视角再拆解系统”，只取双视角、页面清单、需求追溯三部分；不照搬 14 阶段全套流程。本文档是本项目的精简基线。</div>
+  </section>
+
+  <!-- 02 -->
+  <section class="section" id="model">
+    <div class="sec-head"><span class="sec-no">02</span><h2>核心模型</h2><div class="sub">五层对象，一条主线</div></div>
+    <div class="layers">
+      <div class="layer l1"><b>平台 Platform</b><span>多租户运营方：开团队、调席位、管模板、看平台审计</span></div>
+      <div class="layer l2"><b>团队 Tenant</b><span>一个团队 = 一个租户 = 数据隔离边界；席位 3–20 人；拥有若干 RBAC 角色</span></div>
+      <div class="layer l3"><b>项目 Project</b><span>项目即目标；创建时选行业模板；一个团队可并行多个项目</span></div>
+      <div class="layer l4"><b>阶段 Phase</b><span>模板预置或手工划分；可以不划分，系统自动生成“默认阶段”；有负责人、起止日期、验收门禁</span></div>
+      <div class="layer l4"><b>任务 Task</b><span>最小执行单元；唯一负责人；至少 1 条必选完成条件；属于一个阶段</span></div>
+      <div class="layer l5"><b>计划 Plan</b><span>周计划（项目/阶段维度，把任务排进某一周）→ 日计划（成员维度，把本周任务落到某一天）</span></div>
+    </div>
+    <div class="branch-note">阶段的“门禁”向上汇总为项目进度；计划的“完成项”向下回写任务工时。两条线不混：任务状态归任务，计划完成率归计划。</div>
+
+    <h3>五条硬规则</h3>
+    <div class="grid-3">
+      <div class="card info"><h4>团队 = 租户</h4><p>共享库 + tenant_id 行级隔离；团队之间不可见、不可查、不可导出。</p></div>
+      <div class="card info"><h4>项目 = 目标</h4><p>goal 必填，20–500 字；没有目标的“项目”不允许创建。</p></div>
+      <div class="card info"><h4>阶段可选</h4><p>不划分阶段时自动生成“默认阶段”；任务始终挂在阶段上，统计口径不变。</p></div>
+      <div class="card info"><h4>任务有完成条件</h4><p>至少 1 条必选；未满足不能提交；退回必须写原因；重开必须重置条件。</p></div>
+      <div class="card info"><h4>计划只做两级</h4><p>周计划排“这周做什么”，日计划排“今天做什么 + 日报”；不做甘特图。</p></div>
+      <div class="card info"><h4>角色可配置</h4><p>系统只给默认角色；名称、权限、数量都由团队自己配；岗位标签不参与授权。</p></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="section" id="roles">
+    <div class="sec-head"><span class="sec-no">03</span><h2>角色与权限</h2><div class="sub">角色可自由分配，岗位只是标签</div></div>
+    <div class="callout warn"><b>角色不写死：</b>系统只给四个默认角色，团队可以改名、改权限、新建角色；项目里的“产品经理 / 后端开发 / 施工负责人”是岗位标签，<b>不参与授权</b>。一句话：<b>角色决定功能权限，指派决定对象权限，岗位标签只做分类。</b></div>
+
+    <h3>默认角色（可改名、可改权限、可新增）</h3>
+    <div class="role-cards">
+      <div class="role-card"><b>团队所有者</b><div class="code">OWNER</div><p>唯一。创建团队者默认拥有；可转让、可解散；拥有全部权限。</p></div>
+      <div class="role-card"><b>团队管理员</b><div class="code">ADMIN</div><p>可多人。管成员、管角色、建项目、看团队审计；不能转让/解散。</p></div>
+      <div class="role-card"><b>团队成员</b><div class="code">MEMBER</div><p>执行任务、做计划、评论；只能操作自己被指派的对象。</p></div>
+      <div class="role-card"><b>只读观察员</b><div class="code">VIEWER</div><p>只读团队与项目，不操作任务；适合顾问、旁听、外部协作方。</p></div>
+    </div>
+    <p class="small muted">自定义角色示例：<span class="badge line">测试负责人</span> <span class="badge line">文档负责人</span> <span class="badge line">部署运维</span> <span class="badge line">财务审核</span>——由团队在“角色管理”里勾选菜单与按钮权限生成。</p>
+
+    <h3>平台侧角色（独立体系，不属于团队）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>角色</th><th>代码</th><th>能做什么</th><th>不能做什么</th></tr></thead>
+        <tbody>
+          <tr><td>平台管理员</td><td><code>PLATFORM_ADMIN</code></td><td>开/停租户、调席位、管平台账号、管模板、查平台审计</td><td>不读团队任务标题、评论正文、附件内容</td></tr>
+          <tr><td>平台运营</td><td><code>PLATFORM_OPS</code></td><td>租户开通、席位调整、模板维护、运营配置</td><td>不能改团队业务数据、不能代替团队建项目</td></tr>
+          <tr><td>平台审计</td><td><code>PLATFORM_AUDITOR</code></td><td>查登录日志、平台操作审计、导出审计报表</td><td>不能改配置、不能改业务数据</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>指派关系（不是角色）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指派</th><th>对象</th><th>谁指派</th><th>数量</th><th>主要权限</th></tr></thead>
+        <tbody>
+          <tr><td><b>项目负责人</b></td><td>项目</td><td>管理员 / 所有者</td><td>1</td><td>编辑项目、划分阶段、指派阶段负责人、结项</td></tr>
+          <tr><td><b>阶段负责人</b></td><td>阶段</td><td>项目负责人</td><td>1 / 阶段</td><td>管理本阶段、建任务、提交验收</td></tr>
+          <tr><td><b>任务负责人</b></td><td>任务</td><td>项目 / 阶段负责人</td><td>1 / 任务</td><td>执行、更新状态、提交完成条件、登记工时</td></tr>
+          <tr><td><b>协作者</b></td><td>任务</td><td>项目 / 阶段 / 任务负责人</td><td>N</td><td>协助、评论、传附件、登记工时；不能提交完成</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>默认角色权限矩阵</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:40%">能力</th><th class="center">所有者</th><th class="center">管理员</th><th class="center">成员</th><th class="center">观察员</th></tr></thead>
+        <tbody>
+          <tr><td>编辑团队信息</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>邀请 / 移除成员</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>创建 / 配置角色</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>创建项目</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>编辑 / 归档项目</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>删除项目</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>项目组岗位分配</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 本项目</td><td class="center no">—</td></tr>
+          <tr><td>阶段规划</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 本项目</td><td class="center no">—</td></tr>
+          <tr><td>任务创建 / 指派</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 本项目</td><td class="center no">—</td></tr>
+          <tr><td>任务执行 / 提交</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 自己的</td><td class="center no">—</td></tr>
+          <tr><td>周 / 日计划</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center part">○ 自己的</td><td class="center no">—</td></tr>
+          <tr><td>评论 / @</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td></tr>
+          <tr><td>查看团队审计</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td></tr>
+          <tr><td>转让所有权 / 解散团队</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td><td class="center no">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">✓ 允许　○ 需对象指派　— 不允许。自定义角色按勾选的菜单/按钮权限生效，但仍受对象指派与状态守卫约束。</p>
+
+    <div class="callout"><b>两层校验：</b>功能权限看“角色有没有这个按钮/接口”；数据权限看“你是不是这个项目/阶段/任务的人”。两层都过才允许；任何一层失败都写审计，前端隐藏按钮不作为授权依据。</div>
+  </section>
+
+  <!-- 04 -->
+  <section class="section" id="templates">
+    <div class="sec-head"><span class="sec-no">04</span><h2>项目模板</h2><div class="sub">不同职业，不同阶段，不同岗位标签</div></div>
+    <p>模板只预置<strong>结构</strong>：阶段、建议岗位标签、任务类型、建议交付物与完成条件。<strong>不预置具体任务，不预置人员，不绑定权限。</strong>项目创建后可增删阶段、改岗位、改流程。</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tpl-software">软件项目</button>
+      <button class="tab-btn" data-tab="tpl-engineering">工程项目</button>
+      <button class="tab-btn" data-tab="tpl-legal">法律项目</button>
+      <button class="tab-btn" data-tab="tpl-economic">经济项目</button>
+      <button class="tab-btn" data-tab="tpl-final">期末设计</button>
+      <button class="tab-btn" data-tab="tpl-custom">自定义</button>
+    </div>
+
+    <div class="template-panel active" id="tpl-software">
+      <div class="tpl-grid">
+        <div class="tpl-block"><h4>默认阶段</h4><div class="phase-flow"><span>需求</span><em>→</em><span>设计</span><em>→</em><span>开发</span><em>→</em><span>测试</span><em>→</em><span>发布验收</span></div></div>
+        <div class="tpl-block"><h4>建议岗位标签</h4><div class="chips"><span>产品经理</span><span>UI / UX</span><span>前端开发</span><span>后端开发</span><span>测试</span><span>运维</span></div></div>
+        <div class="tpl-block"><h4>任务类型</h4><div class="chips"><span>需求</span><span>设计</span><span>开发</span><span>缺陷</span><span>测试</span><span>文档</span></div></div>
+        <div class="tpl-block"><h4>建议交付物</h4><div class="list"><span>需求说明 / 原型</span><span>设计文档 / 接口文档</span><span>源码仓库链接</span><span>测试报告 / 缺陷清单</span><span>发布说明 / 验收单</span></div></div>
+      </div>
+      <div class="callout ok" style="margin-top:12px"><b>完成条件建议：</b>代码评审通过 + 用例通过 + 文档更新 + 可演示。任务创建时可一键带入，之后可改。</div>
+    </div>
+
+    <div class="template-panel" id="tpl-engineering">
+      <div class="tpl-grid">
+        <div class="tpl-block"><h4>默认阶段</h4><div class="phase-flow"><span>立项</span><em>→</em><span>方案设计</span><em>→</em><span>采购准备</span><em>→</em><span>施工</span><em>→</em><span>验收</span></div></div>
+        <div class="tpl-block"><h4>建议岗位标签</h4><div class="chips"><span>项目经理</span><span>设计工程师</span><span>施工负责人</span><span>质检员</span><span>安全员</span><span>资料员</span></div></div>
+        <div class="tpl-block"><h4>任务类型</h4><div class="chips"><span>方案</span><span>采购</span><span>施工</span><span>质检</span><span>安全</span><span>资料</span></div></div>
+        <div class="tpl-block"><h4>建议交付物</h4><div class="list"><span>立项报告 / 设计图纸</span><span>采购清单 / 合同</span><span>施工日志 / 隐蔽记录</span><span>质检报告 / 安全记录</span><span>验收单 / 竣工资料</span></div></div>
+      </div>
+      <div class="callout ok" style="margin-top:12px"><b>完成条件建议：</b>图纸/记录齐全 + 质检签字 + 现场照片 + 验收单。</div>
+    </div>
+
+    <div class="template-panel" id="tpl-legal">
+      <div class="tpl-grid">
+        <div class="tpl-block"><h4>默认阶段</h4><div class="phase-flow"><span>接案</span><em>→</em><span>调查取证</span><em>→</em><span>文书方案</span><em>→</em><span>庭审谈判</span><em>→</em><span>结案归档</span></div></div>
+        <div class="tpl-block"><h4>建议岗位标签</h4><div class="chips"><span>主办律师</span><span>协办律师</span><span>律师助理</span><span>法务顾问</span></div></div>
+        <div class="tpl-block"><h4>任务类型</h4><div class="chips"><span>调查</span><span>文书</span><span>庭审</span><span>谈判</span><span>归档</span></div></div>
+        <div class="tpl-block"><h4>建议交付物</h4><div class="list"><span>委托协议 / 授权书</span><span>证据清单 / 调查记录</span><span>起诉状 / 答辩状 / 代理意见</span><span>庭审记录 / 谈判纪要</span><span>结案报告 / 归档清单</span></div></div>
+      </div>
+      <div class="callout warn" style="margin-top:12px"><b>完成条件建议：</b>文书定稿 + 证据清单齐全 + 客户确认。法律项目默认高保密：附件下载留痕，禁止外链分享。</div>
+    </div>
+
+    <div class="template-panel" id="tpl-economic">
+      <div class="tpl-grid">
+        <div class="tpl-block"><h4>默认阶段</h4><div class="phase-flow"><span>立项</span><em>→</em><span>数据收集</span><em>→</em><span>建模分析</span><em>→</em><span>报告撰写</span><em>→</em><span>评审发布</span></div></div>
+        <div class="tpl-block"><h4>建议岗位标签</h4><div class="chips"><span>项目经理</span><span>数据分析师</span><span>研究员</span><span>报告撰写</span><span>审核</span></div></div>
+        <div class="tpl-block"><h4>任务类型</h4><div class="chips"><span>数据</span><span>分析</span><span>建模</span><span>报告</span><span>评审</span></div></div>
+        <div class="tpl-block"><h4>建议交付物</h4><div class="list"><span>数据说明 / 数据字典</span><span>分析模型 / 代码或公式</span><span>图表 / 中间结果</span><span>研究报告 / 结论页</span><span>评审意见 / 修订记录</span></div></div>
+      </div>
+      <div class="callout ok" style="margin-top:12px"><b>完成条件建议：</b>数据可复现 + 图表齐全 + 结论有依据 + 审核通过。</div>
+    </div>
+
+    <div class="template-panel" id="tpl-final">
+      <div class="tpl-grid">
+        <div class="tpl-block"><h4>默认阶段</h4><div class="phase-flow"><span>选题</span><em>→</em><span>开题</span><em>→</em><span>开发 / 实验</span><em>→</em><span>论文撰写</span><em>→</em><span>答辩</span></div></div>
+        <div class="tpl-block"><h4>建议岗位标签</h4><div class="chips"><span>负责人</span><span>开发</span><span>文档</span><span>测试</span><span>答辩</span></div></div>
+        <div class="tpl-block"><h4>任务类型</h4><div class="chips"><span>调研</span><span>开发</span><span>实验</span><span>文档</span><span>答辩</span></div></div>
+        <div class="tpl-block"><h4>建议交付物</h4><div class="list"><span>开题报告 / 文献综述</span><span>系统或实验成果</span><span>论文初稿 / 定稿</span><span>答辩 PPT / 讲稿</span><span>演示视频 / 测试记录</span></div></div>
+      </div>
+      <div class="callout ok" style="margin-top:12px"><b>完成条件建议：</b>功能可演示 + 论文定稿 + PPT 完成 + 演示视频。系统内不做教师评审，答辩结果由外部记录。</div>
+    </div>
+
+    <div class="template-panel" id="tpl-custom">
+      <div class="tpl-grid">
+        <div class="tpl-block"><h4>默认阶段</h4><div class="phase-flow"><span>默认阶段</span></div></div>
+        <div class="tpl-block"><h4>岗位标签</h4><p class="small muted">空白，由项目负责人自行添加。</p></div>
+        <div class="tpl-block"><h4>任务类型</h4><p class="small muted">默认：需求 / 开发 / 文档 / 其他，可改。</p></div>
+        <div class="tpl-block"><h4>交付物</h4><p class="small muted">不预置；任务创建时自行填写完成条件。</p></div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:14px"><b>实现方式：</b>模板存为 <code>biz_project_template</code> 的一条 JSON 配置（阶段、岗位标签、任务类型、建议交付物）。新增行业模板只加配置，不改代码；项目创建时把模板快照写入项目，模板后续变化不影响已建项目。</div>
+  </section>
+
+  <!-- 05 -->
+  <section class="section" id="flows">
+    <div class="sec-head"><span class="sec-no">05</span><h2>业务流程</h2><div class="sub">谁参与、怎么参与、产物是什么</div></div>
+
+    <div class="flowline">
+      <span class="flow-chip"><i>1</i>建团队</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>2</i>配角色</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>3</i>邀成员</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>4</i>建项目</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>5</i>选模板</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>6</i>分阶段</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>7</i>拆任务</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>8</i>排周计划</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>9</i>做日计划</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>10</i>执行提交</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>11</i>阶段验收</span><span class="flow-arrow">→</span>
+      <span class="flow-chip"><i>12</i>结项归档</span>
+    </div>
+
+    <div class="table-wrap" style="margin-top:18px">
+      <table>
+        <thead><tr><th style="width:7%">编号</th><th style="width:14%">流程</th><th style="width:22%">参与角色</th><th style="width:31%">怎么参与</th><th>产物 / 守卫</th></tr></thead>
+        <tbody>
+          <tr><td>F01</td><td>创建团队</td><td>任意登录用户 → 所有者</td><td>填团队名称、简介、席位（默认 10）→ 创建成功即成为所有者</td><td>Tenant；名称平台唯一；席位 3–20；写审计</td></tr>
+          <tr><td>F02</td><td>配置角色</td><td>所有者 / 管理员</td><td>角色管理 → 新建角色 → 勾菜单/按钮权限 → 保存 → 分配给成员</td><td>Role；名称团队内唯一；所有者角色不可删</td></tr>
+          <tr><td>F03</td><td>邀请成员</td><td>所有者 / 管理员 → 被邀请人</td><td>生成邀请链接（7 天）→ 被邀请人接受 → 默认成员角色</td><td>Invitation、Membership；席位未满；重复/过期拒绝</td></tr>
+          <tr><td>F04</td><td>创建项目</td><td>所有者 / 管理员</td><td>选行业模板 → 填名称、<b>目标 goal</b>、起止 → 指派项目负责人 → 启动</td><td>Project；goal 必填；负责人是团队成员；自动生成阶段</td></tr>
+          <tr><td>F05</td><td>组建项目组</td><td>项目负责人</td><td>从团队选人 → 选岗位标签（产品/后端/测试/施工/律师…）→ 保存</td><td>ProjectMember；岗位标签只用于筛选与统计，不授权</td></tr>
+          <tr><td>F06</td><td>阶段规划</td><td>项目负责人 → 阶段负责人</td><td>按模板生成或手工增删阶段 → 排序 → 指派阶段负责人 → 设起止</td><td>Phase；顺序唯一；日期在项目周期内；默认串行</td></tr>
+          <tr><td>F07</td><td>任务拆解</td><td>项目 / 阶段负责人 → 任务负责人</td><td>建任务 → 填标题、说明、优先级、预估、截止 → 加完成条件 → 指派负责人/协作者</td><td>Task、CheckItem；负责人唯一；必选条件 ≥ 1</td></tr>
+          <tr><td>F08</td><td>执行与完成</td><td>任务负责人、协作者 → 确认人</td><td>开始 → 进行中 → 勾检查项/传附件 → 提交待确认 → 确认完成或退回</td><td>TaskEvent；必选未满足禁止提交；退回填原因；重开重置条件</td></tr>
+          <tr><td>F09</td><td>周计划</td><td>项目 / 阶段负责人 → 成员</td><td>选周 → 把任务排进本周 → 指定执行成员与计划工时 → 发布</td><td>WeekPlan；日期在阶段内；一个任务同一时间只在一个周计划</td></tr>
+          <tr><td>F10</td><td>日计划与日报</td><td>成员</td><td>从本周任务挑今天要做的 → 填计划工时 → 更新实际工时 → 下班前提交日报</td><td>DailyPlan；每人每天一份；只能排自己的任务；提交后锁定</td></tr>
+          <tr><td>F11</td><td>阶段验收</td><td>阶段负责人 → 项目负责人</td><td>阶段任务全部完成 → 提交验收 → 项目负责人确认</td><td>PhaseAcceptance；有阻塞/未完成拒绝；确认后锁定</td></tr>
+          <tr><td>F12</td><td>结项归档</td><td>项目负责人</td><td>所有阶段完成 → 填结项说明 → 归档 → 全项目只读</td><td>ProjectStatus；有进行中任务拒绝；归档写审计</td></tr>
+          <tr><td>F13</td><td>协作与通知</td><td>全体成员</td><td>任务评论、回复、@成员、传附件；系统在指派/退回/逾期时发通知</td><td>Comment、Notification；@ 只通知同团队；MQ 异步 ≤ 3 秒</td></tr>
+          <tr><td>F14</td><td>审计查询</td><td>所有者/管理员、平台管理员</td><td>按时间、操作者、对象、动作查询；平台查团队审计需记录查询行为</td><td>AuditLog；只追加；拒绝也记录；默认脱敏</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>页面地图（原型基线）</h3>
+    <p class="small muted">按角色任务合并页面，不按接口拆页。文档/原型负责人以这 13 页为基线做高保真原型；开发按页面背后的模块并行。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:9%">页面</th><th style="width:17%">页面名称</th><th style="width:20%">主要角色</th><th>页面目的</th><th style="width:12%">关联模块</th></tr></thead>
+        <tbody>
+          <tr><td>P01</td><td>登录 / 注册</td><td>未登录用户</td><td>登录、开通账号、找回密码</td><td>M01</td></tr>
+          <tr><td>P02</td><td>工作台</td><td>全员</td><td>我的任务、待办、通知、项目概览</td><td>M12 / M11</td></tr>
+          <tr><td>P03</td><td>团队与成员</td><td>全员查看 / 管理员操作</td><td>团队信息、席位、邀请、成员角色</td><td>M05</td></tr>
+          <tr><td>P04</td><td>角色与权限</td><td>所有者 / 管理员</td><td>角色、菜单、按钮权限、自定义角色</td><td>M02</td></tr>
+          <tr><td>P05</td><td>项目列表 / 创建</td><td>全员查看 / 管理员创建</td><td>项目列表、选行业模板、填目标</td><td>M06</td></tr>
+          <tr><td>P06</td><td>项目详情</td><td>项目成员</td><td>阶段、进度、项目组岗位、结项归档</td><td>M06 / M07</td></tr>
+          <tr><td>P07</td><td>任务看板</td><td>项目成员</td><td>按状态、负责人、优先级查看任务</td><td>M08</td></tr>
+          <tr><td>P08</td><td>任务详情</td><td>任务负责人 / 协作者</td><td>完成条件、附件、评论、事件历史</td><td>M08 / M10</td></tr>
+          <tr><td>P09</td><td>周计划</td><td>项目 / 阶段负责人 / 成员</td><td>选周、排任务、计划工时、发布</td><td>M09</td></tr>
+          <tr><td>P10</td><td>日计划 / 日报</td><td>成员</td><td>今日任务、实际工时、日报提交</td><td>M09</td></tr>
+          <tr><td>P11</td><td>通知中心</td><td>全员</td><td>未读、已读、深链回任务/项目</td><td>M11</td></tr>
+          <tr><td>P12</td><td>审计日志</td><td>所有者 / 管理员</td><td>操作审计、登录日志、对象筛选</td><td>M04</td></tr>
+          <tr><td>P13</td><td>平台后台</td><td>平台管理员 / 运营 / 审计</td><td>租户、席位、模板、平台审计</td><td>M13</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details>
+      <summary>需求追溯链（9 条主线）</summary>
+      <div class="details-body">
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>业务需求</th><th>页面</th><th>模块</th><th>核心表</th><th>接口</th><th>验收</th></tr></thead>
+          <tbody>
+            <tr><td>多租户数据隔离</td><td>P13</td><td>平台底座</td><td>全部 biz_*</td><td><code>X-Tenant-Id</code> + 租户拦截器</td><td>AC-01</td></tr>
+            <tr><td>团队创建与席位上限</td><td>P03</td><td>M05</td><td><code>sys_tenant</code> / <code>sys_tenant_member</code></td><td>POST <code>/api/teams</code></td><td>AC-02</td></tr>
+            <tr><td>行业模板建项目</td><td>P05</td><td>M06</td><td><code>biz_project_template</code> / <code>biz_project</code></td><td>POST <code>/api/projects</code></td><td>AC-03</td></tr>
+            <tr><td>任务完成条件</td><td>P08</td><td>M08</td><td><code>biz_task</code> / <code>biz_task_check_item</code></td><td>POST <code>/api/tasks/{id}/submit</code></td><td>AC-04</td></tr>
+            <tr><td>任务状态机</td><td>P07 / P08</td><td>M08</td><td><code>biz_task</code> / <code>biz_task_event</code></td><td>POST <code>/api/tasks/{id}/return</code></td><td>AC-05</td></tr>
+            <tr><td>周计划 → 日计划</td><td>P09 / P10</td><td>M09</td><td><code>biz_plan_week</code> / <code>biz_plan_daily</code></td><td>POST <code>/api/plans/daily/{id}/submit</code></td><td>AC-06</td></tr>
+            <tr><td>@ 通知</td><td>P08 / P11</td><td>M10 / M11</td><td><code>biz_task_comment</code> / <code>sys_notification</code></td><td>GET <code>/api/notices/stream</code></td><td>AC-07</td></tr>
+            <tr><td>角色可配置</td><td>P04</td><td>M02</td><td><code>sys_role</code> / <code>sys_role_menu</code></td><td>PUT <code>/api/system/roles/{id}/menus</code></td><td>AC-09</td></tr>
+            <tr><td>审计可追溯</td><td>P12</td><td>M04</td><td><code>sys_audit_log</code></td><td>GET <code>/api/system/audit-logs</code></td><td>AC-10</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">编号规则：业务需求 BR → 流程 F → 页面 P → 模块 M → 接口 API → 验收 AC。新增需求至少打通一条链，否则不进入开发。</p>
+      </div>
+    </details>
+  </section>
+  <section class="section" id="modules">
+    <div class="sec-head"><span class="sec-no">06</span><h2>功能模块</h2><div class="sub">13 个模块，按“基座 / 业务 / 协作 / 治理”分层</div></div>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="p0">P0</button>
+      <button class="filter-btn" data-filter="p1">P1</button>
+    </div>
+    <div class="modules">
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M01</span><span class="badge p0">P0</span><span class="badge owner-a">开发 A</span></div>
+        <h3>认证与账号</h3><p>登录、注册/开通、当前用户、切换团队、改密、个人资料。</p>
+        <div class="module-tags"><span>JWT</span><span>Refresh Token</span><span>团队切换</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M02</span><span class="badge p0">P0</span><span class="badge owner-a">开发 A</span></div>
+        <h3>RBAC 与菜单</h3><p>用户、角色、权限、菜单、按钮权限、自定义角色、动态路由。</p>
+        <div class="module-tags"><span>角色可配置</span><span>菜单树</span><span>权限缓存</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M03</span><span class="badge p0">P0</span><span class="badge owner-a">开发 A</span></div>
+        <h3>字典与配置</h3><p>字典类型/字典项、系统参数、状态与优先级枚举。</p>
+        <div class="module-tags"><span>数据字典</span><span>Redis 缓存</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M04</span><span class="badge p0">P0</span><span class="badge owner-a">开发 A</span></div>
+        <h3>审计与日志</h3><p>操作审计、登录日志、@Audit 切面、同步落库 + 异步归档。</p>
+        <div class="module-tags"><span>不可篡改</span><span>traceId</span><span>脱敏</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M05</span><span class="badge p0">P0</span><span class="badge owner-b">开发 B</span></div>
+        <h3>团队与席位</h3><p>建团队、席位上限、邀请/撤销、成员角色、所有权转让、解散。</p>
+        <div class="module-tags"><span>席位校验</span><span>邀请令牌</span><span>团队隔离</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M06</span><span class="badge p0">P0</span><span class="badge owner-b">开发 B</span></div>
+        <h3>项目与模板</h3><p>项目=目标、行业模板、阶段生成、项目组岗位标签、状态与归档。</p>
+        <div class="module-tags"><span>5+1 模板</span><span>goal 必填</span><span>模板快照</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M07</span><span class="badge p0">P0</span><span class="badge owner-b">开发 B</span></div>
+        <h3>阶段与门禁</h3><p>阶段增删排序、负责人、状态机、串行门禁、阶段验收。</p>
+        <div class="module-tags"><span>默认阶段</span><span>串行</span><span>验收</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M08</span><span class="badge p0">P0</span><span class="badge owner-b">开发 B</span></div>
+        <h3>任务与完成条件</h3><p>任务 CRUD、状态机、检查项、附件、确认/退回、子任务、事件历史。</p>
+        <div class="module-tags"><span>DOD 校验</span><span>看板</span><span>返工计数</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M09</span><span class="badge p0">P0</span><span class="badge owner-b">开发 B</span></div>
+        <h3>周计划与日计划</h3><p>周排期、日计划生成、工时登记、日报、计划完成率、顺延建议。</p>
+        <div class="module-tags"><span>两级计划</span><span>日报</span><span>工时</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M10</span><span class="badge p0">P0</span><span class="badge owner-a">开发 A</span></div>
+        <h3>协作评论</h3><p>任务评论、回复、@提及、项目动态、附件协作。</p>
+        <div class="module-tags"><span>@通知</span><span>动态流</span></div>
+      </article>
+      <article class="module" data-priority="p0">
+        <div class="module-top"><span class="mno">M11</span><span class="badge p0">P0</span><span class="badge owner-c">开发 C</span></div>
+        <h3>通知中心</h3><p>站内通知、未读数、已读、SSE 实时推送、MQ 异步与重试。</p>
+        <div class="module-tags"><span>RabbitMQ</span><span>SSE</span><span>幂等</span></div>
+      </article>
+      <article class="module" data-priority="p1">
+        <div class="module-top"><span class="mno">M12</span><span class="badge p1">P1</span><span class="badge owner-c">开发 C</span></div>
+        <h3>统计与工作台</h3><p>我的工作台、项目概览、成员负载、逾期/阻塞统计、计划完成率。</p>
+        <div class="module-tags"><span>工作台</span><span>项目进度</span><span>负载</span></div>
+      </article>
+      <article class="module" data-priority="p0p1">
+        <div class="module-top"><span class="mno">M13</span><span class="badge p0">P0</span><span class="badge p1">P1</span><span class="badge owner-c">开发 C</span></div>
+        <h3>平台后台</h3><p>租户与席位管理、菜单/字典维护、平台审计、运行概览（P1）。</p>
+        <div class="module-tags"><span>租户管理</span><span>席位</span><span>平台审计</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="section" id="architecture">
+    <div class="sec-head"><span class="sec-no">07</span><h2>技术架构</h2><div class="sub">模块化单体，不为技术栈而技术栈</div></div>
+
+    <div class="arch">
+      <div class="arch-row brand"><b>浏览器</b> · Vue 3 + TypeScript + Element Plus · 工作台 / 团队 / 项目 / 任务 / 计划</div>
+      <div class="arch-arrow">↓ HTTPS REST　·　SSE 通知</div>
+      <div class="arch-row"><b>Nginx</b> · 静态资源 + /api 反向代理 + SSE 关闭缓冲</div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-row brand"><b>Spring Boot 3.5.15 单体 · JDK 17</b> · Filter：TraceId → JWT → TenantContext → 权限</div>
+      <div class="arch-grid">
+        <div>auth / system</div><div>team / project</div><div>phase / task / plan</div><div>collab / notice / report</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-grid" style="grid-template-columns:repeat(5,1fr)">
+        <div><b>MySQL 8</b><br>业务事实</div>
+        <div><b>Redis 7</b><br>会话/权限/锁/统计</div>
+        <div><b>RabbitMQ</b><br>通知/审计/导出</div>
+        <div><b>文件存储</b><br>本地 / MinIO</div>
+        <div><b>Docker Compose</b><br>一键环境</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:16%">层</th><th style="width:36%">选型</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>后端</td><td>JDK 17 + Spring Boot 3.5.15 + Spring Security 6.5 + MyBatis-Plus 3.5.x</td><td>单体应用、认证授权、CRUD、状态机、租户拦截</td></tr>
+          <tr><td>接口文档</td><td>SpringDoc OpenAPI 2.8.x（Knife4j 4.5.x 可选）</td><td>接口契约、联调、前端 Mock</td></tr>
+          <tr><td>构建</td><td>Maven 3.9</td><td>依赖、编译、测试、打包</td></tr>
+          <tr><td>数据库</td><td>MySQL 8.0 + Flyway 11.x</td><td>业务事实、事务、审计、版本化迁移</td></tr>
+          <tr><td>缓存</td><td>Redis 7 + Redisson 3.x</td><td>会话、权限、字典、幂等、分布式锁、统计缓存</td></tr>
+          <tr><td>消息</td><td>RabbitMQ 3.13</td><td>通知、审计归档、导出、逾期事件、DLQ</td></tr>
+          <tr><td>前端</td><td>Vue 3.5 + TypeScript 5.6 + Vite 6 + Pinia 3 + Element Plus 2.9</td><td>管理台、动态路由、看板、计划</td></tr>
+          <tr><td>部署</td><td>Docker Compose + Nginx</td><td>本地一键启动、演示环境</td></tr>
+          <tr><td>测试</td><td>JUnit 5（Boot BOM 管理）+ MockMvc + Testcontainers 1.20.x</td><td>权限、状态机、多租户、MQ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout"><b>技术基线：</b>JDK 17 是团队统一版本；Spring Boot 3.5.15 的基线仍是 Java 17。Spring Security 6.5、Flyway 11、JUnit 5 由 Boot 的 BOM 统一管理；MyBatis-Plus 3.5.x、SpringDoc 2.8.x、Knife4j 4.5.x 按 Boot 3.5 兼容线选。前端版本在 M0 初始化时锁定小版本。</div>
+    <div class="callout warn"><b>版本适配：</b>以 Spring Boot 3.5.15 的 dependencyManagement 为准，不手写所有版本号；BOM 没覆盖的 MyBatis-Plus / SpringDoc / Knife4j 才显式指定。M0 第一件事是跑依赖树 + 启动验证 + 打开 Knife4j 页面，确认无冲突后再进业务开发。</div>
+
+    <h3>多租户：共享库 + tenant_id</h3>
+    <div class="grid-2">
+      <div class="card"><h4>请求链路</h4><p>JWT 解析 userId → 读 X-Tenant-Id → 校验团队成员 → TenantContext → MyBatis 拦截器自动拼 tenant_id → 请求结束清理。</p></div>
+      <div class="card"><h4>兜底策略</h4><p>业务表全部带 tenant_id；平台表走白名单；跨租户查询必须 @TenantIgnore + 显式条件 + 审计；MQ 消费必须携带 tenantId。</p></div>
+    </div>
+
+    <h3>Redis 与 RabbitMQ 的真实用途</h3>
+    <div class="grid-2">
+      <div class="card"><h4>Redis</h4><p>Refresh Token / 黑名单、权限集合、字典、防重复提交、分布式锁（任务流转/周计划发布/席位占用）、项目统计缓存 60s、未读数、登录限流。</p></div>
+      <div class="card"><h4>RabbitMQ</h4><p>任务指派/退回/@/阶段验收通知；审计归档与导出；逾期扫描事件；手动 ack、3 次重试、DLQ、msgId 幂等。</p></div>
+    </div>
+    <div class="callout"><b>边界：</b>不做微服务、不引入 Nacos/Gateway、不用 Elasticsearch、不用向量库、不接 AI。单体 + 4 个基础设施组件，足够撑起 Demo，也能在面试里讲清楚为什么。</div>
+  </section>
+
+  <!-- 08 -->
+  <section class="section" id="database">
+    <div class="sec-head"><span class="sec-no">08</span><h2>数据库设计</h2><div class="sub">28 张表，系统表与业务表分离</div></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h4>系统表（平台 / RBAC / 审计）</h4>
+        <p><code>sys_user</code>、<code>sys_tenant</code>、<code>sys_tenant_member</code>、<code>sys_role</code>、<code>sys_menu</code>、<code>sys_role_menu</code>、<code>sys_dict_type</code>、<code>sys_dict_data</code>、<code>sys_config</code>、<code>sys_audit_log</code>、<code>sys_login_log</code>、<code>sys_invitation</code>、<code>sys_notification</code></p>
+      </div>
+      <div class="card">
+        <h4>业务表（团队 / 项目 / 计划）</h4>
+        <p><code>biz_project_template</code>、<code>biz_project</code>、<code>biz_project_member</code>、<code>biz_phase</code>、<code>biz_task</code>、<code>biz_task_check_item</code>、<code>biz_task_attachment</code>、<code>biz_task_comment</code>、<code>biz_task_event</code>、<code>biz_task_collaborator</code>、<code>biz_plan_week</code>、<code>biz_plan_week_task</code>、<code>biz_plan_daily</code>、<code>biz_plan_daily_item</code>、<code>biz_activity</code></p>
+      </div>
+    </div>
+
+    <h3>关键表说明</h3>
+    <details>
+      <summary>sys_role：角色为什么能自由配置</summary>
+      <div class="details-body">
+        <p class="small"><code>tenant_id = 0</code> 是平台内置角色模板；团队创建时把 OWNER / ADMIN / MEMBER / VIEWER 复制成该团队的角色记录。角色名称、role_key、菜单权限都可以改；<code>is_default</code> 只用于初始化，不限制修改。</p>
+        <div class="table-wrap"><table><thead><tr><th>字段</th><th>说明</th></tr></thead><tbody>
+          <tr><td>tenant_id</td><td>0 = 平台模板；其他 = 团队自定义角色</td></tr>
+          <tr><td>role_key / role_name</td><td>唯一标识 / 显示名称，均可改</td></tr>
+          <tr><td>data_scope</td><td>ALL / PROJECT / SELF，控制数据范围</td></tr>
+          <tr><td>is_default</td><td>是否初始化角色；默认角色也不锁定权限</td></tr>
+        </tbody></table></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>biz_project_template：行业模板怎么存</summary>
+      <div class="details-body">
+        <p class="small">一条记录存一个模板，<code>config_json</code> 里放阶段、岗位标签、任务类型、建议交付物、建议完成条件。项目创建时读取配置并生成阶段，同时把模板名称与配置快照写入 <code>biz_project</code>，模板后续修改不影响已建项目。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>biz_project / biz_phase / biz_task：业务主干</summary>
+      <div class="details-body">
+        <div class="table-wrap"><table><thead><tr><th>表</th><th>核心字段</th><th>关键约束</th></tr></thead><tbody>
+          <tr><td>biz_project</td><td>name、goal、template_code、leader_id、status、start_date、end_date、progress</td><td>团队内名称唯一；goal 必填；负责人是团队成员</td></tr>
+          <tr><td>biz_phase</td><td>project_id、name、sort、leader_id、status、plan_start、plan_end</td><td>项目内 sort 唯一；日期在项目周期内</td></tr>
+          <tr><td>biz_task</td><td>project_id、phase_id、title、status、assignee_id、estimate_hours、due_date、prev_status</td><td>负责人唯一；阶段必填；不能跨项目</td></tr>
+        </tbody></table></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>biz_plan_week / biz_plan_daily：两级计划</summary>
+      <div class="details-body">
+        <div class="table-wrap"><table><thead><tr><th>表</th><th>核心字段</th><th>关键约束</th></tr></thead><tbody>
+          <tr><td>biz_plan_week</td><td>project_id、phase_id、week_start、week_end、status</td><td>项目内每周唯一；日期在阶段内</td></tr>
+          <tr><td>biz_plan_week_task</td><td>week_plan_id、task_id、member_id、planned_hours</td><td>一个任务同一时间只在一个周计划</td></tr>
+          <tr><td>biz_plan_daily</td><td>member_id、plan_date、status、summary</td><td>每人每天唯一</td></tr>
+          <tr><td>biz_plan_daily_item</td><td>daily_plan_id、task_id、planned_hours、actual_hours</td><td>只能排自己的任务；合计 ≤ 12h/天</td></tr>
+        </tbody></table></div>
+      </div>
+    </details>
+
+    <h3>通用约定</h3>
+    <div class="tag-row">
+      <span>主键 bigint 雪花 ID</span><span>业务表必有 tenant_id</span><span>create_by / create_time / update_by / update_time / deleted</span><span>逻辑外键，不建物理 FK</span><span>枚举用 varchar + 字典翻译</span><span>审计只追加</span>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="section" id="api">
+    <div class="sec-head"><span class="sec-no">09</span><h2>接口设计</h2><div class="sub">REST + 统一响应 + 权限码</div></div>
+
+    <div class="grid-2">
+      <div class="card"><h4>请求约定</h4><p><code>Authorization: Bearer {token}</code>；业务接口带 <code>X-Tenant-Id</code>；写接口带 <code>X-Idempotency-Key</code>；<code>X-Trace-Id</code> 可选。</p></div>
+      <div class="card"><h4>响应约定</h4><p><code>{ code, message, data, traceId }</code>；分页 <code>{ pageNum, pageSize, total, list }</code>；403 不区分“不存在”和“无权限”。</p></div>
+    </div>
+
+    <details>
+      <summary>认证与账号 · /api/auth</summary>
+      <div class="details-body"><div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody>
+        <tr><td>POST</td><td>/api/auth/login</td><td>登录，返回 accessToken / refreshToken / 我的团队</td></tr>
+        <tr><td>POST</td><td>/api/auth/logout</td><td>登出，拉黑 Token</td></tr>
+        <tr><td>GET</td><td>/api/auth/me</td><td>当前用户 + 当前团队角色</td></tr>
+        <tr><td>GET</td><td>/api/auth/teams</td><td>我加入的团队列表</td></tr>
+        <tr><td>PUT</td><td>/api/auth/password</td><td>修改密码，成功后强制下线</td></tr>
+      </tbody></table></div></div>
+    </details>
+
+    <details>
+      <summary>系统管理 · 用户 / 角色 / 菜单 / 字典 / 审计</summary>
+      <div class="details-body"><div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody>
+        <tr><td>GET/POST</td><td>/api/system/users</td><td>用户分页 / 新建</td></tr>
+        <tr><td>GET/POST</td><td>/api/system/roles</td><td>角色列表 / 新建（含团队自定义角色）</td></tr>
+        <tr><td>PUT</td><td>/api/system/roles/{id}/menus</td><td>给角色分配菜单与按钮权限</td></tr>
+        <tr><td>GET</td><td>/api/system/routes</td><td>当前用户动态路由</td></tr>
+        <tr><td>GET</td><td>/api/system/dicts/data/{type}</td><td>按类型取字典项</td></tr>
+        <tr><td>GET</td><td>/api/system/audit-logs</td><td>当前团队审计</td></tr>
+      </tbody></table></div></div>
+    </details>
+
+    <details>
+      <summary>团队与成员 · /api/teams</summary>
+      <div class="details-body"><div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody>
+        <tr><td>POST</td><td>/api/teams</td><td>创建团队，创建者成为所有者</td></tr>
+        <tr><td>POST</td><td>/api/teams/{id}/invitations</td><td>生成邀请（7 天）</td></tr>
+        <tr><td>POST</td><td>/api/invitations/{token}/accept</td><td>接受邀请</td></tr>
+        <tr><td>GET</td><td>/api/teams/{id}/members</td><td>成员列表（角色 / 岗位标签）</td></tr>
+        <tr><td>PUT</td><td>/api/teams/{id}/members/{userId}/role</td><td>调整成员角色</td></tr>
+        <tr><td>DELETE</td><td>/api/teams/{id}/members/{userId}</td><td>移除成员（先校验负责人转派）</td></tr>
+        <tr><td>POST</td><td>/api/teams/{id}/transfer</td><td>转让所有权</td></tr>
+      </tbody></table></div></div>
+    </details>
+
+    <details>
+      <summary>项目与模板 · /api/projects</summary>
+      <div class="details-body"><div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody>
+        <tr><td>GET</td><td>/api/project-templates</td><td>内置模板列表（软件/工程/法律/经济/期末/自定义）</td></tr>
+        <tr><td>POST</td><td>/api/projects</td><td>创建项目：模板 + 目标 + 负责人 + 起止</td></tr>
+        <tr><td>GET</td><td>/api/projects/{id}</td><td>项目详情 + 阶段摘要 + 进度</td></tr>
+        <tr><td>PUT</td><td>/api/projects/{id}/members/{userId}/label</td><td>设置项目岗位标签</td></tr>
+        <tr><td>POST</td><td>/api/projects/{id}/complete</td><td>结项</td></tr>
+        <tr><td>POST</td><td>/api/projects/{id}/archive</td><td>归档，全项目只读</td></tr>
+      </tbody></table></div></div>
+    </details>
+
+    <details>
+      <summary>阶段与任务 · /api/phases · /api/tasks</summary>
+      <div class="details-body"><div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody>
+        <tr><td>GET/POST</td><td>/api/projects/{projectId}/phases</td><td>阶段列表 / 新建</td></tr>
+        <tr><td>POST</td><td>/api/phases/{id}/submit</td><td>提交阶段验收</td></tr>
+        <tr><td>POST</td><td>/api/phases/{id}/accept</td><td>项目负责人确认完成</td></tr>
+        <tr><td>POST</td><td>/api/tasks</td><td>创建任务 + 完成条件</td></tr>
+        <tr><td>POST</td><td>/api/tasks/{id}/submit</td><td>提交待确认（校验必选条件）</td></tr>
+        <tr><td>POST</td><td>/api/tasks/{id}/confirm</td><td>确认完成</td></tr>
+        <tr><td>POST</td><td>/api/tasks/{id}/return</td><td>退回，填原因</td></tr>
+        <tr><td>POST</td><td>/api/tasks/{id}/block</td><td>阻塞，填原因/解除条件</td></tr>
+      </tbody></table></div></div>
+    </details>
+
+    <details>
+      <summary>计划 · /api/plans</summary>
+      <div class="details-body"><div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody>
+        <tr><td>POST</td><td>/api/plans/weeks</td><td>新建周计划</td></tr>
+        <tr><td>POST</td><td>/api/plans/weeks/{id}/publish</td><td>发布，通知成员</td></tr>
+        <tr><td>POST</td><td>/api/plans/weeks/{id}/tasks</td><td>任务排入本周</td></tr>
+        <tr><td>POST</td><td>/api/plans/daily/generate</td><td>从周计划生成本人日计划</td></tr>
+        <tr><td>POST</td><td>/api/plans/daily/{id}/submit</td><td>提交日计划 + 日报，锁定</td></tr>
+        <tr><td>POST</td><td>/api/plans/daily/{id}/unlock</td><td>项目负责人解锁</td></tr>
+      </tbody></table></div></div>
+    </details>
+
+    <details>
+      <summary>通知与统计 · /api/notices · /api/reports</summary>
+      <div class="details-body"><div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody>
+        <tr><td>GET</td><td>/api/notices</td><td>通知分页 / 未读筛选</td></tr>
+        <tr><td>GET</td><td>/api/notices/stream</td><td>SSE 实时通知</td></tr>
+        <tr><td>GET</td><td>/api/reports/workbench</td><td>我的工作台</td></tr>
+        <tr><td>GET</td><td>/api/reports/projects/{id}/overview</td><td>项目概览</td></tr>
+        <tr><td>GET</td><td>/api/reports/projects/{id}/members</td><td>成员负载</td></tr>
+      </tbody></table></div></div>
+    </details>
+
+    <h3>错误码</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>业务码</th><th>含义</th><th>典型场景</th></tr></thead>
+        <tbody>
+          <tr><td>40301</td><td>非团队成员 / 租户上下文缺失</td><td>没带 X-Tenant-Id，或不属于该团队</td></tr>
+          <tr><td>40302</td><td>跨租户访问被拒绝</td><td>用团队 A 的 Token 查团队 B</td></tr>
+          <tr><td>40901</td><td>席位已满</td><td>第 N+1 个成员接受邀请</td></tr>
+          <tr><td>40902</td><td>完成条件未满足</td><td>必选检查项没勾完就提交</td></tr>
+          <tr><td>40903</td><td>日计划已锁定</td><td>提交后继续改计划项</td></tr>
+          <tr><td>40904</td><td>状态机不允许</td><td>TODO 直接跳 DONE</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="section" id="team">
+    <div class="sec-head"><span class="sec-no">10</span><h2>六人分工</h2><div class="sub">3 全栈 + 1 测试 + 1 运维 + 1 文档原型</div></div>
+    <p>分工按<strong>领域</strong>切，不按页面切：每个人对自己领域的表、接口、页面、测试负责；跨领域只通过接口契约协作。</p>
+
+    <div class="org">
+      <div class="person">
+        <div class="person-top"><div class="avatar a-a">A</div><div><h3>开发 A · 全栈</h3><div class="domain">账号与权限域</div></div></div>
+        <ul><li>M01 认证、M02 RBAC、M03 字典、M04 审计</li><li>M10 评论 / @ / 动态</li><li>登录注册 CRUD、动态菜单、按钮权限</li></ul>
+      </div>
+      <div class="person">
+        <div class="person-top"><div class="avatar a-b">B</div><div><h3>开发 B · 全栈</h3><div class="domain">项目规划域</div></div></div>
+        <ul><li>M05 团队与席位、M06 项目与模板</li><li>M07 阶段与门禁、M08 任务与完成条件</li><li>M09 周计划 / 日计划 / 日报</li></ul>
+      </div>
+      <div class="person">
+        <div class="person-top"><div class="avatar a-c">C</div><div><h3>开发 C · 全栈</h3><div class="domain">平台与数据域</div></div></div>
+        <ul><li>多租户拦截器、数据库 schema、Redis/MQ 基础设施</li><li>M11 通知、M12 统计工作台、M13 平台后台</li><li>接口契约与联调支撑</li></ul>
+      </div>
+      <div class="person">
+        <div class="person-top"><div class="avatar a-t">T</div><div><h3>测试</h3><div class="domain">质量与证据</div></div></div>
+        <ul><li>测试计划、用例、缺陷跟踪</li><li>越权 12 条、状态机 10 条、MQ 6 条、性能 5 条</li><li>验收证据整理</li></ul>
+      </div>
+      <div class="person">
+        <div class="person-top"><div class="avatar a-o">O</div><div><h3>运维 / 实施</h3><div class="domain">环境与交付</div></div></div>
+        <ul><li>Docker Compose、Nginx、CI、环境变量</li><li>测试 / 演示环境、备份恢复、发布脚本</li><li>部署文档与一键启动</li></ul>
+      </div>
+      <div class="person">
+        <div class="person-top"><div class="avatar a-d">D</div><div><h3>文档与原型</h3><div class="domain">界面与表达</div></div></div>
+        <ul><li>这份单 HTML 文档的维护</li><li>高保真原型、演示数据、README</li><li>演示脚本、录屏、答辩材料</li></ul>
+      </div>
+    </div>
+
+    <h3>模块归属</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模块</th><th>主责</th><th>配合</th><th>交付物</th></tr></thead>
+        <tbody>
+          <tr><td>M01–M04 认证 / RBAC / 字典 / 审计</td><td><span class="badge owner-a">开发 A</span></td><td>开发 C（表结构）、测试</td><td>表 + 接口 + 页面 + 单测</td></tr>
+          <tr><td>M05–M09 团队 / 项目 / 阶段 / 任务 / 计划</td><td><span class="badge owner-b">开发 B</span></td><td>开发 A（权限）、开发 C（通知）</td><td>表 + 接口 + 页面 + 单测</td></tr>
+          <tr><td>M10 协作评论</td><td><span class="badge owner-a">开发 A</span></td><td>开发 B（任务）、开发 C（通知）</td><td>评论接口 + 前端组件</td></tr>
+          <tr><td>M11 通知 / M12 统计 / M13 平台后台</td><td><span class="badge owner-c">开发 C</span></td><td>开发 A（权限）、测试</td><td>MQ 消费者 + 接口 + 页面</td></tr>
+          <tr><td>多租户 + 数据库 schema</td><td><span class="badge owner-c">开发 C</span></td><td>开发 A/B（业务表字段）</td><td>拦截器 + 迁移 SQL + 索引</td></tr>
+          <tr><td>测试</td><td><span class="badge owner-t">测试</span></td><td>全体</td><td>用例 + 缺陷 + 报告</td></tr>
+          <tr><td>部署与环境</td><td><span class="badge owner-o">运维</span></td><td>开发 C</td><td>compose + Nginx + 发布脚本</td></tr>
+          <tr><td>文档 / 原型 / 演示</td><td><span class="badge owner-d">文档</span></td><td>全体</td><td>HTML + 原型 + 录屏</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>RACI（● 主责 · ○ 参与 · ◐ 审核）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>交付物</th><th class="center">开发 A</th><th class="center">开发 B</th><th class="center">开发 C</th><th class="center">测试</th><th class="center">运维</th><th class="center">文档</th></tr></thead>
+        <tbody>
+          <tr><td>架构 / 多租户底座</td><td class="center">○</td><td class="center">○</td><td class="center">●</td><td class="center">○</td><td class="center">○</td><td class="center">○</td></tr>
+          <tr><td>数据库 schema / 迁移</td><td class="center">○</td><td class="center">○</td><td class="center">●</td><td class="center">○</td><td class="center">○</td><td class="center">○</td></tr>
+          <tr><td>M01–M04 账号权限</td><td class="center">●</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td></tr>
+          <tr><td>M05–M09 项目规划</td><td class="center">○</td><td class="center">●</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td></tr>
+          <tr><td>M10 协作评论</td><td class="center">●</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td></tr>
+          <tr><td>M11–M13 通知/统计/后台</td><td class="center">○</td><td class="center">○</td><td class="center">●</td><td class="center">○</td><td class="center">○</td><td class="center">○</td></tr>
+          <tr><td>前端框架与设计规范</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">●</td></tr>
+          <tr><td>测试用例与执行</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">●</td><td class="center">○</td><td class="center">○</td></tr>
+          <tr><td>部署与环境</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">●</td><td class="center">○</td></tr>
+          <tr><td>文档与原型</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">●</td></tr>
+          <tr><td>演示脚本与录屏</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">○</td><td class="center">●</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>协作规则</h3>
+    <div class="grid-2">
+      <div class="card"><h4>代码</h4><p><code>main</code> 保护；<code>feat/mXX-xxx</code> 分支；PR 至少 1 名开发 review + 测试冒烟通过；数据库变更只走 Flyway migration（<code>deploy/mysql/migration</code>），不允许手工改表。</p></div>
+      <div class="card"><h4>接口</h4><p>先定 OpenAPI 契约再写页面；前端用 mock 并行；接口变更必须同步这份 HTML 的“接口设计”章节，并在群里通知 A/B/C。</p></div>
+      <div class="card"><h4>节奏</h4><p>每日 15 分钟站会（昨天 / 今天 / 阻塞）；每周三、周五各一次集成；每周五更新文档与演示数据。</p></div>
+      <div class="card"><h4>DoD</h4><p>一个任务算完成：接口可用 + 页面可用 + 单测/用例通过 + 审计有记录 + 文档已更新；缺一项不算完成。</p></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="section" id="plan">
+    <div class="sec-head"><span class="sec-no">11</span><h2>迭代计划</h2><div class="sub">6 周，按周对齐六个人</div></div>
+
+    <div class="milestones">
+      <div class="milestone"><b>M0</b><span>11/30–12/02 · 脚手架 + 版本验证</span></div>
+      <div class="milestone"><b>M1</b><span>12/09 · 登录 + RBAC</span></div>
+      <div class="milestone"><b>M2</b><span>12/14 · 团队 + 席位</span></div>
+      <div class="milestone"><b>M3</b><span>12/23 · 项目 + 任务</span></div>
+      <div class="milestone"><b>M4</b><span>12/31 · 计划 + 通知</span></div>
+      <div class="milestone"><b>M5</b><span>01/06 · 统计 + 后台</span></div>
+      <div class="milestone"><b>M6</b><span>01/10 · 演示版</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="week-table">
+        <thead><tr><th style="width:8%">周</th><th>开发 A</th><th>开发 B</th><th>开发 C</th><th>测试</th><th>运维</th><th>文档</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="week-tag">W1</span></td>
+            <td>工程骨架、登录、JWT、用户表</td>
+            <td>团队/席位模型、模板 JSON 设计</td>
+            <td>多租户拦截器、schema、Redis/MQ 连接</td>
+            <td>测试计划、用例模板</td>
+            <td>Compose、Nginx、环境变量、JDK 17 / Boot 3.5.15 依赖验证</td>
+            <td>HTML 初版、原型框架</td>
+          </tr>
+          <tr>
+            <td><span class="week-tag">W2</span></td>
+            <td>角色、菜单、权限、字典</td>
+            <td>邀请、项目 CRUD、模板生成阶段</td>
+            <td>平台租户、审计表、权限缓存</td>
+            <td>权限 / 席位用例</td>
+            <td>CI、日志、备份脚本</td>
+            <td>登录 / 团队 / 项目页原型</td>
+          </tr>
+          <tr>
+            <td><span class="week-tag">W3</span></td>
+            <td>审计、评论、@、动态</td>
+            <td>阶段、任务、完成条件、状态机</td>
+            <td>通知表、MQ 拓扑、SSE</td>
+            <td>状态机 / DOD 用例</td>
+            <td>测试环境部署</td>
+            <td>任务页 / 看板 + 演示数据</td>
+          </tr>
+          <tr>
+            <td><span class="week-tag">W4</span></td>
+            <td>联调、权限收口</td>
+            <td>周计划 / 日计划 / 日报</td>
+            <td>通知消费者、逾期扫描、统计接口</td>
+            <td>端到端用例、缺陷跟踪</td>
+            <td>性能环境、监控</td>
+            <td>计划页 / 通知页 + 演示脚本</td>
+          </tr>
+          <tr>
+            <td><span class="week-tag">W5</span></td>
+            <td>修缺陷、接口文档</td>
+            <td>计划完成率、项目进度</td>
+            <td>平台后台、统计缓存</td>
+            <td>越权 12 条、MQ 6 条</td>
+            <td>生产化 Compose、恢复演练</td>
+            <td>HTML 定稿、README、录屏</td>
+          </tr>
+          <tr>
+            <td><span class="week-tag">W6</span></td>
+            <td>回归 / 修 P0</td>
+            <td>回归 / 修 P0</td>
+            <td>回归 / 修 P0</td>
+            <td>最终测试报告</td>
+            <td>发布演示环境</td>
+            <td>演示排练、答辩材料</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10 分钟演示脚本</h3>
+    <div class="steps">
+      <div class="step"><b>平台管理员登录</b><p>团队列表、席位、禁用团队；强调“平台不读业务正文”。</p></div>
+      <div class="step"><b>创建团队</b><p>张伟注册登录 → 建“TeamCollab 研发组”，10 席位 → 自动成为所有者。</p></div>
+      <div class="step"><b>配置角色</b><p>新建“测试负责人”角色，勾选任务查看/提交/缺陷权限；把林晓设为该角色。</p></div>
+      <div class="step"><b>邀请成员</b><p>邀请王强（管理员）、陈静（成员）；演示席位校验。</p></div>
+      <div class="step"><b>创建项目</b><p>选“软件项目”模板，写目标，指派项目负责人，自动生成 5 个阶段。</p></div>
+      <div class="step"><b>组建项目组</b><p>给成员打岗位标签：后端、前端、测试、文档。</p></div>
+      <div class="step"><b>拆任务</b><p>建“任务看板”任务，加 2 条必选检查项，指派林晓。</p></div>
+      <div class="step"><b>执行与校验</b><p>林晓未勾选就提交被拒 → 勾选后提交 → 王强确认。</p></div>
+      <div class="step"><b>周计划 → 日计划</b><p>王强发本周计划 → 林晓生成今日计划 → 填工时 → 提交日报。</p></div>
+      <div class="step"><b>协作与验收</b><p>评论 @ 张伟，3 秒内收到通知；阶段验收 → 项目结项 → 归档只读；审计查询收尾。</p></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="section" id="acceptance">
+    <div class="sec-head"><span class="sec-no">12</span><h2>验收与测试</h2><div class="sub">以证据为准，不以“功能存在”为准</div></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:9%">编号</th><th style="width:46%">验收条件</th><th>验证方法 / 证据</th></tr></thead>
+        <tbody>
+          <tr><td>AC-01</td><td>团队 A 成员无法通过 URL/API 读取团队 B 任何业务数据</td><td>越权 12 条 → 403 + 审计记录</td></tr>
+          <tr><td>AC-02</td><td>团队满员后邀请被拒，并提示剩余席位</td><td>10 人团队邀第 11 人 → 40901</td></tr>
+          <tr><td>AC-03</td><td>15 分钟内完成建团队 → 配角色 → 邀成员 → 建项目 → 分阶段 → 建任务</td><td>演示计时 + 录屏</td></tr>
+          <tr><td>AC-04</td><td>必选完成条件未满足时提交被拒，并指出缺项</td><td>取消勾选后提交 → 40902</td></tr>
+          <tr><td>AC-05</td><td>任务状态机完整：TODO→DOING→IN_REVIEW→DONE；退回、阻塞、重开可复现</td><td>10 条状态用例 + 任务事件表</td></tr>
+          <tr><td>AC-06</td><td>周计划发布后成员能生成日计划、登工时、提交日报；计划完成率可算</td><td>端到端演练 + 计划数据</td></tr>
+          <tr><td>AC-07</td><td>评论 @ 成员后 3 秒内收到站内通知</td><td>双账号 + 通知表 + SSE 日志</td></tr>
+          <tr><td>AC-08</td><td>逾期任务每天只提醒一次</td><td>改截止日期为昨天，观察 24h 去重</td></tr>
+          <tr><td>AC-09</td><td>角色/权限变更后旧权限立即失效</td><td>降权后立刻建项目 → 403</td></tr>
+          <tr><td>AC-10</td><td>平台管理员可管团队/席位，但看不到任务标题与评论正文；审计可查</td><td>平台账号走查 + 审计记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><b>12</b><span>越权用例</span></div>
+      <div class="kpi"><b>10</b><span>状态机用例</span></div>
+      <div class="kpi"><b>6</b><span>MQ / 可靠性用例</span></div>
+      <div class="kpi"><b>5</b><span>性能用例</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card"><h4>越权重点</h4><p>跨团队 projectId、伪造 X-Tenant-Id、组员调管理员接口、非负责人提交、跨团队附件下载、被移除成员旧 Token、过期邀请、平台越界查正文。</p></div>
+      <div class="card"><h4>状态机重点</h4><p>TODO 直跳 DONE、DOD 未满足提交、退回不填原因、阻塞不填解除条件、阶段未完成就验收、归档项目仍可写、日计划锁后修改、席位满邀请。</p></div>
+      <div class="card"><h4>MQ 重点</h4><p>重复消息只产生一条通知、消费异常重试 3 次进 DLQ、RabbitMQ 重启不丢消息、SSE 断线重连补齐未读、逾期扫描重复执行只提醒一次。</p></div>
+      <div class="card"><h4>性能重点</h4><p>100 任务看板 &lt; 2s、项目概览 P95 &lt; 500ms、任务分页 20 条 &lt; 300ms、50 并发无错误、关键 SQL 走索引。</p></div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="section" id="risks">
+    <div class="sec-head"><span class="sec-no">13</span><h2>风险与边界</h2><div class="sub">先守住范围，再谈优化</div></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:22%">风险</th><th style="width:40%">表现</th><th>对策</th></tr></thead>
+        <tbody>
+          <tr><td>范围反弹</td><td>又想加 AI、教师评审、在线文档、微服务</td><td>以本页“不做”清单为准；新增需求进 V2，不插入当前迭代</td></tr>
+          <tr><td>多租户漏表</td><td>某张业务表没带 tenant_id，跨团队可见</td><td>建表规范 + 启动时扫描所有 biz_* 表必须含 tenant_id + 12 条越权测试</td></tr>
+          <tr><td>角色 / 指派混淆</td><td>把“测试负责人”当权限角色，或把项目负责人当团队角色</td><td>代码里分两个概念：Role 只做功能权限，Assignment 做对象权限；评审时检查</td></tr>
+          <tr><td>MQ 重复消费</td><td>同一次指派发两条通知</td><td>msgId 幂等 + 同一事件 10 分钟去重 + 通知表唯一键</td></tr>
+          <tr><td>计划模块膨胀</td><td>又想加甘特图、自动排程、资源平衡</td><td>锁定“周 / 日两级”，新需求进 V2</td></tr>
+          <tr><td>六人接口不一致</td><td>A/B/C 各自定义 DTO，联调对不上</td><td>OpenAPI 先行；每周三/五集成；接口变更必须更新本页并群里通知</td></tr>
+          <tr><td>测试介入太晚</td><td>最后一周才发现越权与状态机问题</td><td>测试从 W1 写用例，W3 开始每两周跑一遍越权 + 状态机</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout danger"><b>范围红线：</b>不做 AI / Agent / RAG；不做教师评审；不做在线文档与 Office；不做微服务；不做部门岗位；不做甘特图与自动排程；不做 IM；不做计费；不做小程序。任何一条要加，先改这份 HTML 的版本号和范围，再动代码。</div>
+
+    <h3>变更流程</h3>
+    <div class="steps">
+      <div class="step"><b>提变更</b><p>在群里写清：改什么、为什么、影响哪些模块、谁来做。</p></div>
+      <div class="step"><b>评影响</b><p>开发 A/B/C + 测试 + 文档一起看：是否影响表结构、接口、排期、演示。</p></div>
+      <div class="step"><b>改文档</b><p>文档负责人更新这份 HTML，版本号 +0.1，写进变更记录；接口变更同步 OpenAPI。</p></div>
+      <div class="step"><b>再开工</b><p>没有更新文档的变更不允许进代码；紧急修复事后补记录。</p></div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>变更记录</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:14%">版本</th><th style="width:18%">日期</th><th>变更</th></tr></thead>
+        <tbody>
+          <tr><td>V1.0</td><td>2026-11-29</td><td>初版：范围收敛为多租户团队协作 Demo；角色改为可配置 RBAC；新增 5+1 类项目模板；六人分工与 6 周迭代；合并为单 HTML。</td></tr>
+          <tr><td>V1.0 修订</td><td>2026-11-29</td><td>移除历史项目对比；补客户/开发双视角、页面地图、需求追溯链；技术栈改为 JDK 17；精简角色表述。</td></tr>
+          <tr><td>V1.1</td><td>2026-11-29</td><td>技术基线升级为 JDK 17 + Spring Boot 3.5.15；适配 Spring Security 6.5、MyBatis-Plus 3.5.x、SpringDoc 2.8.x、Flyway 11.x；补充版本适配原则；V1.0 归档。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <div>TeamCollab · 开发规划 V1.1 · 2026-11-29</div>
+      <div>唯一基线 · 单 HTML 维护 · 打印友好</div>
+    </div>
+  </section>
+</main>
+
+<button class="top-btn" id="topBtn" aria-label="回到顶部">↑</button>
+
+<script>
+  // 移动端目录
+  const navToggle = document.getElementById('navToggle');
+  const sidebar = document.getElementById('sidebar');
+  navToggle.addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
+
+  // 目录高亮
+  const links = [...document.querySelectorAll('.sidebar nav a')];
+  const sections = [...document.querySelectorAll('main section[id]')];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const id = entry.target.id;
+      links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + id));
+    });
+  }, { rootMargin: '-18% 0px -68% 0px', threshold: 0.01 });
+  sections.forEach(s => observer.observe(s));
+
+  // 模板切换
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.template-panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      panels.forEach(p => p.classList.toggle('active', p.id === target));
+    });
+  });
+
+  // 模块筛选
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const modules = document.querySelectorAll('.module');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      modules.forEach(m => {
+        m.style.display = (f === 'all' || m.dataset.priority.includes(f)) ? '' : 'none';
+      });
+    });
+  });
+
+  // 回到顶部
+  const topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', () => {
+    topBtn.classList.toggle('show', window.scrollY > 600);
+  }, { passive: true });
+  topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>
+

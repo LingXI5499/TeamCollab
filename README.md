@@ -18,7 +18,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 需求与开发规划 | V1.1 已完成，单 HTML 基线 |
-| 原型 | 页面地图已定义（13 页），待按新方向做高保真原型 |
+| 原型 | 已完成：PC 端 13 页 + 微信小程序 10 页，高保真可点击 HTML |
 | 后端 / 前端代码 | 未开始 |
 | 数据库 / 部署脚本 | 未开始 |
 | 团队 | 6 人（3 全栈 + 1 测试 + 1 运维 + 1 文档原型） |
@@ -55,6 +55,10 @@ TeamCollab/
 ├── README.md
 ├── .gitignore
 ├── .gitattributes
+├── prototype/
+│   ├── index.html                              # 双端原型入口
+│   ├── pc.html                                 # PC B/S 管理台，13 页
+│   └── mobile.html                             # 微信小程序手机端，10 页
 └── docs/
     ├── README.md
     ├── TeamCollab-开发规划-V1.1.html          # 当前唯一基线
@@ -64,6 +68,16 @@ TeamCollab/
         ├── nexus/                              # Nexus PRD / 原型 / 需求来源
         └── teamcollab-v1.0/                    # V1.0 开发规划
 ```
+
+## 原型入口
+
+| 入口 | 内容 | 说明 |
+| --- | --- | --- |
+| [prototype/index.html](prototype/index.html) | 双端入口 | 左 PC、右小程序，先看整体再进单端 |
+| [prototype/pc.html](prototype/pc.html) | PC 管理台 13 页 | 登录、工作台、团队、RBAC、项目、任务、周/日计划、通知、审计、平台后台 |
+| [prototype/mobile.html](prototype/mobile.html) | 小程序 10 页 | 微信登录、工作台、项目、任务、计划、通知、我的、团队、新建项目 |
+
+原型为原生 HTML/CSS/JS 单文件，无 CDN、无构建步骤；数据是演示数据，前后端未接。PC 与手机端共用同一套“团队 → 项目 → 阶段 → 任务 → 计划”演示数据，便于对照双端职责。
 
 ## 六人分工
 

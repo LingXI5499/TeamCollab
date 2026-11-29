@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 高保真原型</title>
+<style>
+  :root{
+    --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f6f8fc;
+    --indigo:#5b5bf7;--indigo-2:#7c6cff;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);background:
+      radial-gradient(900px 500px at 10% -5%,rgba(91,91,247,.18),transparent 60%),
+      radial-gradient(900px 500px at 95% 0%,rgba(20,184,166,.12),transparent 55%),
+      #0b1020;
+    min-height:100vh;
+  }
+  a{text-decoration:none;color:inherit}
+  .wrap{max-width:1220px;margin:0 auto;padding:28px 28px 48px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:6px 0 30px}
+  .brand{display:flex;align-items:center;gap:12px;color:#fff}
+  .brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6d6dff,#9b8cff);display:grid;place-items:center;box-shadow:0 10px 30px rgba(91,91,247,.35)}
+  .brand-mark svg{width:22px;height:22px}
+  .brand b{font-size:16px;letter-spacing:.2px}
+  .brand span{display:block;font-size:11px;color:#94a3b8;margin-top:2px;letter-spacing:.8px}
+  .top-link{font-size:13px;color:#cbd5e1;border:1px solid rgba(255,255,255,.14);padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.04);transition:.2s}
+  .top-link:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
+  .hero{color:#fff;padding:26px 0 38px;max-width:760px}
+  .eyebrow{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#a5b4fc;margin-bottom:16px}
+  .hero h1{font-size:clamp(34px,4.8vw,60px);line-height:1.08;letter-spacing:-2px;margin:0 0 18px;font-weight:700}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,#a5b4fc,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{font-size:16px;line-height:1.8;color:#b6c2d9;margin:0;max-width:620px}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
+  .hero-chips span{font-size:12px;color:#dbeafe;border:1px solid rgba(165,180,252,.24);background:rgba(99,102,241,.12);padding:8px 12px;border-radius:99px}
+  .cards{display:grid;grid-template-columns:1.22fr 1fr;gap:22px;margin-top:30px}
+  .card{
+    border-radius:24px;padding:26px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.045));
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.65);
+  }
+  .card:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(500px 200px at 80% -20%,rgba(124,108,255,.25),transparent 70%)}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;position:relative;z-index:1}
+  .card-kicker{font-size:11px;letter-spacing:1.6px;color:#94a3b8;text-transform:uppercase}
+  .card h2{font-size:23px;margin:8px 0 8px;color:#fff;letter-spacing:-.4px}
+  .card p{font-size:13px;line-height:1.75;color:#aebbd3;margin:0;max-width:460px}
+  .tag{font-size:11px;color:#c7d2fe;border:1px solid rgba(165,180,252,.26);background:rgba(99,102,241,.12);padding:6px 10px;border-radius:99px;white-space:nowrap}
+  .preview{margin-top:24px;height:240px;border-radius:18px;position:relative;overflow:hidden;background:#0f172a;border:1px solid rgba(255,255,255,.12);z-index:1}
+  .pc-shot{display:grid;grid-template-columns:38px 1fr;height:100%}
+  .pc-side{background:#0b1225;border-right:1px solid rgba(255,255,255,.06);padding:10px 6px;display:flex;flex-direction:column;gap:8px}
+  .pc-side i{display:block;height:18px;border-radius:6px;background:rgba(255,255,255,.08)}
+  .pc-side i.on{background:linear-gradient(90deg,#5b5bf7,#8b7cff)}
+  .pc-main{padding:12px 14px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,#f8fafc,#eef2f8)}
+  .pc-top{display:flex;justify-content:space-between;align-items:center}
+  .pc-top b{font-size:10px;color:#0f172a}
+  .pc-top i{width:38px;height:8px;border-radius:9px;background:#e2e8f0}
+  .pc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .pc-stat{background:#fff;border:1px solid #e6ebf3;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px}
+  .pc-stat b{font-size:13px;color:#0f172a}
+  .pc-stat span{font-size:7px;color:#94a3b8}
+  .pc-row{display:grid;grid-template-columns:1.25fr .75fr;gap:6px;flex:1;min-height:0}
+  .pc-panel{background:#fff;border:1px solid #e6ebf3;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  .pc-panel b{font-size:8px;color:#334155}
+  .pc-line{height:6px;border-radius:4px;background:#eef2f8}
+  .pc-line.w1{width:78%}.pc-line.w2{width:60%}.pc-line.w3{width:88%}.pc-line.w4{width:46%}
+  .pc-line.acc{background:linear-gradient(90deg,#5b5bf7,#a78bfa)}
+  .pc-bars{display:flex;align-items:flex-end;gap:4px;flex:1;padding-top:4px}
+  .pc-bars i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#8b7cff,#5b5bf7)}
+  .phone-wrap{display:flex;justify-content:center;align-items:center;height:240px}
+  .phone{width:126px;height:232px;border-radius:22px;background:#0f172a;padding:5px;box-shadow:0 20px 40px rgba(0,0,0,.5);position:relative}
+  .phone-screen{height:100%;border-radius:18px;overflow:hidden;background:#f6f8fc;display:flex;flex-direction:column}
+  .m-status{height:15px;background:linear-gradient(135deg,#5b5bf7,#7c6cff);color:#fff;font-size:6px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+  .m-hero{background:linear-gradient(135deg,#5b5bf7,#7c6cff);color:#fff;padding:8px 9px 12px;border-radius:0 0 12px 12px}
+  .m-hero small{font-size:5px;opacity:.8}.m-hero b{display:block;font-size:9px;margin-top:3px}
+  .m-body{flex:1;padding:7px;display:flex;flex-direction:column;gap:5px}
+  .m-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:-8px}
+  .m-stat div{background:#fff;border-radius:6px;padding:5px;text-align:center;box-shadow:0 3px 10px rgba(15,23,42,.08)}
+  .m-stat b{display:block;font-size:8px}.m-stat span{font-size:4px;color:#94a3b8}
+  .m-card{background:#fff;border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:4px}
+  .m-card b{font-size:6px;color:#334155}.m-line{height:4px;border-radius:3px;background:#eef2f8}.m-line.a{background:#5b5bf7;width:62%}
+  .m-tab{height:18px;border-top:1px solid #e6ebf3;display:flex;justify-content:space-around;align-items:center;background:#fff;font-size:5px;color:#94a3b8}
+  .m-tab span{display:flex;flex-direction:column;align-items:center;gap:2px}.m-tab i{width:7px;height:7px;border-radius:2px;background:#cbd5e1}.m-tab span.on i{background:#5b5bf7}.m-tab span.on{color:#5b5bf7}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;position:relative;z-index:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{font-size:10px;color:#c7d2fe;background:rgba(99,102,241,.12);border:1px solid rgba(165,180,252,.2);padding:5px 8px;border-radius:7px}
+  .open{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(135deg,#5b5bf7,#7c6cff);padding:10px 16px;border-radius:10px;box-shadow:0 8px 20px rgba(91,91,247,.25);transition:.2s;white-space:nowrap}
+  .open:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(91,91,247,.38)}
+  .open svg{width:15px;height:15px}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);color:#94a3b8;font-size:12px}
+  .meta span{display:flex;align-items:center;gap:6px}
+  .meta i{width:5px;height:5px;border-radius:50%;background:#5eead4}
+  .foot{margin-top:18px;color:#64748b;font-size:11px;letter-spacing:.2px}
+  @media(max-width:900px){
+    .cards{grid-template-columns:1fr}
+    .hero{padding-top:6px}
+    .wrap{padding:22px 18px 36px}
+    .top{padding-bottom:20px}
+    .preview{height:220px}
+  }
+  @media(max-width:520px){
+    .hero h1{letter-spacing:-1px}
+    .hero p{font-size:14px}
+    .card{padding:18px;border-radius:18px}
+    .card-foot{flex-direction:column;align-items:flex-start}
+    .open{width:100%;justify-content:center}
+    .top-link{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v5H4z"/><path d="M4 14h9v5H4z"/><path d="M17 14h3v5h-3z"/></svg>
+      </div>
+      <div><b>TeamCollab</b><span>PROTOTYPE · 2026</span></div>
+    </div>
+    <a class="top-link" href="../docs/TeamCollab-开发规划-V1.1.html">回到开发规划 V1.1 ↗</a>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Multi-tenant Team Collaboration</div>
+    <h1>两个端，<br /><em>一个协作闭环。</em></h1>
+    <p>PC 端负责规划、管理与审计；微信小程序负责成员随时查看任务、排计划、提交日报。同一套团队、项目、阶段、任务与计划数据。</p>
+    <div class="hero-chips"><span>多租户隔离</span><span>可配置 RBAC</span><span>行业项目模板</span><span>任务完成条件</span><span>周计划 / 日计划</span><span>审计追踪</span></div>
+  </section>
+
+  <section class="cards">
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker">B/S 管理台</div>
+          <h2>PC 端 · 项目指挥台</h2>
+          <p>团队、角色、项目、阶段、任务、周/日计划、通知、审计与平台后台，13 个页面串成完整业务闭环。</p>
+        </div>
+        <span class="tag">13 页</span>
+      </div>
+
+      <div class="preview">
+        <div class="pc-shot">
+          <div class="pc-side">
+            <i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="pc-main">
+            <div class="pc-top"><b>工作台</b><i></i></div>
+            <div class="pc-stats">
+              <div class="pc-stat"><b>7</b><span>我的任务</span></div>
+              <div class="pc-stat"><b>4</b><span>今日待办</span></div>
+              <div class="pc-stat"><b>31.5h</b><span>本周工时</span></div>
+            </div>
+            <div class="pc-row">
+              <div class="pc-panel">
+                <b>今日任务</b>
+                <div class="pc-line acc"></div><div class="pc-line w1"></div>
+                <div class="pc-line w2"></div><div class="pc-line w3"></div>
+                <div class="pc-line w4"></div>
+              </div>
+              <div class="pc-panel">
+                <b>本周节奏</b>
+                <div class="pc-bars"><i style="height:36%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:78%"></i><i style="height:55%"></i><i style="height:86%"></i><i style="height:40%"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <div class="chips"><span>工作台</span><span>项目</span><span>任务看板</span><span>计划</span><span>团队</span><span>审计</span><span>平台后台</span></div>
+        <a class="open" href="./pc.html">打开 PC 原型
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker">WeChat Mini Program</div>
+          <h2>微信小程序 · 随身协作</h2>
+          <p>登录、工作台、项目、任务、计划、通知、团队、我的。手机端把“今天做什么”放到第一屏。</p>
+        </div>
+        <span class="tag">10 页</span>
+      </div>
+
+      <div class="preview">
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="m-status"><span>9:41</span><span>●●● ▮</span></div>
+              <div class="m-hero">
+                <small>星舟科技 · 产品研发团队</small>
+                <b>早上好，林知远</b>
+              </div>
+              <div class="m-body">
+                <div class="m-stat">
+                  <div><b>7</b><span>我的任务</span></div>
+                  <div><b>4</b><span>今日待办</span></div>
+                  <div><b>31.5h</b><span>本周</span></div>
+                </div>
+                <div class="m-card">
+                  <b>今日任务 · 4</b>
+                  <div class="m-line a"></div><div class="m-line"></div><div class="m-line"></div>
+                </div>
+                <div class="m-card">
+                  <b>项目进展</b>
+                  <div class="m-line a" style="width:68%"></div>
+                  <div class="m-line" style="width:42%"></div>
+                </div>
+              </div>
+              <div class="m-tab">
+                <span class="on"><i></i>工作台</span><span><i></i>项目</span><span><i></i>计划</span><span><i></i>我的</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-foot">
+        <div class="chips"><span>微信登录</span><span>今日任务</span><span>项目详情</span><span>周/日计划</span><span>通知</span><span>成员</span></div>
+        <a class="open" href="./mobile.html">打开小程序原型
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <div class="meta">
+    <span><i></i>纯 HTML / CSS / JS</span>
+    <span><i></i>示例数据，无后端</span>
+    <span><i></i>支持点击走通核心流程</span>
+    <span><i></i>1440px 桌面 / 390px 手机</span>
+  </div>
+  <div class="foot">TeamCollab · 多租户团队协作任务管理 Demo · 高保真原型</div>
+</div>
+</body>
+</html>

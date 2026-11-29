@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · PC 管理台原型</title>
+<style>
+  :root{
+    --ink:#0f172a;--muted:#64748b;--soft:#94a3b8;--line:#e6ebf3;--bg:#f6f8fc;--card:#fff;
+    --indigo:#5b5bf7;--indigo-2:#7c6cff;--indigo-soft:#eef0ff;--teal:#14b8a6;--teal-soft:#e9fbf7;
+    --amber:#f59e0b;--amber-soft:#fff7e6;--rose:#f43f5e;--rose-soft:#fff0f2;--green:#10b981;--green-soft:#eafaf4;
+    --sidebar:#0b1020;--sidebar-2:#111a33;
+    --shadow:0 18px 40px -28px rgba(15,23,42,.35);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none!important}
+  .i{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .i-sm{width:15px;height:15px}
+  .i-xs{width:12px;height:12px}
+  .i-lg{width:22px;height:22px}
+  .avatar{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:0 0 auto;letter-spacing:.5px;border:2px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+  .avatar.sm{width:28px;height:28px;font-size:11px}
+  .avatar.lg{width:44px;height:44px;font-size:15px;border-width:0}
+  .avatar.xl{width:54px;height:54px;font-size:18px;border-width:0}
+  .av-1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+  .av-2{background:linear-gradient(135deg,#0ea5e9,#14b8a6)}
+  .av-3{background:linear-gradient(135deg,#f59e0b,#f97316)}
+  .av-4{background:linear-gradient(135deg,#ec4899,#f43f5e)}
+  .av-5{background:linear-gradient(135deg,#64748b,#334155)}
+  .av-6{background:linear-gradient(135deg,#8b5cf6,#d946ef)}
+  .av-7{background:linear-gradient(135deg,#22c55e,#0d9488)}
+  .av-8{background:linear-gradient(135deg,#f97316,#dc2626)}
+  .avatar-stack{display:flex;align-items:center}
+  .avatar-stack .avatar{margin-left:-8px}
+  .avatar-stack .avatar:first-child{margin-left:0}
+  .avatar-stack .more{background:#eef2f8;color:#64748b;border:2px solid #fff;font-size:10px}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap}
+  .badge.indigo{color:#4338ca;background:var(--indigo-soft)}
+  .badge.teal{color:#0f766e;background:var(--teal-soft)}
+  .badge.amber{color:#b45309;background:var(--amber-soft)}
+  .badge.rose{color:#be123c;background:var(--rose-soft)}
+  .badge.green{color:#047857;background:var(--green-soft)}
+  .badge.slate{color:#475569;background:#f1f5f9}
+  .badge.line{color:#475569;background:#fff;border:1px solid var(--line)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 auto}
+  .dot.high{background:var(--rose)}.dot.mid{background:var(--amber)}.dot.low{background:var(--teal)}.dot.done{background:var(--green)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;transition:.18s;white-space:nowrap}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--indigo),var(--indigo-2));color:#fff;box-shadow:0 10px 22px -12px rgba(91,91,247,.55)}
+  .btn.primary:hover{box-shadow:0 14px 28px -12px rgba(91,91,247,.7)}
+  .btn.ghost{background:#fff;border-color:var(--line);color:#334155}
+  .btn.ghost:hover{border-color:#c7d2fe;background:#fafbff}
+  .btn.soft{background:var(--indigo-soft);color:#4338ca;border-color:#e0e7ff}
+  .btn.soft:hover{background:#e6e9ff}
+  .btn.danger{background:var(--rose-soft);color:#be123c;border-color:#ffe4e6}
+  .btn.sm{padding:7px 10px;font-size:12px;border-radius:8px}
+  .btn.xs{padding:4px 8px;font-size:11px;border-radius:7px}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#475569;display:grid;place-items:center;transition:.18s;position:relative}
+  .icon-btn:hover{background:#f8faff;border-color:#c7d2fe;color:var(--indigo)}
+  .icon-btn .ping{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 2px #fff}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field label{font-size:12px;font-weight:600;color:#475569}
+  .field label span{font-weight:400;color:var(--soft)}
+  .input,.select,.textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink);outline:none;transition:.18s}
+  .input:focus,.select:focus,.textarea:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(91,91,247,.1)}
+  .textarea{resize:vertical;min-height:92px;line-height:1.7}
+  .input::placeholder,.textarea::placeholder{color:#a8b3c5}
+  .search{position:relative;display:flex;align-items:center}
+  .search .i{position:absolute;left:12px;color:#94a3b8}
+  .search input{padding-left:36px}
+  .progress{height:6px;border-radius:99px;background:#eef2f8;overflow:hidden}
+  .progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--indigo),var(--indigo-2))}
+  .progress.teal i{background:linear-gradient(90deg,#14b8a6,#2dd4bf)}
+  .progress.amber i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+  .progress.rose i{background:linear-gradient(90deg,#f43f5e,#fb7185)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .card.flush{padding:0;overflow:hidden}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .card-head h3{margin:0;font-size:15px;letter-spacing:-.2px}
+  .card-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .link{font-size:12px;font-weight:600;color:var(--indigo);display:inline-flex;align-items:center;gap:4px}
+  .link:hover{text-decoration:underline}
+  .small{font-size:12px;color:var(--muted);line-height:1.7}
+  .tiny{font-size:11px;color:var(--soft)}
+  .eyebrow{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--soft);font-weight:700}
+  .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px}
+  .page-head h1{margin:5px 0 6px;font-size:30px;letter-spacing:-1.1px;line-height:1.1}
+  .page-head p{margin:0;font-size:13px;color:var(--muted);line-height:1.7;max-width:620px}
+  .head-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;padding-top:6px}
+  .page{animation:pageIn .35s ease both}
+  @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+  /* ===== login ===== */
+  .login-view{min-height:100vh;display:grid;grid-template-columns:1.15fr .85fr;background:#f7f8fc}
+  .login-visual{position:relative;overflow:hidden;background:radial-gradient(900px 600px at 20% 10%,rgba(99,102,241,.45),transparent 60%),linear-gradient(145deg,#0b1020 0%,#111a33 55%,#1e1b4b 100%);color:#fff;padding:52px 64px;display:flex;flex-direction:column;justify-content:center}
+  .login-visual:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(circle at 20% 20%,#000,transparent 75%)}
+  .login-visual:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-160px;bottom:-180px;background:radial-gradient(circle,rgba(20,184,166,.22),transparent 65%);filter:blur(10px)}
+  .login-brand{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+  .brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#6d6dff,#9b8cff);display:grid;place-items:center;box-shadow:0 14px 34px rgba(91,91,247,.42)}
+  .brand-mark svg{width:23px;height:23px;stroke:#fff}
+  .login-brand b{font-size:16px}.login-brand span{display:block;font-size:10px;color:#94a3b8;letter-spacing:1.2px;margin-top:2px}
+  .login-copy{position:relative;z-index:2;margin-top:62px;max-width:580px}
+  .login-copy h1{font-size:clamp(34px,4vw,54px);line-height:1.12;letter-spacing:-2px;margin:0 0 18px;font-weight:700}
+  .login-copy h1 em{font-style:normal;color:#a5b4fc}
+  .login-copy p{font-size:15px;line-height:1.9;color:#b6c2d9;margin:0;max-width:500px}
+  .login-feats{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+  .login-feats span{font-size:11px;color:#dbeafe;border:1px solid rgba(165,180,252,.24);background:rgba(99,102,241,.12);padding:8px 11px;border-radius:99px}
+  .login-float{position:absolute;right:36px;top:46px;width:250px;z-index:2;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);border-radius:16px;padding:15px;box-shadow:0 24px 50px rgba(0,0,0,.25);display:none}
+  .login-panel{display:flex;align-items:center;justify-content:center;padding:40px;background:#f7f8fc}
+  .login-card{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 34px 80px -45px rgba(15,23,42,.4);padding:34px}
+  .login-card h2{margin:0;font-size:24px;letter-spacing:-.8px}
+  .login-card .sub{margin:8px 0 22px;font-size:12px;color:var(--muted);line-height:1.7}
+  .login-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;border-radius:10px;padding:3px;margin-bottom:18px}
+  .login-tab{border:0;background:transparent;border-radius:8px;padding:8px;font-size:12px;font-weight:600;color:#64748b}
+  .login-tab.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+  .login-form{display:flex;flex-direction:column;gap:14px}
+  .login-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .login-row a{color:var(--indigo);font-weight:600}
+  .checkline{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+  .checkline input{accent-color:var(--indigo)}
+  .login-submit{width:100%;padding:12px;font-size:14px;border-radius:11px;margin-top:2px}
+  .login-alt{display:flex;align-items:center;gap:10px;margin:18px 0;color:#a8b3c5;font-size:11px}
+  .login-alt:before,.login-alt:after{content:"";height:1px;background:var(--line);flex:1}
+  .wechat-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d1fae5;background:#f0fdf4;color:#047857;padding:11px;border-radius:11px;font-size:13px;font-weight:600}
+  .wechat-btn:hover{background:#dcfce7}
+  .login-demo{margin-top:16px;padding:10px 12px;border:1px dashed #c7d2fe;background:#f8faff;border-radius:10px;font-size:11px;color:#4338ca;display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+  .login-foot{margin-top:20px;text-align:center;font-size:10px;color:#94a3b8}
+
+  /* ===== shell ===== */
+  .app-shell{display:flex;min-height:100vh}
+  .sidebar{width:254px;flex:0 0 254px;background:linear-gradient(180deg,#0a1020 0%,#0e1730 58%,#111a33 100%);color:#cbd5e1;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px 16px;overflow:auto;z-index:20}
+  .sidebar::-webkit-scrollbar{width:0}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;color:#fff}
+  .side-brand .brand-mark{width:36px;height:36px;border-radius:11px}
+  .side-brand b{font-size:14px;letter-spacing:.2px}
+  .side-brand span{display:block;font-size:9px;color:#64748b;letter-spacing:1.2px;margin-top:2px}
+  .tenant{display:flex;align-items:center;gap:10px;margin:0 4px 18px;padding:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:11px;transition:.18s;cursor:pointer}
+  .tenant:hover{background:rgba(255,255,255,.08)}
+  .tenant-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
+  .tenant-info{min-width:0;flex:1}
+  .tenant-info b{display:block;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tenant-info span{display:block;font-size:10px;color:#94a3b8;margin-top:2px}
+  .tenant .i{width:14px;height:14px;color:#64748b}
+  .nav-group{margin-bottom:16px}
+  .nav-label{font-size:9px;letter-spacing:1.6px;color:#64748b;padding:0 10px 7px;text-transform:uppercase}
+  .nav-link{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:12px;color:#94a3b8;transition:.18s;position:relative;margin-bottom:3px}
+  .nav-link .i{width:17px;height:17px;color:#64748b;transition:.18s}
+  .nav-link span{flex:1}
+  .nav-link:hover{background:rgba(255,255,255,.055);color:#e2e8f0}
+  .nav-link:hover .i{color:#c7d2fe}
+  .nav-link.active{background:linear-gradient(90deg,rgba(91,91,247,.22),rgba(91,91,247,.06));color:#fff;box-shadow:inset 0 0 0 1px rgba(124,108,255,.18)}
+  .nav-link.active .i{color:#a5b4fc}
+  .nav-link.active:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#7c6cff,#5eead4)}
+  .nav-count{min-width:19px;height:18px;border-radius:6px;background:rgba(244,63,94,.16);color:#fda4af;font-size:9px;display:grid;place-items:center;padding:0 4px}
+  .side-foot{margin-top:auto;padding-top:14px}
+  .help-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:9px;color:#94a3b8;font-size:11px}
+  .help-btn:hover{color:#e2e8f0;background:rgba(255,255,255,.07)}
+  .side-user{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 6px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .side-user .avatar{width:30px;height:30px;border:0}
+  .side-user b{display:block;font-size:11px;color:#e2e8f0}
+  .side-user span{display:block;font-size:9px;color:#64748b;margin-top:2px}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:15;height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 30px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .crumb{display:flex;align-items:center;gap:7px;font-size:12px;color:#94a3b8;min-width:140px}
+  .crumb b{color:#334155;font-weight:600}
+  .crumb i{font-style:normal;color:#cbd5e1}
+  .global-search{flex:1;max-width:470px;display:flex;align-items:center;position:relative}
+  .global-search .i{position:absolute;left:12px;color:#94a3b8;width:15px;height:15px}
+  .global-search input{width:100%;height:36px;border:1px solid var(--line);background:#f8fafc;border-radius:9px;padding:0 48px 0 35px;font-size:12px;color:var(--ink);outline:none;transition:.18s}
+  .global-search input:focus{background:#fff;border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(91,91,247,.08)}
+  .global-search kbd{position:absolute;right:9px;font-size:9px;color:#94a3b8;border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px 5px;font-family:inherit}
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .env-pill{font-size:10px;color:#4338ca;background:var(--indigo-soft);border:1px solid #e0e7ff;padding:5px 9px;border-radius:99px;white-space:nowrap}
+  .top-user{display:flex;align-items:center;gap:8px;margin-left:4px}
+  .top-user b{display:block;font-size:11px;color:#334155}
+  .top-user span{display:block;font-size:9px;color:#94a3b8;margin-top:1px}
+  .content{width:100%;max-width:1480px;margin:0 auto;padding:28px 30px 52px;flex:1}
+
+  /* ===== stats ===== */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .stat:after{content:"";position:absolute;right:-30px;top:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,247,.09),transparent 68%)}
+  .stat-top{display:flex;align-items:center;justify-content:space-between}
+  .stat-icon{width:34px;height:34px;border-radius:10px;background:var(--indigo-soft);color:var(--indigo);display:grid;place-items:center}
+  .stat-icon.teal{background:var(--teal-soft);color:#0f766e}
+  .stat-icon.amber{background:var(--amber-soft);color:#b45309}
+  .stat-icon.rose{background:var(--rose-soft);color:#be123c}
+  .stat-trend{font-size:10px;color:#94a3b8;display:flex;align-items:center;gap:3px}
+  .stat-trend.up{color:#047857}
+  .stat-value{font-size:28px;font-weight:700;letter-spacing:-1px;margin-top:10px;line-height:1}
+  .stat-value small{font-size:12px;font-weight:500;color:#94a3b8;letter-spacing:0;margin-left:3px}
+  .stat-label{font-size:11px;color:var(--muted);margin-top:6px}
+  .dash-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-bottom:18px}
+  .dash-lower{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  .today-list{display:flex;flex-direction:column}
+  .today-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eef2f8;transition:.16s}
+  .today-item:last-child{border-bottom:0;padding-bottom:0}
+  .today-item:hover{transform:translateX(2px)}
+  .check{width:20px;height:20px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;display:grid;place-items:center;flex:0 0 auto;transition:.16s;color:#fff;padding:0}
+  .check:hover{border-color:var(--indigo);background:#f5f3ff}
+  .check.on{background:var(--green);border-color:var(--green)}
+  .check .i{width:11px;height:11px;stroke-width:2.4}
+  .today-main{flex:1;min-width:0}
+  .today-title{font-size:13px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .today-title.done{text-decoration:line-through;color:#94a3b8}
+  .today-sub{display:flex;align-items:center;gap:6px;font-size:10px;color:#94a3b8;margin-top:4px}
+  .today-sub b{font-weight:500;color:#64748b}
+  .today-right{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+  .due{font-size:10px;color:#94a3b8}
+  .due.urgent{color:#be123c;font-weight:600;background:#fff1f2;padding:3px 6px;border-radius:5px}
+  .focus-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .focus-num{font-size:26px;font-weight:700;letter-spacing:-1px}
+  .focus-num small{font-size:11px;font-weight:500;color:#94a3b8;letter-spacing:0}
+  .bars{height:118px;display:flex;align-items:flex-end;gap:7px;margin-top:18px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bar i{width:100%;max-width:20px;border-radius:6px 6px 3px 3px;background:#e9e7ff;transition:.2s;min-height:8px}
+  .bar i.hl{background:linear-gradient(180deg,#8b7cff,#5b5bf7);box-shadow:0 6px 14px -6px rgba(91,91,247,.55)}
+  .bar span{font-size:9px;color:#94a3b8}
+  .focus-legend{display:flex;justify-content:space-between;margin-top:12px;font-size:10px;color:#94a3b8;border-top:1px dashed var(--line);padding-top:10px}
+  .focus-legend b{color:#334155}
+  .pending{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .pending-item{display:flex;align-items:center;gap:9px;background:#f8fafc;border:1px solid #eef2f8;border-radius:9px;padding:9px 10px}
+  .pending-item .pi{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto}
+  .pending-item .pi.amber{background:#fff7e6;color:#b45309}.pending-item .pi.rose{background:#fff1f2;color:#be123c}.pending-item .pi.indigo{background:#eef0ff;color:#4338ca}
+  .pending-item div{flex:1;min-width:0}
+  .pending-item b{display:block;font-size:11px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pending-item span{display:block;font-size:9px;color:#94a3b8;margin-top:2px}
+  .project-mini{display:flex;flex-direction:column;gap:12px}
+  .pm-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef2f8}
+  .pm-row:last-child{border-bottom:0;padding-bottom:0}
+  .pm-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+  .pm-icon.indigo{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+  .pm-icon.amber{background:linear-gradient(135deg,#f59e0b,#f97316)}
+  .pm-icon.teal{background:linear-gradient(135deg,#14b8a6,#0ea5e9)}
+  .pm-icon.rose{background:linear-gradient(135deg,#f43f5e,#ec4899)}
+  .pm-main{flex:1;min-width:0}
+  .pm-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pm-top b{font-size:12px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pm-top span{font-size:10px;color:#64748b}
+  .pm-bar{display:flex;align-items:center;gap:9px;margin-top:7px}
+  .pm-bar .progress{flex:1}
+  .pm-bar span{font-size:9px;color:#94a3b8;width:28px;text-align:right}
+  .activity{display:flex;flex-direction:column;gap:0}
+  .act{display:flex;gap:10px;position:relative;padding:0 0 15px}
+  .act:last-child{padding-bottom:0}
+  .act:not(:last-child):after{content:"";position:absolute;left:10px;top:22px;bottom:2px;width:1px;background:#eef2f8}
+  .act-avatar{width:22px;height:22px;border-radius:50%;font-size:8px;display:grid;place-items:center;color:#fff;flex:0 0 auto;z-index:1}
+  .act-body{flex:1;min-width:0}
+  .act-body b{font-weight:600;color:#334155}
+  .act-body p{margin:2px 0 0;font-size:11px;color:#64748b;line-height:1.6}
+  .act-time{font-size:9px;color:#a8b3c5;flex:0 0 auto;padding-top:3px}
+
+  /* ===== team ===== */
+  .team-hero{display:flex;align-items:center;gap:18px;padding:22px;background:linear-gradient(120deg,#111a33,#1e1b4b 70%,#312e81);border-radius:18px;color:#fff;margin-bottom:18px;position:relative;overflow:hidden;box-shadow:0 24px 50px -30px rgba(30,27,75,.6)}
+  .team-hero:after{content:"";position:absolute;right:-40px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(94,234,212,.16),transparent 68%)}
+  .team-logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#6d6dff,#a78bfa);display:grid;place-items:center;font-size:24px;font-weight:700;box-shadow:0 12px 28px rgba(91,91,247,.4);flex:0 0 auto}
+  .team-hero-main{flex:1;min-width:0}
+  .team-hero h2{margin:0;font-size:22px;letter-spacing:-.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .team-hero p{margin:6px 0 0;font-size:12px;color:#aebbd3}
+  .team-hero .badge{background:rgba(94,234,212,.12);color:#99f6e4;border:1px solid rgba(94,234,212,.2)}
+  .seat-box{text-align:right;flex:0 0 auto;position:relative;z-index:1}
+  .seat-box b{font-size:22px;letter-spacing:-.8px}
+  .seat-box b small{font-size:12px;color:#94a3b8;font-weight:400}
+  .seat-box span{display:block;font-size:10px;color:#94a3b8;margin-top:3px}
+  .team-layout{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:18px}
+  .member-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+  .toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:11px;color:#64748b;transition:.16s}
+  .chip:hover{border-color:#c7d2fe;color:#4338ca}
+  .chip.active{background:var(--indigo-soft);border-color:#e0e7ff;color:#4338ca;font-weight:600}
+  .table-wrap{overflow:auto;border-radius:14px}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+  th{text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#94a3b8;font-weight:700;padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:13px 14px;border-bottom:1px solid #eef2f8;color:#475569;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:#fbfcff}
+  .member-cell{display:flex;align-items:center;gap:10px}
+  .member-cell b{display:block;font-size:12px;color:#1e293b}
+  .member-cell span{display:block;font-size:10px;color:#94a3b8;margin-top:2px}
+  .mini-avatars{display:flex;align-items:center}
+  .mini-avatars .avatar{width:22px;height:22px;font-size:8px;border-width:1px;margin-left:-5px}
+  .mini-avatars .avatar:first-child{margin-left:0}
+  .mini-avatars .more{background:#eef2f8;color:#64748b}
+  .side-stack{display:flex;flex-direction:column;gap:14px}
+  .seat-card{background:linear-gradient(160deg,#f8faff,#eef2ff);border:1px solid #e0e7ff}
+  .seat-ring{width:108px;height:108px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;position:relative;background:conic-gradient(#5b5bf7 0 60%,#e6e9ff 60% 100%)}
+  .seat-ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+  .seat-ring div{position:relative;z-index:1;text-align:center}
+  .seat-ring b{display:block;font-size:23px;letter-spacing:-1px;line-height:1}
+  .seat-ring span{display:block;font-size:9px;color:#94a3b8;margin-top:3px}
+  .seat-legend{display:flex;justify-content:center;gap:16px;font-size:10px;color:#64748b}
+  .seat-legend span{display:flex;align-items:center;gap:5px}
+  .seat-legend i{width:7px;height:7px;border-radius:50%}
+  .invite-card{margin-top:12px;padding-top:12px;border-top:1px dashed #dbe3f0}
+  .invite-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;font-size:11px;color:#64748b}
+  .invite-row b{color:#334155;font-weight:600}
+  .invite-row .btn.xs{flex:0 0 auto}
+
+  /* ===== roles ===== */
+  .role-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .role-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .role-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--indigo)}
+  .role-card.admin:before{background:#0ea5e9}.role-card.member:before{background:var(--teal)}.role-card.viewer:before{background:#94a3b8}.role-card.custom:before{background:var(--amber)}
+  .role-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .role-icon{width:34px;height:34px;border-radius:10px;background:var(--indigo-soft);color:var(--indigo);display:grid;place-items:center}
+  .role-card.admin .role-icon{background:#e0f2fe;color:#0369a1}.role-card.member .role-icon{background:var(--teal-soft);color:#0f766e}.role-card.viewer .role-icon{background:#f1f5f9;color:#475569}.role-card.custom .role-icon{background:var(--amber-soft);color:#b45309}
+  .role-card h3{margin:12px 0 3px;font-size:14px}
+  .role-card .code{font-size:9px;letter-spacing:.6px;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .role-card p{font-size:11px;color:#64748b;line-height:1.65;margin:9px 0 12px;min-height:36px}
+  .role-card .role-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eef2f8;padding-top:10px}
+  .role-card .role-foot span{font-size:10px;color:#94a3b8}
+  .role-card .role-foot b{font-size:11px;color:#334155}
+  .matrix-card{padding:0;overflow:hidden}
+  .matrix-head{padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .matrix-table th{background:#fff;border-bottom:1px solid var(--line);padding:13px 16px}
+  .matrix-table td{padding:12px 16px}
+  .matrix-table td.name{font-weight:600;color:#334155}
+  .matrix-table .center{text-align:center}
+  .yes{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--green-soft);color:#047857;font-size:10px;font-weight:700}
+  .part{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:50%;background:var(--amber-soft);color:#b45309;font-size:10px;padding:0 4px}
+  .no{color:#cbd5e1;font-size:12px}
+  .role-callout{display:flex;gap:11px;align-items:flex-start;margin-top:16px;padding:14px 16px;border:1px solid #e0e7ff;background:#f8faff;border-radius:12px;font-size:11px;color:#475569;line-height:1.7}
+  .role-callout .i{color:var(--indigo)}
+  .role-callout b{color:#4338ca}
+
+  /* ===== projects ===== */
+  .project-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .project-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:.2s}
+  .project-card:hover{transform:translateY(-3px);box-shadow:0 24px 50px -30px rgba(15,23,42,.4);border-color:#dbe3f0}
+  .project-cover{height:120px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:16px}
+  .project-cover:before{content:"";position:absolute;inset:0;background:radial-gradient(300px 100px at 80% 0%,rgba(255,255,255,.25),transparent 70%)}
+  .cover-indigo{background:linear-gradient(135deg,#4338ca,#7c3aed)}
+  .cover-amber{background:linear-gradient(135deg,#b45309,#f59e0b)}
+  .cover-teal{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+  .cover-rose{background:linear-gradient(135deg,#be123c,#f43f5e)}
+  .cover-slate{background:linear-gradient(135deg,#334155,#64748b)}
+  .cover-pattern{position:absolute;right:18px;top:12px;opacity:.22;width:120px;height:90px}
+  .project-cover .badge{position:relative;z-index:1;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+  .project-body{padding:16px 18px 18px}
+  .project-body-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .project-body h3{margin:0;font-size:16px;letter-spacing:-.3px}
+  .project-goal{font-size:11px;color:#64748b;line-height:1.65;margin:7px 0 13px;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .project-progress{display:flex;align-items:center;gap:9px}
+  .project-progress .progress{flex:1}
+  .project-progress b{font-size:11px;color:#334155}
+  .project-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #eef2f8}
+  .project-meta-left{display:flex;align-items:center;gap:8px;min-width:0}
+  .project-meta-left .tiny{white-space:nowrap}
+  .project-meta-right{font-size:10px;color:#94a3b8;white-space:nowrap}
+  .new-project{border:1.5px dashed #c7d2fe;background:#fbfcff;border-radius:16px;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:.18s;color:#4338ca}
+  .new-project:hover{background:#f4f6ff;border-color:#a5b4fc}
+  .new-project .np-icon{width:48px;height:48px;border-radius:14px;background:var(--indigo-soft);display:grid;place-items:center}
+  .new-project b{font-size:13px}.new-project span{font-size:11px;color:#94a3b8}
+
+  /* ===== project detail ===== */
+  .back-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#64748b;font-weight:600;padding:6px 9px;border-radius:7px}
+  .back-link:hover{background:#fff;color:var(--indigo)}
+  .project-hero{display:flex;align-items:flex-start;gap:18px;padding:22px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px;position:relative;overflow:hidden}
+  .project-hero:after{content:"";position:absolute;right:-80px;top:-100px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,247,.09),transparent 68%)}
+  .ph-icon{width:64px;height:64px;border-radius:17px;display:grid;place-items:center;color:#fff;flex:0 0 auto;box-shadow:0 12px 26px -14px rgba(15,23,42,.5)}
+  .ph-main{flex:1;min-width:0;position:relative;z-index:1}
+  .ph-badges{display:flex;gap:7px;flex-wrap:wrap}
+  .ph-main h1{margin:8px 0 6px;font-size:28px;letter-spacing:-1px}
+  .ph-main p{margin:0;font-size:12px;color:#64748b;line-height:1.7;max-width:720px}
+  .ph-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:10px;color:#94a3b8}
+  .ph-meta span{display:flex;align-items:center;gap:5px}
+  .ph-actions{display:flex;gap:8px;flex:0 0 auto;position:relative;z-index:1;flex-wrap:wrap;justify-content:flex-end}
+  .project-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .pstat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow)}
+  .pstat b{font-size:20px;letter-spacing:-.6px;display:block}
+  .pstat span{font-size:10px;color:#94a3b8;display:block;margin-top:4px}
+  .tabbar{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow:auto}
+  .tab-btn{border:0;background:transparent;padding:10px 14px;font-size:12px;font-weight:600;color:#64748b;border-bottom:2px solid transparent;white-space:nowrap;transition:.16s}
+  .tab-btn:hover{color:#334155}
+  .tab-btn.active{color:var(--indigo);border-bottom-color:var(--indigo)}
+  .ptab-panel{animation:pageIn .25s ease both}
+  .overview-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:18px}
+  .phase-list{display:flex;flex-direction:column;gap:10px}
+  .phase-row{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid #eef2f8;border-radius:11px;background:#fbfcff;transition:.16s}
+  .phase-row:hover{border-color:#dbe3f0;background:#fff}
+  .phase-index{width:30px;height:30px;border-radius:9px;background:var(--indigo-soft);color:#4338ca;display:grid;place-items:center;font-size:10px;font-weight:700;flex:0 0 auto}
+  .phase-row.done .phase-index{background:var(--green-soft);color:#047857}
+  .phase-row.active .phase-index{background:#fff7e6;color:#b45309}
+  .phase-row.locked .phase-index{background:#f1f5f9;color:#94a3b8}
+  .phase-main{flex:1;min-width:0}
+  .phase-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .phase-top b{font-size:12px;color:#1e293b}
+  .phase-row .badge{font-size:9px;padding:3px 7px}
+  .phase-sub{display:flex;align-items:center;gap:9px;margin-top:6px}
+  .phase-sub .progress{width:120px}
+  .phase-sub span{font-size:9px;color:#94a3b8}
+  .phase-lead{display:flex;align-items:center;gap:5px;font-size:9px;color:#64748b;flex:0 0 auto}
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 0}
+  .donut{width:148px;height:148px;border-radius:50%;position:relative;background:conic-gradient(#10b981 0 42%,#5b5bf7 42% 71%,#f59e0b 71% 87%,#e2e8f0 87% 100%);display:grid;place-items:center}
+  .donut:before{content:"";position:absolute;inset:15px;border-radius:50%;background:#fff}
+  .donut div{position:relative;z-index:1;text-align:center}
+  .donut b{display:block;font-size:22px;letter-spacing:-.8px;line-height:1}
+  .donut span{display:block;font-size:9px;color:#94a3b8;margin-top:4px}
+  .donut-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:16px;font-size:10px;color:#64748b}
+  .donut-legend span{display:flex;align-items:center;gap:5px}
+  .donut-legend i{width:7px;height:7px;border-radius:50%}
+  .detail-activity{margin-top:2px}
+  .member-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .member-card{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #eef2f8;border-radius:11px;background:#fbfcff}
+  .member-card div{min-width:0}
+  .member-card b{display:block;font-size:12px;color:#1e293b}
+  .member-card span{display:block;font-size:9px;color:#94a3b8;margin-top:3px}
+  .task-mini-list{display:flex;flex-direction:column;gap:8px}
+  .task-mini{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #eef2f8;border-radius:10px;background:#fbfcff}
+  .task-mini:hover{background:#fff;border-color:#dbe3f0}
+  .task-mini .dot{flex:0 0 auto}
+  .task-mini b{flex:1;font-size:11px;color:#334155;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .task-mini span{font-size:9px;color:#94a3b8}
+
+  /* ===== kanban ===== */
+  .board-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .board{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:13px;align-items:start;overflow-x:auto;padding-bottom:10px}
+  .kanban-col{background:#f1f4fa;border:1px solid #e6ebf3;border-radius:14px;padding:10px;min-height:520px}
+  .kanban-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 5px 10px}
+  .kanban-title{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#334155}
+  .kanban-title .dot{width:8px;height:8px}
+  .kanban-count{font-size:9px;color:#64748b;background:#fff;border:1px solid #e2e8f0;padding:3px 7px;border-radius:99px}
+  .kanban-list{display:flex;flex-direction:column;gap:9px}
+  .task-card{background:#fff;border:1px solid #e6ebf3;border-radius:11px;padding:11px 12px;cursor:pointer;transition:.18s;position:relative}
+  .task-card:hover{transform:translateY(-2px);box-shadow:0 14px 26px -20px rgba(15,23,42,.4);border-color:#dbe3f0}
+  .task-card-top{display:flex;align-items:center;justify-content:space-between;gap:7px}
+  .task-card .badge{font-size:9px;padding:3px 7px}
+  .task-card h4{margin:7px 0 5px;font-size:12px;line-height:1.45;letter-spacing:-.1px}
+  .task-card p{margin:0;font-size:9px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .task-card-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:10px;padding-top:9px;border-top:1px dashed #eef2f8}
+  .task-card-foot .avatar{width:22px;height:22px;font-size:8px;border-width:1px}
+  .task-meta{display:flex;align-items:center;gap:8px;font-size:9px;color:#94a3b8}
+  .task-meta span{display:flex;align-items:center;gap:3px}
+  .task-meta .i{width:11px;height:11px}
+  .board-hint{font-size:10px;color:#94a3b8;margin-top:10px;display:flex;align-items:center;gap:6px}
+
+  /* ===== task detail ===== */
+  .task-layout{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:18px;align-items:start}
+  .task-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .task-hero h1{margin:7px 0 7px;font-size:26px;letter-spacing:-.8px;line-height:1.2}
+  .task-hero p{margin:0;font-size:11px;color:#64748b}
+  .task-hero-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .task-main{display:flex;flex-direction:column;gap:14px}
+  .task-section{padding:18px}
+  .task-desc{font-size:12px;color:#475569;line-height:1.85;margin:0}
+  .conditions{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .condition{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid #eef2f8;border-radius:9px;background:#fbfcff;cursor:pointer;transition:.16s}
+  .condition:hover{border-color:#dbe3f0;background:#fff}
+  .condition .check{width:18px;height:18px;margin-top:1px}
+  .condition-body{flex:1;min-width:0}
+  .condition-body b{display:block;font-size:11px;color:#334155}
+  .condition-body span{display:block;font-size:9px;color:#94a3b8;margin-top:2px}
+  .condition .badge{font-size:8px;padding:2px 6px;flex:0 0 auto}
+  .condition-progress{display:flex;align-items:center;gap:9px;margin-top:12px;padding-top:11px;border-top:1px dashed #eef2f8;font-size:10px;color:#64748b}
+  .condition-progress .progress{flex:1}
+  .attachment{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid #eef2f8;border-radius:9px;background:#fbfcff;margin-top:8px}
+  .attachment .file-icon{width:30px;height:30px;border-radius:8px;background:var(--indigo-soft);color:#4338ca;display:grid;place-items:center}
+  .attachment div{flex:1;min-width:0}
+  .attachment b{display:block;font-size:11px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .attachment span{display:block;font-size:9px;color:#94a3b8;margin-top:2px}
+  .attachment .btn.xs{background:transparent;border:0;color:#94a3b8}
+  .comment-list{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+  .comment{display:flex;gap:9px}
+  .comment .avatar{width:28px;height:28px;font-size:10px;border:0}
+  .comment-body{flex:1;min-width:0}
+  .comment-top{display:flex;align-items:center;gap:7px}
+  .comment-top b{font-size:11px;color:#334155}
+  .comment-top span{font-size:9px;color:#a8b3c5}
+  .comment-body p{margin:4px 0 0;font-size:11px;line-height:1.7;color:#475569}
+  .comment-body .mention{color:var(--indigo);font-weight:600}
+  .composer{display:flex;gap:9px;align-items:flex-end;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}
+  .composer textarea{flex:1;border:0;background:transparent;resize:none;min-height:38px;font-size:11px;line-height:1.7;outline:none;color:#334155}
+  .composer .btn{flex:0 0 auto}
+  .task-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}
+  .prop-list{display:flex;flex-direction:column;gap:13px}
+  .prop{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;font-size:11px}
+  .prop > span{color:#94a3b8;flex:0 0 auto}
+  .prop > div{text-align:right;min-width:0}
+  .prop b{font-weight:600;color:#334155}
+  .prop .avatar{width:26px;height:26px;font-size:9px;border-width:1px}
+  .prop .avatar-stack{justify-content:flex-end}
+  .event-list{display:flex;flex-direction:column}
+  .event{display:flex;gap:9px;padding-bottom:13px;position:relative}
+  .event:last-child{padding-bottom:0}
+  .event:not(:last-child):after{content:"";position:absolute;left:5px;top:15px;bottom:1px;width:1px;background:#eef2f8}
+  .event-dot{width:11px;height:11px;border-radius:50%;background:#e2e8f0;margin-top:2px;flex:0 0 auto;z-index:1}
+  .event-dot.on{background:var(--indigo)}
+  .event-body b{display:block;font-size:10px;color:#334155}
+  .event-body span{display:block;font-size:9px;color:#94a3b8;margin-top:2px;line-height:1.5}
+
+  /* ===== week plan ===== */
+  .week-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .week-nav{display:flex;align-items:center;gap:8px}
+  .week-nav .icon-btn{width:30px;height:30px;border-radius:8px}
+  .week-label{font-size:12px;font-weight:600;color:#334155;min-width:132px;text-align:center}
+  .week-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .week-stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 15px;box-shadow:var(--shadow)}
+  .week-stat b{font-size:19px;letter-spacing:-.5px;display:block}
+  .week-stat span{font-size:9px;color:#94a3b8;display:block;margin-top:3px}
+  .week-scroll{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .week-grid{min-width:980px;display:grid;grid-template-columns:190px repeat(7,minmax(105px,1fr));font-size:10px}
+  .wg-head{background:#f8fafc;border-bottom:1px solid var(--line);padding:11px 12px;text-align:center;color:#94a3b8;font-weight:600;position:sticky;top:0;z-index:2}
+  .wg-head.member{text-align:left;padding-left:16px}
+  .wg-member{display:flex;align-items:center;gap:9px;padding:12px 13px;border-bottom:1px solid #eef2f8;background:#fff;position:sticky;left:0;z-index:1}
+  .wg-member .avatar{width:26px;height:26px;font-size:9px;border-width:1px}
+  .wg-member div{min-width:0}
+  .wg-member b{display:block;font-size:10px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wg-member span{display:block;font-size:8px;color:#94a3b8;margin-top:2px}
+  .wg-cell{border-bottom:1px solid #eef2f8;border-left:1px solid #f1f5f9;padding:7px;min-height:76px;display:flex;flex-direction:column;gap:5px;background:#fff}
+  .wg-cell:hover{background:#fbfcff}
+  .wg-task{border-radius:6px;padding:5px 6px;font-size:8px;line-height:1.45;cursor:pointer;border:1px solid transparent}
+  .wg-task.indigo{background:#eef0ff;color:#4338ca;border-color:#e0e7ff}
+  .wg-task.amber{background:#fff7e6;color:#b45309;border-color:#fef3c7}
+  .wg-task.teal{background:#e9fbf7;color:#0f766e;border-color:#ccfbf1}
+  .wg-task.rose{background:#fff0f2;color:#be123c;border-color:#ffe4e6}
+  .wg-task:hover{filter:brightness(.97)}
+  .wg-add{height:22px;border:1px dashed #dbe3f0;border-radius:6px;background:transparent;color:#94a3b8;font-size:9px;display:grid;place-items:center}
+  .wg-add:hover{border-color:#a5b4fc;color:var(--indigo);background:#f8faff}
+  .week-risk{margin-top:14px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #fef3c7;background:#fffbf0;border-radius:12px;font-size:11px;color:#92400e;line-height:1.7}
+  .week-risk .i{color:#d97706}
+  .week-risk b{color:#78350f}
+
+  /* ===== daily ===== */
+  .daily-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+  .daily-date{display:flex;align-items:center;gap:8px}
+  .daily-date .icon-btn{width:30px;height:30px;border-radius:8px}
+  .daily-date b{font-size:13px;color:#334155;min-width:128px;text-align:center}
+  .timeline{display:flex;flex-direction:column;position:relative;padding-left:20px}
+  .timeline:before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:1px;background:#e6ebf3}
+  .time-item{position:relative;padding:0 0 18px}
+  .time-item:last-child{padding-bottom:0}
+  .time-dot{position:absolute;left:-20px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #cbd5e1}
+  .time-dot.on{border-color:var(--indigo);background:var(--indigo)}
+  .time-dot.done{border-color:var(--green);background:var(--green)}
+  .time-content{background:#fbfcff;border:1px solid #eef2f8;border-radius:11px;padding:12px 13px}
+  .time-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .time-top b{font-size:12px;color:#1e293b}
+  .time-top .badge{font-size:8px;padding:2px 6px}
+  .time-sub{display:flex;align-items:center;gap:8px;font-size:9px;color:#94a3b8;margin-top:5px}
+  .time-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:9px;border-top:1px dashed #eef2f8}
+  .time-bottom .checkline{font-size:9px}
+  .time-input{display:flex;align-items:center;gap:4px;font-size:9px;color:#94a3b8}
+  .time-input input{width:42px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:9px;text-align:right;outline:none}
+  .time-input input:focus{border-color:#a5b4fc}
+  .daily-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}
+  .daily-ring{width:132px;height:132px;border-radius:50%;margin:6px auto 12px;position:relative;background:conic-gradient(#5b5bf7 0 72%,#e6e9ff 72% 100%);display:grid;place-items:center}
+  .daily-ring:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff}
+  .daily-ring div{position:relative;z-index:1;text-align:center}
+  .daily-ring b{display:block;font-size:23px;line-height:1;letter-spacing:-.8px}
+  .daily-ring span{display:block;font-size:9px;color:#94a3b8;margin-top:4px}
+  .daily-summary{display:flex;justify-content:space-between;font-size:10px;color:#64748b;border-top:1px dashed var(--line);padding-top:10px}
+  .daily-summary span b{color:#334155}
+  .report-area{display:flex;flex-direction:column;gap:9px}
+  .report-area textarea{min-height:190px;font-size:11px;line-height:1.8}
+  .report-tip{font-size:9px;color:#94a3b8;line-height:1.6}
+
+  /* ===== notifications ===== */
+  .notif-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  .notif-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .notif-list{display:flex;flex-direction:column}
+  .notif-item{display:flex;gap:11px;padding:14px 0;border-bottom:1px solid #eef2f8;position:relative;transition:.16s}
+  .notif-item:last-child{border-bottom:0}
+  .notif-item:hover{background:#fbfcff}
+  .notif-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+  .notif-icon.indigo{background:var(--indigo-soft);color:#4338ca}
+  .notif-icon.amber{background:var(--amber-soft);color:#b45309}
+  .notif-icon.rose{background:var(--rose-soft);color:#be123c}
+  .notif-icon.teal{background:var(--teal-soft);color:#0f766e}
+  .notif-body{flex:1;min-width:0}
+  .notif-body b{display:block;font-size:12px;color:#1e293b;line-height:1.5}
+  .notif-body b .unread{width:6px;height:6px;border-radius:50%;background:var(--rose);display:inline-block;margin-right:6px;vertical-align:middle}
+  .notif-body p{margin:3px 0 0;font-size:10px;color:#64748b;line-height:1.6}
+  .notif-foot{display:flex;align-items:center;gap:9px;margin-top:7px;font-size:9px;color:#a8b3c5}
+  .notif-foot a{color:var(--indigo);font-weight:600}
+  .notif-time{font-size:9px;color:#a8b3c5;flex:0 0 auto;padding-top:2px}
+  .pref-card .pref-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef2f8;font-size:11px;color:#475569}
+  .pref-card .pref-row:last-child{border-bottom:0;padding-bottom:0}
+  .pref-row span{display:flex;align-items:center;gap:8px}
+  .switch{width:34px;height:19px;border-radius:99px;background:#e2e8f0;position:relative;border:0;padding:0;transition:.18s}
+  .switch:after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.2);transition:.18s}
+  .switch.on{background:var(--indigo)}
+  .switch.on:after{left:17px}
+
+  /* ===== audit ===== */
+  .audit-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .audit-table td{font-size:11px}
+  .action-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:5px;font-size:9px;font-weight:600;white-space:nowrap}
+  .action-tag.create{background:var(--green-soft);color:#047857}
+  .action-tag.update{background:var(--indigo-soft);color:#4338ca}
+  .action-tag.delete{background:var(--rose-soft);color:#be123c}
+  .action-tag.login{background:var(--teal-soft);color:#0f766e}
+  .action-tag.reject{background:var(--amber-soft);color:#b45309}
+  .audit-row{cursor:pointer}
+  .result{display:inline-flex;align-items:center;gap:4px;font-size:10px}
+  .result.ok{color:#047857}.result.fail{color:#be123c}
+  .result i{width:5px;height:5px;border-radius:50%}
+  .result.ok i{background:#10b981}.result.fail i{background:#f43f5e}
+  .audit-note{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:13px 15px;border:1px solid #e0e7ff;background:#f8faff;border-radius:11px;font-size:10px;line-height:1.7;color:#475569}
+  .audit-note .i{color:var(--indigo)}
+  .audit-note b{color:#4338ca}
+
+  /* ===== platform ===== */
+  .platform-banner{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid #fde68a;background:#fffbeb;border-radius:11px;font-size:11px;color:#92400e;line-height:1.6;margin-bottom:16px}
+  .platform-banner .i{color:#d97706}
+  .platform-banner b{color:#78350f}
+  .tenant-table td{font-size:11px}
+  .seat-mini{display:flex;align-items:center;gap:8px}
+  .seat-mini .progress{width:58px}
+  .seat-mini span{font-size:9px;color:#94a3b8}
+  .template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .template-mini{padding:12px;border:1px solid #eef2f8;border-radius:10px;background:#fbfcff}
+  .template-mini-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .template-mini b{font-size:11px;color:#334155}
+  .template-mini span{display:block;font-size:9px;color:#94a3b8;margin-top:5px;line-height:1.5}
+  .template-mini .chips{margin-top:8px}
+  .template-mini .chips span{font-size:8px;padding:3px 6px;border-radius:5px;background:#fff;border:1px solid #e6ebf3;color:#64748b;margin:0}
+
+  /* ===== modal / drawer / toast ===== */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.46);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .2s ease both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{width:min(720px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 40px 90px -30px rgba(15,23,42,.55);animation:modalIn .25s ease both}
+  @keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  .modal.wide{width:min(860px,100%)}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 0}
+  .modal-head h2{margin:0;font-size:20px;letter-spacing:-.6px}
+  .modal-head p{margin:6px 0 0;font-size:11px;color:#64748b;line-height:1.6}
+  .modal-head .icon-btn{border:0;background:#f8fafc}
+  .modal-body{padding:20px 24px}
+  .modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:14px 24px 20px;border-top:1px solid #eef2f8;background:#fbfcff;border-radius:0 0 18px 18px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-grid .full{grid-column:1/-1}
+  .template-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:6px}
+  .template-pick{border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 10px;text-align:left;transition:.16s}
+  .template-pick:hover{border-color:#c7d2fe;background:#fbfcff}
+  .template-pick.active{border-color:#a5b4fc;background:#f4f6ff;box-shadow:0 0 0 2px rgba(91,91,247,.08)}
+  .template-pick b{display:block;font-size:11px;color:#334155}
+  .template-pick span{display:block;font-size:9px;color:#94a3b8;margin-top:3px}
+  .template-pick .i{color:var(--indigo);width:17px;height:17px;margin-bottom:5px}
+  .invite-box{display:flex;gap:9px;margin-top:12px}
+  .invite-box .input{font-size:11px;color:#64748b;background:#f8fafc}
+  .invite-note{margin-top:12px;padding:10px 12px;border:1px dashed #c7d2fe;background:#f8faff;border-radius:9px;font-size:10px;color:#4338ca;line-height:1.6}
+  .drawer-overlay{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:70;display:flex;justify-content:flex-end;animation:fade .2s ease both}
+  .drawer{width:min(500px,100%);height:100%;background:#fff;box-shadow:-20px 0 60px -30px rgba(15,23,42,.5);display:flex;flex-direction:column;animation:drawerIn .25s ease both}
+  @keyframes drawerIn{from{transform:translateX(40px);opacity:.5}to{transform:none;opacity:1}}
+  .drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:22px 22px 14px;border-bottom:1px solid #eef2f8}
+  .drawer-head h2{margin:0;font-size:17px}
+  .drawer-head p{margin:5px 0 0;font-size:10px;color:#94a3b8}
+  .drawer-body{padding:18px 22px;overflow:auto;flex:1}
+  .json{background:#0f172a;color:#c7d2fe;border-radius:11px;padding:14px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:9px 12px;font-size:11px;margin-bottom:16px}
+  .kv span{color:#94a3b8}.kv b{color:#334155;font-weight:500;word-break:break-all}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;border-radius:10px;padding:10px 16px;font-size:12px;display:flex;align-items:center;gap:9px;box-shadow:0 20px 40px -15px rgba(15,23,42,.5);z-index:120;opacity:0;pointer-events:none;transition:.25s;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .i{color:#5eead4;width:16px;height:16px}
+  .toast.warn .i{color:#fbbf24}
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;color:#94a3b8;font-size:11px;gap:8px}
+  .empty .i{width:34px;height:34px;color:#cbd5e1}
+
+  @media(max-width:1180px){
+    .sidebar{width:220px;flex-basis:220px}
+    .content{padding:24px 22px 44px}
+    .dash-grid,.dash-lower,.team-layout,.task-layout,.daily-layout,.notif-layout,.overview-grid{grid-template-columns:1fr}
+    .task-side,.daily-side{position:static}
+    .role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stat-grid,.project-stats,.week-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .project-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:860px){
+    .sidebar{display:none}
+    .topbar{padding:0 18px}.content{padding:20px 16px 40px}
+    .global-search{display:none}.crumb{min-width:0}
+    .login-view{grid-template-columns:1fr}.login-visual{padding:34px 26px 40px}.login-copy{margin-top:36px}.login-copy h1{font-size:34px}
+    .login-panel{padding:24px 18px 40px}
+    .role-grid,.stat-grid,.project-stats,.week-summary,.member-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .template-choice{grid-template-columns:1fr}
+    .page-head h1{font-size:25px}
+    .page-head{flex-direction:column;gap:12px}
+    .head-actions{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2h7A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></symbol>
+    <symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.6-5 5.5-5s4.9 1.6 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.4 14.4c2.7-.4 4.7 1 5.2 4.1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 2.9 8.2 7 9.5 4.1-1.3 7-5.1 7-9.5V6z"/><path d="m9.5 12 1.8 1.8 3.4-3.4"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7H21"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="18" rx="2"/><path d="M16 9h3a2 2 0 0 1 2 2v10H16M8 7h4M8 11h4M8 15h4M8 19h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 6.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h12l-2 4 2 4H5"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m20 11-8.5 8.5a4.5 4.5 0 0 1-6.4-6.4L14 4.2a3 3 0 0 1 4.3 4.3l-9 9a1.5 1.5 0 0 1-2.1-2.1l8.5-8.5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-8 8H7l-3 2v-4.5A8 8 0 1 1 20 12z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-7 18-3.5-7.5L3 10z"/><path d="m21 3-10.5 10.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 18v2h16v-2"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3.9a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.5a7 7 0 0 0-1.7 1L6 5.6 4 9l2.1 1.5a7 7 0 0 0 0 2L4 14l2 3.4 2.4-.9a7 7 0 0 0 1.7 1L10.5 21h4l.4-2.5a7 7 0 0 0 1.7-1l2.4.9 2-3.4-2.1-1.5a7 7 0 0 0 .1-1z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17.5v.1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15 15 9"/><path d="M7 17H5a3 3 0 0 1 0-6h4M17 7h2a3 3 0 0 1 0 6h-4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M8 12h10"/></symbol>
+    <symbol id="i-wechat" viewBox="0 0 24 24"><path d="M9.5 4C5.4 4 2 6.8 2 10.2c0 1.9 1 3.5 2.7 4.7L4 17l2.6-1.2c.9.3 1.9.4 2.9.3"/><path d="M14 9c-4 0-7 2.6-7 5.8s3 5.8 7 5.8c.8 0 1.6-.1 2.3-.4L19 21l-.7-2c1.7-1 2.7-2.6 2.7-4.4 0-3.2-3-5.6-7-5.6z"/><circle cx="10" cy="9" r=".7"/><circle cx="17.5" cy="13" r=".7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5h4M11 18.5h2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.6-2.5 2-2.5 4M12 17.2v.1"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= LOGIN ================= -->
+<div class="login-view" id="loginView">
+  <div class="login-visual">
+    <div class="login-float">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="dot done"></span><span style="font-size:10px;color:#99f6e4">项目健康度 92%</span></div>
+      <div style="font-size:11px;color:#fff;font-weight:600;margin-bottom:6px">校园二手交易平台</div>
+      <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden"><i style="display:block;width:68%;height:100%;background:linear-gradient(90deg,#5eead4,#a5b4fc);border-radius:99px"></i></div>
+      <div style="display:flex;justify-content:space-between;margin-top:9px;font-size:9px;color:#94a3b8"><span>3 / 5 阶段</span><span>24 个任务</span></div>
+    </div>
+    <div class="login-brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v5H4z"/><path d="M4 14h9v5H4z"/><path d="M17 14h3v5h-3z"/></svg></div>
+      <div><b>TeamCollab</b><span>TEAM OS · 2026</span></div>
+    </div>
+    <div class="login-copy">
+      <h1>把目标拆成阶段，<br /><em>把阶段落到人。</em></h1>
+      <p>多租户团队协作、行业项目模板、任务完成条件、周计划与日计划。让每个成员都知道：今天做什么，为什么做，做完的标准是什么。</p>
+      <div class="login-feats"><span>团队隔离</span><span>RBAC 可配置</span><span>周 / 日计划</span><span>审计追踪</span></div>
+    </div>
+  </div>
+  <div class="login-panel">
+    <div class="login-card">
+      <h2>欢迎回来</h2>
+      <p class="sub">进入「星舟科技」工作区。演示账号已预填，直接登录即可。</p>
+      <div class="login-tabs"><button class="login-tab active" data-login-tab="account">账号登录</button><button class="login-tab" data-login-tab="phone">手机号登录</button></div>
+      <form class="login-form" id="loginForm">
+        <div class="field" id="loginAccount"><label>工作邮箱</label><input class="input" type="email" value="lin.zhiyuan@xingzhou.dev" autocomplete="username" /></div>
+        <div class="field" id="loginPhone" hidden><label>手机号</label><input class="input" type="tel" value="138 0000 8821" autocomplete="tel" /></div>
+        <div class="field"><label>密码</label><input class="input" type="password" value="teamcollab" autocomplete="current-password" /></div>
+        <div class="field"><label>工作区</label><select class="select"><option>星舟科技 · 产品研发团队（12 人）</option><option>星舟科技 · 交付实施组（6 人）</option></select></div>
+        <div class="login-row"><span class="checkline"><input type="checkbox" checked /> 7 天内保持登录</span><a href="#" data-toast="演示版：密码重置流程暂未接入">忘记密码？</a></div>
+        <button class="btn primary login-submit" type="submit">进入工作台 <svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></button>
+      </form>
+      <div class="login-alt">或</div>
+      <button class="wechat-btn" data-toast="演示版：微信扫码登录将在小程序端完成授权"><svg class="i" viewBox="0 0 24 24"><use href="#i-wechat"></use></svg> 微信扫码登录</button>
+      <div class="login-demo"><svg class="i" viewBox="0 0 24 24"><use href="#i-spark"></use></svg><span>这是高保真原型，数据为示例。登录后可从工作台开始走通「项目 → 任务 → 计划」。</span></div>
+      <div class="login-foot">TeamCollab · 多租户团队协作任务管理 Demo</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app-shell" id="appView" hidden>
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v5H4z"/><path d="M4 14h9v5H4z"/><path d="M17 14h3v5h-3z"/></svg></div>
+      <div><b>TeamCollab</b><span>TEAM OS</span></div>
+    </div>
+    <div class="tenant" data-toast="演示版：工作区切换将按租户重新加载菜单与数据">
+      <div class="tenant-logo">星</div>
+      <div class="tenant-info"><b>星舟科技</b><span>产品研发团队 · 12 人</span></div>
+      <svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-down"></use></svg>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <div class="nav-label">协作</div>
+        <a class="nav-link active" data-page="workbench" href="#workbench"><svg class="i" viewBox="0 0 24 24"><use href="#i-grid"></use></svg><span>工作台</span><span class="nav-count">4</span></a>
+        <a class="nav-link" data-page="projects" href="#projects"><svg class="i" viewBox="0 0 24 24"><use href="#i-folder"></use></svg><span>项目</span></a>
+        <a class="nav-link" data-page="tasks" href="#tasks"><svg class="i" viewBox="0 0 24 24"><use href="#i-kanban"></use></svg><span>任务看板</span></a>
+        <a class="nav-link" data-page="week" href="#week"><svg class="i" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>周 / 日计划</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">团队</div>
+        <a class="nav-link" data-page="team" href="#team"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg><span>团队与成员</span></a>
+        <a class="nav-link" data-page="roles" href="#roles"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg><span>角色与权限</span></a>
+        <a class="nav-link" data-page="audit" href="#audit"><svg class="i" viewBox="0 0 24 24"><use href="#i-activity"></use></svg><span>审计日志</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">平台</div>
+        <a class="nav-link" data-page="platform" href="#platform"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg><span>平台后台</span></a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <button class="help-btn" data-toast="演示版：帮助中心与快捷键说明"><svg class="i" viewBox="0 0 24 24"><use href="#i-help"></use></svg><span>帮助中心</span></button>
+      <div class="side-user"><span class="avatar av-1">林</span><div><b>林知远</b><span>团队所有者</span></div><svg class="i" viewBox="0 0 24 24" style="margin-left:auto;width:14px;color:#64748b"><use href="#i-more"></use></svg></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><span id="crumbGroup">协作</span><i>/</i><b id="crumbPage">工作台</b></div>
+      <div class="global-search"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input id="globalSearch" placeholder="搜索任务、项目、成员…" /><kbd>⌘ K</kbd></div>
+      <div class="top-actions">
+        <span class="env-pill">演示环境</span>
+        <button class="icon-btn" data-page="notifications" aria-label="通知"><svg class="i" viewBox="0 0 24 24"><use href="#i-bell"></use></svg><span class="ping"></span></button>
+        <div class="top-user"><span class="avatar av-1 sm">林</span><div><b>林知远</b><span>所有者</span></div></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ===== 工作台 ===== -->
+      <section class="page" data-page="workbench" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">SUNDAY · NOV 29</div><h1>早上好，林知远</h1><p>今天有 4 件事需要你推进，2 个项目等待确认。先看今日任务，再看本周节奏。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-open="modal-task">新建任务</button><button class="btn primary" data-open="modal-project"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新建项目</button></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-top"><div class="stat-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-kanban"></use></svg></div><span class="stat-trend up">+2 本周</span></div><div class="stat-value">7</div><div class="stat-label">我的任务 · 3 个待确认</div></div>
+          <div class="stat"><div class="stat-top"><div class="stat-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-target"></use></svg></div><span class="stat-trend">今天</span></div><div class="stat-value">4</div><div class="stat-label">今日待办 · 1 个已逾期</div></div>
+          <div class="stat"><div class="stat-top"><div class="stat-icon amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-clock"></use></svg></div><span class="stat-trend">目标 40h</span></div><div class="stat-value">31.5<small>h</small></div><div class="stat-label">本周已登记工时</div></div>
+          <div class="stat"><div class="stat-top"><div class="stat-icon rose"><svg class="i" viewBox="0 0 24 24"><use href="#i-alert"></use></svg></div><span class="stat-trend">需处理</span></div><div class="stat-value">1</div><div class="stat-label">逾期任务 · 搜索接口联调</div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-head"><div><h3>我的今日任务</h3><p>按截止时间排序，勾选后同步到日计划</p></div><a class="link" data-page="daily">查看日计划 <svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></a></div>
+            <div class="today-list">
+              <div class="today-item" data-task="t1">
+                <button class="check" aria-label="完成首页信息流改版"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button>
+                <div class="today-main"><div class="today-title">首页信息流改版</div><div class="today-sub"><span class="dot high"></span><b>高优先级</b><span>校园二手交易平台</span><span>前端开发</span></div></div>
+                <div class="today-right"><span class="due urgent">今天 18:00</span><span class="avatar av-2 sm">周</span></div>
+              </div>
+              <div class="today-item" data-task="t2">
+                <button class="check" aria-label="完成商品详情页联调"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button>
+                <div class="today-main"><div class="today-title">商品详情页联调</div><div class="today-sub"><span class="dot mid"></span><b>中优先级</b><span>校园二手交易平台</span><span>后端与联调</span></div></div>
+                <div class="today-right"><span class="due">今天 20:00</span><span class="avatar av-3 sm">陈</span></div>
+              </div>
+              <div class="today-item" data-task="t3">
+                <button class="check" aria-label="完成搜索筛选接口"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button>
+                <div class="today-main"><div class="today-title">搜索筛选接口</div><div class="today-sub"><span class="dot high"></span><b>高优先级</b><span>校园二手交易平台</span><span>后端与联调</span></div></div>
+                <div class="today-right"><span class="due urgent">已逾期 1 天</span><span class="avatar av-4 sm">赵</span></div>
+              </div>
+              <div class="today-item" data-task="t4">
+                <button class="check" aria-label="完成阶段验收材料"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button>
+                <div class="today-main"><div class="today-title">整理「需求与原型」阶段验收材料</div><div class="today-sub"><span class="dot low"></span><b>低优先级</b><span>校园二手交易平台</span><span>需求与原型</span></div></div>
+                <div class="today-right"><span class="due">明天 12:00</span><span class="avatar av-1 sm">林</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="focus-head"><div><div class="eyebrow">WEEK RHYTHM</div><div class="focus-num" style="margin-top:5px">31.5<small> / 40h</small></div></div><span class="badge green">节奏正常</span></div>
+            <div class="bars">
+              <div class="bar"><i style="height:40%"></i><span>一</span></div><div class="bar"><i style="height:66%"></i><span>二</span></div><div class="bar"><i style="height:52%"></i><span>三</span></div><div class="bar"><i class="hl" style="height:86%"></i><span>四</span></div><div class="bar"><i style="height:58%"></i><span>五</span></div><div class="bar"><i style="height:74%"></i><span>六</span></div><div class="bar"><i style="height:34%"></i><span>日</span></div>
+            </div>
+            <div class="focus-legend"><span>已登记 <b>31.5h</b></span><span>剩余容量 <b>8.5h</b></span></div>
+            <div class="pending">
+              <div class="pending-item" data-page="task"><div class="pi amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-clock"></use></svg></div><div><b>2 个任务等待你确认</b><span>商品详情页联调 · 订单状态机</span></div><svg class="i i-xs" viewBox="0 0 24 24" style="color:#94a3b8"><use href="#i-chevron-right"></use></svg></div>
+              <div class="pending-item" data-page="notifications"><div class="pi rose"><svg class="i" viewBox="0 0 24 24"><use href="#i-alert"></use></svg></div><div><b>搜索筛选接口已逾期 1 天</b><span>负责人赵明 · 建议重排到明天</span></div><svg class="i i-xs" viewBox="0 0 24 24" style="color:#94a3b8"><use href="#i-chevron-right"></use></svg></div>
+              <div class="pending-item" data-page="team"><div class="pi indigo"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div><b>2 个邀请等待接受</b><span>许棠 · 顾言</span></div><svg class="i i-xs" viewBox="0 0 24 24" style="color:#94a3b8"><use href="#i-chevron-right"></use></svg></div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-lower">
+          <div class="card">
+            <div class="card-head"><div><h3>项目进展</h3><p>4 个项目并行，按最近更新排序</p></div><a class="link" data-page="projects">全部项目 <svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></a></div>
+            <div class="project-mini">
+              <div class="pm-row" data-project="p1"><div class="pm-icon indigo"><svg class="i" viewBox="0 0 24 24"><use href="#i-folder"></use></svg></div><div class="pm-main"><div class="pm-top"><b>校园二手交易平台</b><span>68%</span></div><div class="pm-bar"><div class="progress"><i style="width:68%"></i></div><span>9 人</span></div></div></div>
+              <div class="pm-row" data-project="p2"><div class="pm-icon amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg></div><div class="pm-main"><div class="pm-top"><b>市政道路巡检系统</b><span>42%</span></div><div class="pm-bar"><div class="progress amber"><i style="width:42%"></i></div><span>8 人</span></div></div></div>
+              <div class="pm-row" data-project="p3"><div class="pm-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-layers"></use></svg></div><div class="pm-main"><div class="pm-top"><b>2027 届毕业设计 · 知识图谱</b><span>25%</span></div><div class="pm-bar"><div class="progress teal"><i style="width:25%"></i></div><span>4 人</span></div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>团队动态</h3><p>最近 2 小时</p></div><span class="badge slate">实时</span></div>
+            <div class="activity">
+              <div class="act"><span class="avatar av-2 act-avatar">周</span><div class="act-body"><b>周予安</b> 提交了「商品详情页联调」<p>完成条件 4/4，等待项目负责人确认</p></div><span class="act-time">12 分钟前</span></div>
+              <div class="act"><span class="avatar av-4 act-avatar">赵</span><div class="act-body"><b>赵明</b> 更新了任务状态<p>搜索筛选接口 · 进行中 → 阻塞</p></div><span class="act-time">38 分钟前</span></div>
+              <div class="act"><span class="avatar av-3 act-avatar">陈</span><div class="act-body"><b>陈一诺</b> 上传了 2 个附件<p>order-api.yaml · 订单状态机说明</p></div><span class="act-time">1 小时前</span></div>
+              <div class="act"><span class="avatar av-1 act-avatar">林</span><div class="act-body"><b>林知远</b> 创建了项目「供应商合同审查」<p>法律项目模板 · 5 个阶段 · 5 名成员</p></div><span class="act-time">2 小时前</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 团队 ===== -->
+      <section class="page" data-page="team" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">TEAM & MEMBERS</div><h1>团队与成员</h1><p>一个团队就是一个租户。席位、角色、成员与项目参与情况都在这里管理。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-toast="演示版：团队设置包含名称、简介、默认角色与转让">团队设置</button><button class="btn primary" data-open="modal-invite"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>邀请成员</button></div>
+        </div>
+        <div class="team-hero">
+          <div class="team-logo">星</div>
+          <div class="team-hero-main"><h2>星舟科技 <span class="badge">团队版</span></h2><p>产品研发团队 · 创建于 2026-08-12 · 所有者 林知远 · 共享库 + tenant_id 行级隔离</p></div>
+          <div class="seat-box"><b>12<small> / 20</small></b><span>已用席位</span></div>
+        </div>
+        <div class="team-layout">
+          <div class="card flush">
+            <div style="padding:18px 20px 14px">
+              <div class="member-toolbar">
+                <div class="toolbar-left"><div class="search" style="width:230px"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input class="input" id="memberSearch" placeholder="搜索成员姓名或岗位…" /></div><div class="filters"><button class="chip active">全部 12</button><button class="chip">管理员 2</button><button class="chip">成员 8</button><button class="chip">观察员 2</button></div></div>
+                <span class="tiny">最近活跃：3 分钟前</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="memberTable">
+                <thead><tr><th>成员</th><th>团队角色</th><th>岗位标签</th><th>参与项目</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+                <tbody>
+                  <tr><td><div class="member-cell"><span class="avatar av-1 sm">林</span><div><b>林知远</b><span>lin.zhiyuan@xingzhou.dev</span></div></div></td><td><span class="badge indigo">所有者</span></td><td><span>产品 / 项目负责人</span></td><td><div class="mini-avatars"><span class="avatar av-1">校</span><span class="avatar av-2">市</span><span class="avatar av-3">毕</span><span class="avatar more">+2</span></div></td><td><span class="badge green">在线</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：成员详情将展示任务负载与工时">查看</button></td></tr>
+                  <tr><td><div class="member-cell"><span class="avatar av-2 sm">周</span><div><b>周予安</b><span>zhou.yuan@xingzhou.dev</span></div></div></td><td><span class="badge teal">管理员</span></td><td><span>前端 / 技术负责人</span></td><td><div class="mini-avatars"><span class="avatar av-1">校</span><span class="avatar av-3">毕</span><span class="avatar more">+1</span></div></td><td><span class="badge green">在线</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：成员详情将展示任务负载与工时">查看</button></td></tr>
+                  <tr><td><div class="member-cell"><span class="avatar av-3 sm">陈</span><div><b>陈一诺</b><span>chen.yinuo@xingzhou.dev</span></div></div></td><td><span class="badge indigo">成员</span></td><td><span>后端 / 订单域</span></td><td><div class="mini-avatars"><span class="avatar av-1">校</span><span class="avatar av-2">市</span><span class="avatar more">+1</span></div></td><td><span class="badge green">在线</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：成员详情将展示任务负载与工时">查看</button></td></tr>
+                  <tr><td><div class="member-cell"><span class="avatar av-4 sm">赵</span><div><b>赵明</b><span>zhao.ming@xingzhou.dev</span></div></div></td><td><span class="badge indigo">成员</span></td><td><span>后端 / 搜索域</span></td><td><div class="mini-avatars"><span class="avatar av-1">校</span><span class="avatar av-4">供</span><span class="avatar more">+1</span></div></td><td><span class="badge amber">忙碌</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：成员详情将展示任务负载与工时">查看</button></td></tr>
+                  <tr><td><div class="member-cell"><span class="avatar av-6 sm">李</span><div><b>李可</b><span>li.ke@xingzhou.dev</span></div></div></td><td><span class="badge amber">测试负责人</span></td><td><span>测试 / 质量</span></td><td><div class="mini-avatars"><span class="avatar av-1">校</span><span class="avatar av-2">市</span><span class="avatar more">+1</span></div></td><td><span class="badge green">在线</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：成员详情将展示任务负载与工时">查看</button></td></tr>
+                  <tr><td><div class="member-cell"><span class="avatar av-7 sm">孙</span><div><b>孙浩</b><span>sun.hao@xingzhou.dev</span></div></div></td><td><span class="badge amber">发布经理</span></td><td><span>运维 / 部署</span></td><td><div class="mini-avatars"><span class="avatar av-1">校</span><span class="avatar av-2">市</span><span class="avatar more">+1</span></div></td><td><span class="badge slate">离线</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：成员详情将展示任务负载与工时">查看</button></td></tr>
+                  <tr><td><div class="member-cell"><span class="avatar av-8 sm">许</span><div><b>许棠</b><span>xu.tang@xingzhou.dev</span></div></div></td><td><span class="badge indigo">成员</span></td><td><span>UI / 品牌</span></td><td><div class="mini-avatars"><span class="avatar av-1">校</span><span class="avatar more">+1</span></div></td><td><span class="badge amber">待接受</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：重发邀请会记录到审计日志">重发</button></td></tr>
+                  <tr><td><div class="member-cell"><span class="avatar av-5 sm">顾</span><div><b>顾言</b><span>gu.yan@xingzhou.dev</span></div></div></td><td><span class="badge slate">观察员</span></td><td><span>数据顾问</span></td><td><div class="mini-avatars"><span class="avatar av-3">毕</span></div></td><td><span class="badge slate">只读</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：观察员没有任务操作权限">查看</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="card seat-card">
+              <div class="card-head"><div><h3>席位使用</h3><p>团队版 · 按席位计费</p></div><span class="badge indigo">60%</span></div>
+              <div class="seat-ring"><div><b>12</b><span>已用 / 20</span></div></div>
+              <div class="seat-legend"><span><i style="background:#5b5bf7"></i>已用 12</span><span><i style="background:#e6e9ff"></i>可用 8</span></div>
+              <div class="invite-card">
+                <div class="invite-row"><span>待接受邀请</span><b>2 人</b></div>
+                <div class="invite-row"><span>本月新增</span><b>3 人</b></div>
+                <div class="invite-row"><span>席位到期</span><b>2027-08-12</b></div>
+                <button class="btn soft sm" style="width:100%;margin-top:9px" data-open="modal-invite">继续邀请</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>团队规则</h3><p>创建项目时默认带出</p></div></div>
+              <div class="invite-row"><span>默认角色</span><b>成员</b></div>
+              <div class="invite-row"><span>任务完成条件</span><b>至少 1 条</b></div>
+              <div class="invite-row"><span>阶段验收</span><b>项目负责人确认</b></div>
+              <div class="invite-row"><span>审计保留</span><b>180 天</b></div>
+              <div class="audit-note" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg><span>团队数据按 <b>tenant_id</b> 行级隔离。平台管理员只能看到租户元数据，不能读任务标题、评论正文与附件内容。</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 角色 ===== -->
+      <section class="page" data-page="roles" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">RBAC · CONFIGURABLE</div><h1>角色与权限</h1><p>系统只给默认角色。名称、权限、数量都可以由团队自己配置；岗位标签不参与授权。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-toast="演示版：权限变更会写入审计并刷新 Redis 缓存">查看变更记录</button><button class="btn primary" data-open="modal-role"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新建角色</button></div>
+        </div>
+        <div class="role-grid">
+          <div class="role-card"><div class="role-top"><div class="role-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg></div><span class="badge indigo">1 人</span></div><h3>团队所有者</h3><div class="code">OWNER</div><p>创建团队者默认拥有。可转让、可解散，拥有全部功能权限。</p><div class="role-foot"><span>全部菜单</span><b>不可删除</b></div></div>
+          <div class="role-card admin"><div class="role-top"><div class="role-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><span class="badge teal">2 人</span></div><h3>团队管理员</h3><div class="code">ADMIN</div><p>管成员、管角色、建项目、看团队审计；不能转让或解散团队。</p><div class="role-foot"><span>12 项权限</span><b>可编辑</b></div></div>
+          <div class="role-card member"><div class="role-top"><div class="role-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-kanban"></use></svg></div><span class="badge green">8 人</span></div><h3>团队成员</h3><div class="code">MEMBER</div><p>执行任务、做计划、评论；按项目/阶段/任务指派操作对象。</p><div class="role-foot"><span>8 项权限</span><b>可编辑</b></div></div>
+          <div class="role-card viewer"><div class="role-top"><div class="role-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-eye"></use></svg></div><span class="badge slate">2 人</span></div><h3>只读观察员</h3><div class="code">VIEWER</div><p>只读团队与项目，不操作任务。适合顾问、旁听、外部协作方。</p><div class="role-foot"><span>4 项权限</span><b>可编辑</b></div></div>
+        </div>
+        <div class="card matrix-card">
+          <div class="matrix-head"><div><h3 style="margin:0">默认角色权限矩阵</h3><p class="small" style="margin:5px 0 0">✓ 允许　○ 需对象指派　— 不允许</p></div><span class="badge line">自定义角色按菜单 / 按钮权限生效</span></div>
+          <div class="table-wrap" style="margin-top:12px">
+            <table class="matrix-table">
+              <thead><tr><th style="width:34%">能力</th><th class="center">所有者</th><th class="center">管理员</th><th class="center">成员</th><th class="center">观察员</th><th class="center">测试负责人</th></tr></thead>
+              <tbody>
+                <tr><td class="name"><span>编辑团队信息</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+                <tr><td class="name"><span>邀请 / 移除成员</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+                <tr><td class="name"><span>创建 / 配置角色</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+                <tr><td class="name"><span>创建项目</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+                <tr><td class="name"><span>编辑项目 / 结项归档</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="part">○ 本项目</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+                <tr><td class="name"><span>阶段规划 / 指派负责人</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="part">○ 本项目</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+                <tr><td class="name"><span>任务创建 / 指派</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="part">○ 本项目</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="part">○ 本项目</span></td></tr>
+                <tr><td class="name"><span>任务执行 / 提交完成</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="part">○ 自己的</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="part">○ 自己的</span></td></tr>
+                <tr><td class="name"><span>周 / 日计划与日报</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="part">○ 自己的</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="part">○ 自己的</span></td></tr>
+                <tr><td class="name"><span>评论 / @ 成员 / 附件</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="yes">✓</span></td></tr>
+                <tr><td class="name"><span>查看团队审计</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+                <tr><td class="name"><span>转让所有权 / 解散团队</span></td><td class="center"><span class="yes">✓</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td><td class="center"><span class="no">—</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="role-callout"><svg class="i" viewBox="0 0 24 24"><use href="#i-spark"></use></svg><div><b>两层校验：</b>功能权限看“角色有没有这个按钮/接口”，数据权限看“你是不是这个项目/阶段/任务的人”。两层都过才允许；任何一层失败都写审计。前端隐藏按钮不作为授权依据。</div></div>
+      </section>
+
+      <!-- ===== 项目列表 ===== -->
+      <section class="page" data-page="projects" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">PROJECTS = GOALS</div><h1>项目</h1><p>项目就是目标。选行业模板创建，系统生成阶段；一个团队可以并行多个项目。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-page="platform">模板管理</button><button class="btn primary" data-open="modal-project"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新建项目</button></div>
+        </div>
+        <div class="project-toolbar">
+          <div class="filters"><button class="chip active">全部 4</button><button class="chip">进行中 3</button><button class="chip">规划中 1</button><button class="chip">已归档 2</button><button class="chip">我负责的 2</button></div>
+          <div style="display:flex;align-items:center;gap:8px"><div class="search" style="width:210px"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input class="input" placeholder="搜索项目名称…" /></div><button class="icon-btn" data-toast="演示版：筛选支持模板、负责人、截止时间"><svg class="i" viewBox="0 0 24 24"><use href="#i-filter"></use></svg></button></div>
+        </div>
+        <div class="project-grid">
+          <article class="project-card" data-project="p1">
+            <div class="project-cover cover-indigo">
+              <svg class="cover-pattern" viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="90" cy="20" r="28"/><circle cx="60" cy="62" r="20"/><path d="M20 78 78 18M30 20h28M18 34h18"/></svg>
+              <span class="badge">软件项目</span>
+            </div>
+            <div class="project-body">
+              <div class="project-body-top"><h3>校园二手交易平台</h3><span class="badge green">进行中</span></div>
+              <p class="project-goal">3 周内完成 MVP，支持发布、搜索、下单与站内沟通；先跑通主链路，再补运营能力。</p>
+              <div class="project-progress"><div class="progress"><i style="width:68%"></i></div><b>68%</b></div>
+              <div class="project-meta"><div class="project-meta-left"><div class="avatar-stack"><span class="avatar av-1 sm">林</span><span class="avatar av-2 sm">周</span><span class="avatar av-3 sm">陈</span><span class="avatar more">+6</span></div><span class="tiny">9 人 · 24 任务</span></div><span class="project-meta-right">12/20 截止</span></div>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="p2">
+            <div class="project-cover cover-amber">
+              <svg class="cover-pattern" viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-width="1.5"><rect x="18" y="18" width="46" height="46" rx="4"/><path d="M64 42h30M64 54h20M28 30h26M28 42h18M28 54h22"/></svg>
+              <span class="badge">工程项目</span>
+            </div>
+            <div class="project-body">
+              <div class="project-body-top"><h3>市政道路巡检系统</h3><span class="badge green">进行中</span></div>
+              <p class="project-goal">把巡检记录、隐患上报、整改闭环搬到线上；一期覆盖 3 条主干道与 2 个养护班组。</p>
+              <div class="project-progress"><div class="progress amber"><i style="width:42%"></i></div><b>42%</b></div>
+              <div class="project-meta"><div class="project-meta-left"><div class="avatar-stack"><span class="avatar av-3 sm">陈</span><span class="avatar av-7 sm">孙</span><span class="avatar av-5 sm">顾</span><span class="avatar more">+5</span></div><span class="tiny">8 人 · 18 任务</span></div><span class="project-meta-right">01/15 截止</span></div>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="p3">
+            <div class="project-cover cover-teal">
+              <svg class="cover-pattern" viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-width="1.5"><path d="M18 72 48 44l18 14 36-40"/><circle cx="18" cy="72" r="4"/><circle cx="48" cy="44" r="4"/><circle cx="66" cy="58" r="4"/><circle cx="102" cy="18" r="4"/></svg>
+              <span class="badge">期末设计项目</span>
+            </div>
+            <div class="project-body">
+              <div class="project-body-top"><h3>2027 届毕业设计 · 知识图谱</h3><span class="badge amber">规划中</span></div>
+              <p class="project-goal">完成古诗词知识图谱构建与可视化演示，论文、系统、答辩材料三线并行。</p>
+              <div class="project-progress"><div class="progress teal"><i style="width:25%"></i></div><b>25%</b></div>
+              <div class="project-meta"><div class="project-meta-left"><div class="avatar-stack"><span class="avatar av-1 sm">林</span><span class="avatar av-6 sm">李</span><span class="avatar av-5 sm">顾</span></div><span class="tiny">4 人 · 12 任务</span></div><span class="project-meta-right">03/20 截止</span></div>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="p4">
+            <div class="project-cover cover-rose">
+              <svg class="cover-pattern" viewBox="0 0 120 90" fill="none" stroke="#fff" stroke-width="1.5"><path d="M22 18h70v54H22z"/><path d="M22 34h70M38 18v54M60 34v38M75 44h12M75 54h8"/></svg>
+              <span class="badge">法律项目</span>
+            </div>
+            <div class="project-body">
+              <div class="project-body-top"><h3>供应商合同审查</h3><span class="badge green">进行中</span></div>
+              <p class="project-goal">在 12/10 前完成 6 份框架合同的条款审查、风险标注与修订建议，输出审查清单。</p>
+              <div class="project-progress"><div class="progress rose"><i style="width:80%"></i></div><b>80%</b></div>
+              <div class="project-meta"><div class="project-meta-left"><div class="avatar-stack"><span class="avatar av-4 sm">赵</span><span class="avatar av-8 sm">许</span><span class="avatar more">+3</span></div><span class="tiny">5 人 · 10 任务</span></div><span class="project-meta-right">12/10 截止</span></div>
+            </div>
+          </article>
+
+          <button class="new-project" data-open="modal-project"><div class="np-icon"><svg class="i i-lg" viewBox="0 0 24 24"><use href="#i-plus"></use></svg></div><b>新建项目</b><span>从 5+1 类模板开始，自动生成阶段</span></button>
+        </div>
+      </section>
+
+      <!-- ===== 项目详情 ===== -->
+      <section class="page" data-page="project" hidden>
+        <div class="back-row"><a class="back-link" data-page="projects"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chevron-left"></use></svg>项目列表</a><span class="tiny">/</span><span class="tiny" id="pdCrumb">校园二手交易平台</span></div>
+        <div class="project-hero">
+          <div class="ph-icon cover-indigo" id="pdIcon"><svg class="i" style="width:30px;height:30px" viewBox="0 0 24 24"><use href="#i-folder"></use></svg></div>
+          <div class="ph-main">
+            <div class="ph-badges"><span class="badge indigo" id="pdTemplate">软件项目</span><span class="badge green" id="pdStatus">进行中</span><span class="badge line" id="pdCode">PRJ-2026-011</span></div>
+            <h1 id="pdTitle">校园二手交易平台</h1>
+            <p id="pdGoal">3 周内完成 MVP，支持发布、搜索、下单与站内沟通；先跑通主链路，再补运营能力。</p>
+            <div class="ph-meta"><span><svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-user"></use></svg><span id="pdLead">负责人 林知远</span></span><span><svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span id="pdDates">2026-11-18 → 2026-12-20</span></span><span><svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-users"></use></svg><span id="pdMembers">9 名成员</span></span></div>
+          </div>
+          <div class="ph-actions"><button class="btn ghost" data-toast="演示版：编辑项目会打开项目基本信息表单">编辑项目</button><button class="btn soft" data-toast="演示版：结项前会检查所有阶段与进行中任务">结项归档</button><button class="icon-btn" data-toast="演示版：更多操作包含复制、导出与归档"><svg class="i" viewBox="0 0 24 24"><use href="#i-more"></use></svg></button></div>
+        </div>
+        <div class="project-stats">
+          <div class="pstat"><b id="pdProgress">68%</b><span>整体进度</span></div>
+          <div class="pstat"><b id="pdPhaseStat">3 / 5</b><span>阶段完成</span></div>
+          <div class="pstat"><b id="pdTaskStat">24</b><span>任务总数</span></div>
+          <div class="pstat"><b id="pdMemberStat">9</b><span>项目成员</span></div>
+        </div>
+        <div class="tabbar" data-tabs="project"><button class="tab-btn active" data-ptab="overview">概览</button><button class="tab-btn" data-ptab="phases">阶段</button><button class="tab-btn" data-ptab="tasks">任务</button><button class="tab-btn" data-ptab="members">成员</button><button class="tab-btn" data-ptab="activity">动态</button></div>
+        <div class="ptab-panel" data-panel="overview">
+          <div class="overview-grid">
+            <div class="card">
+              <div class="card-head"><div><h3>阶段进度</h3><p>模板生成后由项目负责人调整</p></div><a class="link" data-ptab-jump="phases">查看全部 <svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></a></div>
+              <div class="phase-list" id="pdPhaseList"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>任务分布</h3><p>按状态统计</p></div></div>
+              <div class="donut-wrap"><div class="donut"><div><b>24</b><span>任务总数</span></div></div><div class="donut-legend"><span><i style="background:#10b981"></i>已完成 10</span><span><i style="background:#5b5bf7"></i>进行中 7</span><span><i style="background:#f59e0b"></i>待确认 3</span><span><i style="background:#e2e8f0"></i>待开始 4</span></div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <div class="card-head"><div><h3>最近动态</h3><p>项目内的任务、评论与阶段变更</p></div><span class="badge line">实时</span></div>
+            <div class="activity"><div class="act"><span class="avatar av-2 act-avatar">周</span><div class="act-body"><b>周予安</b> 提交了「商品详情页联调」<p>4 条完成条件全部满足，等待项目负责人确认</p></div><span class="act-time">12 分钟前</span></div><div class="act"><span class="avatar av-4 act-avatar">赵</span><div class="act-body"><b>赵明</b> 把「搜索筛选接口」标记为阻塞<p>依赖的 ES 索引还未创建，已通知开发 C</p></div><span class="act-time">38 分钟前</span></div><div class="act"><span class="avatar av-1 act-avatar">林</span><div class="act-body"><b>林知远</b> 确认了阶段「需求与原型」<p>阶段验收通过，自动推进到「前端开发」</p></div><span class="act-time">昨天 18:20</span></div></div>
+          </div>
+        </div>
+        <div class="ptab-panel" data-panel="phases" hidden>
+          <div class="card">
+            <div class="card-head"><div><h3>阶段清单</h3><p>阶段按顺序推进；有阻塞任务时不能验收</p></div><button class="btn ghost sm" data-toast="演示版：新增阶段会追加到当前项目并写审计">新增阶段</button></div>
+            <div class="table-wrap"><table><thead><tr><th>阶段</th><th>负责人</th><th>起止</th><th>任务</th><th>进度</th><th>状态</th></tr></thead><tbody id="pdPhaseTable"></tbody></table></div>
+          </div>
+        </div>
+        <div class="ptab-panel" data-panel="tasks" hidden>
+          <div class="card">
+            <div class="card-head"><div><h3>项目任务</h3><p>按截止时间排序</p></div><button class="btn primary sm" data-open="modal-task">新建任务</button></div>
+            <div class="task-mini-list" id="pdTaskList"></div>
+          </div>
+        </div>
+        <div class="ptab-panel" data-panel="members" hidden>
+          <div class="card">
+            <div class="card-head"><div><h3>项目成员</h3><p>岗位标签只用于筛选与统计，不参与授权</p></div><button class="btn ghost sm" data-toast="演示版：从团队成员中选择并分配岗位标签">调整项目组</button></div>
+            <div class="member-grid" id="pdMemberGrid"></div>
+          </div>
+        </div>
+        <div class="ptab-panel" data-panel="activity" hidden>
+          <div class="card">
+            <div class="card-head"><div><h3>全部动态</h3><p>任务事件、评论、阶段验收与成员变更</p></div><span class="badge line">近 30 天</span></div>
+            <div class="activity"><div class="act"><span class="avatar av-3 act-avatar">陈</span><div class="act-body"><b>陈一诺</b> 上传了 2 个附件<p>order-api.yaml · 订单状态机说明</p></div><span class="act-time">1 小时前</span></div><div class="act"><span class="avatar av-6 act-avatar">李</span><div class="act-body"><b>李可</b> 创建了测试任务「下单主链路回归」<p>关联阶段「测试与发布」</p></div><span class="act-time">3 小时前</span></div><div class="act"><span class="avatar av-8 act-avatar">许</span><div class="act-body"><b>许棠</b> 更新了首页视觉稿<p>v2.1 · 补充空状态与加载态</p></div><span class="act-time">昨天 16:40</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 任务看板 ===== -->
+      <section class="page" data-page="tasks" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">TASK BOARD</div><h1>任务看板</h1><p>任务必须挂在阶段上，至少 1 条必选完成条件；负责人唯一，协作者可以多个。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-page="week">排进周计划</button><button class="btn primary" data-open="modal-task"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新建任务</button></div>
+        </div>
+        <div class="board-toolbar">
+          <div class="filters"><button class="chip active">校园二手交易平台 <svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-chevron-down"></use></svg></button><button class="chip">全部阶段</button><button class="chip">全部负责人</button><button class="chip">全部优先级</button></div>
+          <div style="display:flex;align-items:center;gap:8px"><span class="badge line">24 个任务</span><button class="btn ghost sm" data-toast="演示版：列表视图按表格展示同一批任务">列表视图</button><button class="icon-btn" data-toast="演示版：看板筛选支持保存为视图"><svg class="i" viewBox="0 0 24 24"><use href="#i-filter"></use></svg></button></div>
+        </div>
+        <div class="board">
+          <div class="kanban-col">
+            <div class="kanban-head"><div class="kanban-title"><span class="dot" style="background:#94a3b8"></span><span>待开始</span></div><span class="kanban-count">4</span></div>
+            <div class="kanban-list">
+              <div class="task-card" data-task="t5"><div class="task-card-top"><span class="badge amber">高</span><span class="tiny">12/05</span></div><h4>订单状态机设计</h4><p>校园二手交易平台 · 后端与联调</p><div class="task-card-foot"><span class="avatar av-3 sm">陈</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>0/3</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>2</span></div></div></div>
+              <div class="task-card" data-task="t6"><div class="task-card-top"><span class="badge teal">低</span><span class="tiny">12/06</span></div><h4>图片上传与压缩</h4><p>校园二手交易平台 · 前端开发</p><div class="task-card-foot"><span class="avatar av-8 sm">许</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>0/2</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>0</span></div></div></div>
+              <div class="task-card" data-task="t7"><div class="task-card-top"><span class="badge amber">中</span><span class="tiny">12/04</span></div><h4>站内信未读计数</h4><p>校园二手交易平台 · 后端与联调</p><div class="task-card-foot"><span class="avatar av-4 sm">赵</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>0/2</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>1</span></div></div></div>
+              <div class="task-card" data-task="t8"><div class="task-card-top"><span class="badge teal">低</span><span class="tiny">12/08</span></div><h4>空状态与加载态补齐</h4><p>校园二手交易平台 · 前端开发</p><div class="task-card-foot"><span class="avatar av-8 sm">许</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>0/3</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>0</span></div></div></div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-head"><div class="kanban-title"><span class="dot" style="background:#5b5bf7"></span><span>进行中</span></div><span class="kanban-count">7</span></div>
+            <div class="kanban-list">
+              <div class="task-card" data-task="t1"><div class="task-card-top"><span class="badge rose">高</span><span class="tiny" style="color:#be123c">今天</span></div><h4>首页信息流改版</h4><p>校园二手交易平台 · 前端开发</p><div class="task-card-foot"><span class="avatar av-2 sm">周</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>3/4</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>5</span></div></div></div>
+              <div class="task-card" data-task="t9"><div class="task-card-top"><span class="badge amber">中</span><span class="tiny">12/03</span></div><h4>商品搜索接口重构</h4><p>校园二手交易平台 · 后端与联调</p><div class="task-card-foot"><span class="avatar av-4 sm">赵</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>2/4</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>3</span></div></div></div>
+              <div class="task-card" data-task="t10"><div class="task-card-top"><span class="badge amber">中</span><span class="tiny">12/04</span></div><h4>个人主页资料编辑</h4><p>校园二手交易平台 · 前端开发</p><div class="task-card-foot"><span class="avatar av-2 sm">周</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>2/3</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>1</span></div></div></div>
+              <div class="task-card" data-task="t11"><div class="task-card-top"><span class="badge teal">低</span><span class="tiny">12/09</span></div><h4>接口文档与错误码整理</h4><p>校园二手交易平台 · 需求与原型</p><div class="task-card-foot"><span class="avatar av-6 sm">李</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>1/2</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>0</span></div></div></div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-head"><div class="kanban-title"><span class="dot" style="background:#f59e0b"></span><span>待确认</span></div><span class="kanban-count">3</span></div>
+            <div class="kanban-list">
+              <div class="task-card" data-task="t2"><div class="task-card-top"><span class="badge amber">中</span><span class="tiny">今天</span></div><h4>商品详情页联调</h4><p>校园二手交易平台 · 后端与联调</p><div class="task-card-foot"><span class="avatar av-3 sm">陈</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>4/4</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>6</span></div></div></div>
+              <div class="task-card" data-task="t12"><div class="task-card-top"><span class="badge rose">高</span><span class="tiny">今天</span></div><h4>下单主链路回归</h4><p>校园二手交易平台 · 测试与发布</p><div class="task-card-foot"><span class="avatar av-6 sm">李</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>3/3</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>2</span></div></div></div>
+              <div class="task-card" data-task="t4"><div class="task-card-top"><span class="badge teal">低</span><span class="tiny">明天</span></div><h4>阶段验收材料整理</h4><p>校园二手交易平台 · 需求与原型</p><div class="task-card-foot"><span class="avatar av-1 sm">林</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>2/2</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>1</span></div></div></div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-head"><div class="kanban-title"><span class="dot" style="background:#10b981"></span><span>已完成</span></div><span class="kanban-count">10</span></div>
+            <div class="kanban-list">
+              <div class="task-card" data-task="t13"><div class="task-card-top"><span class="badge green">完成</span><span class="tiny">12/01</span></div><h4>登录注册联调</h4><p>校园二手交易平台 · 前端开发</p><div class="task-card-foot"><span class="avatar av-2 sm">周</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>4/4</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>3</span></div></div></div>
+              <div class="task-card" data-task="t14"><div class="task-card-top"><span class="badge green">完成</span><span class="tiny">11/29</span></div><h4>项目模板与阶段生成</h4><p>校园二手交易平台 · 需求与原型</p><div class="task-card-foot"><span class="avatar av-1 sm">林</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>5/5</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>2</span></div></div></div>
+              <div class="task-card" data-task="t15"><div class="task-card-top"><span class="badge green">完成</span><span class="tiny">11/28</span></div><h4>数据库表结构评审</h4><p>校园二手交易平台 · 需求与原型</p><div class="task-card-foot"><span class="avatar av-3 sm">陈</span><div class="task-meta"><span><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>3/3</span><span><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg>4</span></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="board-hint"><svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-spark"></use></svg>点击任意任务卡片打开任务详情；任务状态由「开始 → 进行中 → 待确认 → 已完成」单向流转，退回必须填原因。</div>
+      </section>
+
+      <!-- ===== 任务详情 ===== -->
+      <section class="page" data-page="task" hidden>
+        <div class="back-row"><a class="back-link" data-page="tasks"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chevron-left"></use></svg>任务看板</a><span class="tiny">/</span><span class="tiny" id="taskCrumb">校园二手交易平台 · 前端开发</span></div>
+        <div class="task-hero">
+          <div><div class="ph-badges"><span class="badge amber" id="taskStatus">进行中</span><span class="badge rose" id="taskPriority">高优先级</span><span class="badge line" id="taskCode">TSK-024</span></div><h1 id="taskTitle">首页信息流改版</h1><p id="taskProjectLine">校园二手交易平台 · 前端开发 · 截止 2026-12-02 18:00</p></div>
+          <div class="task-hero-actions"><button class="btn ghost" data-toast="演示版：关注后会接收该任务的状态变化">关注任务</button><button class="btn primary" id="taskSubmit"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>提交完成</button></div>
+        </div>
+        <div class="task-layout">
+          <div class="task-main">
+            <div class="card task-section"><div class="card-head"><div><h3>任务说明</h3><p>背景、范围与验收口径</p></div><button class="icon-btn" style="width:30px;height:30px" data-toast="演示版：任务说明支持富文本编辑"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-edit"></use></svg></button></div><p class="task-desc" id="taskDesc">把首页从「最新发布」单列改为「推荐 / 最新 / 附近」三栏信息流。推荐按浏览量与发布时间加权，最新按发布时间倒序，附近先按学校范围过滤。需要兼容空状态、加载骨架与下拉刷新；移动端在 375px 宽度下不出现横向滚动。</p></div>
+            <div class="card task-section">
+              <div class="card-head"><div><h3>完成条件</h3><p>至少 1 条必选；未满足不能提交</p></div><span class="badge amber" id="conditionBadge">3 / 4</span></div>
+              <div class="conditions" id="conditionList">
+                <label class="condition"><button class="check on" type="button" data-req="1"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button><div class="condition-body"><b>UI 评审通过</b><span>许棠确认 v2.1 视觉稿与交互说明</span></div><span class="badge line">必选</span></label>
+                <label class="condition"><button class="check on" type="button" data-req="1"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button><div class="condition-body"><b>接口联调完成</b><span>推荐 / 最新 / 附近三个接口返回结构一致</span></div><span class="badge line">必选</span></label>
+                <label class="condition"><button class="check on" type="button" data-req="1"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button><div class="condition-body"><b>375px 宽度下无横向滚动</b><span>空状态、加载态、错误态各验证一次</span></div><span class="badge line">必选</span></label>
+                <label class="condition"><button class="check" type="button" data-req="1"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></button><div class="condition-body"><b>埋点与性能记录</b><span>首屏 LCP ≤ 2.5s，信息流曝光埋点上报成功</span></div><span class="badge line">必选</span></label>
+              </div>
+              <div class="condition-progress"><span id="conditionText">已完成 3 / 4</span><div class="progress"><i id="conditionBar" style="width:75%"></i></div><span>提交后进入待确认</span></div>
+            </div>
+            <div class="card task-section"><div class="card-head"><div><h3>附件</h3><p>设计稿、接口文档与测试记录</p></div><button class="btn ghost sm" data-toast="演示版：附件上传会落到对象存储并写审计">上传附件</button></div>
+              <div class="attachment"><div class="file-icon"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-file"></use></svg></div><div><b>首页信息流-v2.1.fig</b><span>许棠 · 18.4 MB · 11/28 16:40</span></div><button class="btn xs" data-toast="演示版：附件下载会记录下载人">下载</button></div>
+              <div class="attachment"><div class="file-icon"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-file"></use></svg></div><div><b>feed-api.yaml</b><span>陈一诺 · 42 KB · 11/29 10:12</span></div><button class="btn xs" data-toast="演示版：附件下载会记录下载人">下载</button></div>
+            </div>
+            <div class="card task-section"><div class="card-head"><div><h3>评论与协作</h3><p>@ 只通知同团队成员</p></div><span class="badge line">5 条</span></div>
+              <div class="comment-list" id="commentList">
+                <div class="comment"><span class="avatar av-2">周</span><div class="comment-body"><div class="comment-top"><b>周予安</b><span>今天 10:24</span></div><p>三栏切换在 iPhone 13 上会掉帧，已经把 `scroll-snap` 去掉，改成 `transform` 过渡。<span class="mention">@林知远</span> 你下午方便看一下预览吗？</p></div></div>
+                <div class="comment"><span class="avatar av-8">许</span><div class="comment-body"><div class="comment-top"><b>许棠</b><span>今天 09:50</span></div><p>空状态插画补了一版，文案从「暂无内容」改成「还没有人发布，去逛逛吧」。视觉稿已更新到附件。</p></div></div>
+                <div class="comment"><span class="avatar av-1">林</span><div class="comment-body"><div class="comment-top"><b>林知远</b><span>昨天 18:12</span></div><p>埋点别忘了对比「推荐」和「最新」的点击率，验收时我要看这两个数。</p></div></div>
+              </div>
+              <div class="composer"><textarea id="commentInput" placeholder="写评论，或 @ 团队成员…"></textarea><button class="btn primary sm" id="commentSend"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-send"></use></svg>发送</button></div>
+            </div>
+          </div>
+          <aside class="task-side">
+            <div class="card">
+              <div class="card-head"><div><h3>属性</h3><p>负责人唯一，协作者可多个</p></div></div>
+              <div class="prop-list">
+                <div class="prop"><span>负责人</span><div style="display:flex;align-items:center;gap:6px"><span class="avatar av-2">周</span><b id="taskAssignee">周予安</b></div></div>
+                <div class="prop"><span>协作者</span><div class="avatar-stack"><span class="avatar av-8">许</span><span class="avatar av-3">陈</span><span class="avatar more">+2</span></div></div>
+                <div class="prop"><span>优先级</span><div><b id="taskPriorityText">高</b></div></div>
+                <div class="prop"><span>截止时间</span><div><b id="taskDue">2026-12-02 18:00</b></div></div>
+                <div class="prop"><span>预估工时</span><div><b id="taskEstimate">8h</b></div></div>
+                <div class="prop"><span>所属阶段</span><div><b id="taskPhase">前端开发</b></div></div>
+                <div class="prop"><span>标签</span><div><span class="badge line">前端</span> <span class="badge line">性能</span></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>事件历史</h3><p>只追加，不可修改</p></div></div>
+              <div class="event-list"><div class="event"><span class="event-dot on"></span><div class="event-body"><b>周予安 提交完成</b><span>今天 10:26 · 4 条完成条件已满足</span></div></div><div class="event"><span class="event-dot"></span><div class="event-body"><b>林知远 指派给周予安</b><span>昨天 17:40 · 从「待开始」移到「进行中」</span></div></div><div class="event"><span class="event-dot"></span><div class="event-body"><b>许棠 上传附件</b><span>11/28 16:40 · 首页信息流-v2.1.fig</span></div></div><div class="event"><span class="event-dot"></span><div class="event-body"><b>林知远 创建任务</b><span>11/28 09:12 · 阶段「前端开发」</span></div></div></div>
+            </div>
+            <div class="card" style="background:#fbfcff"><div style="display:flex;gap:9px;align-items:flex-start;font-size:10px;color:#64748b;line-height:1.7"><svg class="i" style="color:#5b5bf7" viewBox="0 0 24 24"><use href="#i-shield"></use></svg><span>提交后进入「待确认」，由项目/阶段负责人确认。退回必须填写原因；重开任务会重置完成条件。</span></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===== 周计划 ===== -->
+      <section class="page" data-page="week" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">WEEKLY PLAN</div><h1>周计划</h1><p>把项目任务排进本周，指定执行成员与计划工时。一个任务同一时间只在一个周计划里。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-page="daily">查看日计划</button><button class="btn primary" id="publishWeek"><svg class="i" viewBox="0 0 24 24"><use href="#i-send"></use></svg>发布周计划</button></div>
+        </div>
+        <div class="week-summary"><div class="week-stat"><b>86<small>h</small></b><span>计划工时</span></div><div class="week-stat"><b>96<small>h</small></b><span>团队容量</span></div><div class="week-stat"><b>19</b><span>已排任务</span></div><div class="week-stat"><b>2</b><span>工时冲突</span></div></div>
+        <div class="week-toolbar"><div class="week-nav"><button class="icon-btn" data-week="-1"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chevron-left"></use></svg></button><span class="week-label" id="weekLabel">11/30 – 12/06 · 第 49 周</span><button class="icon-btn" data-week="1"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></button></div><div class="filters"><button class="chip active">全部项目</button><button class="chip">校园二手交易平台</button><button class="chip">只看我的</button></div></div>
+        <div class="week-scroll">
+          <div class="week-grid">
+            <div class="wg-head member">成员 / 容量</div><div class="wg-head">周一<br /><span style="font-size:9px;color:#a8b3c5">11/30</span></div><div class="wg-head">周二<br /><span style="font-size:9px;color:#a8b3c5">12/01</span></div><div class="wg-head">周三<br /><span style="font-size:9px;color:#a8b3c5">12/02</span></div><div class="wg-head">周四<br /><span style="font-size:9px;color:#a8b3c5">12/03</span></div><div class="wg-head">周五<br /><span style="font-size:9px;color:#a8b3c5">12/04</span></div><div class="wg-head">周六<br /><span style="font-size:9px;color:#a8b3c5">12/05</span></div><div class="wg-head">周日<br /><span style="font-size:9px;color:#a8b3c5">12/06</span></div>
+
+            <div class="wg-member"><span class="avatar av-1">林</span><div><b>林知远</b><span>产品 · 24h</span></div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t4">验收材料整理</div><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t1">首页信息流评审</div><div class="wg-task indigo" data-task="t2">详情页确认</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t5">订单状态机评审</div><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+
+            <div class="wg-member"><span class="avatar av-2">周</span><div><b>周予安</b><span>前端 · 32h</span></div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t1">首页信息流改版</div><div class="wg-task indigo" data-task="t10">个人主页</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t1">首页信息流改版</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t1">首页联调</div><div class="wg-task teal" data-task="t6">图片上传</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t10">个人主页</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t1">性能优化</div><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+
+            <div class="wg-member"><span class="avatar av-3">陈</span><div><b>陈一诺</b><span>后端 · 32h</span></div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t2">详情页联调</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t5">订单状态机</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t5">订单状态机</div><div class="wg-task indigo" data-task="t2">接口收口</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t5">状态机自测</div></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+
+            <div class="wg-member"><span class="avatar av-4">赵</span><div><b>赵明</b><span>后端 · 32h</span></div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t3">搜索筛选接口</div><div class="wg-task indigo" data-task="t9">搜索重构</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t3">搜索筛选接口</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t9">搜索重构</div></div>
+            <div class="wg-cell"><div class="wg-task indigo" data-task="t7">站内信计数</div><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+
+            <div class="wg-member"><span class="avatar av-6">李</span><div><b>李可</b><span>测试 · 28h</span></div></div>
+            <div class="wg-cell"><div class="wg-task rose" data-task="t12">下单主链路回归</div></div>
+            <div class="wg-cell"><div class="wg-task rose" data-task="t12">下单主链路回归</div><div class="wg-task teal" data-task="t11">接口文档</div></div>
+            <div class="wg-cell"><div class="wg-task rose" data-task="t12">缺陷复测</div></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><div class="wg-task rose" data-task="t12">回归报告</div></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+
+            <div class="wg-member"><span class="avatar av-7">孙</span><div><b>孙浩</b><span>运维 · 20h</span></div></div>
+            <div class="wg-cell"><div class="wg-task amber" data-task="t6">图片上传部署</div></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><div class="wg-task amber" data-task="t6">CDN 配置</div></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><div class="wg-task amber" data-task="t6">灰度发布</div></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+            <div class="wg-cell"><button class="wg-add">＋</button></div>
+          </div>
+        </div>
+        <div class="week-risk"><svg class="i" viewBox="0 0 24 24"><use href="#i-alert"></use></svg><div><b>2 个工时冲突：</b>周予安周三同时排了「首页联调」和「图片上传」，合计 11h；赵明周一同时排了搜索两个任务，合计 10h。建议把「图片上传」顺延到周四，或拆给许棠。</div></div>
+      </section>
+
+      <!-- ===== 日计划 ===== -->
+      <section class="page" data-page="daily" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">DAILY PLAN & REPORT</div><h1>日计划 / 日报</h1><p>从本周任务里挑今天要做的，更新实际工时，下班前提交日报。提交后当天锁定。</p></div>
+          <div class="head-actions"><div class="daily-date"><button class="icon-btn" data-day="-1"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chevron-left"></use></svg></button><b id="dailyDate">12 月 1 日 · 周二</b><button class="icon-btn" data-day="1"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></button></div><button class="btn primary" id="submitDaily"><svg class="i" viewBox="0 0 24 24"><use href="#i-send"></use></svg>提交日报</button></div>
+        </div>
+        <div class="week-summary" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="week-stat"><b>4</b><span>今日任务</span></div><div class="week-stat"><b>7.5<small>h</small></b><span>计划工时</span></div><div class="week-stat"><b>5.0<small>h</small></b><span>已登记</span></div></div>
+        <div class="daily-layout">
+          <div class="card">
+            <div class="card-head"><div><h3>今日时间线</h3><p>按计划开始时间排序</p></div><button class="btn ghost sm" data-toast="演示版：从周计划选择任务添加到今天">从周计划添加</button></div>
+            <div class="timeline">
+              <div class="time-item"><span class="time-dot done"></span><div class="time-content"><div class="time-top"><b>站会与任务对齐</b><span class="badge green">已完成</span></div><div class="time-sub"><span>09:30 – 09:50</span><span>团队例会</span></div><div class="time-bottom"><span class="checkline"><input type="checkbox" checked /> 已同步今日目标</span><span class="time-input">实际 <input type="number" value="0.5" step="0.5" /> h</span></div></div></div>
+              <div class="time-item"><span class="time-dot on"></span><div class="time-content"><div class="time-top"><b>首页信息流改版</b><span class="badge amber">进行中</span></div><div class="time-sub"><span>10:00 – 12:00</span><span>校园二手交易平台 · 前端开发</span></div><div class="time-bottom"><span class="checkline"><input type="checkbox" /> 完成第三栏联调</span><span class="time-input">实际 <input type="number" value="2.0" step="0.5" /> h</span></div></div></div>
+              <div class="time-item"><span class="time-dot"></span><div class="time-content"><div class="time-top"><b>商品详情页联调</b><span class="badge amber">待确认</span></div><div class="time-sub"><span>14:00 – 16:00</span><span>校园二手交易平台 · 后端与联调</span></div><div class="time-bottom"><span class="checkline"><input type="checkbox" checked /> 确认接口返回</span><span class="time-input">实际 <input type="number" value="2.0" step="0.5" /> h</span></div></div></div>
+              <div class="time-item"><span class="time-dot"></span><div class="time-content"><div class="time-top"><b>订单状态机评审</b><span class="badge slate">待开始</span></div><div class="time-sub"><span>16:30 – 17:30</span><span>校园二手交易平台 · 后端与联调</span></div><div class="time-bottom"><span class="checkline"><input type="checkbox" /> 输出状态流转图</span><span class="time-input">实际 <input type="number" value="0" step="0.5" /> h</span></div></div></div>
+            </div>
+          </div>
+          <div class="daily-side">
+            <div class="card">
+              <div class="card-head"><div><h3>今日概览</h3><p>计划 7.5h · 已登记 5.0h</p></div></div>
+              <div class="daily-ring"><div><b>67%</b><span>今日完成度</span></div></div>
+              <div class="daily-summary"><span>完成任务 <b>1 / 4</b></span><span>剩余 <b>2.5h</b></span></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>今日日报</h3><p>提交后锁定，可追加评论</p></div><span class="badge line">草稿</span></div>
+              <div class="report-area"><textarea id="dailyReport">今天完成：
+1. 首页信息流三栏联调，推荐/最新切换已通过自测；
+2. 商品详情页接口返回确认，等待项目负责人验收；
+3. 订单状态机评审材料已准备，明天上午评审。
+
+明天计划：
+1. 完成订单状态机评审并输出流转图；
+2. 处理首页在 iPhone 13 上的掉帧问题；
+3. 协助测试回归下单主链路。
+
+风险：
+搜索筛选接口仍依赖索引创建，可能影响周三联调。</textarea><div class="report-tip">日报会同步到项目动态；@ 成员会在通知中心提醒。</div><button class="btn primary" id="saveReport" data-toast="演示版：日报草稿已保存">保存草稿</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 通知 ===== -->
+      <section class="page" data-page="notifications" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">NOTIFICATIONS</div><h1>通知中心</h1><p>指派、退回、逾期、@ 与阶段验收，统一收口到这里。</p></div>
+          <div class="head-actions"><button class="btn ghost" id="markAllRead">全部标为已读</button><button class="btn primary" data-page="workbench">回到工作台</button></div>
+        </div>
+        <div class="notif-layout">
+          <div class="card">
+            <div class="notif-toolbar"><div class="filters"><button class="chip active">全部 8</button><button class="chip">未读 3</button><button class="chip">提及我 2</button><button class="chip">系统 1</button></div><span class="tiny">按时间倒序</span></div>
+            <div class="notif-list" id="notifList">
+              <div class="notif-item"><div class="notif-icon amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-clock"></use></svg></div><div class="notif-body"><b><span class="unread"></span>商品详情页联调等待你确认</b><p>周予安提交了 4 条完成条件，任务进入「待确认」。请在 24 小时内确认或退回。</p><div class="notif-foot"><span>12 分钟前</span><a data-task="t2">打开任务 →</a></div></div></div>
+              <div class="notif-item"><div class="notif-icon rose"><svg class="i" viewBox="0 0 24 24"><use href="#i-alert"></use></svg></div><div class="notif-body"><b><span class="unread"></span>搜索筛选接口已逾期 1 天</b><p>任务负责人赵明未更新状态。系统已自动提醒一次，建议重排到 12/02。</p><div class="notif-foot"><span>38 分钟前</span><a data-task="t3">查看任务 →</a></div></div></div>
+              <div class="notif-item"><div class="notif-icon indigo"><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg></div><div class="notif-body"><b><span class="unread"></span>周予安在评论中 @ 了你</b><p>「三栏切换在 iPhone 13 上会掉帧…你下午方便看一下预览吗？」</p><div class="notif-foot"><span>1 小时前</span><a data-task="t1">查看评论 →</a></div></div></div>
+              <div class="notif-item"><div class="notif-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></div><div class="notif-body"><b>阶段「需求与原型」验收通过</b><p>项目「校园二手交易平台」已自动推进到「前端开发」，阶段负责人周予安。</p><div class="notif-foot"><span>昨天 18:20</span><a data-project="p1">进入项目 →</a></div></div></div>
+              <div class="notif-item"><div class="notif-icon indigo"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div class="notif-body"><b>许棠接受了团队邀请</b><p>已加入「星舟科技」，默认角色为成员，岗位标签为 UI / 品牌。</p><div class="notif-foot"><span>昨天 15:06</span><a data-page="team">查看成员 →</a></div></div></div>
+              <div class="notif-item"><div class="notif-icon slate"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg></div><div class="notif-body"><b>平台侧提醒：席位即将达到 80%</b><p>当前 12/20。达到 16 人后将提醒升级席位包，不影响现有项目。</p><div class="notif-foot"><span>11/27 09:00</span><a data-page="platform">平台后台 →</a></div></div></div>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="card pref-card">
+              <div class="card-head"><div><h3>通知偏好</h3><p>只影响当前成员</p></div></div>
+              <div class="pref-row"><span><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-kanban"></use></svg>任务指派 / 退回</span><button class="switch on" aria-label="任务通知"></button></div>
+              <div class="pref-row"><span><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-alert"></use></svg>逾期提醒</span><button class="switch on" aria-label="逾期提醒"></button></div>
+              <div class="pref-row"><span><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg>评论 @ 我</span><button class="switch on" aria-label="@ 通知"></button></div>
+              <div class="pref-row"><span><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg>周报摘要</span><button class="switch" aria-label="周报摘要"></button></div>
+            </div>
+            <div class="card" style="background:#fbfcff"><div style="display:flex;gap:9px;align-items:flex-start;font-size:10px;color:#64748b;line-height:1.7"><svg class="i" style="color:#5b5bf7" viewBox="0 0 24 24"><use href="#i-spark"></use></svg><span>通知由 RabbitMQ 异步投递，目标 ≤ 3 秒。逾期提醒同一任务 24 小时内只发一次。</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 审计 ===== -->
+      <section class="page" data-page="audit" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">AUDIT LOG</div><h1>审计日志</h1><p>登录、权限、项目、任务与平台操作统一留痕；只追加，拒绝也记录。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-toast="演示版：导出 CSV 会记录导出人">导出 CSV</button><button class="btn primary" data-toast="演示版：审计保留 180 天，可按对象回放">审计说明</button></div>
+        </div>
+        <div class="audit-bar"><div class="search" style="width:250px"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input class="input" placeholder="搜索操作者、对象或 IP…" /></div><button class="chip active">近 7 天</button><button class="chip">全部动作</button><button class="chip">全部对象</button><button class="chip">仅失败</button><button class="icon-btn" data-toast="演示版：更多筛选包含团队、项目与设备"><svg class="i" viewBox="0 0 24 24"><use href="#i-filter"></use></svg></button></div>
+        <div class="card flush">
+          <div class="table-wrap">
+            <table class="audit-table"><thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>对象</th><th>结果</th><th>IP</th><th style="text-align:right">详情</th></tr></thead><tbody>
+              <tr class="audit-row" data-audit='{"time":"2026-11-29 12:42:18","actor":"周予安","action":"TASK_SUBMIT","object":"TSK-024 首页信息流改版","result":"成功","ip":"10.12.4.18","detail":"提交 4 条完成条件，任务进入待确认"}><td><span>12:42:18</span></td><td><div class="member-cell"><span class="avatar av-2 sm">周</span><b>周予安</b></div></td><td><span class="action-tag update">提交任务</span></td><td><span>TSK-024 首页信息流改版</span></td><td><span class="result ok"><i></i>成功</span></td><td><span>10.12.4.18</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+              <tr class="audit-row" data-audit='{"time":"2026-11-29 12:10:03","actor":"林知远","action":"PROJECT_UPDATE","object":"PRJ-2026-011 校园二手交易平台","result":"成功","ip":"10.12.4.2","detail":"修改项目目标与截止时间，写入项目变更记录"}><td><span>12:10:03</span></td><td><div class="member-cell"><span class="avatar av-1 sm">林</span><b>林知远</b></div></td><td><span class="action-tag update">编辑项目</span></td><td><span>PRJ-2026-011 校园二手交易平台</span></td><td><span class="result ok"><i></i>成功</span></td><td><span>10.12.4.2</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+              <tr class="audit-row" data-audit='{"time":"2026-11-29 11:55:47","actor":"赵明","action":"TASK_UPDATE","object":"TSK-018 搜索筛选接口","result":"成功","ip":"10.12.4.21","detail":"状态 进行中 → 阻塞，原因：ES 索引未创建"}><td><span>11:55:47</span></td><td><div class="member-cell"><span class="avatar av-4 sm">赵</span><b>赵明</b></div></td><td><span class="action-tag update">更新任务</span></td><td><span>TSK-018 搜索筛选接口</span></td><td><span class="result ok"><i></i>成功</span></td><td><span>10.12.4.21</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+              <tr class="audit-row" data-audit='{"time":"2026-11-29 10:26:11","actor":"未知账号","action":"LOGIN","object":"lin.zhiyuan@xingzhou.dev","result":"失败","ip":"103.42.8.77","detail":"密码错误 3 次，触发 5 分钟限流；未泄露账号是否存在"}><td><span>10:26:11</span></td><td><div class="member-cell"><span class="avatar av-5 sm">?</span><b>未知账号</b></div></td><td><span class="action-tag login">登录</span></td><td><span>lin.zhiyuan@xingzhou.dev</span></td><td><span class="result fail"><i></i>失败</span></td><td><span>103.42.8.77</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+              <tr class="audit-row" data-audit='{"time":"2026-11-29 09:41:02","actor":"林知远","action":"ROLE_UPDATE","object":"ROLE-005 测试负责人","result":"成功","ip":"10.12.4.2","detail":"新增权限：任务创建 / 指派（本项目指派后生效）"}><td><span>09:41:02</span></td><td><div class="member-cell"><span class="avatar av-1 sm">林</span><b>林知远</b></div></td><td><span class="action-tag update">配置角色</span></td><td><span>ROLE-005 测试负责人</span></td><td><span class="result ok"><i></i>成功</span></td><td><span>10.12.4.2</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+              <tr class="audit-row" data-audit='{"time":"2026-11-28 18:20:31","actor":"林知远","action":"PHASE_ACCEPT","object":"PH-01 需求与原型","result":"成功","ip":"10.12.4.2","detail":"阶段验收通过：4/4 任务完成，无阻塞任务"}><td><span>18:20:31</span></td><td><div class="member-cell"><span class="avatar av-1 sm">林</span><b>林知远</b></div></td><td><span class="action-tag create">阶段验收</span></td><td><span>PH-01 需求与原型</span></td><td><span class="result ok"><i></i>成功</span></td><td><span>10.12.4.2</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+              <tr class="audit-row" data-audit='{"time":"2026-11-28 16:40:12","actor":"许棠","action":"FILE_UPLOAD","object":"TSK-024 首页信息流-v2.1.fig","result":"成功","ip":"10.12.4.33","detail":"18.4 MB，附件下载与分享均需留痕"}><td><span>16:40:12</span></td><td><div class="member-cell"><span class="avatar av-8 sm">许</span><b>许棠</b></div></td><td><span class="action-tag create">上传附件</span></td><td><span>TSK-024 首页信息流-v2.1.fig</span></td><td><span class="result ok"><i></i>成功</span></td><td><span>10.12.4.33</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+              <tr class="audit-row" data-audit='{"time":"2026-11-28 14:02:55","actor":"林知远","action":"MEMBER_REMOVE","object":"USR-108 周舟","result":"失败","ip":"10.12.4.2","detail":"拒绝：该成员仍是 2 个项目的项目负责人，需先移交"}><td><span>14:02:55</span></td><td><div class="member-cell"><span class="avatar av-1 sm">林</span><b>林知远</b></div></td><td><span class="action-tag delete">移除成员</span></td><td><span>USR-108 周舟</span></td><td><span class="result fail"><i></i>拒绝</span></td><td><span>10.12.4.2</span></td><td style="text-align:right"><svg class="i i-sm" style="color:#94a3b8" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div class="audit-note"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg><div><b>审计原则：</b>只追加，不修改；成功与失败都记录；默认脱敏，附件下载与平台查询团队审计也会单独留痕。点击任意一行查看结构化详情。</div></div>
+      </section>
+
+      <!-- ===== 平台后台 ===== -->
+      <section class="page" data-page="platform" hidden>
+        <div class="page-head">
+          <div><div class="eyebrow">PLATFORM CONSOLE</div><h1>平台后台</h1><p>平台侧只管理租户元数据、席位与模板，不读团队任务标题、评论正文与附件内容。</p></div>
+          <div class="head-actions"><button class="btn ghost" data-toast="演示版：平台审计导出需二次确认">导出平台审计</button><button class="btn primary" data-toast="演示版：开通租户会生成默认角色与模板快照">开通租户</button></div>
+        </div>
+        <div class="platform-banner"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg><span><b>平台视角：</b>你当前以 <b>PLATFORM_ADMIN</b> 身份查看。所有团队查询行为会写入平台审计；业务内容默认不可见。</span></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-top"><div class="stat-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg></div><span class="stat-trend up">+3 本月</span></div><div class="stat-value">18</div><div class="stat-label">租户总数 · 14 个活跃</div></div>
+          <div class="stat"><div class="stat-top"><div class="stat-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><span class="stat-trend">58%</span></div><div class="stat-value">186<small>/320</small></div><div class="stat-label">席位使用</div></div>
+          <div class="stat"><div class="stat-top"><div class="stat-icon amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-layers"></use></svg></div><span class="stat-trend">5 + 1</span></div><div class="stat-value">6</div><div class="stat-label">项目模板</div></div>
+          <div class="stat"><div class="stat-top"><div class="stat-icon rose"><svg class="i" viewBox="0 0 24 24"><use href="#i-alert"></use></svg></div><span class="stat-trend">需关注</span></div><div class="stat-value">2</div><div class="stat-label">异常登录 · 72 小时内</div></div>
+        </div>
+        <div class="card flush" style="margin-bottom:18px">
+          <div style="padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div><h3 style="margin:0;font-size:15px">租户列表</h3><p class="small" style="margin:5px 0 0">按最近活跃排序</p></div><div style="display:flex;gap:8px"><div class="search" style="width:210px"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input class="input" placeholder="搜索租户…" /></div><button class="icon-btn" data-toast="演示版：可按状态、席位与创建时间筛选"><svg class="i" viewBox="0 0 24 24"><use href="#i-filter"></use></svg></button></div></div>
+          <div class="table-wrap"><table class="tenant-table"><thead><tr><th>租户</th><th>所有者</th><th>席位</th><th>项目</th><th>状态</th><th>最近活跃</th><th style="text-align:right">操作</th></tr></thead><tbody>
+            <tr><td><div class="member-cell"><span class="avatar av-1 sm">星</span><div><b>星舟科技</b><span>TENANT-001</span></div></div></td><td><span>林知远</span></td><td><div class="seat-mini"><div class="progress"><i style="width:60%"></i></div><span>12 / 20</span></div></td><td><span>4</span></td><td><span class="badge green">正常</span></td><td><span>3 分钟前</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：可调整席位包与停用租户">管理</button></td></tr>
+            <tr><td><div class="member-cell"><span class="avatar av-2 sm">云</span><div><b>云图设计</b><span>TENANT-002</span></div></div></td><td><span>沈云</span></td><td><div class="seat-mini"><div class="progress"><i style="width:45%"></i></div><span>9 / 20</span></div></td><td><span>3</span></td><td><span class="badge green">正常</span></td><td><span>22 分钟前</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：可调整席位包与停用租户">管理</button></td></tr>
+            <tr><td><div class="member-cell"><span class="avatar av-3 sm">筑</span><div><b>筑衡工程</b><span>TENANT-003</span></div></div></td><td><span>周建国</span></td><td><div class="seat-mini"><div class="progress"><i style="width:80%"></i></div><span>16 / 20</span></div></td><td><span>6</span></td><td><span class="badge amber">席位预警</span></td><td><span>1 小时前</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：可调整席位包与停用租户">管理</button></td></tr>
+            <tr><td><div class="member-cell"><span class="avatar av-4 sm">法</span><div><b>衡正法务</b><span>TENANT-004</span></div></div></td><td><span>顾衡</span></td><td><div class="seat-mini"><div class="progress"><i style="width:30%"></i></div><span>6 / 20</span></div></td><td><span>2</span></td><td><span class="badge green">正常</span></td><td><span>3 小时前</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：可调整席位包与停用租户">管理</button></td></tr>
+            <tr><td><div class="member-cell"><span class="avatar av-5 sm">研</span><div><b>知行研习社</b><span>TENANT-005</span></div></div></td><td><span>许知行</span></td><td><div class="seat-mini"><div class="progress"><i style="width:20%"></i></div><span>4 / 20</span></div></td><td><span>1</span></td><td><span class="badge slate">试用中</span></td><td><span>昨天</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：可调整席位包与停用租户">管理</button></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>项目模板</h3><p>模板只预置结构，不预置任务与人员</p></div><button class="btn ghost sm" data-toast="演示版：新增模板只加 JSON 配置，不改代码">新增模板</button></div>
+          <div class="template-grid">
+            <div class="template-mini"><div class="template-mini-top"><b>软件项目</b><span class="badge indigo">默认</span></div><span>需求 → 设计 → 开发 → 测试 → 发布</span><div class="chips"><span>产品</span><span>前后端</span><span>测试</span></div></div>
+            <div class="template-mini"><div class="template-mini-top"><b>工程项目</b></div><span>立项 → 方案 → 采购 → 施工 → 验收</span><div class="chips"><span>项目经理</span><span>施工</span><span>质检</span></div></div>
+            <div class="template-mini"><div class="template-mini-top"><b>法律项目</b></div><span>接案 → 调查 → 文书 → 庭审 → 归档</span><div class="chips"><span>主办律师</span><span>助理</span></div></div>
+            <div class="template-mini"><div class="template-mini-top"><b>经济项目</b></div><span>立项 → 数据 → 建模 → 报告 → 评审</span><div class="chips"><span>分析</span><span>研究</span></div></div>
+            <div class="template-mini"><div class="template-mini-top"><b>期末设计</b></div><span>选题 → 开题 → 开发 → 论文 → 答辩</span><div class="chips"><span>开发</span><span>文档</span></div></div>
+            <div class="template-mini"><div class="template-mini-top"><b>自定义</b></div><span>默认阶段，由项目负责人自行添加</span><div class="chips"><span>可配置</span></div></div>
+          </div>
+        </div>
+        <div class="audit-note" style="margin-top:16px"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg><div><b>平台边界：</b>平台管理员可开/停租户、调席位、管模板、查平台审计；不能代替团队建项目，也不能读团队业务内容。平台侧操作全部写入独立审计。</div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="overlay" id="modal-project" hidden>
+  <div class="modal wide">
+    <div class="modal-head"><div><h2>新建项目</h2><p>项目就是目标。选择行业模板后，系统会自动生成阶段、岗位标签与建议交付物。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label>项目名称</label><input class="input" id="npName" value="校园二手交易平台 2.0" /></div>
+        <div class="field full"><label>项目目标 <span>20–500 字，创建后进入项目头部</span></label><textarea class="textarea" id="npGoal">在 4 周内完成校园二手交易平台 2.0 的搜索、订单与站内沟通闭环，支持 500 名种子用户试用。</textarea></div>
+        <div class="field"><label>开始日期</label><input class="input" type="date" value="2026-12-01" /></div>
+        <div class="field"><label>截止日期</label><input class="input" type="date" value="2026-12-31" /></div>
+        <div class="field full"><label>项目模板</label><div class="template-choice" id="templateChoice"><button class="template-pick active" data-template="软件项目"><svg class="i" viewBox="0 0 24 24"><use href="#i-layers"></use></svg><b>软件项目</b><span>需求 → 设计 → 开发 → 测试 → 发布</span></button><button class="template-pick" data-template="工程项目"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg><b>工程项目</b><span>立项 → 方案 → 采购 → 施工 → 验收</span></button><button class="template-pick" data-template="法律项目"><svg class="i" viewBox="0 0 24 24"><use href="#i-file"></use></svg><b>法律项目</b><span>接案 → 调查 → 文书 → 庭审 → 归档</span></button><button class="template-pick" data-template="经济项目"><svg class="i" viewBox="0 0 24 24"><use href="#i-chart"></use></svg><b>经济项目</b><span>立项 → 数据 → 建模 → 报告 → 评审</span></button><button class="template-pick" data-template="期末设计项目"><svg class="i" viewBox="0 0 24 24"><use href="#i-target"></use></svg><b>期末设计项目</b><span>选题 → 开题 → 开发 → 论文 → 答辩</span></button><button class="template-pick" data-template="自定义"><svg class="i" viewBox="0 0 24 24"><use href="#i-settings"></use></svg><b>自定义</b><span>默认阶段，自行配置</span></button></div></div>
+        <div class="field"><label>项目负责人</label><select class="select"><option>林知远（产品 / 所有者）</option><option>周予安（前端 / 管理员）</option><option>陈一诺（后端 / 成员）</option></select></div>
+        <div class="field"><label>默认可见范围</label><select class="select"><option>团队内全部成员</option><option>仅项目组成员</option></select></div>
+      </div>
+      <div class="invite-note">创建后会生成项目快照：模板后续变化不会影响已建项目；阶段、岗位与任务类型都可以再改。</div>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="createProject">创建项目</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-invite" hidden>
+  <div class="modal">
+    <div class="modal-head"><div><h2>邀请成员</h2><p>席位 12/20，还可邀请 8 人。被邀请人接受后默认角色为「成员」。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+    <div class="modal-body">
+      <div class="form-grid"><div class="field full"><label>邀请方式</label><div class="filters"><button class="chip active">邀请链接</button><button class="chip">邮箱邀请</button><button class="chip">手机号邀请</button></div></div><div class="field full"><label>邀请链接 <span>7 天有效，过期自动失效</span></label><div class="invite-box"><input class="input" id="inviteLink" readonly value="https://teamcollab.dev/join/xz-2026-8f3a" /><button class="btn soft sm" id="copyInvite"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-link"></use></svg>复制</button></div></div><div class="field"><label>默认角色</label><select class="select"><option>成员 MEMBER</option><option>观察员 VIEWER</option><option>管理员 ADMIN</option></select></div><div class="field"><label>默认岗位标签</label><select class="select"><option>不设置</option><option>前端开发</option><option>后端开发</option><option>测试</option><option>文档</option></select></div></div>
+      <div class="invite-note">邀请、接受、过期与移除都会写入审计。被邀请人接受前不能查看团队业务数据。</div>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-modal-close>关闭</button><button class="btn primary" data-modal-close data-toast="演示版：邀请已生成，等待成员接受">发送邀请</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-task" hidden>
+  <div class="modal">
+    <div class="modal-head"><div><h2>新建任务</h2><p>任务必须挂在阶段上，至少 1 条必选完成条件；负责人唯一。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+    <div class="modal-body">
+      <div class="form-grid"><div class="field full"><label>任务标题</label><input class="input" value="首页信息流推荐策略联调" /></div><div class="field full"><label>任务说明</label><textarea class="textarea" placeholder="写清背景、范围与验收口径…">联调推荐策略接口，补齐推荐/最新/附近三栏切换与空状态。</textarea></div><div class="field"><label>所属项目</label><select class="select"><option>校园二手交易平台</option><option>市政道路巡检系统</option></select></div><div class="field"><label>所属阶段</label><select class="select"><option>前端开发</option><option>后端与联调</option><option>测试与发布</option></select></div><div class="field"><label>负责人</label><select class="select"><option>周予安</option><option>陈一诺</option><option>赵明</option></select></div><div class="field"><label>优先级</label><select class="select"><option>高</option><option>中</option><option>低</option></select></div><div class="field"><label>截止时间</label><input class="input" type="datetime-local" value="2026-12-04T18:00" /></div><div class="field"><label>预估工时</label><input class="input" type="number" value="8" /></div><div class="field full"><label>完成条件 <span>至少 1 条必选</span></label><input class="input" value="三栏切换通过自测；375px 无横向滚动；埋点上报成功" /></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" data-modal-close data-toast="演示版：任务已创建并进入「待开始」">创建任务</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-role" hidden>
+  <div class="modal">
+    <div class="modal-head"><div><h2>新建自定义角色</h2><p>角色只决定功能权限；具体项目/阶段/任务的操作范围仍由指派决定。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+    <div class="modal-body"><div class="form-grid"><div class="field full"><label>角色名称</label><input class="input" value="交付实施负责人" /></div><div class="field full"><label>角色说明</label><textarea class="textarea">负责交付环境、发布窗口与实施计划，可查看项目与任务，但不能修改业务需求。</textarea></div><div class="field"><label>继承默认角色</label><select class="select"><option>成员 MEMBER</option><option>观察员 VIEWER</option><option>管理员 ADMIN</option></select></div><div class="field"><label>可分配项目</label><select class="select"><option>全部项目</option><option>仅被指派项目</option></select></div></div><div class="invite-note">保存后会立即刷新该角色的权限缓存，并写入审计日志。</div></div>
+    <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" data-modal-close data-toast="演示版：角色已创建，可在成员列表中分配">创建角色</button></div>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="auditDrawer" hidden>
+  <div class="drawer">
+    <div class="drawer-head"><div><h2>审计详情</h2><p id="auditDrawerSub">2026-11-29 12:42:18 · TASK_SUBMIT</p></div><button class="icon-btn" data-drawer-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+    <div class="drawer-body">
+      <div class="kv" id="auditKv"></div>
+      <div class="tiny" style="margin-bottom:8px">结构化事件</div>
+      <pre class="json" id="auditJson"></pre>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg><span id="toastText">已更新</span></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var loginView = document.getElementById('loginView');
+  var appView = document.getElementById('appView');
+  var toastTimer = null;
+
+  var PAGE_META = {
+    workbench:{title:'工作台',group:'协作'},
+    projects:{title:'项目',group:'协作'},
+    tasks:{title:'任务看板',group:'协作'},
+    week:{title:'周计划',group:'协作'},
+    daily:{title:'日计划',group:'协作'},
+    team:{title:'团队与成员',group:'团队'},
+    roles:{title:'角色与权限',group:'团队'},
+    audit:{title:'审计日志',group:'团队'},
+    notifications:{title:'通知中心',group:'协作'},
+    project:{title:'项目详情',group:'协作'},
+    task:{title:'任务详情',group:'协作'},
+    platform:{title:'平台后台',group:'平台'}
+  };
+
+  function toast(text, warn){
+    var t = document.getElementById('toast');
+    document.getElementById('toastText').textContent = text;
+    t.classList.toggle('warn', !!warn);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+
+  function navigate(page){
+    if(!PAGE_META[page]) page = 'workbench';
+    if(location.hash === '#' + page) route(page);
+    else location.hash = '#' + page;
+  }
+
+  function route(page){
+    if(!PAGE_META[page]){
+      page = location.hash && location.hash !== '#login' ? 'workbench' : 'login';
+    }
+    if(page === 'login'){
+      loginView.hidden = false;
+      appView.hidden = true;
+      return;
+    }
+    loginView.hidden = true;
+    appView.hidden = false;
+    var meta = PAGE_META[page];
+    document.getElementById('crumbGroup').textContent = meta.group;
+    document.getElementById('crumbPage').textContent = meta.title;
+    document.querySelectorAll('.page').forEach(function(p){ p.hidden = p.dataset.page !== page; });
+    document.querySelectorAll('.nav-link').forEach(function(a){ a.classList.toggle('active', a.dataset.page === page); });
+    var content = document.querySelector('.content');
+    if(content) content.scrollTop = 0;
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  window.addEventListener('hashchange', function(){
+    var page = location.hash.replace('#','') || 'login';
+    route(page);
+  });
+
+  document.addEventListener('click', function(e){
+    var pageLink = e.target.closest('[data-page]');
+    if(pageLink){
+      e.preventDefault();
+      navigate(pageLink.dataset.page);
+      return;
+    }
+    var projectEl = e.target.closest('[data-project]');
+    if(projectEl){
+      openProject(projectEl.dataset.project);
+      return;
+    }
+    var taskEl = e.target.closest('[data-task]');
+    if(taskEl && !e.target.closest('.today-item .check')){
+      e.preventDefault();
+      openTask(taskEl.dataset.task);
+      return;
+    }
+    var modalOpen = e.target.closest('[data-open]');
+    if(modalOpen){
+      e.preventDefault();
+      openModal(modalOpen.dataset.open);
+      return;
+    }
+    if(e.target.closest('[data-modal-close]')){
+      closeModals();
+      return;
+    }
+    if(e.target.closest('[data-drawer-close]')){
+      document.getElementById('auditDrawer').hidden = true;
+      return;
+    }
+    var toastEl = e.target.closest('[data-toast]');
+    if(toastEl){
+      e.preventDefault();
+      toast(toastEl.dataset.toast);
+      return;
+    }
+  });
+
+  function openModal(id){
+    var m = document.getElementById(id);
+    if(m){ m.hidden = false; }
+  }
+  function closeModals(){
+    document.querySelectorAll('.overlay').forEach(function(m){ m.hidden = true; });
+  }
+  document.querySelectorAll('.overlay').forEach(function(overlay){
+    overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModals(); });
+  });
+
+  // login
+  var loginForm = document.getElementById('loginForm');
+  if(loginForm){
+    loginForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      navigate('workbench');
+      setTimeout(function(){ toast('欢迎回来，林知远。演示数据已加载'); }, 300);
+    });
+  }
+  document.querySelectorAll('[data-login-tab]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-login-tab]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      var mode = btn.dataset.loginTab;
+      document.getElementById('loginAccount').hidden = mode !== 'account';
+      document.getElementById('loginPhone').hidden = mode !== 'phone';
+    });
+  });
+
+  // generic check toggles
+  document.addEventListener('click', function(e){
+    var check = e.target.closest('.check');
+    if(check && !check.closest('.today-item')){
+      e.preventDefault();
+      check.classList.toggle('on');
+      if(check.closest('.condition')){
+        updateConditions();
+      }
+    }
+  });
+
+  // today task checks
+  document.addEventListener('click', function(e){
+    var check = e.target.closest('.today-item .check');
+    if(check){
+      e.preventDefault();
+      check.classList.toggle('on');
+      var title = check.closest('.today-item').querySelector('.today-title');
+      if(title) title.classList.toggle('done', check.classList.contains('on'));
+      toast(check.classList.contains('on') ? '已同步到日计划：完成 1 条' : '已取消完成标记');
+    }
+  });
+
+  // project tabs
+  document.addEventListener('click', function(e){
+    var tab = e.target.closest('[data-ptab]');
+    if(tab){
+      var container = tab.closest('.tabbar');
+      container.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b === tab); });
+      document.querySelectorAll('.ptab-panel').forEach(function(p){ p.hidden = p.dataset.panel !== tab.dataset.ptab; });
+      return;
+    }
+    var jump = e.target.closest('[data-ptab-jump]');
+    if(jump){
+      var btns = document.querySelectorAll('[data-ptab="' + jump.dataset.ptabJump + '"]');
+      if(btns[0]) btns[0].click();
+    }
+  });
+
+  // week nav
+  var weekOffset = 0;
+  document.querySelectorAll('[data-week]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      weekOffset += Number(btn.dataset.week);
+      var label = document.getElementById('weekLabel');
+      var base = 49 + weekOffset;
+      var start = new Date(2026,10,30);
+      start.setDate(start.getDate() + weekOffset * 7);
+      var end = new Date(start); end.setDate(start.getDate() + 6);
+      label.textContent = (start.getMonth()+1) + '/' + start.getDate() + ' – ' + (end.getMonth()+1) + '/' + end.getDate() + ' · 第 ' + base + ' 周';
+      toast('演示版：已切换到第 ' + base + ' 周');
+    });
+  });
+
+  document.getElementById('publishWeek').addEventListener('click', function(){
+    toast('周计划已发布：19 个任务已同步到成员日计划');
+  });
+
+  // daily
+  var dayOffset = 0;
+  document.querySelectorAll('[data-day]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      dayOffset += Number(btn.dataset.day);
+      var d = new Date(2026,11,1);
+      d.setDate(d.getDate() + dayOffset);
+      var week = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+      document.getElementById('dailyDate').textContent = (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日 · ' + week;
+      toast('演示版：已切换到 ' + (d.getMonth()+1) + '/' + d.getDate());
+    });
+  });
+  document.getElementById('submitDaily').addEventListener('click', function(){
+    toast('日报已提交：12 月 1 日 · 7.5h，已同步到项目动态');
+  });
+  document.getElementById('saveReport').addEventListener('click', function(){ toast('日报草稿已保存'); });
+
+  // notifications
+  document.getElementById('markAllRead').addEventListener('click', function(){
+    document.querySelectorAll('#notifList .unread').forEach(function(n){ n.remove(); });
+    toast('8 条通知已全部标为已读');
+  });
+  document.querySelectorAll('.switch').forEach(function(sw){
+    sw.addEventListener('click', function(){ sw.classList.toggle('on'); });
+  });
+
+  // audit drawer
+  document.querySelectorAll('.audit-row').forEach(function(row){
+    row.addEventListener('click', function(){
+      var data;
+      try { data = JSON.parse(row.dataset.audit); } catch(err) { data = {}; }
+      document.getElementById('auditDrawerSub').textContent = data.time + ' · ' + data.action;
+      document.getElementById('auditKv').innerHTML = '<span>事件时间</span><b>' + (data.time||'') + '</b><span>操作者</span><b>' + (data.actor||'') + '</b><span>动作</span><b>' + (data.action||'') + '</b><span>对象</span><b>' + (data.object||'') + '</b><span>结果</span><b>' + (data.result||'') + '</b><span>来源 IP</span><b>' + (data.ip||'') + '</b><span>说明</span><b>' + (data.detail||'') + '</b>';
+      document.getElementById('auditJson').textContent = JSON.stringify(data, null, 2);
+      document.getElementById('auditDrawer').hidden = false;
+    });
+  });
+  document.getElementById('auditDrawer').addEventListener('click', function(e){
+    if(e.target === this) this.hidden = true;
+  });
+
+  // copy invite
+  var copyBtn = document.getElementById('copyInvite');
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var input = document.getElementById('inviteLink');
+      input.select();
+      try { document.execCommand('copy'); } catch(err) {}
+      toast('邀请链接已复制，7 天内有效');
+    });
+  }
+
+  // template choice
+  var selectedTemplate = '软件项目';
+  document.querySelectorAll('#templateChoice .template-pick').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#templateChoice .template-pick').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      selectedTemplate = btn.dataset.template;
+    });
+  });
+  document.getElementById('createProject').addEventListener('click', function(){
+    closeModals();
+    toast('已创建「' + (document.getElementById('npName').value || '新项目') + '」：' + selectedTemplate + ' · 5 个阶段已生成');
+    setTimeout(function(){ navigate('projects'); }, 500);
+  });
+
+  // task detail data
+  var TASKS = {
+    t1:{title:'首页信息流改版',status:'进行中',statusClass:'amber',priority:'高',priorityClass:'rose',assignee:'周予安',avatar:'av-2',due:'2026-12-02 18:00',estimate:'8h',phase:'前端开发',project:'校园二手交易平台',code:'TSK-024',desc:'把首页从「最新发布」单列改为「推荐 / 最新 / 附近」三栏信息流。推荐按浏览量与发布时间加权，最新按发布时间倒序，附近先按学校范围过滤。需要兼容空状态、加载骨架与下拉刷新；移动端在 375px 宽度下不出现横向滚动。'},
+    t2:{title:'商品详情页联调',status:'待确认',statusClass:'amber',priority:'中',priorityClass:'amber',assignee:'陈一诺',avatar:'av-3',due:'2026-12-01 20:00',estimate:'6h',phase:'后端与联调',project:'校园二手交易平台',code:'TSK-019',desc:'完成商品详情页与下单接口联调，确认库存、价格、运费与卖家信息在详情页一次性返回；异常态需要覆盖商品下架、库存不足与卖家失联。'},
+    t3:{title:'搜索筛选接口',status:'进行中',statusClass:'amber',priority:'高',priorityClass:'rose',assignee:'赵明',avatar:'av-4',due:'2026-11-30 18:00',estimate:'10h',phase:'后端与联调',project:'校园二手交易平台',code:'TSK-018',desc:'实现关键词、分类、价格区间、成色与校区筛选；分页返回稳定排序，空结果时给出推荐词。当前被 ES 索引创建阻塞。'},
+    t4:{title:'整理「需求与原型」阶段验收材料',status:'待确认',statusClass:'amber',priority:'低',priorityClass:'teal',assignee:'林知远',avatar:'av-1',due:'2026-12-01 12:00',estimate:'3h',phase:'需求与原型',project:'校园二手交易平台',code:'TSK-012',desc:'汇总需求说明、原型链接、评审记录与变更单，形成阶段验收包；确认所有必选交付物齐全后提交项目负责人。'},
+    t5:{title:'订单状态机设计',status:'待开始',statusClass:'slate',priority:'高',priorityClass:'rose',assignee:'陈一诺',avatar:'av-3',due:'2026-12-05 18:00',estimate:'8h',phase:'后端与联调',project:'校园二手交易平台',code:'TSK-025',desc:'定义待支付、已支付、待发货、已发货、已完成、已取消、退款中与已退款的状态流转；写清每种事件、守卫条件与超时任务。'},
+    t6:{title:'图片上传与压缩',status:'待开始',statusClass:'slate',priority:'低',priorityClass:'teal',assignee:'许棠',avatar:'av-8',due:'2026-12-06 18:00',estimate:'6h',phase:'前端开发',project:'校园二手交易平台',code:'TSK-026',desc:'支持多图上传、前端压缩、进度展示与失败重试；压缩后单图不超过 500KB，保留 EXIF 旋转方向。'},
+    t7:{title:'站内信未读计数',status:'待开始',statusClass:'slate',priority:'中',priorityClass:'amber',assignee:'赵明',avatar:'av-4',due:'2026-12-04 18:00',estimate:'5h',phase:'后端与联调',project:'校园二手交易平台',code:'TSK-027',desc:'按会话维度维护未读数，支持已读回执与多端同步；Redis 计数与数据库最终一致。'},
+    t8:{title:'空状态与加载态补齐',status:'待开始',statusClass:'slate',priority:'低',priorityClass:'teal',assignee:'许棠',avatar:'av-8',due:'2026-12-08 18:00',estimate:'4h',phase:'前端开发',project:'校园二手交易平台',code:'TSK-028',desc:'补齐首页、搜索、详情、订单与消息五个页面的空状态、骨架屏与错误重试；统一插画与文案语气。'},
+    t9:{title:'商品搜索接口重构',status:'进行中',statusClass:'amber',priority:'中',priorityClass:'amber',assignee:'赵明',avatar:'av-4',due:'2026-12-03 18:00',estimate:'12h',phase:'后端与联调',project:'校园二手交易平台',code:'TSK-017',desc:'把现有 SQL 模糊查询替换为 ES 检索；支持分词、同义词与拼音首字母，保留旧接口兼容期。'},
+    t10:{title:'个人主页资料编辑',status:'进行中',statusClass:'amber',priority:'中',priorityClass:'amber',assignee:'周予安',avatar:'av-2',due:'2026-12-04 18:00',estimate:'5h',phase:'前端开发',project:'校园二手交易平台',code:'TSK-020',desc:'支持头像、昵称、校区、联系方式与简介编辑；联系方式默认仅交易双方可见。'},
+    t11:{title:'接口文档与错误码整理',status:'进行中',statusClass:'amber',priority:'低',priorityClass:'teal',assignee:'李可',avatar:'av-6',due:'2026-12-09 18:00',estimate:'4h',phase:'需求与原型',project:'校园二手交易平台',code:'TSK-021',desc:'统一 OpenAPI 命名、错误码与示例；补齐 401/403/409/429 的边界说明。'},
+    t12:{title:'下单主链路回归',status:'待确认',statusClass:'amber',priority:'高',priorityClass:'rose',assignee:'李可',avatar:'av-6',due:'2026-12-01 18:00',estimate:'6h',phase:'测试与发布',project:'校园二手交易平台',code:'TSK-029',desc:'覆盖浏览 → 详情 → 下单 → 支付 → 取消/退款主链路；验证并发库存、重复下单与超时关闭。'},
+    t13:{title:'登录注册联调',status:'已完成',statusClass:'green',priority:'中',priorityClass:'amber',assignee:'周予安',avatar:'av-2',due:'2026-12-01 12:00',estimate:'4h',phase:'前端开发',project:'校园二手交易平台',code:'TSK-010',desc:'打通微信/手机号登录、验证码、协议勾选与首登建档；异常态覆盖验证码过期、账号锁定与网络重试。'},
+    t14:{title:'项目模板与阶段生成',status:'已完成',statusClass:'green',priority:'中',priorityClass:'amber',assignee:'林知远',avatar:'av-1',due:'2026-11-29 18:00',estimate:'6h',phase:'需求与原型',project:'校园二手交易平台',code:'TSK-008',desc:'把行业模板 JSON 快照写入项目，创建时生成默认阶段；支持后续增删阶段且不影响模板。'},
+    t15:{title:'数据库表结构评审',status:'已完成',statusClass:'green',priority:'中',priorityClass:'amber',assignee:'陈一诺',avatar:'av-3',due:'2026-11-28 18:00',estimate:'5h',phase:'需求与原型',project:'校园二手交易平台',code:'TSK-007',desc:'评审租户、成员、项目、阶段、任务、计划与审计表；确认 tenant_id 索引与唯一约束。'}
+  };
+
+  function openTask(id){
+    var t = TASKS[id] || TASKS.t1;
+    document.getElementById('taskTitle').textContent = t.title;
+    document.getElementById('taskStatus').textContent = t.status;
+    document.getElementById('taskStatus').className = 'badge ' + (t.statusClass === 'green' ? 'green' : t.statusClass === 'slate' ? 'slate' : t.statusClass);
+    document.getElementById('taskPriority').textContent = t.priority + '优先级';
+    document.getElementById('taskPriority').className = 'badge ' + (t.priorityClass || 'amber');
+    document.getElementById('taskCode').textContent = t.code;
+    document.getElementById('taskCrumb').textContent = t.project + ' · ' + t.phase;
+    document.getElementById('taskProjectLine').textContent = t.project + ' · ' + t.phase + ' · 截止 ' + t.due;
+    document.getElementById('taskDesc').textContent = t.desc;
+    document.getElementById('taskAssignee').textContent = t.assignee;
+    var av = document.querySelector('#taskAssignee').parentElement.querySelector('.avatar');
+    if(av){ av.className = 'avatar ' + t.avatar; av.textContent = t.assignee.charAt(0); }
+    document.getElementById('taskPriorityText').textContent = t.priority;
+    document.getElementById('taskDue').textContent = t.due;
+    document.getElementById('taskEstimate').textContent = t.estimate;
+    document.getElementById('taskPhase').textContent = t.phase;
+    document.getElementById('taskSubmit').innerHTML = '<svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg>' + (t.status === '待确认' ? '确认完成' : t.status === '已完成' ? '已完成' : '提交完成');
+    var onCount = (t.status === '待确认' || t.status === '已完成') ? 4 : t.status === '待开始' ? 0 : (t.code === 'TSK-024' ? 3 : 2);
+    document.querySelectorAll('#conditionList .condition .check').forEach(function(c, i){
+      c.classList.toggle('on', i < onCount);
+    });
+    updateConditions();
+    navigate('task');
+  }
+
+  function updateConditions(){
+    var conditions = document.querySelectorAll('#conditionList .condition');
+    var done = 0;
+    conditions.forEach(function(c){
+      var check = c.querySelector('.check');
+      if(check.classList.contains('on')) done++;
+    });
+    var total = conditions.length;
+    document.getElementById('conditionBadge').textContent = done + ' / ' + total;
+    document.getElementById('conditionText').textContent = '已完成 ' + done + ' / ' + total;
+    document.getElementById('conditionBar').style.width = (total ? Math.round(done/total*100) : 0) + '%';
+  }
+
+  document.getElementById('taskSubmit').addEventListener('click', function(){
+    var conditions = document.querySelectorAll('#conditionList .condition');
+    var missing = 0;
+    conditions.forEach(function(c){
+      if(c.querySelector('[data-req="1"]') && !c.querySelector('.check').classList.contains('on')) missing++;
+    });
+    if(missing > 0){
+      toast('还有 ' + missing + ' 条必选完成条件未满足，不能提交', true);
+      return;
+    }
+    var status = document.getElementById('taskStatus');
+    if(status.textContent === '待确认'){
+      status.textContent = '已完成';
+      status.className = 'badge green';
+      toast('已确认完成：任务已归档到项目动态');
+    } else if(status.textContent === '已完成'){
+      toast('该任务已完成，无需重复提交');
+    } else {
+      status.textContent = '待确认';
+      status.className = 'badge amber';
+      toast('已提交：任务进入「待确认」，等待项目/阶段负责人确认');
+    }
+  });
+
+  var commentSend = document.getElementById('commentSend');
+  if(commentSend){
+    commentSend.addEventListener('click', function(){
+      var input = document.getElementById('commentInput');
+      var text = input.value.trim();
+      if(!text){ toast('先写点内容再发送', true); return; }
+      var list = document.getElementById('commentList');
+      var div = document.createElement('div');
+      div.className = 'comment';
+      div.innerHTML = '<span class="avatar av-1">林</span><div class="comment-body"><div class="comment-top"><b>林知远</b><span>刚刚</span></div><p></p></div>';
+      div.querySelector('p').textContent = text;
+      list.appendChild(div);
+      input.value = '';
+      toast('评论已发送，@ 成员会收到通知');
+    });
+  }
+
+  // projects data
+  var PROJECTS = {
+    p1:{title:'校园二手交易平台',template:'软件项目',status:'进行中',statusClass:'green',code:'PRJ-2026-011',goal:'3 周内完成 MVP，支持发布、搜索、下单与站内沟通；先跑通主链路，再补运营能力。',lead:'林知远',dates:'2026-11-18 → 2026-12-20',members:'9 名成员',progress:'68%',phaseStat:'3 / 5',taskStat:'24',memberStat:'9',icon:'cover-indigo',phases:[['需求与原型','林知远','11/18 – 11/29','4/4','100%','已完成','done'],['前端开发','周予安','11/30 – 12/08','8','72%','进行中','active'],['后端与联调','陈一诺','11/26 – 12/12','7','48%','进行中','active'],['测试与发布','李可','12/13 – 12/18','3','0%','未开始','locked'],['结项归档','林知远','12/19 – 12/20','2','0%','未开始','locked']]},
+    p2:{title:'市政道路巡检系统',template:'工程项目',status:'进行中',statusClass:'green',code:'PRJ-2026-008',goal:'把巡检记录、隐患上报、整改闭环搬到线上；一期覆盖 3 条主干道与 2 个养护班组。',lead:'陈一诺',dates:'2026-10-20 → 2027-01-15',members:'8 名成员',progress:'42%',phaseStat:'2 / 5',taskStat:'18',memberStat:'8',icon:'cover-amber',phases:[['立项','陈一诺','10/20 – 10/31','3/3','100%','已完成','done'],['方案设计','顾言','11/01 – 11/15','5','100%','已完成','done'],['采购准备','孙浩','11/16 – 11/30','4','55%','进行中','active'],['施工','陈一诺','12/01 – 12/31','5','20%','进行中','active'],['验收','顾言','01/01 – 01/15','1','0%','未开始','locked']]},
+    p3:{title:'2027 届毕业设计 · 知识图谱',template:'期末设计项目',status:'规划中',statusClass:'amber',code:'PRJ-2026-014',goal:'完成古诗词知识图谱构建与可视化演示，论文、系统、答辩材料三线并行。',lead:'林知远',dates:'2026-11-25 → 2027-03-20',members:'4 名成员',progress:'25%',phaseStat:'1 / 5',taskStat:'12',memberStat:'4',icon:'cover-teal',phases:[['选题','林知远','11/25 – 11/30','2/2','100%','已完成','done'],['开题','林知远','12/01 – 12/15','3','35%','进行中','active'],['开发 / 实验','李可','12/16 – 02/15','5','10%','未开始','locked'],['论文撰写','林知远','02/01 – 03/05','2','0%','未开始','locked'],['答辩','林知远','03/10 – 03/20','1','0%','未开始','locked']]},
+    p4:{title:'供应商合同审查',template:'法律项目',status:'进行中',statusClass:'green',code:'PRJ-2026-012',goal:'在 12/10 前完成 6 份框架合同的条款审查、风险标注与修订建议，输出审查清单。',lead:'赵明',dates:'2026-11-26 → 2026-12-10',members:'5 名成员',progress:'80%',phaseStat:'4 / 5',taskStat:'10',memberStat:'5',icon:'cover-rose',phases:[['接案','赵明','11/26 – 11/27','1/1','100%','已完成','done'],['调查取证','许棠','11/28 – 12/01','2/2','100%','已完成','done'],['文书方案','赵明','12/02 – 12/06','3','80%','进行中','active'],['庭审谈判','赵明','12/07 – 12/08','2','50%','进行中','active'],['结案归档','许棠','12/09 – 12/10','1','0%','未开始','locked']]}
+  };
+
+  function openProject(id){
+    var p = PROJECTS[id] || PROJECTS.p1;
+    document.getElementById('pdCrumb').textContent = p.title;
+    document.getElementById('pdTitle').textContent = p.title;
+    document.getElementById('pdGoal').textContent = p.goal;
+    document.getElementById('pdTemplate').textContent = p.template;
+    document.getElementById('pdStatus').textContent = p.status;
+    document.getElementById('pdStatus').className = 'badge ' + p.statusClass;
+    document.getElementById('pdCode').textContent = p.code;
+    document.getElementById('pdLead').textContent = '负责人 ' + p.lead;
+    document.getElementById('pdDates').textContent = p.dates;
+    document.getElementById('pdMembers').textContent = p.members;
+    document.getElementById('pdProgress').textContent = p.progress;
+    document.getElementById('pdPhaseStat').textContent = p.phaseStat;
+    document.getElementById('pdTaskStat').textContent = p.taskStat;
+    document.getElementById('pdMemberStat').textContent = p.memberStat;
+    var icon = document.getElementById('pdIcon');
+    icon.className = 'ph-icon ' + p.icon;
+    document.getElementById('pdPhaseList').innerHTML = p.phases.map(function(ph, idx){
+      return '<div class="phase-row ' + ph[6] + '"><div class="phase-index">' + (ph[6] === 'done' ? '✓' : String(idx+1).padStart(2,'0')) + '</div><div class="phase-main"><div class="phase-top"><b>' + ph[0] + '</b><span class="badge ' + (ph[6]==='done'?'green':ph[6]==='active'?'amber':'slate') + '">' + ph[5] + '</span></div><div class="phase-sub"><div class="progress"><i style="width:' + ph[4] + '"></i></div><span>' + ph[3] + ' 任务 · ' + ph[4] + '</span></div></div><div class="phase-lead"><span class="avatar ' + (idx%2?'av-2':'av-1') + '" style="width:20px;height:20px;font-size:8px;border:0">' + ph[1].charAt(0) + '</span>' + ph[1] + '</div></div>';
+    }).join('');
+    document.getElementById('pdPhaseTable').innerHTML = p.phases.map(function(ph){
+      return '<tr><td><b>' + ph[0] + '</b></td><td><div class="member-cell"><span class="avatar av-1 sm">' + ph[1].charAt(0) + '</span><span>' + ph[1] + '</span></div></td><td><span>' + ph[2] + '</span></td><td><span>' + ph[3] + '</span></td><td><div style="display:flex;align-items:center;gap:7px"><div class="progress" style="width:80px"><i style="width:' + ph[4] + '"></i></div><span>' + ph[4] + '</span></div></td><td><span class="badge ' + (ph[6]==='done'?'green':ph[6]==='active'?'amber':'slate') + '">' + ph[5] + '</span></td></tr>';
+    }).join('');
+    document.getElementById('pdTaskList').innerHTML = ['t1','t2','t3','t5','t12'].map(function(tid){
+      var t = TASKS[tid];
+      return '<div class="task-mini" data-task="' + tid + '"><span class="dot ' + (t.priorityClass==='rose'?'high':t.priorityClass==='amber'?'mid':'low') + '"></span><b>' + t.title + '</b><span>' + t.assignee + '</span><span>' + t.due.slice(5,10) + '</span><span class="badge ' + (t.statusClass==='green'?'green':t.statusClass==='slate'?'slate':'amber') + '">' + t.status + '</span></div>';
+    }).join('');
+    var members = [['林','林知远','项目负责人','av-1'],['周','周予安','前端 / 技术负责人','av-2'],['陈','陈一诺','后端 / 订单域','av-3'],['赵','赵明','后端 / 搜索域','av-4'],['李','李可','测试 / 质量','av-6'],['许','许棠','UI / 品牌','av-8']];
+    document.getElementById('pdMemberGrid').innerHTML = members.map(function(m){
+      return '<div class="member-card"><span class="avatar ' + m[3] + '">' + m[0] + '</span><div><b>' + m[1] + '</b><span>' + m[2] + '</span></div></div>';
+    }).join('');
+    navigate('project');
+    document.querySelectorAll('[data-ptab]').forEach(function(b){ b.classList.toggle('active', b.dataset.ptab === 'overview'); });
+    document.querySelectorAll('.ptab-panel').forEach(function(pnl){ pnl.hidden = pnl.dataset.panel !== 'overview'; });
+  }
+
+  // search filter members
+  var memberSearch = document.getElementById('memberSearch');
+  if(memberSearch){
+    memberSearch.addEventListener('input', function(){
+      var q = memberSearch.value.trim().toLowerCase();
+      document.querySelectorAll('#memberTable tbody tr').forEach(function(row){
+        row.style.display = !q || row.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+  }
+  // global search hint
+  document.getElementById('globalSearch').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      toast('演示版：将按任务、项目、成员聚合搜索结果');
+      this.blur();
+    }
+  });
+
+  // init
+  var initial = location.hash.replace('#','') || 'login';
+  route(initial);
+  updateConditions();
+})();
+</script>
+</body>
+</html>

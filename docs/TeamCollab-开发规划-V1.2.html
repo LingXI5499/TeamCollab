@@ -601,8 +601,8 @@
       <table>
         <thead><tr><th style="width:15%">演示身份</th><th style="width:8%">账号</th><th style="width:22%">入口</th><th style="width:27%">可见页面</th><th>关键边界</th></tr></thead>
         <tbody>
-          <tr><td><b>平台超级管理员</b></td><td><code>admin</code></td><td><code>admin.html?role=super</code></td><td>平台后台 10 页全量（看板 / 租户 / 开通 / 角色 / 权限 / 菜单 / 平台账号 / 套餐券 / 订单财务 / 审计）</td><td><b>全平台唯一</b>；可任命平台账号、配置权限矩阵、退款、改套餐价；只能转让不能新增第二个超管</td></tr>
-          <tr><td><b>平台运营管理员</b></td><td><code>ops</code></td><td><code>admin.html?role=ops</code></td><td>平台后台 6 页，角色 / 权限 / 菜单 / 平台账号 4 项导航隐藏</td><td>可开通租户、审批初始化、调席位、维护模板；<b>不能退款、不能改套餐价</b></td></tr>
+          <tr><td><b>平台超级管理员</b></td><td><code>admin</code></td><td><code>admin.html?role=super</code></td><td>平台后台 10 页全量（看板 / 租户 / 开通 / 角色 / 权限 / 菜单 / 平台账号 / 套餐券 / 订单财务 / 审计）</td><td><b>全平台唯一 · 最终 BOSS</b>；管员工、分配权限/菜单/角色、退款终审与兜底裁决；覆盖客服全部能力但不日常替客服干活；只能转让</td></tr>
+          <tr><td><b>平台客服</b></td><td><code>support</code></td><td><code>admin.html?role=support</code></td><td>平台后台 6 页：租户 / 开通 / 套餐 / 订单 / 审计 / 看板；角色 / 权限 / 菜单 / 平台账号 4 项导航隐藏</td><td>扛注册到售后整条链：开通、订单、退款受理初审、工单回访；<b>不能退款终审、不能改 RBAC</b></td></tr>
           <tr><td><b>团队超级管理员（组长）</b></td><td><code>owner</code></td><td><code>team-admin.html?role=owner</code></td><td>团队后台 15 页全量；<b>同时具备组员全部视图</b>（工作台 / 项目 / 任务 / 计划 / 通知 / 群聊）</td><td>团队内唯一 OWNER；管成员席位、项目级角色 / 权限 / 菜单、套餐账单、审计；可转让但不可解散越权</td></tr>
           <tr><td><b>团队成员</b></td><td><code>member</code></td><td><code>pc.html?role=member</code> / <code>mobile.html</code></td><td>PC 端协作 6 页 + 小程序 15 页；角色与权限 / 账单 / 审计 / 平台控制台入口隐藏</td><td>按项目角色与任务指派操作对象；可评论、@、群聊、建计划、发起角色或初始化申请</td></tr>
         </tbody>
@@ -640,12 +640,9 @@
       <table>
         <thead><tr><th>角色</th><th>代码</th><th>权限</th><th>能做什么</th><th>不能做什么</th></tr></thead>
         <tbody>
-          <tr><td><b>超级管理员</b></td><td><code>PLATFORM_SUPER_ADMIN</code></td><td>34 / 34</td><td>全平台最高权限；任命 / 停用平台账号，配置角色权限菜单，退款与改价</td><td>全平台唯一，不能新增第二个超管，只能转让</td></tr>
-          <tr><td>运营管理员</td><td><code>PLATFORM_OPS_ADMIN</code></td><td>24 / 34</td><td>租户开通、初始化审批、席位调整、套餐与模板维护</td><td>不读任务正文；不能退款、改财务账、改平台账号权限</td></tr>
-          <tr><td>财务管理员</td><td><code>PLATFORM_FINANCE_ADMIN</code></td><td>18 / 34</td><td>订单、退款、发票、对账，查看租户订阅</td><td>不读团队任务标题、评论正文、附件内容</td></tr>
-          <tr><td>客服管理员</td><td><code>PLATFORM_SUPPORT_ADMIN</code></td><td>14 / 34</td><td>工单、激活重发、租户支持</td><td>无退款权、无权限修改权</td></tr>
-          <tr><td>审计管理员</td><td><code>PLATFORM_AUDIT_ADMIN</code></td><td>9 / 34</td><td>只读平台审计与登录日志，导出审计报表</td><td>不能改配置、不能改业务数据、不能导出正文</td></tr>
-          <tr><td>技术运维</td><td><code>PLATFORM_TECH_ADMIN</code></td><td>16 / 34</td><td>菜单、集成、发布、监控</td><td>不能查看财务金额与租户任务内容</td></tr>
+          <tr><td><b>超级管理员</b></td><td><code>PLATFORM_SUPER_ADMIN</code></td><td>34 / 34</td><td>最终 BOSS：管员工、分配权限/菜单/角色、退款终审与兜底；覆盖客服全部能力但不日常替客服干活</td><td>全平台唯一，不能新增第二个超管，只能转让</td></tr>
+          <tr><td>平台客服</td><td><code>PLATFORM_SUPPORT</code></td><td>28 / 34</td><td>注册/登录协助、开通初始化、订单查询、退款受理初审、工单回访、只读授权</td><td>不能退款终审、不能分配 RBAC/菜单/角色、不能任命员工、不看盈利</td></tr>
+          <tr><td colspan="5"><b>说明：</b>平台按当前用户规模取最小配置，只设超管 + 客服两角色。规模上来（客户&gt;50 / 月工单&gt;200 / 合规审查）后再从客服拆出运营、财务、审计、运维，权限码提前定义，拆人不用改系统。详见 <a href="../prototype/roles.html">roles.html</a>。</td></tr>
         </tbody>
       </table>
     </div>

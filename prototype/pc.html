@@ -1021,7 +1021,7 @@
         <div class="field" id="loginAccount"><label>工作邮箱</label><input class="input" type="email" value="lin.zhiyuan@xingzhou.dev" autocomplete="username" /></div>
         <div class="field" id="loginPhone" hidden><label>手机号</label><input class="input" type="tel" value="138 0000 8821" autocomplete="tel" /></div>
         <div class="field"><label>密码</label><input class="input" type="password" value="teamcollab" autocomplete="current-password" /></div>
-        <div class="field"><label>工作区</label><select class="select" id="loginWorkspace"><option value="team">星舟科技 · 产品研发团队（12 人）</option><option value="delivery">星舟科技 · 交付实施组（6 人）</option><option value="platform">TeamCollab · 平台运营后台（超级管理员）</option></select><div class="login-platform-link">平台运营 / 超级管理员？<a href="admin.html">打开独立后台 →</a></div></div>
+        <div class="field"><label>工作区</label><select class="select" id="loginWorkspace"><option value="team">星舟科技 · 产品研发团队（12 人）</option><option value="delivery">星舟科技 · 交付实施组（6 人）</option><option value="platform">TeamCollab · 平台管理后台（超级管理员）</option></select><div class="login-platform-link">平台管理员（超管 / 客服）？<a href="admin.html">打开独立后台 →</a></div></div>
         <div class="login-row"><span class="checkline"><input type="checkbox" checked /> 7 天内保持登录</span><a href="#" data-toast="演示版：密码重置流程暂未接入">忘记密码？</a></div>
         <button class="btn primary login-submit" type="submit">进入工作台 <svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></button>
       </form>
@@ -1119,21 +1119,17 @@
                 </div>
 
                 <div class="pmenu-panel" data-pcat="platform">
-                  <div class="pmenu-panel-head"><b>管理端 · 平台侧</b><span>平台运营、客服与六类管理员视角</span></div>
+                  <div class="pmenu-panel-head"><b>管理端 · 平台侧</b><span>两类平台管理员视角：超管 / 客服</span></div>
                   <div class="pmenu-groups">
                     <div class="pmenu-group"><b>平台后台</b>
-                      <a href="admin.html"><span class="mi" style="background:#5b5bf7">陆</span><span><b>平台运营后台</b><small>租户 · 套餐 · 订单 · RBAC</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html"><span class="mi" style="background:#5b5bf7">陆</span><span><b>平台管理后台</b><small>租户 · 套餐 · 订单 · RBAC</small></span><span class="ar">↗</span></a>
                       <a href="admin.html#tenants"><span class="mi" style="background:#0ea5e9">租</span><span><b>租户管理</b><small>开通 · 初始化 · 停用</small></span><span class="ar">↗</span></a>
                       <a href="admin.html#orders"><span class="mi" style="background:#f59e0b">单</span><span><b>订单与退款</b><small>支付 · 核销 · 退款审批</small></span><span class="ar">↗</span></a>
-                      <div class="pmenu-chips"><a href="admin.html?role=super" data-view="super">超管</a><a href="admin.html?role=ops" data-view="ops">运营</a><a href="admin.html?role=finance" data-view="finance">财务</a><a href="admin.html?role=support" data-view="support">客服</a><a href="admin.html?role=audit" data-view="audit">审计</a><a href="admin.html?role=tech" data-view="tech">运维</a></div>
+                      <div class="pmenu-chips"><a href="admin.html?role=super" data-view="super">超级管理员</a><a href="admin.html?role=support" data-view="support">平台客服</a></div>
                     </div>
-                    <div class="pmenu-group"><b>六类管理员视角</b>
-                      <a href="admin.html?role=super" data-view="super"><span class="mi" style="background:#5b5bf7">陆</span><span><b>超级管理员</b><small>唯一 · 全平台 · 不可新增</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=ops" data-view="ops"><span class="mi" style="background:#14b8a6">沈</span><span><b>运营管理员</b><small>租户开通 · 套餐 · 模板</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=finance" data-view="finance"><span class="mi" style="background:#f59e0b">周</span><span><b>财务管理员</b><small>订单 · 退款复核</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=support" data-view="support"><span class="mi" style="background:#6366f1">顾</span><span><b>客服管理员</b><small>工单 · 授权 · 协助</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=audit" data-view="audit"><span class="mi" style="background:#94a3b8">谢</span><span><b>审计管理员</b><small>只读审计与导出</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=tech" data-view="tech"><span class="mi" style="background:#8b5cf6">韩</span><span><b>技术运维</b><small>发布 · 集成 · 监控</small></span><span class="ar">↗</span></a>
+                    <div class="pmenu-group"><b>两类平台管理员视角</b>
+                      <a href="admin.html?role=super" data-view="super"><span class="mi" style="background:#5b5bf7">陆</span><span><b>超级管理员</b><small>唯一 · 管员工 · 权限/菜单/角色 · 兜底</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html?role=support" data-view="support"><span class="mi" style="background:#6366f1">顾</span><span><b>平台客服</b><small>注册 · 开通 · 订单 · 退款 · 工单整条链</small></span><span class="ar">↗</span></a>
                     </div>
                     <div class="pmenu-group"><b>客服与支持</b>
                       <a href="support.html"><span class="mi" style="background:#6366f1">客</span><span><b>客服工单台</b><small>工单 · 授权 · 激活重发</small></span><span class="ar">↗</span></a>
@@ -1220,7 +1216,7 @@
             <div class="pmenu-foot"><a href="index.html">打开原型介绍站 →</a><a href="help.html">使用手册 →</a></div>
           </div>
         </div>
-        <a class="platform-link" href="admin.html"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg>平台运营后台</a>
+        <a class="platform-link" href="admin.html"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg>平台管理后台</a>
         <span class="env-pill" id="envPill">演示环境</span>
         <button class="icon-btn" data-page="notifications" aria-label="通知"><svg class="i" viewBox="0 0 24 24"><use href="#i-bell"></use></svg><span class="ping"></span></button>
         <div class="top-user"><span class="avatar av-1 sm" id="topUserAvatar">林</span><div><b id="topUserName">林知远</b><span id="topUserRole">所有者</span></div></div>
@@ -1849,7 +1845,7 @@
           <div><div class="eyebrow">PLATFORM CONSOLE</div><h1>平台控制台 <span class="badge rose" style="vertical-align:middle">SUPER ADMIN</span></h1><p>平台侧管租户、套餐、订单、管理员与模板；业务内容默认不可见，所有操作写入独立平台审计。</p></div>
           <div class="head-actions"><a class="btn ghost" href="admin.html">打开独立后台</a><button class="btn ghost" data-toast="演示版：平台审计导出需二次确认">导出平台审计</button><button class="btn soft" data-open="modal-tenant"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>开通租户</button><button class="btn primary" data-open="modal-admin"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
         </div>
-        <div class="platform-banner"><svg class="i" viewBox="0 0 24 24"><use href="#i-crown"></use></svg><span><b>超级管理员唯一：</b>当前演示身份为 <b>PLATFORM_SUPER_ADMIN</b>。平台只有 1 名超级管理员，可任命 / 撤销其他管理员；管理员分为运营、财务、客服、审计、技术运维等类型。</span></div>
+        <div class="platform-banner"><svg class="i" viewBox="0 0 24 24"><use href="#i-crown"></use></svg><span><b>超级管理员唯一：</b>当前演示身份为 <b>PLATFORM_SUPER_ADMIN</b>。平台只有 1 名超级管理员，可任命 / 撤销平台客服账号。平台只保留两类角色：超级管理员（管员工与规则）和平台客服（扛租户整条服务链）。</span></div>
         <div class="console-tabs" id="consoleTabs">
           <button class="console-tab active" data-console-tab="overview">平台总览</button>
           <button class="console-tab" data-console-tab="tenants">租户与席位</button>
@@ -1876,11 +1872,11 @@
               </tbody></table></div>
             </div>
             <div class="card">
-              <div class="card-head"><div><h3>运营待办</h3><p>按风险与金额排序</p></div><span class="badge line">4 项</span></div>
+              <div class="card-head"><div><h3>服务待办</h3><p>按风险与金额排序</p></div><span class="badge line">4 项</span></div>
               <div class="console-mini-list">
                 <div class="console-mini"><div class="console-mini-icon" style="background:#fff7e6;color:#b45309"><svg class="i" viewBox="0 0 24 24"><use href="#i-clock"></use></svg></div><div><b>筑衡工程席位将满</b><span>16 / 20 · 建议推荐扩容</span></div><em>¥200</em></div>
                 <div class="console-mini"><div class="console-mini-icon" style="background:#fff0f2;color:#be123c"><svg class="i" viewBox="0 0 24 24"><use href="#i-alert"></use></svg></div><div><b>试用到期 3 天内</b><span>知行研习社 · 未绑定支付方式</span></div><em>3 个</em></div>
-                <div class="console-mini"><div class="console-mini-icon" style="background:#eef0ff;color:#5b5bf7"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div><b>管理员权限复核</b><span>财务管理员本月轮换</span></div><em>待办</em></div>
+                <div class="console-mini"><div class="console-mini-icon" style="background:#eef0ff;color:#5b5bf7"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div><b>管理员权限复核</b><span>平台客服季度复核</span></div><em>待办</em></div>
                 <div class="console-mini"><div class="console-mini-icon" style="background:#ecfdf5;color:#0f766e"><svg class="i" viewBox="0 0 24 24"><use href="#i-server"></use></svg></div><div><b>支付回调延迟</b><span>近 24h P95 1.2s · 正常</span></div><em>正常</em></div>
               </div>
             </div>
@@ -1916,7 +1912,7 @@
             <div class="plan-card"><div class="plan-top"><h3>Enterprise</h3><span class="badge rose">1 租户</span></div><div class="plan-price">定制<small>起</small></div><p class="plan-desc">20+ 席 · SLA · 私有化</p><button class="btn ghost sm" data-toast="演示版：企业版走合同与对公转账">查看合同</button></div>
           </div>
           <div class="card flush">
-            <div class="card-head" style="padding:16px 18px 10px"><div><h3>订单流水</h3><p>渠道：微信支付 / 支付宝 / 对公转账 · 回调幂等键 order_no</p></div><div style="display:flex;gap:8px"><button class="btn ghost sm" data-toast="演示版：导出 CSV 对账单">导出对账</button><button class="btn ghost sm" data-toast="演示版：退款需财务管理员复核">退款审核</button></div></div>
+            <div class="card-head" style="padding:16px 18px 10px"><div><h3>订单流水</h3><p>渠道：微信支付 / 支付宝 / 对公转账 · 回调幂等键 order_no</p></div><div style="display:flex;gap:8px"><button class="btn ghost sm" data-toast="演示版：导出 CSV 对账单">导出对账</button><button class="btn ghost sm" data-toast="演示版：退款需超管终审">退款审核</button></div></div>
             <div class="table-wrap"><table><thead><tr><th>订单号</th><th>租户</th><th>套餐 / 内容</th><th>金额</th><th>渠道</th><th>状态</th><th>创建时间</th><th style="text-align:right">操作</th></tr></thead><tbody>
               <tr><td><span class="mono">ORD-20261129-042</span></td><td>蓝湾制造</td><td>Enterprise · 年付</td><td><b>¥15,588</b></td><td>微信支付</td><td><span class="badge green">已支付</span></td><td>11/29 09:12</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：打开订单与回调详情">详情</button></td></tr>
               <tr><td><span class="mono">ORD-20261129-039</span></td><td>星舟科技</td><td>Business · 月付</td><td>¥499</td><td>微信支付</td><td><span class="badge green">已支付</span></td><td>11/29 08:40</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：打开订单与回调详情">详情</button></td></tr>
@@ -1931,23 +1927,14 @@
         <div class="console-panel" data-console-panel="admins" hidden>
           <div class="super-admin-card"><span class="avatar">陆</span><div><b>陆沉 · 平台超级管理员</b><span>全平台权限 · 唯一账号 · 可任命 / 撤销管理员 · 可转让超级管理员</span></div><span class="badge">唯一 · 不可新增</span></div>
           <div class="admin-type-grid">
-            <div class="admin-type"><div class="admin-type-top"><b>运营管理员</b><span class="badge teal">2 人</span></div><p>开通 / 停用租户、调整套餐、处理试用延期；不能改财务与管理员。</p><span class="tiny">范围：全部租户</span></div>
-            <div class="admin-type"><div class="admin-type-top"><b>财务管理员</b><span class="badge amber">1 人</span></div><p>订单、发票、退款、对账；可查看支付流水，不能停用租户。</p><span class="tiny">范围：财务数据</span></div>
-            <div class="admin-type"><div class="admin-type-top"><b>客服管理员</b><span class="badge indigo">1 人</span></div><p>工单、租户协助、公告触达；业务内容需租户授权后只读。</p><span class="tiny">范围：工单租户</span></div>
-            <div class="admin-type"><div class="admin-type-top"><b>审计管理员</b><span class="badge rose">1 人</span></div><p>只读平台审计、导出证据、复核高危操作；无写权限。</p><span class="tiny">范围：全平台只读</span></div>
-            <div class="admin-type"><div class="admin-type-top"><b>技术运维</b><span class="badge slate">1 人</span></div><p>模板配置、公告、灰度、回调重放；不能查看账单明细。</p><span class="tiny">范围：平台配置</span></div>
-            <div class="admin-type"><div class="admin-type-top"><b>超级管理员</b><span class="badge">1 人</span></div><p>唯一账号，拥有全部权限；可转让，不可被普通管理员删除。</p><span class="tiny">范围：全平台</span></div>
+            <div class="admin-type"><div class="admin-type-top"><b>超级管理员</b><span class="badge indigo">1 人 · 唯一</span></div><p>最终 BOSS：管员工、分配权限/菜单/角色、退款终审与兜底裁决；不日常替客服干活。</p><span class="tiny">范围：全平台</span></div>
+            <div class="admin-type"><div class="admin-type-top"><b>平台客服</b><span class="badge teal">1 人 · 整条链</span></div><p>注册/登录协助、开通初始化、订单查询、退款受理初审、工单回访；不碰 RBAC 与终审。</p><span class="tiny">范围：全部租户服务链</span></div>
           </div>
           <div class="card flush">
-            <div class="card-head" style="padding:16px 18px 10px"><div><h3>平台管理员</h3><p>共 7 人：1 名超级管理员 + 6 名分类型管理员</p></div><button class="btn primary sm" data-open="modal-admin"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
+            <div class="card-head" style="padding:16px 18px 10px"><div><h3>平台管理员</h3><p>共 2 人：1 名超级管理员 + 1 名平台客服（按当前规模最小配置）</p></div><button class="btn primary sm" data-open="modal-admin"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
             <div class="table-wrap"><table><thead><tr><th>成员</th><th>管理员类型</th><th>数据范围</th><th>状态</th><th>最近操作</th><th style="text-align:right">操作</th></tr></thead><tbody>
               <tr><td><div class="member-cell"><span class="avatar av-1 sm">陆</span><div><b>陆沉</b><span>lu.chen@teamcollab.cn</span></div></div></td><td><span class="badge rose">超级管理员</span></td><td>全平台</td><td><span class="badge green">在线</span></td><td>刚刚 · 审批退款</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：超级管理员唯一，只能转让不能删除">转让</button></td></tr>
-              <tr><td><div class="member-cell"><span class="avatar av-2 sm">沈</span><div><b>沈聿</b><span>shen.yu@teamcollab.cn</span></div></div></td><td><span class="badge teal">运营管理员</span></td><td>全部租户</td><td><span class="badge green">在线</span></td><td>10 分钟前 · 延期试用</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：仅超级管理员可调整管理员权限">调整</button></td></tr>
-              <tr><td><div class="member-cell"><span class="avatar av-3 sm">周</span><div><b>周砚</b><span>zhou.yan@teamcollab.cn</span></div></div></td><td><span class="badge amber">财务管理员</span></td><td>订单 / 发票</td><td><span class="badge green">在线</span></td><td>22 分钟前 · 复核退款</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：仅超级管理员可调整管理员权限">调整</button></td></tr>
-              <tr><td><div class="member-cell"><span class="avatar av-4 sm">顾</span><div><b>顾棠</b><span>gu.tang@teamcollab.cn</span></div></div></td><td><span class="badge indigo">客服管理员</span></td><td>工单租户</td><td><span class="badge green">在线</span></td><td>1 小时前 · 处理工单</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：仅超级管理员可调整管理员权限">调整</button></td></tr>
-              <tr><td><div class="member-cell"><span class="avatar av-5 sm">谢</span><div><b>谢临</b><span>xie.lin@teamcollab.cn</span></div></div></td><td><span class="badge rose">审计管理员</span></td><td>全平台只读</td><td><span class="badge slate">只读</span></td><td>3 小时前 · 导出审计</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：审计管理员无写权限">调整</button></td></tr>
-              <tr><td><div class="member-cell"><span class="avatar av-6 sm">韩</span><div><b>韩川</b><span>han.chuan@teamcollab.cn</span></div></div></td><td><span class="badge slate">技术运维</span></td><td>平台配置</td><td><span class="badge green">在线</span></td><td>昨天 · 模板灰度</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：仅超级管理员可调整管理员权限">调整</button></td></tr>
-              <tr><td><div class="member-cell"><span class="avatar av-7 sm">许</span><div><b>许知遥</b><span>xu.zhiyao@teamcollab.cn</span></div></div></td><td><span class="badge teal">运营管理员</span></td><td>华东租户</td><td><span class="badge amber">已停用</span></td><td>11/20 · 离职交接</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：停用账号保留审计，不可恢复">查看</button></td></tr>
+              <tr><td><div class="member-cell"><span class="avatar av-4 sm">顾</span><div><b>顾棠</b><span>gu.tang@teamcollab.cn</span></div></div></td><td><span class="badge teal">平台客服</span></td><td>全部租户服务链</td><td><span class="badge green">在线</span></td><td>10 分钟前 · 处理订单与工单</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：仅超级管理员可调整管理员权限">调整</button></td></tr>
             </tbody></table></div>
           </div>
           <div class="role-callout" style="margin-top:16px"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg><div><b>授权规则：</b>超级管理员只有 1 个，新增管理员必须由超级管理员任命；管理员只能在自己类型对应的权限范围内操作，越权请求直接 403 并写平台审计。</div></div>
@@ -1968,10 +1955,10 @@
           <div class="card flush">
             <div class="card-head" style="padding:16px 18px 10px"><div><h3>平台审计</h3><p>只记录平台侧操作，不混入租户业务审计</p></div><button class="btn ghost sm" data-toast="演示版：导出需超级管理员二次确认">导出</button></div>
             <div class="table-wrap"><table><thead><tr><th>时间</th><th>管理员</th><th>动作</th><th>对象</th><th>结果</th><th>IP</th></tr></thead><tbody>
-              <tr><td>11/29 10:24</td><td>周砚 · 财务</td><td>REFUND_APPROVE</td><td>ORD-20261128-031</td><td><span class="badge green">成功</span></td><td class="mono">10.12.4.8</td></tr>
-              <tr><td>11/29 09:40</td><td>沈聿 · 运营</td><td>TENANT_TRIAL_EXTEND</td><td>知行研习社</td><td><span class="badge green">成功</span></td><td class="mono">10.12.4.2</td></tr>
-              <tr><td>11/29 09:12</td><td>陆沉 · 超级管理员</td><td>ADMIN_ADD</td><td>韩川 · 技术运维</td><td><span class="badge green">成功</span></td><td class="mono">10.12.4.1</td></tr>
-              <tr><td>11/28 18:20</td><td>许知遥 · 运营</td><td>TENANT_DISABLE</td><td>蓝湾制造</td><td><span class="badge amber">拒绝</span></td><td class="mono">10.12.4.9</td></tr>
+              <tr><td>11/29 10:24</td><td>陆沉 · 超管</td><td>REFUND_FINAL_APPROVE</td><td>ORD-20261128-031</td><td><span class="badge green">成功</span></td><td class="mono">10.12.4.8</td></tr>
+              <tr><td>11/29 09:40</td><td>顾棠 · 客服</td><td>TENANT_TRIAL_EXTEND</td><td>知行研习社</td><td><span class="badge green">成功</span></td><td class="mono">10.12.4.2</td></tr>
+              <tr><td>11/29 09:12</td><td>陆沉 · 超管</td><td>ADMIN_ADD</td><td>顾棠 · 平台客服</td><td><span class="badge green">成功</span></td><td class="mono">10.12.4.1</td></tr>
+              <tr><td>11/28 18:20</td><td>陆沉 · 超管</td><td>TENANT_DISABLE</td><td>蓝湾制造</td><td><span class="badge amber">拒绝</span></td><td class="mono">10.12.4.9</td></tr>
             </tbody></table></div>
           </div>
           <div class="audit-note" style="margin-top:16px"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg><div><b>平台边界：</b>平台可开/停租户、调套餐、管模板、查平台审计；不能代替团队建项目，也不能读团队任务标题、评论与附件。</div></div>
@@ -2196,9 +2183,9 @@
   <div class="modal">
     <div class="modal-head"><div><h2>新增平台管理员</h2><p>仅超级管理员可任命；管理员按类型授予最小权限，不能新增第二个超级管理员。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
     <div class="modal-body">
-      <div class="form-grid"><div class="field"><label>姓名</label><input class="input" id="adName" value="林墨" /></div><div class="field"><label>工作邮箱</label><input class="input" id="adEmail" value="lin.mo@teamcollab.cn" /></div><div class="field"><label>管理员类型</label><select class="select" id="adType"><option>运营管理员</option><option>财务管理员</option><option>客服管理员</option><option>审计管理员</option><option>技术运维</option></select></div><div class="field"><label>数据范围</label><select class="select" id="adScope"><option>全部租户</option><option>华东租户</option><option>指定租户</option><option>只读全平台</option></select></div><div class="field"><label>有效期</label><select class="select" id="adExpire"><option>长期（按季度复核）</option><option>90 天</option><option>30 天</option></select></div><div class="field"><label>登录方式</label><select class="select"><option>邮箱 + 二次验证</option><option>企业 SSO</option></select></div></div>
-      <div class="field" style="margin-top:14px"><label>权限范围 <span>按类型预置，可裁剪</span></label><div class="member-picks" style="margin-top:4px"><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>租户查看</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>套餐调整</label><label class="member-pick"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>订单退款</label><label class="member-pick"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>审计导出</label><label class="member-pick"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>模板配置</label></div></div>
-      <div class="invite-note"><b>安全要求：</b>管理员必须开启二次验证；离职 / 转岗 24 小时内停用；所有管理员操作写平台审计，审计管理员只读。</div>
+      <div class="form-grid"><div class="field"><label>姓名</label><input class="input" id="adName" value="林墨" /></div><div class="field"><label>工作邮箱</label><input class="input" id="adEmail" value="lin.mo@teamcollab.cn" /></div><div class="field"><label>管理员类型</label><select class="select" id="adType"><option>平台客服</option><option>超级管理员（仅转让）</option></select></div><div class="field"><label>数据范围</label><select class="select" id="adScope"><option>全部租户服务链</option><option>指定租户集合</option></select></div><div class="field"><label>有效期</label><select class="select" id="adExpire"><option>长期（按季度复核）</option><option>90 天</option><option>30 天</option></select></div><div class="field"><label>登录方式</label><select class="select"><option>邮箱 + 二次验证</option><option>企业 SSO</option></select></div></div>
+      <div class="field" style="margin-top:14px"><label>权限范围 <span>按类型预置，可裁剪</span></label><div class="member-picks" style="margin-top:4px"><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>租户查看</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>开通初始化</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>套餐查看</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>订单查询</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>退款初审</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>工单处理</label></div></div>
+      <div class="invite-note"><b>安全要求：</b>管理员必须开启二次验证；离职 / 转岗 24 小时内停用；所有管理员操作写平台审计，日志只追加不可删改。</div>
     </div>
     <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="createAdmin">任命管理员</button></div>
   </div>
@@ -2224,14 +2211,14 @@
           <div class="field"><label>所有者姓名</label><input class="input" id="tnOwner" value="顾北辰" /></div>
           <div class="field"><label>所有者邮箱</label><input class="input" id="tnEmail" value="gu.beichen@beichen.dev" /></div>
           <div class="field"><label>所有者手机</label><input class="input" id="tnPhone" value="138 0013 8000" /></div>
-          <div class="field"><label>来源 / 销售归属</label><select class="select"><option>官网自助注册</option><option>销售录入 · 沈聿</option><option>渠道合作伙伴</option><option>试用转付费</option></select></div>
+          <div class="field"><label>来源 / 销售归属</label><select class="select"><option>官网自助注册</option><option>客服录入 · 顾棠</option><option>渠道合作伙伴</option><option>试用转付费</option></select></div>
         </div>
         <div class="invite-note"><b>初始化边界：</b>开通时只创建租户元数据、默认角色和订阅；不会替团队创建项目、任务或成员。所有者接受邀请后，才会进入「团队初始化」。</div>
       </div>
 
       <div class="np-step" data-tn-step="2" hidden>
         <h3>套餐、席位与账期</h3>
-        <p class="step-desc">席位是硬上限；开通后可在租户详情中扩容。试用租户不生成支付订单，但到期前会进入运营待办。</p>
+        <p class="step-desc">席位是硬上限；开通后可在租户详情中扩容。试用租户不生成支付订单，但到期前会进入服务待办。</p>
         <div class="template-choice tn-plan-grid" id="tnPlanChoice">
           <button class="template-pick" data-tn-plan="Starter"><svg class="i" viewBox="0 0 24 24"><use href="#i-spark"></use></svg><b>Starter</b><span>3 席 · ¥0 / 月 · 试用 7 天</span></button>
           <button class="template-pick" data-tn-plan="Team"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg><b>Team</b><span>10 席 · ¥199 / 月 · 90 天审计</span></button>
@@ -2440,7 +2427,7 @@
     document.getElementById('envPill').textContent = isPlatform ? '平台视角' : '演示环境';
     document.getElementById('tenantLogo').textContent = isPlatform ? 'T' : '星';
     document.getElementById('tenantName').textContent = isPlatform ? 'TeamCollab' : '星舟科技';
-    document.getElementById('tenantMeta').textContent = isPlatform ? 'SaaS 平台 · 运营控制台' : 'Business 套餐 · 12 / 20 席';
+    document.getElementById('tenantMeta').textContent = isPlatform ? 'SaaS 平台 · 管理控制台' : 'Business 套餐 · 12 / 20 席';
     document.getElementById('crumbGroup').textContent = meta.group;
     document.getElementById('crumbPage').textContent = meta.title;
     document.querySelectorAll('.page').forEach(function(p){ p.hidden = p.dataset.page !== page; });
@@ -3221,7 +3208,7 @@
       return;
     }
     if(tnPlan === 'Enterprise'){
-      el.innerHTML = '<b>费用预估：</b>Enterprise · ' + seats + ' 席位 → 定制报价，需财务确认合同与发票信息；不走自助支付。';
+      el.innerHTML = '<b>费用预估：</b>Enterprise · ' + seats + ' 席位 → 定制报价，需超管确认合同与发票信息；不走自助支付。';
       return;
     }
     var monthly = tnSelectedPlan().price;
@@ -3545,7 +3532,7 @@
     var type = document.getElementById('adType').value;
     var scope = document.getElementById('adScope').value;
     if(name.length < 2 || email.indexOf('@') < 0){ toast('请填写姓名与有效工作邮箱', true); return; }
-    var typeClass = type.indexOf('运营') >= 0 ? 'teal' : type.indexOf('财务') >= 0 ? 'amber' : type.indexOf('客服') >= 0 ? 'indigo' : type.indexOf('审计') >= 0 ? 'rose' : 'slate';
+    var typeClass = type.indexOf('客服') >= 0 ? 'teal' : 'indigo';
     var tbody = document.querySelector('.console-panel[data-console-panel="admins"] table tbody');
     if(tbody){
       var tr = document.createElement('tr');
@@ -3670,7 +3657,7 @@
       <div class="sp-item"><b>套餐与账单怎么算？</b><p>Business ¥499/月，20 席位；席位预警、续费、开票在套餐账单页。</p><a href="team-admin.html#billing">套餐与账单 ↗</a></div>
     </div>
     <div data-sp-pane="chat" hidden>
-      <div class="sp-msg">你好，我是客服助手。请描述遇到的问题，我会转接客服管理员顾棠。</div>
+      <div class="sp-msg">你好，我是客服助手。请描述遇到的问题，我会转接平台客服顾棠。</div>
       <div class="sp-msg me" id="spMyMsg" hidden></div>
     </div>
     <div data-sp-pane="ticket" hidden>
@@ -3709,7 +3696,7 @@
     if(!input.value.trim()) return;
     mine.hidden=false; mine.textContent='我：'+input.value.trim();
     input.value='';
-    setTimeout(function(){ var m=document.createElement('div'); m.className='sp-msg'; m.textContent='已转接客服管理员顾棠，工单编号 TK-20261130-014，稍后回复。'; mine.parentNode.appendChild(m); }, 500);
+    setTimeout(function(){ var m=document.createElement('div'); m.className='sp-msg'; m.textContent='已转接平台客服顾棠，工单编号 TK-20261130-014，稍后回复。'; mine.parentNode.appendChild(m); }, 500);
   }
   document.getElementById('spSend').addEventListener('click',send);
   input.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });

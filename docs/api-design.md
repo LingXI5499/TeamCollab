@@ -8,7 +8,7 @@
 | 概念 | 本质 | 谁发起 | 谁处理 | 是否改变业务数据 | 对应实体 |
 | --- | --- | --- | --- | --- | --- |
 | **工单** Support Ticket | 服务求助 | 租户成员 / 客服代建 | 平台客服 | 否，只记服务过程 | `support_ticket` `support_ticket_reply` |
-| **审批单** Approval | 业务决策授权 | 成员 / 负责人 / 客户 | 组长 / 管理员 / 财务 | 是，批准后服务端执行 | `project_apply` `task_delay_apply` `refund_order` |
+| **审批单** Approval | 业务决策授权 | 成员 / 负责人 / 客户 | 组长 / 管理员 / 超管 | 是，批准后服务端执行 | `project_apply` `task_delay_apply` `refund_order` |
 | **核心业务** Core | 团队协作交付 | 全体成员 | 角色分工 | 是，日常 CRUD | `project` `phase` `task` `plan` |
 
 关键区别：**审批单是"等别人点头才生效"的业务动作**，接口上必须做成「申请 → 审批 → 执行」三段，且服务端保证申请人与审批人分离；**工单只是求助记录**，处理过程不写回业务表（需要看业务正文时走只读授权）。
@@ -277,7 +277,7 @@ POST /api/support/grants
 | GET/POST | `/api/platform/packages` | `platform:package` | 套餐管理 |
 | GET | `/api/platform/orders` | `platform:order` | 订单列表 |
 | POST | `/api/platform/refunds/{id}/review` | `platform:refund` | 退款初审（客服） |
-| POST | `/api/platform/refunds/{id}/approve` | `platform:finance` | 退款复核（财务） |
+| POST | `/api/platform/refunds/{id}/approve` | `platform:super` | 退款终审（超管，客服初审后才可调用） |
 | GET | `/api/platform/audit-logs` | `platform:audit` | 平台审计导出 |
 
 ---

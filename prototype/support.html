@@ -159,7 +159,7 @@
 <div class="shell">
   <aside class="side">
     <div class="brand"><div class="brand-mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><use href="#i-ticket"/></svg></div><div><b>TeamCollab</b><span>SUPPORT CONSOLE</span></div></div>
-    <div class="side-badge">客服管理员 · 工单与租户支持<br/>业务数据只读，需租户 24h 授权</div>
+    <div class="side-badge">平台客服 · 租户整条服务链<br/>退款初审 + 业务只读需授权</div>
     <div class="nav-group">
       <div class="nav-label">工作台</div>
       <button class="nav-item active" data-nav="inbox"><svg class="i"><use href="#i-grid"/></svg>服务概览</button>
@@ -177,7 +177,7 @@
       <button class="nav-item" data-nav="audit"><svg class="i"><use href="#i-shield"/></svg>服务审计</button>
     </div>
     <div class="side-foot">
-      <div class="side-user"><span class="avatar">顾</span><div><b>顾棠</b><span>平台客服管理员</span></div></div>
+      <div class="side-user"><span class="avatar">顾</span><div><b>顾棠</b><span>平台客服</span></div></div>
       <div class="side-links"><a href="index.html">总导航</a><a href="admin.html?role=support">平台后台</a><a href="help.html">使用手册</a><a href="rules.html">决策规则</a><a href="login.html">切换账号</a></div>
     </div>
   </aside>
@@ -203,14 +203,14 @@
         </div>
         <div class="two-col">
           <div class="card"><div class="card-head"><div><h3>待办工单</h3><p>按超时风险排序，点工单号查看处理轨迹</p></div><a class="btn xs" data-nav-btn="tickets">查看全部</a></div><div class="table-wrap"><table><thead><tr><th>工单号</th><th>租户</th><th>类型</th><th>状态</th></tr></thead><tbody id="todoTickets"></tbody></table></div></div>
-          <div class="card"><div class="card-head"><div><h3>客服能做什么 / 不能做什么</h3><p>数据边界写在这里，操作由服务端鉴权</p></div></div><div class="rule-list">
-            <div class="rule"><b>能做</b><span>工单受理与流转、激活链接重发、公告触达、知识库维护、申请租户业务只读授权。</span></div>
-            <div class="rule"><b>不能做</b><span>不能决定退款金额、不能执行退款（只核事实并转财务）、不能改套餐价格、不能改角色权限、不能代替租户建项目或改业务数据。</span></div>
+          <div class="card"><div class="card-head"><div><h3>平台客服能做什么 / 不能做什么</h3><p>数据边界写在这里，操作由服务端鉴权</p></div></div><div class="rule-list">
+            <div class="rule"><b>能做</b><span>租户从注册到售后的整条链：注册/开通审核、登录与激活协助、订单查询、退款受理与初审（核事实）、工单受理流转、回访、知识库、租户只读授权。</span></div>
+            <div class="rule"><b>不能做</b><span>退款只能受理与初审，不能定金额、不能终审（终审由超管做）；不能分配权限/菜单/角色、不能任命员工、不能看公司盈利、不能代替租户建项目或改业务数据。</span></div>
             <div class="rule"><b>授权</b><span>进入任务/评论/附件前必须由租户组长授权，最长 24 小时，全程写平台审计。</span></div>
-            <div class="rule"><b>升级</b><span>涉及资金与权限的诉求转财务 / 超管，客服只做记录与跟踪。</span></div>
+            <div class="rule"><b>升级</b><span>退款初审后转超管终审；权限/菜单/角色的诉求转超管；客服负责记录与跟踪到闭环。</span></div>
           </div></div>
         </div>
-        <div class="callout info"><b>客服怎么运转：</b>租户从帮助中心或开通邮件提交工单 → 客服受理并分类 → 需要业务数据的先申请只读授权（租户组长批准，24h 有效）→ 处理后写服务记录 → 超时自动升级给运营管理员。</div>
+        <div class="callout info"><b>客服怎么运转：</b>平台客服是租户的唯一窗口：注册审核 → 开通初始化 → 激活/邀请邮件 → 订单与账单咨询 → 退款受理初审 → 工单答疑派单 → 回访与知识库。需要业务数据时申请只读授权（组长批准，24h 有效）；退款初审后交超管终审，超时工单直接升级超管。</div>
       </section>
 
       <!-- 工单队列 -->
@@ -220,7 +220,7 @@
           <div class="table-toolbar"><div class="filters"><button class="chip active" data-ticket-filter="all">全部 8</button><button class="chip" data-ticket-filter="open">待受理 3</button><button class="chip" data-ticket-filter="doing">处理中 3</button><button class="chip" data-ticket-filter="wait">待确认 1</button><button class="chip" data-ticket-filter="done">已解决 1</button></div><div class="search" style="margin-left:auto"><svg class="i"><use href="#i-search"/></svg><input id="ticketSearch" placeholder="搜索工单 / 租户…" /></div></div>
           <div class="table-wrap"><table><thead><tr><th>工单号</th><th>租户</th><th>类型</th><th>问题</th><th>提交时间</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody id="ticketTable"></tbody></table></div>
         </div>
-        <div class="callout warn"><b>升级与路由规则：</b>工单超过 4 小时未响应自动升级给运营管理员；账单/退款类工单客服只做<b>事实初审</b>（订单是否有效、是否重复购买），金额由<b>财务复核</b>决定并执行，客服不自行闭环；系统故障转技术运维，续费/扩容转运营。</div>
+        <div class="callout warn"><b>升级与路由规则：</b>工单超过 4 小时未响应自动升级给超管；账单/退款类工单客服做<b>事实初审</b>（订单是否有效、是否重复购买），金额由<b>超管终审</b>决定并执行，客服不自行闭环；权限/角色诉求转超管。当前两角色配置下，客服=整条服务链、超管=终审与兜底。</div>
       </section>
 
       <!-- 租户协助 -->
@@ -276,11 +276,11 @@
 
       <!-- 服务审计 -->
       <section class="page" data-page="audit" hidden>
-        <div class="page-head"><div><div class="eyebrow">SERVICE AUDIT</div><h1>服务审计</h1><p>客服的所有写操作与授权访问都留痕；审计管理员可读，客服本人不能删改。</p></div></div>
+        <div class="page-head"><div><div class="eyebrow">SERVICE AUDIT</div><h1>服务审计</h1><p>客服的所有写操作与授权访问都留痕；日志只追加不可删改（当前由超管只读查看），客服本人不能删改。</p></div></div>
         <div class="table-card"><div class="table-wrap"><table><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>结果</th><th style="text-align:right">操作</th></tr></thead><tbody>
           <tr><td>11-30 10:58:44</td><td>顾棠 · 客服</td><td><span class="code">ACTIVATION_RESEND</span></td><td>启明生物 owner</td><td><span class="badge green">成功</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
           <tr><td>11-30 09:12:08</td><td>顾棠 · 客服</td><td><span class="code">AUTH_GRANT</span></td><td>筑衡工程 · 任务只读</td><td><span class="badge green">已批准</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
-          <tr><td>11-29 16:40:31</td><td>顾棠 · 客服</td><td><span class="code">TICKET_ESCALATE</span></td><td>TK-20261129-015 → 运营</td><td><span class="badge amber">已升级</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
+          <tr><td>11-29 16:40:31</td><td>顾棠 · 客服</td><td><span class="code">TICKET_ESCALATE</span></td><td>TK-20261129-015 → 超级管理员</td><td><span class="badge amber">已升级</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
           <tr><td>11-29 11:03:19</td><td>顾棠 · 客服</td><td><span class="code">BROADCAST_SEND</span></td><td>试用中租户 · 6 家</td><td><span class="badge green">成功</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
         </tbody></table></div></div>
       </section>
@@ -292,7 +292,7 @@
 <div class="overlay" id="modal-ticket-detail" hidden>
   <div class="modal"><div class="modal-head"><div><h2>工单详情</h2><p>处理轨迹以服务端记录为准；涉及资金与权限的工单客服只能转交。</p></div><button class="icon-btn" data-modal-close><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="modal-body"><div id="ticketDetail"></div></div>
-    <div class="modal-foot"><button class="btn" data-modal-close>关闭</button><button class="btn soft" data-toast="演示版：已升级给运营管理员">升级</button><button class="btn primary" id="ticketResolve">标记已解决</button></div>
+    <div class="modal-foot"><button class="btn" data-modal-close>关闭</button><button class="btn soft" data-toast="演示版：已升级给超级管理员">升级</button><button class="btn primary" id="ticketResolve">标记已解决</button></div>
   </div>
 </div>
 <!-- 新建工单 -->
@@ -302,7 +302,7 @@
       <div class="field"><label>租户</label><select class="select" id="tkTenant"><option>筑衡工程</option><option>启明生物</option><option>知行研习社</option><option>星舟科技</option></select></div>
       <div class="field"><label>类型</label><select class="select" id="tkType"><option>开通协助</option><option>初始化问题</option><option>激活链接重发</option><option>账单问题</option><option>业务授权申请</option></select></div>
       <div class="field"><label>问题描述</label><textarea id="tkDesc" rows="3" placeholder="描述租户遇到的问题与期望结果"></textarea></div>
-      <div class="callout info" style="margin-top:0"><b>提醒：</b>账单与权限类工单提交后会自动转财务 / 超管，客服无法自行闭环。</div>
+      <div class="callout info" style="margin-top:0"><b>提醒：</b>退款类工单客服完成初审后自动转超管终审，权限类工单转超管处理，客服无法自行闭环。</div>
     </div>
     <div class="modal-foot"><button class="btn" data-modal-close>取消</button><button class="btn primary" id="ticketCreate">提交工单</button></div>
   </div>

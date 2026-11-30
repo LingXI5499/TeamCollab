@@ -1,6 +1,6 @@
 -- ============================================================
 -- 平台初始化数据
--- 唯一超级管理员 / 6 类平台角色 / 平台菜单 / 四档套餐
+-- 唯一超级管理员 / 2 类平台角色（超管+客服）/ 平台菜单 / 四档套餐
 -- 密码为 BCrypt 占位，部署时必须替换
 -- ============================================================
 
@@ -8,20 +8,24 @@
 INSERT INTO platform_admin (username, password, real_name, email, status)
 VALUES ('admin', '$2a$10$REPLACE_WITH_BCRYPT_HASH', '陆沉', 'admin@teamcollab.local', 1);
 
--- 6 类平台角色
+-- 2 类平台角色（最小配置，按用户规模；规模上来再拆出运营/财务/审计/运维）
 INSERT INTO platform_role (role_code, role_name, is_unique, data_scope, remark)
-VALUES ('PLATFORM_SUPER_ADMIN', '超级管理员', 1, 'ALL', '全平台最高权限，唯一，仅可转让'),
-       ('PLATFORM_OPS_ADMIN', '运营管理员', 0, 'TENANT_META', '租户开通、初始化审批、套餐调整'),
-       ('PLATFORM_FINANCE_ADMIN', '财务管理员', 0, 'FINANCE', '订单、退款、发票、对账'),
-       ('PLATFORM_SUPPORT_ADMIN', '客服管理员', 0, 'TENANT_META', '工单、激活重发、租户支持'),
-       ('PLATFORM_AUDIT_ADMIN', '审计管理员', 0, 'ALL_READONLY', '只读审计与登录日志'),
-       ('PLATFORM_TECH_ADMIN', '技术运维', 0, 'PLATFORM_CONFIG', '菜单、集成、发布、监控');
+VALUES ('PLATFORM_SUPER_ADMIN', '超级管理员', 1, 'ALL', '最终 BOSS：管员工+权限/菜单/角色分配+退款终审+兜底，唯一仅转让'),
+       ('PLATFORM_SUPPORT', '平台客服', 0, 'TENANT_SERVICE', '租户整条服务链：注册/登录/开通/订单/退款初审/工单/回访，无 RBAC 与终审权');
 
 -- 超管绑定
 INSERT INTO platform_admin_role (admin_id, role_id)
 SELECT a.id, r.id
 FROM platform_admin a, platform_role r
 WHERE a.username = 'admin' AND r.role_code = 'PLATFORM_SUPER_ADMIN';
+
+-- 平台客服账号（当前 1 人，按服务量可增配）
+INSERT INTO platform_admin (username, password, real_name, email, status)
+VALUES ('support', '$2a$10$REPLACE_WITH_BCRYPT_HASH', '顾棠', 'support@teamcollab.local', 1);
+INSERT INTO platform_admin_role (admin_id, role_id)
+SELECT a.id, r.id
+FROM platform_admin a, platform_role r
+WHERE a.username = 'support' AND r.role_code = 'PLATFORM_SUPPORT';
 
 -- 四档套餐
 INSERT INTO package_plan (plan_code, plan_name, monthly_price, year_discount, seat_limit, project_limit, audit_days, custom_role_limit)

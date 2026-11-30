@@ -194,29 +194,17 @@
     </div>
 
     <div class="brand-main">
-      <div class="kicker">ONE PLATFORM · TWO CONSOLES · EIGHT IDENTITIES</div>
-      <h1>一个平台，<br>两套后台，<br><em>八种身份</em>。</h1>
-      <p>平台方 6 类管理员（超管 / 运营 / 财务 / 客服 / 审计 / 运维）运营 SaaS；团队方 2 类入口（组长 / 成员）管理自己的项目。每个身份都有独立原型视角，两边互不越权。</p>
+      <div class="kicker">ONE PLATFORM · TWO CONSOLES · FOUR IDENTITIES</div>
+      <h1>一个平台，<br>两套后台，<br><em>四种身份</em>。</h1>
+      <p>平台方 2 类管理员（超级管理员 / 平台客服）按最小配置运营 SaaS：客服扛租户整条服务链，超管管员工与权限规则；团队方 2 类入口（组长 / 成员）管理自己的项目。规模上来后再拆出运营/财务/审计/运维。</p>
     </div>
 
     <div class="role-list">
       <button class="role-item super" data-quick="super">
         <span class="dot"></span><b>平台超级管理员</b><span>唯一 · 全平台</span><span class="arrow">→</span>
       </button>
-      <button class="role-item ops" data-quick="ops">
-        <span class="dot"></span><b>平台运营管理员</b><span>受限 · 租户运营</span><span class="arrow">→</span>
-      </button>
-      <button class="role-item finance" data-quick="finance">
-        <span class="dot"></span><b>平台财务管理员</b><span>订单 / 退款 / 对账</span><span class="arrow">→</span>
-      </button>
       <button class="role-item support" data-quick="support">
-        <span class="dot"></span><b>平台客服管理员</b><span>工单 / 租户支持</span><span class="arrow">→</span>
-      </button>
-      <button class="role-item audit" data-quick="audit">
-        <span class="dot"></span><b>平台审计管理员</b><span>只读 · 审计日志</span><span class="arrow">→</span>
-      </button>
-      <button class="role-item tech" data-quick="tech">
-        <span class="dot"></span><b>平台技术运维</b><span>菜单 / 集成 / 监控</span><span class="arrow">→</span>
+        <span class="dot"></span><b>平台客服</b><span>注册 · 开通 · 订单 · 退款 · 工单整条链</span><span class="arrow">→</span>
       </button>
       <button class="role-item owner" data-quick="owner">
         <span class="dot"></span><b>团队超级管理员（组长）</b><span>唯一 · 本团队</span><span class="arrow">→</span>
@@ -236,7 +224,7 @@
       </div>
       <div class="nav-map-sec">② 管理端（平台侧）</div>
       <div class="nav-map-grid">
-        <a href="admin.html"><span class="ni" style="background:#5b5bf7">陆</span><div><b>平台运营后台</b><small>六类管理员视角</small></div><span class="go">↗</span></a>
+        <a href="admin.html"><span class="ni" style="background:#5b5bf7">陆</span><div><b>平台管理后台</b><small>两类管理员视角</small></div><span class="go">↗</span></a>
         <a href="support.html"><span class="ni" style="background:#6366f1">顾</span><div><b>客服工单台</b><small>工单 · 授权</small></div><span class="go">↗</span></a>
       </div>
       <div class="nav-map-sec">③ 小程序端（独立原型）</div>
@@ -296,7 +284,7 @@
         </div>
 
         <div class="note">
-          <b>演示账号：</b>admin 超管 · ops 运营 · finance 财务 · support 客服 · audit 审计 · tech 运维 · owner 组长 · member 成员。密码任意。
+          <b>演示账号：</b>admin 超管 · support 客服 · owner 组长 · member 成员。密码任意。
         </div>
       </div>
 
@@ -345,7 +333,7 @@
       <div class="pane" data-pane="apply" id="activate" hidden>
         <div id="applyForm">
           <h2>申请开通团队</h2>
-          <p class="sub">提交后由平台运营审核，通过后会给你发激活邀请。你将成为这个团队的组长（团队超管）。</p>
+          <p class="sub">提交后由平台客服审核，通过后会给你发激活邀请。你将成为这个团队的组长（团队超管）。</p>
 
           <div class="field"><label>团队名称</label><input class="input" id="apTeam" placeholder="例如：星舟科技" /></div>
           <div class="row-2">
@@ -394,7 +382,7 @@
               <svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M4 12l5 5 11-12"/></svg>
             </div>
             <h3>申请已提交</h3>
-            <p>平台运营会在 1 个工作日内审核。通过后你会收到激活邀请邮件。</p>
+            <p>平台客服会在 1 个工作日内审核。通过后你会收到激活邀请邮件。</p>
           </div>
           <div class="steps">
             <div class="step"><span class="n">1</span><div><b>平台审核</b><span>核对团队信息与套餐意向，必要时电话确认</span></div></div>
@@ -414,11 +402,7 @@
   // ---------- 演示账号 → 角色与落地页 ----------
   var DEMO_ACCOUNTS = {
     admin:   { role:'平台超级管理员', to:'admin.html?role=super' },
-    ops:     { role:'平台运营管理员', to:'admin.html?role=ops' },
-    finance: { role:'平台财务管理员', to:'admin.html?role=finance' },
-    support: { role:'平台客服管理员', to:'support.html' },
-    audit:   { role:'平台审计管理员', to:'admin.html?role=audit' },
-    tech:    { role:'平台技术运维', to:'admin.html?role=tech' },
+    support: { role:'平台客服', to:'admin.html?role=support' },
     owner:   { role:'团队超级管理员（组长）', to:'team-admin.html?role=owner' },
     member:  { role:'团队成员', to:'pc.html?role=member' }
   };
@@ -482,11 +466,7 @@
     btn.addEventListener('click', function(){
       var map = {
         super:  'admin.html?role=super',
-        ops:    'admin.html?role=ops',
-        finance:'admin.html?role=finance',
-        support:'support.html',
-        audit:  'admin.html?role=audit',
-        tech:   'admin.html?role=tech',
+        support:'admin.html?role=support',
         owner:  'team-admin.html?role=owner',
         member: 'pc.html?role=member'
       };

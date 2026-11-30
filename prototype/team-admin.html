@@ -946,21 +946,17 @@
                 </div>
 
                 <div class="pmenu-panel" data-pcat="platform">
-                  <div class="pmenu-panel-head"><b>管理端 · 平台侧</b><span>平台运营、客服与六类管理员视角</span></div>
+                  <div class="pmenu-panel-head"><b>管理端 · 平台侧</b><span>两类平台管理员视角：超管 / 客服</span></div>
                   <div class="pmenu-groups">
                     <div class="pmenu-group"><b>平台后台</b>
-                      <a href="admin.html"><span class="mi" style="background:#5b5bf7">陆</span><span><b>平台运营后台</b><small>租户 · 套餐 · 订单 · RBAC</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html"><span class="mi" style="background:#5b5bf7">陆</span><span><b>平台管理后台</b><small>租户 · 套餐 · 订单 · RBAC</small></span><span class="ar">↗</span></a>
                       <a href="admin.html#tenants"><span class="mi" style="background:#0ea5e9">租</span><span><b>租户管理</b><small>开通 · 初始化 · 停用</small></span><span class="ar">↗</span></a>
                       <a href="admin.html#orders"><span class="mi" style="background:#f59e0b">单</span><span><b>订单与退款</b><small>支付 · 核销 · 退款审批</small></span><span class="ar">↗</span></a>
-                      <div class="pmenu-chips"><a href="admin.html?role=super" data-view="super">超管</a><a href="admin.html?role=ops" data-view="ops">运营</a><a href="admin.html?role=finance" data-view="finance">财务</a><a href="admin.html?role=support" data-view="support">客服</a><a href="admin.html?role=audit" data-view="audit">审计</a><a href="admin.html?role=tech" data-view="tech">运维</a></div>
+                      <div class="pmenu-chips"><a href="admin.html?role=super" data-view="super">超级管理员</a><a href="admin.html?role=support" data-view="support">平台客服</a></div>
                     </div>
-                    <div class="pmenu-group"><b>六类管理员视角</b>
-                      <a href="admin.html?role=super" data-view="super"><span class="mi" style="background:#5b5bf7">陆</span><span><b>超级管理员</b><small>唯一 · 全平台 · 不可新增</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=ops" data-view="ops"><span class="mi" style="background:#14b8a6">沈</span><span><b>运营管理员</b><small>租户开通 · 套餐 · 模板</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=finance" data-view="finance"><span class="mi" style="background:#f59e0b">周</span><span><b>财务管理员</b><small>订单 · 退款复核</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=support" data-view="support"><span class="mi" style="background:#6366f1">顾</span><span><b>客服管理员</b><small>工单 · 授权 · 协助</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=audit" data-view="audit"><span class="mi" style="background:#94a3b8">谢</span><span><b>审计管理员</b><small>只读审计与导出</small></span><span class="ar">↗</span></a>
-                      <a href="admin.html?role=tech" data-view="tech"><span class="mi" style="background:#8b5cf6">韩</span><span><b>技术运维</b><small>发布 · 集成 · 监控</small></span><span class="ar">↗</span></a>
+                    <div class="pmenu-group"><b>两类平台管理员视角</b>
+                      <a href="admin.html?role=super" data-view="super"><span class="mi" style="background:#5b5bf7">陆</span><span><b>超级管理员</b><small>唯一 · 管员工 · 权限/菜单/角色 · 兜底</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html?role=support" data-view="support"><span class="mi" style="background:#6366f1">顾</span><span><b>平台客服</b><small>注册 · 开通 · 订单 · 退款 · 工单整条链</small></span><span class="ar">↗</span></a>
                     </div>
                     <div class="pmenu-group"><b>客服与支持</b>
                       <a href="support.html"><span class="mi" style="background:#6366f1">客</span><span><b>客服工单台</b><small>工单 · 授权 · 激活重发</small></span><span class="ar">↗</span></a>
@@ -3501,7 +3497,7 @@
       <div class="sp-item"><b>套餐与账单怎么算？</b><p>Business ¥499/月，20 席位；席位预警、续费、开票在套餐账单页。</p><a href="team-admin.html#billing">套餐与账单 ↗</a></div>
     </div>
     <div data-sp-pane="chat" hidden>
-      <div class="sp-msg">你好，我是客服助手。请描述遇到的问题，我会转接客服管理员顾棠。</div>
+      <div class="sp-msg">你好，我是客服助手。请描述遇到的问题，我会转接平台客服顾棠。</div>
       <div class="sp-msg me" id="spMyMsg" hidden></div>
     </div>
     <div data-sp-pane="ticket" hidden>
@@ -3540,7 +3536,7 @@
     if(!input.value.trim()) return;
     mine.hidden=false; mine.textContent='我：'+input.value.trim();
     input.value='';
-    setTimeout(function(){ var m=document.createElement('div'); m.className='sp-msg'; m.textContent='已转接客服管理员顾棠，工单编号 TK-20261130-014，稍后回复。'; mine.parentNode.appendChild(m); }, 500);
+    setTimeout(function(){ var m=document.createElement('div'); m.className='sp-msg'; m.textContent='已转接平台客服顾棠，工单编号 TK-20261130-014，稍后回复。'; mine.parentNode.appendChild(m); }, 500);
   }
   document.getElementById('spSend').addEventListener('click',send);
   input.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });

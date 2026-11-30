@@ -128,7 +128,7 @@ var DATA = {
   concept: {title:'① 三个概念先分清',tag:'工单 / 审批单 / 核心业务',head:'这三个词经常混，但它们的发起方、处理方、是否改变业务数据完全不同。接口为什么要分层，根子在这里。',body:function(){return `
     <div class="table-wrap"><table><thead><tr><th>概念</th><th>本质</th><th>发起→处理</th><th>改变业务数据？</th><th>实体</th></tr></thead><tbody>
       <tr><td><b>工单</b> <span class="pill amber">服务</span></td><td>服务求助</td><td>成员 → 平台客服</td><td><b style="color:#be123c">否</b>，只记服务过程</td><td><span class="code">support_ticket</span></td></tr>
-      <tr><td><b>审批单</b> <span class="pill blue">决策</span></td><td>业务授权</td><td>成员 → 组长/财务</td><td><b style="color:#047857">是</b>，批准后执行</td><td><span class="code">project_apply</span> <span class="code">task_delay_apply</span> <span class="code">refund_order</span></td></tr>
+      <tr><td><b>审批单</b> <span class="pill blue">决策</span></td><td>业务授权</td><td>成员 → 组长/超管</td><td><b style="color:#047857">是</b>，批准后执行</td><td><span class="code">project_apply</span> <span class="code">task_delay_apply</span> <span class="code">refund_order</span></td></tr>
       <tr><td><b>核心业务</b> <span class="pill green">交付</span></td><td>团队协作</td><td>全体成员分工</td><td><b style="color:#047857">是</b>，日常 CRUD</td><td><span class="code">project</span> <span class="code">task</span> <span class="code">plan</span></td></tr>
     </tbody></table></div>
     <div class="grid-2">
@@ -266,9 +266,9 @@ var DATA = {
     apiRow('GET/POST','/api/platform/packages','platform:package','套餐管理'),
     apiRow('GET','/api/platform/orders','platform:order','订单列表'),
     apiRow('POST','/api/platform/refunds/{id}/review','platform:refund','退款初审（客服）'),
-    apiRow('POST','/api/platform/refunds/{id}/approve','platform:finance','退款复核（财务）'),
+    apiRow('POST','/api/platform/refunds/{id}/approve','platform:super','退款终审（超管，客服初审后）'),
     apiRow('GET','/api/platform/audit-logs','platform:audit','平台审计导出')
-  ])+`<div class="callout rose"><b>职责分离：</b>退款初审（客服顾棠）与复核（财务周砚）必须是两个账号，服务端校验；超管陆沉权限上能做，但常规由对应岗位操作，超管操作全量写审计。</div>`;}},
+  ])+`<div class="callout rose"><b>职责分离：</b>退款初审（平台客服顾棠）与终审（超管陆沉）必须是两个账号，服务端校验；客服只能初审、不能终审，超管做终审与兜底，全程写审计。</div>`;}},
   mapping:{title:'⑫ 模块映射与落地顺序',tag:'BR → F → P → M → API → AC',head:'编号规则沿用规划：业务需求 → 流程 → 页面 → 模块 → 接口 → 验收。新增需求至少打通一条链。',body:function(){return `
     <div class="table-wrap"><table><thead><tr><th>模块</th><th>核心接口</th><th>验收</th></tr></thead><tbody>
       <tr><td>M01 认证</td><td><span class="code">/api/auth/login</span></td><td>AC-01</td></tr>

@@ -3358,6 +3358,38 @@
     route('login');
     toast('已退出登录');
   });
+  // 成员视角：隐藏治理入口（角色/账单/审计/平台控制台），身份改为项目成员
+  (function applyMemberView(){
+    var isMember = new URLSearchParams(location.search).get('role') === 'member';
+    if(!isMember) return;
+    var hiddenPages = ['roles', 'billing', 'audit', 'platform'];
+    hiddenPages.forEach(function(key){
+      var link = document.querySelector('.nav-link[data-page="' + key + '"]');
+      if(link) link.hidden = true;
+    });
+    // 整组都被隐藏时，把分组标题也收起
+    document.querySelectorAll('.nav-group').forEach(function(g){
+      if(g.querySelectorAll('.nav-link:not([hidden])').length === 0) g.hidden = true;
+    });
+    // 身份信息替换为团队成员
+    var sideName = document.getElementById('sideUserName');
+    if(sideName) sideName.textContent = '唐棠';
+    var sideRole = document.getElementById('sideUserRole');
+    if(sideRole) sideRole.textContent = '项目成员';
+    var sideAv = document.getElementById('sideUserAvatar');
+    if(sideAv) sideAv.textContent = '唐';
+    var topName = document.getElementById('topUserName');
+    if(topName) topName.textContent = '唐棠';
+    var topRole = document.getElementById('topUserRole');
+    if(topRole) topRole.textContent = '成员 · 星图 App';
+    var topAv = document.getElementById('topUserAvatar');
+    if(topAv) topAv.textContent = '唐';
+    document.title = 'TeamCollab · 团队成员工作台';
+    // 落在被隐藏的页面时回到工作台
+    var hash = location.hash.replace('#', '');
+    if(hiddenPages.indexOf(hash) >= 0) location.hash = '#workbench';
+  })();
+
   var initial = location.hash.replace('#','') || 'login';
   route(initial);
   updateConditions();

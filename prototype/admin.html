@@ -219,6 +219,31 @@
   .flow-step:not(:last-child):after{content:"→";position:absolute;right:1px;top:10px;color:#c7d2fe;font-size:15px}
   .flow-step .n{width:22px;height:22px;border-radius:50%;background:#eef2ff;color:#4338ca;display:grid;place-items:center;font-size:9px;font-weight:700}
   .flow-step b{font-size:10px;color:#334155}.flow-step span{font-size:8px;color:#94a3b8;line-height:1.5}
+  /* ---------- 订单全链路 ---------- */
+  .pay-flow{display:grid;grid-template-columns:repeat(8,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 17px;margin-bottom:12px;align-items:start}
+  .pay-flow .flow-step{padding-right:13px}
+  .pay-flow .flow-step:not(:last-child):after{right:0;top:8px;font-size:12px}
+  .pay-flow .flow-step b{font-size:9px;line-height:1.35}
+  .pay-flow .flow-step span{font-size:7.5px;line-height:1.45}
+  .pay-flow .flow-step .n{width:20px;height:20px;font-size:8px}
+  .state-chain{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:0 18px 15px}
+  .state-node{font-size:8px;padding:4px 7px;border-radius:6px;border:1px solid var(--line);background:#f8fafc;color:#475569;white-space:nowrap}
+  .state-node.ok{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+  .state-node.warn{background:#fffbeb;border-color:#fde68a;color:#b45309}
+  .state-node.bad{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+  .state-node.off{background:#f1f5f9;border-color:#e2e8f0;color:#64748b}
+  .state-arrow{color:#cbd5e1;font-size:9px}
+  .rule-foot{font-size:8px;line-height:1.7;color:#94a3b8;padding:0 18px 14px}
+  .kv-time{display:flex;flex-direction:column;gap:0}
+  .kv-time .time-item{padding-bottom:12px}
+  .kv-time .time-sub b{color:#475569;font-weight:600}
+  /* 租户详情里的角色适配行 */
+  .adapt-row{display:flex;align-items:center;gap:7px;padding:8px 9px;border:1px solid #eef2f8;border-radius:8px;margin-bottom:6px;background:#fbfcff}
+  .adapt-row b{font-size:9px;color:#334155;min-width:78px}
+  .adapt-row .badge{font-size:7px;padding:2px 5px}
+  .adapt-row .meta{font-size:8px;color:#94a3b8;margin-left:auto;text-align:right;line-height:1.55}
+  @media (max-width:1180px){.pay-flow{grid-template-columns:repeat(4,1fr);row-gap:14px}}
+  @media (max-width:720px){.pay-flow{grid-template-columns:repeat(2,1fr)}}
   .two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}
   .matrix td,.matrix th{text-align:center;padding:8px 8px;font-size:8px}
   .matrix td:first-child,.matrix th:first-child{text-align:left}
@@ -262,6 +287,27 @@
   .perm-table input{width:13px;height:13px;accent-color:#5b5bf7}
   .scope-box{display:flex;gap:8px;flex-wrap:wrap}
   .scope-pill{border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;border-radius:99px;padding:6px 9px;font-size:8px}
+  .scope-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px}
+  .seg{display:inline-flex;align-items:center;gap:3px;background:#f1f5f9;border-radius:9px;padding:3px}
+  .seg button{border:0;background:transparent;color:#64748b;border-radius:7px;padding:7px 11px;font-size:9px;font-weight:600;cursor:pointer;transition:.18s}
+  .seg button.active{background:#fff;color:#3730a3;box-shadow:0 2px 7px rgba(15,23,42,.08)}
+  .seg button span{font-size:8px;color:#94a3b8;margin-left:2px}
+  .scope-note{display:flex;align-items:center;gap:6px;font-size:8px;color:#64748b}
+  .scope-note .i{width:13px;height:13px;color:#6366f1}
+  .role-card .role-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;margin-top:9px;padding-top:8px;font-size:8px;color:#94a3b8}
+  .role-foot .link-btn{font-size:8px;font-weight:700;color:#4338ca;border:0;background:transparent;cursor:pointer;padding:0}
+  .perm-type{display:inline-flex;align-items:center;border-radius:5px;padding:2px 6px;font-size:8px;font-weight:600}
+  .perm-type.menu{background:#eef2ff;color:#4338ca}.perm-type.action{background:#ecfdf5;color:#047857}.perm-type.api{background:#fff7ed;color:#c2410c}
+  .perm-assign{border-top:1px solid #f1f5f9;padding-top:12px}
+  .perm-assign-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .perm-assign-top label{font-size:8px;color:#64748b;font-weight:700}
+  .perm-assign-top .select{max-width:220px}
+  .perm-tree{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .perm-group{border:1px solid #eef2f8;border-radius:9px;padding:9px 10px;background:#fbfcff}
+  .perm-group>b{display:block;font-size:9px;color:#334155;margin-bottom:6px}
+  .perm-row{display:flex;align-items:flex-start;gap:6px;padding:3px 0;font-size:8px;color:#64748b;line-height:1.4}
+  .perm-row input{width:12px;height:12px;accent-color:#5b5bf7;margin-top:1px}
+  .perm-row code{font-size:7px;color:#94a3b8;background:transparent;padding:0}
 
   /* ---------- menus ---------- */
   .menu-table td{font-size:9px}
@@ -379,6 +425,7 @@
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.8M16 3.1a4 4 0 010 7.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7l4 3 5-6 5 6 4-3-2 12H5L3 7z"/><path d="M5 19h14"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></symbol>
@@ -405,18 +452,26 @@
       <button class="nav-item active" data-nav="dashboard"><svg class="i" viewBox="0 0 24 24"><use href="#i-grid"></use></svg>运营看板</button>
       <button class="nav-item" data-nav="tenants"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg>租户管理<span class="nav-count" id="navTenantCount">18</span></button>
       <button class="nav-item" data-nav="onboarding"><svg class="i" viewBox="0 0 24 24"><use href="#i-rocket"></use></svg>开通与初始化<span class="nav-dot" id="navAppCount">4</span></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">治理</div>
+      <button class="nav-item" data-nav="roles"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg>角色管理</button>
+      <button class="nav-item" data-nav="permissions"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>权限管理</button>
+      <button class="nav-item" data-nav="menus"><svg class="i" viewBox="0 0 24 24"><use href="#i-menu"></use></svg>菜单管理</button>
+      <button class="nav-item" data-nav="admins"><svg class="i" viewBox="0 0 24 24"><use href="#i-user"></use></svg>平台账号</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">商业化</div>
       <button class="nav-item" data-nav="plans"><svg class="i" viewBox="0 0 24 24"><use href="#i-tag"></use></svg>套餐与优惠券</button>
       <button class="nav-item" data-nav="orders"><svg class="i" viewBox="0 0 24 24"><use href="#i-receipt"></use></svg>订单与财务<span class="nav-count">3</span></button>
     </div>
     <div class="nav-group">
-      <div class="nav-label">治理</div>
-      <button class="nav-item" data-nav="rbac"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>管理员与权限</button>
-      <button class="nav-item" data-nav="menus"><svg class="i" viewBox="0 0 24 24"><use href="#i-menu"></use></svg>菜单与角色</button>
+      <div class="nav-label">审计</div>
       <button class="nav-item" data-nav="audit"><svg class="i" viewBox="0 0 24 24"><use href="#i-audit"></use></svg>平台审计</button>
     </div>
     <div class="side-foot">
-      <div class="side-user"><span class="avatar">陆</span><div><b>陆沉</b><span>平台超级管理员</span></div><svg class="i i-sm" style="margin-left:auto;opacity:.5" viewBox="0 0 24 24"><use href="#i-more"></use></svg></div>
-      <div class="side-links"><a href="pc.html">返回团队端</a><a href="index.html">原型入口</a></div>
+      <div class="side-user"><span class="avatar" id="sideUserAvatar">陆</span><div><b id="sideUserName">陆沉</b><span id="sideUserRole">平台超级管理员</span></div><svg class="i i-sm" style="margin-left:auto;opacity:.5" viewBox="0 0 24 24"><use href="#i-more"></use></svg></div>
+      <div class="side-links"><a href="team-admin.html">团队后台</a><a href="pc.html">返回团队端</a><a href="index.html">原型入口</a></div>
     </div>
   </aside>
 
@@ -425,9 +480,12 @@
       <div class="crumb"><span>平台</span><span>/</span><b id="crumbTitle">运营看板</b></div>
       <div class="top-search"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input id="globalSearch" placeholder="搜索租户、订单、管理员…" /></div>
       <div class="top-actions">
-        <button class="btn primary" data-open="modal-tenant"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>开通租户</button>
+        <button class="btn ghost" id="roleSwitch" data-toast="演示版：在超级管理员与运营管理员之间切换视角"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-shield"></use></svg><span id="roleSwitchText">视角：超管</span></button>
+        <a class="btn ghost" href="login.html"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-key"></use></svg>切换账号</a>
+        <a class="btn ghost" href="team-admin.html"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-users"></use></svg>团队后台</a>
+        <button class="btn primary" data-open="modal-tenant" id="createTenantBtn"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>开通租户</button>
         <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><use href="#i-bell"></use></svg><span class="dot"></span></button>
-        <div class="top-user"><span class="avatar">陆</span><div><b>陆沉</b><span>超级管理员 · 全平台</span></div></div>
+        <div class="top-user"><span class="avatar" id="topUserAvatar">陆</span><div><b id="topUserName">陆沉</b><span id="topUserRole">超级管理员 · 全平台</span></div></div>
       </div>
     </header>
 
@@ -651,6 +709,56 @@
       </div>
       <div class="order-kpis"><div class="order-kpi"><b>¥42,860</b><span>本月 GMV</span></div><div class="order-kpi"><b>3</b><span>待支付订单</span></div><div class="order-kpi"><b>¥1,299</b><span>退款处理中</span></div><div class="order-kpi"><b>2</b><span>待开票</span></div></div>
 
+      <!-- 订单全链路：从套餐到对账，每一步的责任方与凭据都写清楚 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px">
+        <div><b style="font-size:11px;color:#334155">订阅与订单全链路</b><span style="font-size:9px;color:#94a3b8;margin-left:8px">真实权益只认服务端回调；前端状态仅做展示</span></div>
+        <span class="badge indigo">8 个环节</span>
+      </div>
+      <div class="pay-flow">
+        <div class="flow-step"><span class="n">1</span><b>套餐配置</b><span>价格 / 席位上 / 账期折扣</span></div>
+        <div class="flow-step"><span class="n">2</span><b>创建订单</b><span>租户自助或运营代建</span></div>
+        <div class="flow-step"><span class="n">3</span><b>发起支付</b><span>微信 / 支付宝 / 对公</span></div>
+        <div class="flow-step"><span class="n">4</span><b>渠道回调</b><span>notify/{channel} 异步通知</span></div>
+        <div class="flow-step"><span class="n">5</span><b>验签幂等</b><span>tradeNo 去重 + 金额核对</span></div>
+        <div class="flow-step"><span class="n">6</span><b>权益生效</b><span>开通 / 续费 / 席位扩容</span></div>
+        <div class="flow-step"><span class="n">7</span><b>账单变更</b><span>订阅周期 / 优惠券 / 递延</span></div>
+        <div class="flow-step"><span class="n">8</span><b>开票对账</b><span>发票 / 渠道流水 / 三方一致</span></div>
+      </div>
+
+      <div class="two-col" style="margin-bottom:12px">
+        <div class="card">
+          <div class="card-head"><div><h3>订单状态机</h3><p>状态只能按箭头流转；跨状态跳跃由服务端拒绝</p></div><span class="badge teal">7 个状态</span></div>
+          <div class="state-chain">
+            <span class="state-node off">已创建</span><span class="state-arrow">→</span>
+            <span class="state-node warn">待支付</span><span class="state-arrow">→</span>
+            <span class="state-node ok">已支付</span><span class="state-arrow">→</span>
+            <span class="state-node ok">已生效</span>
+          </div>
+          <div class="state-chain" style="padding-top:0">
+            <span class="state-node warn">退款中</span><span class="state-arrow">→</span>
+            <span class="state-node bad">已退款</span>
+            <span style="width:10px"></span>
+            <span class="state-node warn">待开票</span><span class="state-arrow">→</span>
+            <span class="state-node ok">已开票</span>
+            <span style="width:10px"></span>
+            <span class="state-node off">已关闭</span>
+          </div>
+          <div class="rule-foot">
+            <b style="color:#475569">流转规则：</b>待支付超 24h 自动关闭；已支付才能开票；已生效才能发起退款；退款中冻结续费；已退款回收权益并降级，优惠券不退。超管与财务双人复核退款，单人无法闭环。
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>财务口径</h3><p>四个指标不能混用，报表按此口径出</p></div><span class="badge amber">口径说明</span></div>
+          <div class="rule-list" style="padding-top:2px">
+            <div class="rule"><b>GMV</b><span>本月经支付成功的订单总额，含未履约部分，不等于收入。</span></div>
+            <div class="rule"><b>MRR</b><span>月度经常性收入：月付按实收，年付按 ÷12 摊，不含一次性费用。</span></div>
+            <div class="rule"><b>实收</b><span>支付成功 − 退款 − 渠道手续费，是现金流口径。</span></div>
+            <div class="rule"><b>递延收入</b><span>年付/多年付中尚未履约的月份，按剩余服务期分摊。</span></div>
+            <div class="rule"><b>对账</b><span>渠道流水 = 平台订单 = 财务凭证，三方差异必须归零才能关账。</span></div>
+          </div>
+        </div>
+      </div>
+
       <div class="table-card">
         <div class="table-toolbar"><div class="filters"><button class="chip active" data-order-filter="all">全部 42</button><button class="chip" data-order-filter="pending">待支付 3</button><button class="chip" data-order-filter="paid">已支付 28</button><button class="chip" data-order-filter="refund">退款 4</button><button class="chip" data-order-filter="invoice">待开票 2</button></div><div class="search" style="margin-left:auto"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input placeholder="搜索订单号 / 租户…" /></div></div>
         <div class="table-wrap"><table id="orderTable"><thead><tr><th>订单号</th><th>租户</th><th>内容</th><th>金额</th><th>支付方式</th><th>状态</th><th>时间</th><th style="text-align:right">操作</th></tr></thead><tbody>
@@ -681,72 +789,174 @@
       </div>
     </section>
 
-    <!-- ================= 管理员与权限 ================= -->
-    <section class="page" data-page="rbac" hidden>
+    <!-- ================= 角色管理 ================= -->
+    <section class="page" data-page="roles" hidden>
       <div class="page-head">
-        <div><div class="eyebrow">ADMINS & RBAC</div><h1>管理员与权限</h1><p>超级管理员唯一；运营、财务、客服、审计、技术运维可以多个。权限按模块授权，数据范围可限制到租户集合。</p></div>
-        <div class="head-actions"><button class="btn ghost" data-toast="演示版：权限变更会生成审计记录">查看变更记录</button><button class="btn primary" data-open="modal-admin"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
+        <div><div class="eyebrow">ROLE MANAGEMENT</div><h1>角色管理</h1><p>平台角色与租户角色分域管理：平台角色只能授予平台账号，租户角色只能授予租户成员；权限与菜单随角色域自动适配。</p></div>
+        <div class="head-actions"><button class="btn ghost" data-toast="演示版：已打开角色适配规则">适配规则</button><button class="btn primary" data-open="modal-role"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增角色</button></div>
       </div>
 
-      <div class="role-grid">
-        <div class="role-card unique"><div class="role-top"><h3>超级管理员</h3><span class="badge indigo">唯一</span></div><div class="role-num">1</div><p>全平台最高权限；可任命 / 停用其他管理员，不能新增第二个超级管理员。仅可转让。</p></div>
-        <div class="role-card"><div class="role-top"><h3>运营管理员</h3><span class="badge teal">2 人</span></div><div class="role-num">2</div><p>租户开通、初始化审批、套餐调整、模板与公告；不能退款或改财务账。</p></div>
-        <div class="role-card"><div class="role-top"><h3>财务管理员</h3><span class="badge amber">1 人</span></div><div class="role-num">1</div><p>订单、退款、发票、对账；可查看租户订阅，不读业务正文。</p></div>
-        <div class="role-card"><div class="role-top"><h3>客服管理员</h3><span class="badge teal">1 人</span></div><div class="role-num">1</div><p>工单、激活重发、租户支持；无退款与权限修改权。</p></div>
-        <div class="role-card"><div class="role-top"><h3>审计管理员</h3><span class="badge slate">只读</span></div><div class="role-num">1</div><p>只读平台审计与登录日志；不能修改任何配置，不能导出业务正文。</p></div>
-        <div class="role-card"><div class="role-top"><h3>技术运维</h3><span class="badge indigo">1 人</span></div><div class="role-num">1</div><p>菜单、集成、发布、监控；不能查看财务金额与租户任务内容。</p></div>
+      <div class="scope-bar">
+        <div class="seg" id="roleScopeSwitch"><button class="active" data-role-scope="platform">平台角色 <span>6</span></button><button data-role-scope="tenant">租户角色模板 <span>5</span></button></div>
+        <div class="scope-note"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>跨域角色不可绑定：平台角色 ≠ 租户角色；租户角色由组长在团队后台配置</div>
       </div>
 
+      <!-- 角色适配规则：两类角色域的边界，避免把平台角色发给租户成员 -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-head"><div><h3>角色适配规则（平台域 / 租户域）</h3><p>角色、权限、菜单、数据范围四者必须同域；跨域绑定由服务端直接拒绝并记审计</p></div><span class="badge amber">强制边界</span></div>
+        <div class="table-wrap"><table class="matrix" style="width:100%"><thead><tr><th style="width:110px">适配维度</th><th>平台角色域</th><th>租户角色域</th></tr></thead><tbody>
+          <tr><td><b>角色主体</b></td><td>平台管理员：超管 / 运营 / 财务 / 客服 / 审计 / 技术运维</td><td>租户成员：组长 OWNER / 管理员 / 成员 / 观察员 / 自定义角色</td></tr>
+          <tr><td><b>权限来源</b></td><td>平台权限点 31 个，由超管统一维护</td><td>租户权限点 27 个，受平台模板上限约束</td></tr>
+          <tr><td><b>菜单来源</b></td><td>平台菜单 9 项，技术运维发布</td><td>租户菜单 8 项，组长可裁剪可见性</td></tr>
+          <tr><td><b>数据范围</b></td><td>全平台，或全部租户的元数据与订阅</td><td>仅本租户 <span class="code">tenant_id</span> 内数据</td></tr>
+          <tr><td><b>自定义能力</b></td><td>仅超管可增删改平台角色</td><td>组长可在模板上限内新建 / 裁剪团队角色</td></tr>
+          <tr><td><b>授予者</b></td><td>超级管理员（唯一，不可新增第二个）</td><td>组长，或被授予 <span class="code">team:role:assign</span> 的管理员</td></tr>
+          <tr><td><b>越界处理</b></td><td colspan="2" style="text-align:left">服务端拒绝 + 平台审计告警；前端不提供跨域选项，避免误操作</td></tr>
+        </tbody></table></div>
+      </div>
+
+      <div class="role-grid" id="platformRoleCards">
+        <div class="role-card unique"><div class="role-top"><h3>超级管理员</h3><span class="badge indigo">唯一</span></div><div class="role-num">1</div><p>全平台最高权限；可任命 / 停用平台账号，不能新增第二个超管。仅可转让。</p><div class="role-foot"><span>34 / 34 权限</span><button class="link-btn" data-role-config="PLATFORM_SUPER_ADMIN">查看配置</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>运营管理员</h3><span class="badge teal">2 人</span></div><div class="role-num">2</div><p>租户开通、初始化审批、套餐调整、模板与公告；不能退款或改财务账。</p><div class="role-foot"><span>24 / 34 权限</span><button class="link-btn" data-role-config="PLATFORM_OPS_ADMIN">配置权限</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>财务管理员</h3><span class="badge amber">1 人</span></div><div class="role-num">1</div><p>订单、退款、发票、对账；可查看租户订阅，不读业务正文。</p><div class="role-foot"><span>18 / 34 权限</span><button class="link-btn" data-role-config="PLATFORM_FINANCE_ADMIN">配置权限</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>客服管理员</h3><span class="badge teal">1 人</span></div><div class="role-num">1</div><p>工单、激活重发、租户支持；无退款与权限修改权。</p><div class="role-foot"><span>14 / 34 权限</span><button class="link-btn" data-role-config="PLATFORM_SUPPORT_ADMIN">配置权限</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>审计管理员</h3><span class="badge slate">只读</span></div><div class="role-num">1</div><p>只读平台审计与登录日志；不能修改配置，不能导出业务正文。</p><div class="role-foot"><span>9 / 34 权限</span><button class="link-btn" data-role-config="PLATFORM_AUDIT_ADMIN">查看配置</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>技术运维</h3><span class="badge indigo">1 人</span></div><div class="role-num">1</div><p>菜单、集成、发布、监控；不能查看财务金额与租户任务内容。</p><div class="role-foot"><span>16 / 34 权限</span><button class="link-btn" data-role-config="PLATFORM_TECH_ADMIN">配置权限</button></div></div>
+      </div>
+
+      <div class="role-grid" id="tenantRoleCards" hidden>
+        <div class="role-card unique"><div class="role-top"><h3>组长 / 所有者</h3><span class="badge indigo">OWNER</span></div><div class="role-num">18</div><p>开通团队的组长。拥有团队后台全部权限：成员、角色、权限、菜单、套餐与审计；可转让 OWNER。</p><div class="role-foot"><span>27 / 27 权限 · 18 租户</span><button class="link-btn" data-role-config="TENANT_OWNER">查看配置</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>团队管理员</h3><span class="badge teal">ADMIN</span></div><div class="role-num">36</div><p>可在组长授权下管理成员、项目与角色；不能修改套餐、菜单根配置或转让 OWNER。</p><div class="role-foot"><span>21 / 27 权限 · 12 租户</span><button class="link-btn" data-role-config="TENANT_ADMIN">配置权限</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>成员</h3><span class="badge indigo">MEMBER</span></div><div class="role-num">128</div><p>参与项目、任务与计划；只能查看被指派的数据，可发起角色/初始化申请。</p><div class="role-foot"><span>12 / 27 权限 · 18 租户</span><button class="link-btn" data-role-config="TENANT_MEMBER">配置权限</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>观察员</h3><span class="badge slate">VIEWER</span></div><div class="role-num">24</div><p>只读项目、任务与计划；不能提交、评论、改状态或查看账单。</p><div class="role-foot"><span>6 / 27 权限 · 18 租户</span><button class="link-btn" data-role-config="TENANT_VIEWER">查看配置</button></div></div>
+        <div class="role-card"><div class="role-top"><h3>项目负责人</h3><span class="badge amber">自定义</span></div><div class="role-num">18</div><p>租户内自定义角色：仅在被授权项目内分配任务、验收与查看项目审计；不是固定岗位。</p><div class="role-foot"><span>10 / 27 权限 · 8 租户</span><button class="link-btn" data-role-config="TENANT_PROJECT_LEAD">配置权限</button></div></div>
+      </div>
+
+      <div class="table-card" style="margin-top:2px">
+        <div class="card-head"><div><h3 id="roleTableTitle">平台角色清单</h3><p id="roleTableSub">平台后台角色；账号在「平台账号」中绑定，不能将平台角色授予租户成员</p></div><span class="badge indigo" id="roleTableCount">6 个角色</span></div>
+        <div class="table-wrap"><table id="platformRoleTable"><thead><tr><th>角色</th><th>编码</th><th>类型</th><th>权限数</th><th>菜单数</th><th>绑定对象</th><th>数据范围</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody>
+          <tr><td><b>超级管理员</b></td><td><span class="code">PLATFORM_SUPER_ADMIN</span></td><td><span class="badge indigo">唯一</span></td><td>34 / 34</td><td>9 / 9</td><td>1 个平台账号</td><td>全平台</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="PLATFORM_SUPER_ADMIN">配置</button></td></tr>
+          <tr><td><b>运营管理员</b></td><td><span class="code">PLATFORM_OPS_ADMIN</span></td><td><span class="badge teal">平台</span></td><td>24 / 34</td><td>7 / 9</td><td>2 个平台账号</td><td>全部租户</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="PLATFORM_OPS_ADMIN">配置</button></td></tr>
+          <tr><td><b>财务管理员</b></td><td><span class="code">PLATFORM_FINANCE_ADMIN</span></td><td><span class="badge amber">平台</span></td><td>18 / 34</td><td>5 / 9</td><td>1 个平台账号</td><td>全平台财务</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="PLATFORM_FINANCE_ADMIN">配置</button></td></tr>
+          <tr><td><b>客服管理员</b></td><td><span class="code">PLATFORM_SUPPORT_ADMIN</span></td><td><span class="badge teal">平台</span></td><td>14 / 34</td><td>5 / 9</td><td>1 个平台账号</td><td>全部租户</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="PLATFORM_SUPPORT_ADMIN">配置</button></td></tr>
+          <tr><td><b>审计管理员</b></td><td><span class="code">PLATFORM_AUDIT_ADMIN</span></td><td><span class="badge slate">只读</span></td><td>9 / 34</td><td>3 / 9</td><td>1 个平台账号</td><td>只读全平台</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="PLATFORM_AUDIT_ADMIN">配置</button></td></tr>
+          <tr><td><b>技术运维</b></td><td><span class="code">PLATFORM_TECH_ADMIN</span></td><td><span class="badge indigo">平台</span></td><td>16 / 34</td><td>6 / 9</td><td>1 个平台账号</td><td>平台配置</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="PLATFORM_TECH_ADMIN">配置</button></td></tr>
+        </tbody></table></div>
+        <div class="table-wrap" id="tenantRoleTableWrap" hidden><table id="tenantRoleTable"><thead><tr><th>角色模板</th><th>编码</th><th>类型</th><th>权限数</th><th>菜单数</th><th>使用租户</th><th>默认授予</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody>
+          <tr><td><b>组长 / 所有者</b></td><td><span class="code">TENANT_OWNER</span></td><td><span class="badge indigo">内置</span></td><td>27 / 27</td><td>9 / 9</td><td>18 个租户</td><td>开通团队时自动创建</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="TENANT_OWNER">配置</button></td></tr>
+          <tr><td><b>团队管理员</b></td><td><span class="code">TENANT_ADMIN</span></td><td><span class="badge teal">内置</span></td><td>21 / 27</td><td>7 / 9</td><td>12 个租户</td><td>组长授权后授予</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="TENANT_ADMIN">配置</button></td></tr>
+          <tr><td><b>成员</b></td><td><span class="code">TENANT_MEMBER</span></td><td><span class="badge indigo">内置</span></td><td>12 / 27</td><td>6 / 9</td><td>18 个租户</td><td>邀请加入时默认</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="TENANT_MEMBER">配置</button></td></tr>
+          <tr><td><b>观察员</b></td><td><span class="code">TENANT_VIEWER</span></td><td><span class="badge slate">内置</span></td><td>6 / 27</td><td>4 / 9</td><td>18 个租户</td><td>外部顾问 / 只读</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="TENANT_VIEWER">配置</button></td></tr>
+          <tr><td><b>项目负责人</b></td><td><span class="code">TENANT_PROJECT_LEAD</span></td><td><span class="badge amber">自定义</span></td><td>10 / 27</td><td>5 / 9</td><td>8 个租户</td><td>按项目授权</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="TENANT_PROJECT_LEAD">配置</button></td></tr>
+        </tbody></table></div>
+      </div>
+
+      <div class="callout amber" style="margin-top:12px"><b>角色适配规则：</b>角色绑定权限点和菜单时，系统按 <b>scope</b> 过滤可选资源；平台角色只能看到 `platform:*` 权限与平台菜单，租户角色只能看到 `tenant:*` / `team:*` / `project:*` 权限与团队菜单。跨域授予会被服务端拒绝并写审计。</div>
+    </section>
+
+    <!-- ================= 权限管理 ================= -->
+    <section class="page" data-page="permissions" hidden>
+      <div class="page-head">
+        <div><div class="eyebrow">PERMISSION CATALOG</div><h1>权限管理</h1><p>权限点是 RBAC 的最小单元。平台权限与租户权限分域维护，角色按域绑定；菜单、按钮、API、数据范围分别控制。</p></div>
+        <div class="head-actions"><button class="btn ghost" data-toast="演示版：权限缓存已刷新">刷新权限缓存</button><button class="btn primary" data-open="modal-permission"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增权限点</button></div>
+      </div>
+      <div class="mini-kpis"><div class="mini-kpi"><b>58</b><span>权限点总数</span></div><div class="mini-kpi"><b>31</b><span>平台权限</span></div><div class="mini-kpi"><b>27</b><span>租户权限</span></div><div class="mini-kpi"><b>0</b><span>未绑定 / 失效</span></div></div>
       <div class="table-card" style="margin-bottom:12px">
-        <div class="card-head"><div><h3>平台管理员</h3><p>共 7 人 · 仅超级管理员可任命</p></div><span class="badge indigo">超级管理员唯一</span></div>
-        <div class="table-wrap"><table id="adminTable"><thead><tr><th>管理员</th><th>类型</th><th>数据范围</th><th>登录方式</th><th>状态</th><th>最近登录</th><th style="text-align:right">操作</th></tr></thead><tbody>
-          <tr><td><div class="name-cell"><span class="avatar avatar-sm">陆</span><div><b>陆沉</b><span>lu.chen@teamcollab.cn</span></div></div></td><td><span class="badge indigo">超级管理员</span></td><td>全平台</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>刚刚</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：超级管理员不可新增，只能转让">详情</button></td></tr>
-          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#14b8a6,#0ea5e9)">沈</span><div><b>沈聿</b><span>shen.yu@teamcollab.cn</span></div></div></td><td><span class="badge teal">运营</span></td><td>全部租户</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>8 分钟前</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：管理员详情包含权限快照">详情</button></td></tr>
-          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#f59e0b,#f97316)">许</span><div><b>许知遥</b><span>xu.zhiyao@teamcollab.cn</span></div></div></td><td><span class="badge teal">运营</span></td><td>华东租户</td><td>企业 SSO</td><td><span class="badge slate">已停用</span></td><td>11-12 14:32</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：停用账号保留审计记录">详情</button></td></tr>
-          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">周</span><div><b>周砚</b><span>zhou.yan@teamcollab.cn</span></div></div></td><td><span class="badge amber">财务</span></td><td>全平台财务</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>22 分钟前</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：财务权限含退款与开票">详情</button></td></tr>
-          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#8b5cf6,#6366f1)">顾</span><div><b>顾棠</b><span>gu.tang@teamcollab.cn</span></div></div></td><td><span class="badge teal">客服</span></td><td>全部租户</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>1 小时前</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：客服可重发激活，不可退款">详情</button></td></tr>
-          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#64748b,#94a3b8)">谢</span><div><b>谢临</b><span>xie.lin@teamcollab.cn</span></div></div></td><td><span class="badge slate">审计</span></td><td>只读全平台</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>2 小时前</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：审计管理员只读，不能修改配置">详情</button></td></tr>
-          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee)">韩</span><div><b>韩川</b><span>han.chuan@teamcollab.cn</span></div></div></td><td><span class="badge indigo">技术运维</span></td><td>平台配置</td><td>企业 SSO</td><td><span class="badge green">正常</span></td><td>3 小时前</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：技术运维不含财务与业务正文">详情</button></td></tr>
+        <div class="table-toolbar"><div class="seg" id="permScopeSwitch"><button class="active" data-perm-scope="all">全部</button><button data-perm-scope="platform">平台</button><button data-perm-scope="tenant">租户</button></div><div class="search" style="margin-left:auto"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input id="permSearch" placeholder="搜索权限名称 / 标识…" /></div></div>
+        <div class="table-wrap"><table id="permissionTable"><thead><tr><th>权限名称</th><th>权限标识</th><th>所属域</th><th>类型</th><th>绑定角色</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody>
+          <tr data-perm-scope="platform" data-perm-type="menu"><td><b>运营看板查看</b></td><td><span class="code">platform:dashboard:view</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type menu">菜单</span></td><td>6 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="platform" data-perm-type="api"><td><b>租户列表</b></td><td><span class="code">platform:tenant:list</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type api">API</span></td><td>4 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="platform" data-perm-type="action"><td><b>开通租户</b></td><td><span class="code">platform:tenant:create</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type action">按钮</span></td><td>2 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="platform" data-perm-type="action"><td><b>初始化审批</b></td><td><span class="code">platform:onboarding:approve</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type action">按钮</span></td><td>2 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="platform" data-perm-type="action"><td><b>退款审批</b></td><td><span class="code">platform:order:refund</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type action">按钮</span></td><td>1 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="platform" data-perm-type="action"><td><b>平台账号任命</b></td><td><span class="code">platform:admin:manage</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type action">按钮</span></td><td>1 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="platform" data-perm-type="action"><td><b>菜单维护</b></td><td><span class="code">platform:menu:manage</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type action">按钮</span></td><td>2 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="platform" data-perm-type="api"><td><b>审计导出</b></td><td><span class="code">platform:audit:export</span></td><td><span class="badge indigo">平台</span></td><td><span class="perm-type api">API</span></td><td>1 个平台角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="menu"><td><b>团队工作台</b></td><td><span class="code">tenant:workbench:view</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type menu">菜单</span></td><td>4 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="action"><td><b>邀请成员</b></td><td><span class="code">team:member:invite</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type action">按钮</span></td><td>3 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="action"><td><b>移除成员</b></td><td><span class="code">team:member:remove</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type action">按钮</span></td><td>2 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="action"><td><b>分配角色</b></td><td><span class="code">team:role:assign</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type action">按钮</span></td><td>2 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="action"><td><b>权限配置</b></td><td><span class="code">team:permission:assign</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type action">按钮</span></td><td>2 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="action"><td><b>团队菜单配置</b></td><td><span class="code">team:menu:manage</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type action">按钮</span></td><td>1 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="action"><td><b>创建项目</b></td><td><span class="code">project:create</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type action">按钮</span></td><td>4 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="action"><td><b>任务验收</b></td><td><span class="code">task:verify</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type action">按钮</span></td><td>3 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
+          <tr data-perm-scope="tenant" data-perm-type="menu"><td><b>账单查看</b></td><td><span class="code">billing:view</span></td><td><span class="badge teal">租户</span></td><td><span class="perm-type menu">菜单</span></td><td>4 个租户角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td></tr>
         </tbody></table></div>
       </div>
 
       <div class="card">
-        <div class="card-head"><div><h3>权限矩阵</h3><p>按模块授权；勾选后保存会写审计并刷新权限缓存</p></div><button class="btn xs primary" id="savePerms">保存权限</button></div>
-        <div class="table-wrap"><table class="perm-table"><thead><tr><th>模块</th><th>超级管理员</th><th>运营</th><th>财务</th><th>客服</th><th>审计</th><th>技术运维</th></tr></thead><tbody>
-          <tr><td>运营看板 / 统计</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td></tr>
-          <tr><td>租户管理 / 席位</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td></tr>
-          <tr><td>开通 / 初始化审批</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
-          <tr><td>套餐 / 优惠券</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
-          <tr><td>订单 / 退款 / 发票</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
-          <tr><td>管理员 / 角色</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
-          <tr><td>菜单 / 集成配置</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td></tr>
-          <tr><td>平台审计 / 登录日志</td><td><input type="checkbox" checked disabled></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
-        </tbody></table></div>
+        <div class="card-head"><div><h3>按角色授权</h3><p>选择角色后只显示同域权限；保存前会校验跨域、超级管理员唯一与最小权限</p></div><button class="btn xs primary" id="savePerms">保存授权</button></div>
+        <div class="perm-assign">
+          <div class="perm-assign-top"><label>目标角色</label><select class="select" id="permRoleSelect"><option value="PLATFORM_OPS_ADMIN">平台 · 运营管理员</option><option value="PLATFORM_FINANCE_ADMIN">平台 · 财务管理员</option><option value="PLATFORM_SUPPORT_ADMIN">平台 · 客服管理员</option><option value="PLATFORM_AUDIT_ADMIN">平台 · 审计管理员</option><option value="PLATFORM_TECH_ADMIN">平台 · 技术运维</option><option value="TENANT_OWNER">租户 · 组长 / 所有者</option><option value="TENANT_ADMIN">租户 · 团队管理员</option><option value="TENANT_MEMBER">租户 · 成员</option><option value="TENANT_VIEWER">租户 · 观察员</option></select><span class="badge indigo" id="permRoleScope">平台角色</span><span class="badge green" id="permRoleState">已启用</span></div>
+          <div class="perm-tree" id="permTree"></div>
+        </div>
       </div>
-      <div class="callout" style="margin-top:12px"><b>数据范围：</b><span class="scope-box" style="display:inline-flex;margin-left:8px"><span class="scope-pill">全平台</span><span class="scope-pill">华东租户</span><span class="scope-pill">指定租户集合</span><span class="scope-pill">只读全平台</span></span></div>
     </section>
 
-    <!-- ================= 菜单与角色 ================= -->
+    <!-- ================= 菜单管理 ================= -->
     <section class="page" data-page="menus" hidden>
       <div class="page-head">
-        <div><div class="eyebrow">MENU & ROLE MAPPING</div><h1>菜单与角色</h1><p>菜单控制导航可见性；接口权限由后端 RBAC 校验，隐藏菜单不等于免鉴权。角色可绑定一组菜单。</p></div>
+        <div><div class="eyebrow">MENU CATALOG</div><h1>菜单管理</h1><p>平台菜单与租户菜单分域维护；菜单只控制导航可见性，接口仍按权限标识鉴权。角色可按域绑定菜单。</p></div>
         <div class="head-actions"><button class="btn ghost" data-toast="演示版：菜单变更需技术运维二次确认">发布菜单</button><button class="btn primary" data-open="modal-menu"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增菜单</button></div>
       </div>
+      <div class="scope-bar" style="margin-bottom:12px"><div class="seg" id="menuScopeSwitch"><button class="active" data-menu-scope="platform">平台菜单 <span>9</span></button><button data-menu-scope="tenant">租户菜单 <span>8</span></button></div><div class="scope-note"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg>隐藏菜单只影响入口；`/api/platform/**` 与 `/api/tenant/**` 仍按权限校验</div></div>
+
+      <div id="platformMenuPanel">
+        <div class="table-card">
+          <div class="card-head"><div><h3>平台菜单</h3><p>排序值越小越靠前；隐藏后仍保留路由与 API 权限</p></div><span class="badge indigo">9 项</span></div>
+          <div class="table-wrap"><table class="menu-table" id="menuTable"><thead><tr><th>菜单</th><th>路由</th><th>权限标识</th><th>排序</th><th>可见</th><th>角色范围</th><th style="text-align:right">操作</th></tr></thead><tbody>
+            <tr><td><b>运营看板</b></td><td><span class="code">/platform/dashboard</span></td><td><span class="code">platform:dashboard:view</span></td><td>10</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge amber">财务</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>租户管理</b></td><td><span class="code">/platform/tenants</span></td><td><span class="code">platform:tenant:list</span></td><td>20</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge amber">财务</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>开通与初始化</b></td><td><span class="code">/platform/onboarding</span></td><td><span class="code">platform:onboarding:manage</span></td><td>30</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge teal">客服</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>角色管理</b></td><td><span class="code">/platform/roles</span></td><td><span class="code">platform:role:manage</span></td><td>40</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>权限管理</b></td><td><span class="code">/platform/permissions</span></td><td><span class="code">platform:permission:manage</span></td><td>50</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>菜单管理</b></td><td><span class="code">/platform/menus</span></td><td><span class="code">platform:menu:manage</span></td><td>60</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge indigo">运维</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>平台账号</b></td><td><span class="code">/platform/admins</span></td><td><span class="code">platform:admin:manage</span></td><td>70</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>套餐与优惠券</b></td><td><span class="code">/platform/plans</span></td><td><span class="code">platform:plan:manage</span></td><td>80</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge amber">财务</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>订单与财务</b></td><td><span class="code">/platform/orders</span></td><td><span class="code">platform:order:manage</span></td><td>90</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge amber">财务</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+            <tr><td><b>平台审计</b></td><td><span class="code">/platform/audit</span></td><td><span class="code">platform:audit:view</span></td><td>100</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <div id="tenantMenuPanel" hidden>
+        <div class="table-card">
+          <div class="card-head"><div><h3>租户菜单</h3><p>组长在团队后台看到的导航；团队管理员可调整可见性，不能删除根菜单</p></div><span class="badge teal">8 项</span></div>
+          <div class="table-wrap"><table class="menu-table" id="tenantMenuTable"><thead><tr><th>菜单</th><th>路由</th><th>权限标识</th><th>排序</th><th>可见</th><th>角色范围</th><th style="text-align:right">操作</th></tr></thead><tbody>
+            <tr><td><b>工作台</b></td><td><span class="code">/app/workbench</span></td><td><span class="code">tenant:workbench:view</span></td><td>10</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge teal">管理员</span><span class="badge indigo">成员</span><span class="badge slate">观察员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+            <tr><td><b>项目</b></td><td><span class="code">/app/projects</span></td><td><span class="code">tenant:project:view</span></td><td>20</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge teal">管理员</span><span class="badge indigo">成员</span><span class="badge slate">观察员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+            <tr><td><b>任务</b></td><td><span class="code">/app/tasks</span></td><td><span class="code">tenant:task:view</span></td><td>30</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge teal">管理员</span><span class="badge indigo">成员</span><span class="badge slate">观察员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+            <tr><td><b>计划</b></td><td><span class="code">/app/plans</span></td><td><span class="code">tenant:plan:view</span></td><td>40</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge teal">管理员</span><span class="badge indigo">成员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+            <tr><td><b>通知</b></td><td><span class="code">/app/notifications</span></td><td><span class="code">tenant:notification:view</span></td><td>50</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge teal">管理员</span><span class="badge indigo">成员</span><span class="badge slate">观察员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+            <tr><td><b>团队与成员</b></td><td><span class="code">/app/team</span></td><td><span class="code">team:member:view</span></td><td>60</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge teal">管理员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+            <tr><td><b>套餐与账单</b></td><td><span class="code">/app/billing</span></td><td><span class="code">billing:view</span></td><td>70</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge teal">管理员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+            <tr><td><b>审计日志</b></td><td><span class="code">/app/audit</span></td><td><span class="code">tenant:audit:view</span></td><td>80</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">组长</span><span class="badge slate">观察员</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：租户菜单编辑">编辑</button></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <div class="callout amber" style="margin-top:12px"><b>安全策略：</b>菜单隐藏只影响前端入口；`/api/platform/**` 与 `/api/tenant/**` 仍按权限标识鉴权。审计管理员只读，技术运维不能看财务字段。</div>
+    </section>
+
+    <!-- ================= 平台账号 ================= -->
+    <section class="page" data-page="admins" hidden>
+      <div class="page-head">
+        <div><div class="eyebrow">PLATFORM ACCOUNTS</div><h1>平台账号</h1><p>平台账号只绑定平台角色，不进入租户业务。超级管理员唯一；运营、财务、客服、审计、技术运维可多个。</p></div>
+        <div class="head-actions"><button class="btn ghost" data-toast="演示版：账号变更会生成审计记录">查看变更记录</button><button class="btn primary" data-open="modal-admin"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增平台账号</button></div>
+      </div>
+      <div class="mini-kpis"><div class="mini-kpi"><b>7</b><span>平台账号</span></div><div class="mini-kpi"><b>1</b><span>唯一超级管理员</span></div><div class="mini-kpi"><b>6</b><span>平台角色类型</span></div><div class="mini-kpi"><b>1</b><span>已停用账号</span></div></div>
       <div class="table-card">
-        <div class="card-head"><div><h3>平台菜单</h3><p>排序值越小越靠前；隐藏后仍保留路由与 API 权限</p></div><span class="badge indigo">9 项</span></div>
-        <div class="table-wrap"><table class="menu-table" id="menuTable"><thead><tr><th>菜单</th><th>路由</th><th>权限标识</th><th>排序</th><th>可见</th><th>角色范围</th><th style="text-align:right">操作</th></tr></thead><tbody>
-          <tr><td><b>运营看板</b></td><td><span class="code">/platform/dashboard</span></td><td><span class="code">platform:dashboard:view</span></td><td>10</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge amber">财务</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>租户管理</b></td><td><span class="code">/platform/tenants</span></td><td><span class="code">platform:tenant:list</span></td><td>20</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge amber">财务</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>开通与初始化</b></td><td><span class="code">/platform/onboarding</span></td><td><span class="code">platform:onboarding:manage</span></td><td>30</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge teal">客服</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>套餐与优惠券</b></td><td><span class="code">/platform/plans</span></td><td><span class="code">platform:plan:manage</span></td><td>40</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge amber">财务</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>订单与财务</b></td><td><span class="code">/platform/orders</span></td><td><span class="code">platform:order:manage</span></td><td>50</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge amber">财务</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>管理员与权限</b></td><td><span class="code">/platform/rbac</span></td><td><span class="code">platform:admin:manage</span></td><td>60</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>菜单与角色</b></td><td><span class="code">/platform/menus</span></td><td><span class="code">platform:menu:manage</span></td><td>70</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge indigo">运维</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>平台审计</b></td><td><span class="code">/platform/audit</span></td><td><span class="code">platform:audit:view</span></td><td>80</td><td><span class="switch on" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge teal">运营</span><span class="badge slate">审计</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
-          <tr><td><b>系统设置</b></td><td><span class="code">/platform/settings</span></td><td><span class="code">platform:setting:manage</span></td><td>90</td><td><span class="switch" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">超管</span><span class="badge indigo">运维</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td></tr>
+        <div class="card-head"><div><h3>平台账号清单</h3><p>角色在「角色管理」中维护；账号只做绑定、停用与数据范围调整</p></div><span class="badge indigo">超级管理员唯一</span></div>
+        <div class="table-wrap"><table id="adminTable"><thead><tr><th>管理员</th><th>平台角色</th><th>数据范围</th><th>登录方式</th><th>状态</th><th>最近登录</th><th style="text-align:right">操作</th></tr></thead><tbody>
+          <tr><td><div class="name-cell"><span class="avatar avatar-sm">陆</span><div><b>陆沉</b><span>lu.chen@teamcollab.cn</span></div></div></td><td><span class="badge indigo">超级管理员</span></td><td>全平台</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>刚刚</td><td style="text-align:right"><button class="btn xs ghost" data-admin-role="陆沉" data-admin-current="PLATFORM_SUPER_ADMIN">详情</button></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#14b8a6,#0ea5e9)">沈</span><div><b>沈聿</b><span>shen.yu@teamcollab.cn</span></div></div></td><td><span class="badge teal">运营管理员</span></td><td>全部租户</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>8 分钟前</td><td style="text-align:right"><button class="btn xs ghost" data-admin-role="沈聿" data-admin-current="PLATFORM_OPS_ADMIN">分配角色</button></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#f59e0b,#f97316)">许</span><div><b>许知遥</b><span>xu.zhiyao@teamcollab.cn</span></div></div></td><td><span class="badge teal">运营管理员</span></td><td>华东租户</td><td>企业 SSO</td><td><span class="badge slate">已停用</span></td><td>11-12 14:32</td><td style="text-align:right"><button class="btn xs ghost" data-admin-role="许知遥" data-admin-current="PLATFORM_OPS_ADMIN">分配角色</button></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">周</span><div><b>周砚</b><span>zhou.yan@teamcollab.cn</span></div></div></td><td><span class="badge amber">财务管理员</span></td><td>全平台财务</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>22 分钟前</td><td style="text-align:right"><button class="btn xs ghost" data-admin-role="周砚" data-admin-current="PLATFORM_FINANCE_ADMIN">分配角色</button></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#8b5cf6,#6366f1)">顾</span><div><b>顾棠</b><span>gu.tang@teamcollab.cn</span></div></div></td><td><span class="badge teal">客服管理员</span></td><td>全部租户</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>1 小时前</td><td style="text-align:right"><button class="btn xs ghost" data-admin-role="顾棠" data-admin-current="PLATFORM_SUPPORT_ADMIN">分配角色</button></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#64748b,#94a3b8)">谢</span><div><b>谢临</b><span>xie.lin@teamcollab.cn</span></div></div></td><td><span class="badge slate">审计管理员</span></td><td>只读全平台</td><td>邮箱 + 2FA</td><td><span class="badge green">正常</span></td><td>2 小时前</td><td style="text-align:right"><button class="btn xs ghost" data-admin-role="谢临" data-admin-current="PLATFORM_AUDIT_ADMIN">分配角色</button></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar avatar-sm" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee)">韩</span><div><b>韩川</b><span>han.chuan@teamcollab.cn</span></div></div></td><td><span class="badge indigo">技术运维</span></td><td>平台配置</td><td>企业 SSO</td><td><span class="badge green">正常</span></td><td>3 小时前</td><td style="text-align:right"><button class="btn xs ghost" data-admin-role="韩川" data-admin-current="PLATFORM_TECH_ADMIN">分配角色</button></td></tr>
         </tbody></table></div>
       </div>
-      <div class="callout amber" style="margin-top:12px"><b>安全策略：</b>菜单隐藏只影响前端入口；`/api/platform/**` 仍按权限标识鉴权。审计管理员只读，技术运维不能看财务字段。</div>
+      <div class="callout" style="margin-top:12px"><b>双重后台边界：</b>平台账号管理平台租户、套餐与平台 RBAC；租户成员的角色、权限、菜单在「团队后台」由组长 / OWNER 管理。两边账号体系与角色体系不互通，平台角色不能授予租户成员。</div>
     </section>
 
     <!-- ================= 平台审计 ================= -->
@@ -879,22 +1089,97 @@
     </div>
   </div>
 
+  <!-- 角色配置（权限 + 菜单 + 成员） -->
+  <div class="overlay" id="modal-role-config" hidden>
+    <div class="modal wide">
+      <div class="modal-head"><div><h2 id="rcTitle">配置角色</h2><p id="rcSub">按角色域加载权限与菜单；跨域资源不会出现。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+      <div class="modal-body">
+        <div class="scope-bar" style="margin-bottom:12px"><span class="badge indigo" id="rcScopeBadge">平台角色</span><span class="badge green" id="rcState">启用</span><span class="scope-note" id="rcOwner">绑定对象：平台账号</span></div>
+        <div class="form-grid">
+          <div class="field"><label>角色名称</label><input class="input" id="rcName" /></div>
+          <div class="field"><label>角色编码</label><input class="input" id="rcCode" disabled /></div>
+          <div class="field"><label>数据范围</label><select class="select" id="rcData"><option>全平台</option><option>全部租户</option><option>全平台财务</option><option>只读全平台</option><option>平台配置</option><option>团队内</option><option>仅项目</option></select></div>
+          <div class="field"><label>成员 / 账号</label><input class="input" id="rcMembers" disabled /></div>
+        </div>
+        <div class="two-col" style="margin-top:12px">
+          <div class="card" style="padding:12px"><div class="card-head" style="margin-bottom:7px"><div><h3>权限绑定</h3><p id="rcPermCount">0 个权限点</p></div><button class="btn xs ghost" data-toast="演示版：已全选同域权限">全选</button></div><div id="rolePermTree" class="perm-tree" style="grid-template-columns:1fr"></div></div>
+          <div class="card" style="padding:12px"><div class="card-head" style="margin-bottom:7px"><div><h3>菜单绑定</h3><p>只显示该角色域菜单</p></div><button class="btn xs ghost" data-toast="演示版：已全选同域菜单">全选</button></div><div id="roleMenuTree" style="display:flex;flex-direction:column;gap:6px"></div></div>
+        </div>
+        <div class="invite-note" style="margin-top:12px"><b>校验：</b>超级管理员必须全选且不可取消；保存时校验跨域、最小权限、菜单与权限一致性。租户角色由组长在团队后台二次确认后生效。</div>
+      </div>
+      <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn danger" data-toast="演示版：删除角色需双人复核">删除角色</button><button class="btn primary" id="saveRoleConfig">保存角色配置</button></div>
+    </div>
+  </div>
+
+  <!-- 新增角色 -->
+  <div class="overlay" id="modal-role" hidden>
+    <div class="modal">
+      <div class="modal-head"><div><h2>新增角色</h2><p>先选择角色域；平台角色只授予平台账号，租户角色模板会下发到租户，由组长二次配置。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>角色名称</label><input class="input" id="rlName" value="区域运营" /></div>
+          <div class="field"><label>角色编码</label><input class="input" id="rlCode" value="PLATFORM_REGION_OPS" /></div>
+          <div class="field"><label>角色域</label><select class="select" id="rlScope"><option value="platform">平台角色</option><option value="tenant">租户角色模板</option></select></div>
+          <div class="field"><label>数据范围</label><select class="select" id="rlData"><option>指定租户集合</option><option>全部租户</option><option>团队内</option><option>仅项目</option></select></div>
+          <div class="field full"><label>说明</label><textarea class="textarea" id="rlDesc" rows="2">按区域维护租户，不能退款与任命平台账号。</textarea></div>
+        </div>
+        <div class="invite-note"><b>适配：</b>新建角色后自动进入对应域的「角色清单」，权限与菜单必须从同域资源中选择。</div>
+      </div>
+      <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="createRole">创建角色</button></div>
+    </div>
+  </div>
+
+  <!-- 新增权限点 -->
+  <div class="overlay" id="modal-permission" hidden>
+    <div class="modal">
+      <div class="modal-head"><div><h2>新增权限点</h2><p>权限点必须属于平台域或租户域；编码创建后不可修改。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>权限名称</label><input class="input" id="pmName" value="批量导出" /></div>
+          <div class="field"><label>权限标识</label><input class="input" id="pmCode" value="platform:export:batch" /></div>
+          <div class="field"><label>所属域</label><select class="select" id="pmScope"><option value="platform">平台</option><option value="tenant">租户</option></select></div>
+          <div class="field"><label>类型</label><select class="select" id="pmType"><option>菜单</option><option>按钮</option><option>API</option><option>数据范围</option></select></div>
+          <div class="field full"><label>说明</label><textarea class="textarea" id="pmDesc" rows="2">仅允许超级管理员与审计角色使用。</textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="createPermission">创建权限点</button></div>
+    </div>
+  </div>
+
+  <!-- 分配平台角色 -->
+  <div class="overlay" id="modal-admin-role" hidden>
+    <div class="modal">
+      <div class="modal-head"><div><h2>分配平台角色</h2><p id="arSub">账号只绑定一个平台角色；租户角色不在可选范围。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>平台账号</label><input class="input" id="arName" disabled /></div>
+          <div class="field"><label>平台角色</label><select class="select" id="arRole"><option value="PLATFORM_OPS_ADMIN">运营管理员</option><option value="PLATFORM_FINANCE_ADMIN">财务管理员</option><option value="PLATFORM_SUPPORT_ADMIN">客服管理员</option><option value="PLATFORM_AUDIT_ADMIN">审计管理员</option><option value="PLATFORM_TECH_ADMIN">技术运维</option></select></div>
+          <div class="field"><label>数据范围</label><select class="select" id="arScope"><option>全部租户</option><option>华东租户</option><option>指定租户集合</option><option>只读全平台</option></select></div>
+          <div class="field"><label>生效方式</label><select class="select"><option>立即生效 · 写审计</option><option>下个登录会话</option></select></div>
+          <div class="field full"><label>变更原因</label><input class="input" id="arReason" value="区域轮岗，最小权限调整" /></div>
+        </div>
+        <div class="invite-note"><b>规则：</b>超级管理员只能转让，不能通过此弹窗改派；平台角色不可授予租户成员。</div>
+      </div>
+      <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="saveAdminRole">保存角色</button></div>
+    </div>
+  </div>
+
   <!-- 新增管理员 -->
   <div class="overlay" id="modal-admin" hidden>
     <div class="modal">
-      <div class="modal-head"><div><h2>新增平台管理员</h2><p>仅超级管理员可任命；管理员按类型授予最小权限，不能新增第二个超级管理员。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+      <div class="modal-head"><div><h2>新增平台账号</h2><p>仅超级管理员可任命；账号只绑定平台角色，不能把平台角色授予租户成员。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
       <div class="modal-body">
         <div class="form-grid">
           <div class="field"><label>姓名</label><input class="input" id="adName" value="林墨" /></div>
           <div class="field"><label>工作邮箱</label><input class="input" id="adEmail" value="lin.mo@teamcollab.cn" /></div>
-          <div class="field"><label>管理员类型</label><select class="select" id="adType"><option>运营管理员</option><option>财务管理员</option><option>客服管理员</option><option>审计管理员</option><option>技术运维</option></select></div>
+          <div class="field"><label>平台角色</label><select class="select" id="adType"><option>运营管理员</option><option>财务管理员</option><option>客服管理员</option><option>审计管理员</option><option>技术运维</option></select></div>
           <div class="field"><label>数据范围</label><select class="select" id="adScope"><option>全部租户</option><option>华东租户</option><option>指定租户</option><option>只读全平台</option></select></div>
           <div class="field"><label>有效期</label><select class="select" id="adExpire"><option>长期（季度复核）</option><option>90 天</option><option>30 天</option></select></div>
           <div class="field"><label>登录方式</label><select class="select"><option>邮箱 + 2FA</option><option>企业 SSO</option></select></div>
         </div>
         <div class="invite-note"><b>安全要求：</b>必须开启二次验证；离职 / 转岗 24 小时内停用；所有管理员操作写平台审计。</div>
       </div>
-      <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="createAdmin">任命管理员</button></div>
+      <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="createAdmin">创建平台账号</button></div>
     </div>
   </div>
 
@@ -953,12 +1238,13 @@
       <div class="modal-head"><div><h2>新增菜单</h2><p>菜单只控制导航；接口仍按权限标识校验。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
       <div class="modal-body">
         <div class="form-grid">
+          <div class="field"><label>所属域</label><select class="select" id="mnScope"><option value="platform">平台菜单</option><option value="tenant">租户菜单</option></select></div>
           <div class="field"><label>菜单名称</label><input class="input" id="mnName" value="租户标签" /></div>
           <div class="field"><label>路由</label><input class="input" id="mnRoute" value="/platform/tags" /></div>
           <div class="field"><label>权限标识</label><input class="input" id="mnPerm" value="platform:tag:manage" /></div>
           <div class="field"><label>排序</label><input class="input" id="mnSort" type="number" value="100" /></div>
           <div class="field"><label>默认可见</label><select class="select" id="mnVisible"><option>是</option><option>否</option></select></div>
-          <div class="field"><label>角色范围</label><select class="select" id="mnRole"><option>超级管理员 / 运营</option><option>仅超级管理员</option><option>技术运维</option></select></div>
+          <div class="field"><label>角色范围</label><select class="select" id="mnRole"><option>超级管理员 / 运营</option><option>仅超级管理员</option><option>租户组长 / 管理员</option><option>全部租户角色</option></select></div>
         </div>
       </div>
       <div class="modal-foot"><button class="btn ghost" data-modal-close>取消</button><button class="btn primary" id="createMenu">创建菜单</button></div>
@@ -975,7 +1261,15 @@
         <div class="head-actions" style="padding:4px 0 12px"><button class="btn ghost xs" data-toast="演示版：套餐变更会生成变更单">调整套餐</button><button class="btn ghost xs" data-toast="演示版：已延期 7 天">延期 7 天</button><button class="btn ghost xs" data-toast="演示版：停用需二次确认">停用</button><button class="btn soft xs" id="dInitBtn" hidden>代初始化团队</button></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px"><b style="font-size:10px;color:#334155">生命周期</b><span class="badge" id="dtLifeBadge">4 / 4</span></div>
         <div class="timeline" id="dtLifecycle"></div>
-        <div class="invite-note" style="margin-top:12px"><b>安全边界：</b>平台可看租户元数据与订阅，不读任务标题、评论与附件。进入业务需租户工单授权，最长 24 小时。</div>
+
+        <!-- 角色与权限适配：租户管理 → 角色管理的衔接点 -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 9px">
+          <b style="font-size:10px;color:#334155">角色与权限适配</b>
+          <span class="badge indigo">模板 v3 · 可裁剪</span>
+        </div>
+        <div id="dtRoles"></div>
+        <div class="invite-note" style="margin-top:4px"><b>适配规则：</b>平台下发角色模板与统一权限上限；组长可在上限内裁剪权限与菜单，不能新增平台未开放的权限点，也不能跨租户授权。自定义角色数量上限随套餐：Starter 2 个 / Team 5 个 / Business 10 个 / Enterprise 不限。</div>
+        <div class="invite-note" style="margin-top:8px"><b>安全边界：</b>平台可看租户元数据与订阅，不读任务标题、评论与附件。进入业务需租户工单授权，最长 24 小时。</div>
       </div>
     </div>
   </div>
@@ -995,7 +1289,7 @@
 (function(){
   "use strict";
 
-  var PAGE_TITLES = {dashboard:'运营看板',tenants:'租户管理',onboarding:'开通与初始化',plans:'套餐与优惠券',orders:'订单与财务',rbac:'管理员与权限',menus:'菜单与角色',audit:'平台审计'};
+  var PAGE_TITLES = {dashboard:'运营看板',tenants:'租户管理',onboarding:'开通与初始化',roles:'角色管理',permissions:'权限管理',menus:'菜单管理',admins:'平台账号',plans:'套餐与优惠券',orders:'订单与财务',audit:'平台审计'};
   var TENANTS = {
     '星舟科技':{code:'TENANT-001',plan:'Business',seatsUsed:12,seats:20,mrr:499,owner:'林知远',status:'正常',statusClass:'green',since:'2026-08-12',projects:'4 个',lifecycle:4,renew:'2026-12-20'},
     '云图设计':{code:'TENANT-002',plan:'Team',seatsUsed:9,seats:10,mrr:199,owner:'沈云',status:'正常',statusClass:'green',since:'2026-09-03',projects:'6 个',lifecycle:4,renew:'2026-12-03'},
@@ -1022,16 +1316,121 @@
     'APP-2026-018':{team:'衡正法务',owner:'顾衡',email:'gu.heng@hengzheng.cn',plan:'Team',seats:10,cycle:'年付',time:'11-27 14:05',status:'已拒绝'}
   };
   var ORDER_DATA = {
-    'ORD-20261130-042':{tenant:'蓝湾制造',content:'Enterprise · 年付 12 个月',amount:'¥15,588',channel:'微信支付',status:'已支付',time:'2026-11-30 11:28',invoice:'已开票 · 增值税专票',trade:'420000202611300001'},
-    'ORD-20261130-039':{tenant:'星舟科技',content:'Business · 月付',amount:'¥499',channel:'支付宝',status:'已支付',time:'2026-11-30 10:41',invoice:'已开票 · 电子普票',trade:'2026113022001411'},
-    'ORD-20261130-036':{tenant:'筑衡工程',content:'席位扩容 · 4 席',amount:'¥200',channel:'微信支付',status:'待支付',time:'2026-11-30 09:32',invoice:'未开票',trade:'待支付'},
-    'ORD-20261130-031':{tenant:'云图设计',content:'Team · 年付 12 个月',amount:'¥1,910',channel:'对公转账',status:'已支付',time:'2026-11-29 18:20',invoice:'待开票',trade:'BANK-20261129-031'},
-    'ORD-20261129-028':{tenant:'知行研习社',content:'Starter · 转付费',amount:'¥0',channel:'无需支付',status:'退款中',time:'2026-11-29 09:10',invoice:'无需开票',trade:'FREE-20261129'},
-    'ORD-20261128-022':{tenant:'启明生物',content:'Starter · 月付',amount:'¥0',channel:'微信支付',status:'已关闭',time:'2026-11-28 15:51',invoice:'未开票',trade:'CLOSED-20261128'}
+    'ORD-20261130-042':{tenant:'蓝湾制造',content:'Enterprise · 年付 12 个月',amount:'¥15,588',channel:'微信支付',status:'已支付',time:'2026-11-30 11:28',invoice:'已开票 · 增值税专票',trade:'420000202611300001',period:'2026-11-30 → 2027-11-29',seats:'28 / 50',
+      events:[
+        {t:'11:20',title:'创建订单',sub:'运营 · 沈聿 代建 · Enterprise · 50 席 · 年付 8 折',s:'done'},
+        {t:'11:21',title:'发起支付',sub:'微信支付 · 收银台已唤起 · 订单号 ORD-20261130-042',s:'done'},
+        {t:'11:27',title:'用户支付成功',sub:'渠道返回 transaction_id=420000202611300001 · 金额核对 ¥15,588 一致',s:'done'},
+        {t:'11:28',title:'收到支付回调',sub:'POST /api/v1/billing/notify/wechat · 验签通过 · tradeNo 幂等命中为空',s:'done'},
+        {t:'11:28',title:'权益生效',sub:'Enterprise 生效 · 50 席位 · 服务期 2026-11-30 → 2027-11-29',s:'done'},
+        {t:'11:30',title:'开具发票',sub:'增值税专票 · 抬头 蓝湾制造 · 已推送至财务邮箱',s:'done'}
+      ]},
+    'ORD-20261130-039':{tenant:'星舟科技',content:'Business · 月付',amount:'¥499',channel:'支付宝',status:'已支付',time:'2026-11-30 10:41',invoice:'已开票 · 电子普票',trade:'2026113022001411',period:'2026-11-30 → 2026-12-29',seats:'18 / 20',
+      events:[
+        {t:'10:38',title:'创建订单',sub:'租户自助续费 · Business · 月付',s:'done'},
+        {t:'10:39',title:'发起支付',sub:'支付宝 · 收银台已唤起',s:'done'},
+        {t:'10:40',title:'用户支付成功',sub:'渠道返回 trade_no=2026113022001411 · 金额 ¥499 一致',s:'done'},
+        {t:'10:41',title:'收到支付回调',sub:'notify/alipay 验签通过 · 幂等校验通过',s:'done'},
+        {t:'10:41',title:'续费生效',sub:'服务期顺延至 2026-12-29 · 席位保持 20',s:'done'},
+        {t:'10:42',title:'开具发票',sub:'电子普票 · 已发送至组长邮箱',s:'done'}
+      ]},
+    'ORD-20261130-036':{tenant:'筑衡工程',content:'席位扩容 · 4 席',amount:'¥200',channel:'微信支付',status:'待支付',time:'2026-11-30 09:32',invoice:'未开票',trade:'待支付',period:'生效后按剩余周期补差',seats:'16 → 20',
+      events:[
+        {t:'09:32',title:'创建订单',sub:'租户自助 · 席位扩容 4 席 · 单价 ¥50 / 席 / 月',s:'done'},
+        {t:'09:33',title:'发起支付',sub:'微信支付 · 收银台已唤起',s:'done'},
+        {t:'当前',title:'待支付',sub:'超时倒计时 21 小时 12 分 · 超时自动关闭，不占用席位',s:'on'},
+        {t:'待触发',title:'支付成功后',sub:'回调验签 → 席位 +4 → 账单按剩余周期补差',s:''}
+      ]},
+    'ORD-20261130-031':{tenant:'云图设计',content:'Team · 年付 12 个月',amount:'¥1,910',channel:'对公转账',status:'已支付',time:'2026-11-29 18:20',invoice:'待开票',trade:'BANK-20261129-031',period:'2026-11-29 → 2027-11-28',seats:'9 / 10',
+      events:[
+        {t:'18:20',title:'创建订单',sub:'运营 · 沈聿 代建 · Team · 10 席 · 年付',s:'done'},
+        {t:'18:25',title:'线下转账登记',sub:'对公转账 · 流水 BANK-20261129-031 · 待财务确认到账',s:'done'},
+        {t:'18:40',title:'财务确认到账',sub:'出纳 · 顾衡 核销成功 · 金额 ¥1,910 一致',s:'done'},
+        {t:'18:40',title:'权益生效',sub:'Team · 10 席位 · 至 2027-11-28',s:'done'},
+        {t:'待触发',title:'待开票',sub:'电子普票 · 抬头与税号已校验 · 待财务开具',s:'on'}
+      ]},
+    'ORD-20261129-028':{tenant:'知行研习社',content:'Starter · 转付费',amount:'¥0',channel:'无需支付',status:'退款中',time:'2026-11-29 09:10',invoice:'无需开票',trade:'FREE-20261129',period:'2026-11-29 → 2026-12-28',seats:'3 / 3',
+      events:[
+        {t:'11-29 09:10',title:'创建订单',sub:'Starter 转付费 · 金额 ¥0 · 无需支付',s:'done'},
+        {t:'11-29 09:10',title:'权益生效',sub:'Starter 续期 30 天',s:'done'},
+        {t:'11-29 16:20',title:'提交退款申请',sub:'租户组长 · 陈知行 · 原因：重复开通',s:'done'},
+        {t:'11-29 16:35',title:'财务复核中',sub:'待第二人复核 · 通过后原路退回，权益回收降级',s:'on'}
+      ]},
+    'ORD-20261128-022':{tenant:'启明生物',content:'Starter · 月付',amount:'¥0',channel:'微信支付',status:'已关闭',time:'2026-11-28 15:51',invoice:'未开票',trade:'CLOSED-20261128',period:'未生效',seats:'2 / 3',
+      events:[
+        {t:'11-28 15:51',title:'创建订单',sub:'租户自助 · Starter 月付 · ¥0',s:'done'},
+        {t:'11-29 15:51',title:'超时未支付',sub:'24 小时未完成支付，系统自动关闭 · 不生成权益',s:'bad'}
+      ]}
+  };
+  var PERMISSIONS = [
+    {g:'平台概览',n:'运营看板查看',c:'platform:dashboard:view',s:'platform',t:'菜单'},
+    {g:'租户与开通',n:'租户列表',c:'platform:tenant:list',s:'platform',t:'API'},
+    {g:'租户与开通',n:'开通租户',c:'platform:tenant:create',s:'platform',t:'按钮'},
+    {g:'租户与开通',n:'初始化审批',c:'platform:onboarding:approve',s:'platform',t:'按钮'},
+    {g:'商业化',n:'套餐维护',c:'platform:plan:manage',s:'platform',t:'按钮'},
+    {g:'商业化',n:'订单查看',c:'platform:order:view',s:'platform',t:'API'},
+    {g:'商业化',n:'退款审批',c:'platform:order:refund',s:'platform',t:'按钮'},
+    {g:'平台治理',n:'角色维护',c:'platform:role:manage',s:'platform',t:'按钮'},
+    {g:'平台治理',n:'权限维护',c:'platform:permission:manage',s:'platform',t:'按钮'},
+    {g:'平台治理',n:'菜单维护',c:'platform:menu:manage',s:'platform',t:'按钮'},
+    {g:'平台治理',n:'平台账号任命',c:'platform:admin:manage',s:'platform',t:'按钮'},
+    {g:'审计',n:'平台审计查看',c:'platform:audit:view',s:'platform',t:'菜单'},
+    {g:'审计',n:'审计导出',c:'platform:audit:export',s:'platform',t:'API'},
+    {g:'团队与成员',n:'成员查看',c:'team:member:view',s:'tenant',t:'菜单'},
+    {g:'团队与成员',n:'邀请成员',c:'team:member:invite',s:'tenant',t:'按钮'},
+    {g:'团队与成员',n:'移除成员',c:'team:member:remove',s:'tenant',t:'按钮'},
+    {g:'团队与成员',n:'分配角色',c:'team:role:assign',s:'tenant',t:'按钮'},
+    {g:'团队与成员',n:'权限配置',c:'team:permission:assign',s:'tenant',t:'按钮'},
+    {g:'团队与成员',n:'团队菜单配置',c:'team:menu:manage',s:'tenant',t:'按钮'},
+    {g:'项目与任务',n:'项目查看',c:'project:view',s:'tenant',t:'菜单'},
+    {g:'项目与任务',n:'创建项目',c:'project:create',s:'tenant',t:'按钮'},
+    {g:'项目与任务',n:'创建任务',c:'task:create',s:'tenant',t:'按钮'},
+    {g:'项目与任务',n:'任务验收',c:'task:verify',s:'tenant',t:'按钮'},
+    {g:'计划与协作',n:'周计划发布',c:'plan:publish',s:'tenant',t:'按钮'},
+    {g:'计划与协作',n:'评论与附件',c:'comment:create',s:'tenant',t:'API'},
+    {g:'财务与审计',n:'账单查看',c:'billing:view',s:'tenant',t:'菜单'},
+    {g:'财务与审计',n:'团队审计',c:'tenant:audit:view',s:'tenant',t:'菜单'}
+  ];
+  var MENU_LIB = {
+    platform:[
+      {n:'运营看板',c:'/platform/dashboard',p:'platform:dashboard:view'},
+      {n:'租户管理',c:'/platform/tenants',p:'platform:tenant:list'},
+      {n:'开通与初始化',c:'/platform/onboarding',p:'platform:onboarding:approve'},
+      {n:'角色管理',c:'/platform/roles',p:'platform:role:manage'},
+      {n:'权限管理',c:'/platform/permissions',p:'platform:permission:manage'},
+      {n:'菜单管理',c:'/platform/menus',p:'platform:menu:manage'},
+      {n:'平台账号',c:'/platform/admins',p:'platform:admin:manage'},
+      {n:'套餐与优惠券',c:'/platform/plans',p:'platform:plan:manage'},
+      {n:'订单与财务',c:'/platform/orders',p:'platform:order:view'},
+      {n:'平台审计',c:'/platform/audit',p:'platform:audit:view'}
+    ],
+    tenant:[
+      {n:'工作台',c:'/app/workbench',p:'team:member:view'},
+      {n:'项目',c:'/app/projects',p:'project:view'},
+      {n:'任务',c:'/app/tasks',p:'task:create'},
+      {n:'计划',c:'/app/plans',p:'plan:publish'},
+      {n:'通知',c:'/app/notifications',p:'team:member:view'},
+      {n:'团队与成员',c:'/app/team',p:'team:member:invite'},
+      {n:'套餐与账单',c:'/app/billing',p:'billing:view'},
+      {n:'审计日志',c:'/app/audit',p:'tenant:audit:view'}
+    ]
+  };
+  var ROLE_DATA = {
+    PLATFORM_SUPER_ADMIN:{name:'超级管理员',scope:'platform',data:'全平台',members:'1 个平台账号',all:true},
+    PLATFORM_OPS_ADMIN:{name:'运营管理员',scope:'platform',data:'全部租户',members:'2 个平台账号',perms:['platform:dashboard:view','platform:tenant:list','platform:tenant:create','platform:onboarding:approve','platform:plan:manage','platform:order:view','platform:audit:view'],menus:['/platform/dashboard','/platform/tenants','/platform/onboarding','/platform/plans','/platform/orders','/platform/audit']},
+    PLATFORM_FINANCE_ADMIN:{name:'财务管理员',scope:'platform',data:'全平台财务',members:'1 个平台账号',perms:['platform:dashboard:view','platform:tenant:list','platform:order:view','platform:order:refund','platform:audit:view'],menus:['/platform/dashboard','/platform/tenants','/platform/orders','/platform/audit']},
+    PLATFORM_SUPPORT_ADMIN:{name:'客服管理员',scope:'platform',data:'全部租户',members:'1 个平台账号',perms:['platform:dashboard:view','platform:tenant:list','platform:onboarding:approve','platform:audit:view'],menus:['/platform/dashboard','/platform/tenants','/platform/onboarding','/platform/audit']},
+    PLATFORM_AUDIT_ADMIN:{name:'审计管理员',scope:'platform',data:'只读全平台',members:'1 个平台账号',perms:['platform:audit:view','platform:audit:export'],menus:['/platform/audit']},
+    PLATFORM_TECH_ADMIN:{name:'技术运维',scope:'platform',data:'平台配置',members:'1 个平台账号',perms:['platform:menu:manage','platform:permission:manage','platform:audit:view'],menus:['/platform/roles','/platform/permissions','/platform/menus','/platform/audit']},
+    TENANT_OWNER:{name:'组长 / 所有者',scope:'tenant',data:'团队内',members:'18 个租户 · 18 人',all:true},
+    TENANT_ADMIN:{name:'团队管理员',scope:'tenant',data:'团队内',members:'12 个租户 · 36 人',perms:['team:member:view','team:member:invite','team:member:remove','team:role:assign','team:permission:assign','project:view','project:create','task:create','task:verify','plan:publish','comment:create','tenant:audit:view'],menus:['/app/workbench','/app/projects','/app/tasks','/app/plans','/app/notifications','/app/team','/app/audit']},
+    TENANT_MEMBER:{name:'成员',scope:'tenant',data:'仅参与',members:'18 个租户 · 128 人',perms:['team:member:view','project:view','task:create','comment:create'],menus:['/app/workbench','/app/projects','/app/tasks','/app/plans','/app/notifications']},
+    TENANT_VIEWER:{name:'观察员',scope:'tenant',data:'只读',members:'18 个租户 · 24 人',perms:['team:member:view','project:view','tenant:audit:view'],menus:['/app/workbench','/app/projects','/app/notifications','/app/audit']},
+    TENANT_PROJECT_LEAD:{name:'项目负责人',scope:'tenant',data:'仅项目',members:'8 个租户 · 18 人',perms:['team:member:view','project:view','task:create','task:verify','comment:create'],menus:['/app/workbench','/app/projects','/app/tasks','/app/plans']}
   };
   var ptStep = 1, ptPlan = 'Business', ptCycle = 'year', ptSeq = 20, ptCreated = '';
   var currentApp = '', currentOrder = '', currentPlan = '', currentInit = '';
-  var tenantFilter = 'all', orderFilter = 'all';
+  var tenantFilter = 'all', orderFilter = 'all', roleScope = 'platform', permScope = 'all', menuScope = 'platform', currentRole = '';
 
   function toast(msg){
     var el = document.getElementById('toast');
@@ -1099,6 +1498,10 @@
     if(audit){ openAudit(audit.dataset.audit); return; }
     var planEdit = e.target.closest('[data-plan-edit]');
     if(planEdit){ openPlan(planEdit.dataset.planEdit); return; }
+    var roleCfg = e.target.closest('[data-role-config]');
+    if(roleCfg){ openRoleConfig(roleCfg.dataset.roleConfig); return; }
+    var adminRole = e.target.closest('[data-admin-role]');
+    if(adminRole){ openAdminRole(adminRole.dataset.adminRole, adminRole.dataset.adminCurrent); return; }
     var menuSwitch = e.target.closest('[data-menu-switch]');
     if(menuSwitch){
       menuSwitch.classList.toggle('on');
@@ -1106,6 +1509,61 @@
       return;
     }
   });
+
+  // ---------- 身份视角：平台超管（全量） / 平台运营（受限） ----------
+  var CURRENT_ROLE = 'super';
+  var OPS_HIDDEN_NAV = ['roles', 'permissions', 'menus', 'admins'];
+
+  function applyRoleView(role){
+    var isOps = role === 'ops';
+    CURRENT_ROLE = isOps ? 'ops' : 'super';
+
+    // 身份信息
+    document.getElementById('sideUserName').textContent = isOps ? '沈聿' : '陆沉';
+    document.getElementById('sideUserRole').textContent = isOps ? '平台运营管理员' : '平台超级管理员';
+    document.getElementById('sideUserAvatar').textContent = isOps ? '沈' : '陆';
+    document.getElementById('topUserName').textContent = isOps ? '沈聿' : '陆沉';
+    document.getElementById('topUserRole').textContent = isOps ? '运营管理员 · 租户运营' : '超级管理员 · 全平台';
+    document.getElementById('topUserAvatar').textContent = isOps ? '沈' : '陆';
+    document.getElementById('roleSwitchText').textContent = isOps ? '视角：运营' : '视角：超管';
+
+    // 运营不可见：角色 / 权限 / 菜单 / 平台账号
+    OPS_HIDDEN_NAV.forEach(function(key){
+      var item = document.querySelector('.nav-item[data-nav="' + key + '"]');
+      if(item) item.hidden = isOps;
+    });
+
+    // 运营不能退款：隐藏退款按钮，只留查看
+    var refundBtn = document.getElementById('refundOrder');
+    if(refundBtn && isOps) refundBtn.hidden = true;
+
+    // 运营不能改套餐价格
+    document.querySelectorAll('[data-plan-card] .link-btn').forEach(function(b){
+      b.style.display = isOps ? 'none' : '';
+    });
+
+    // 停留在受限页面时回到看板
+    if(isOps){
+      var active = document.querySelector('.nav-item.active');
+      if(active && OPS_HIDDEN_NAV.indexOf(active.dataset.nav) >= 0){
+        go('dashboard');
+      }
+    }
+  }
+
+  document.getElementById('roleSwitch').addEventListener('click', function(){
+    applyRoleView(CURRENT_ROLE === 'super' ? 'ops' : 'super');
+    if(CURRENT_ROLE === 'ops'){
+      toast('已切换到运营管理员：角色/权限/菜单/账号不可见，退款不可操作');
+    }else{
+      toast('已切换到超级管理员：全平台权限');
+    }
+  });
+
+  (function initRole(){
+    var role = new URLSearchParams(location.search).get('role');
+    applyRoleView(role === 'ops' ? 'ops' : 'super');
+  })();
 
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeOverlays(); });
 
@@ -1148,6 +1606,20 @@
     }
     html += '</div>';
     document.getElementById('dtLifecycle').innerHTML = html;
+    // 角色与权限适配：该租户从平台模板实例化出的角色清单与上限
+    var roleRows = [
+      {n:'组长 / 所有者',p:'18 / 18',m:'8 / 8',b:'内置',bc:'indigo',note:'唯一 · 不可停用'},
+      {n:'团队管理员',p:'16 / 18',m:'8 / 8',b:'内置',bc:'teal',note:'组长可裁剪'},
+      {n:'成员',p:'9 / 18',m:'6 / 8',b:'内置',bc:'slate',note:'邀请默认授予'},
+      {n:'观察员',p:'4 / 18',m:'3 / 8',b:'内置',bc:'slate',note:'只读 · 不计席位'},
+      {n:'项目负责人',p:'12 / 18',m:'7 / 8',b:'自定义',bc:'amber',note:'组长创建 · 限项目内'}
+    ];
+    var rh = '';
+    for(var r=0;r<roleRows.length;r++){
+      var x = roleRows[r];
+      rh += '<div class="adapt-row"><b>' + x.n + '</b><span class="badge ' + x.bc + '">' + x.b + '</span><span class="meta">权限 ' + x.p + ' · 菜单 ' + x.m + '<br>' + x.note + '</span></div>';
+    }
+    document.getElementById('dtRoles').innerHTML = rh;
     document.getElementById('dInitBtn').hidden = d.lifecycle !== 2;
     document.getElementById('drawerTenant').hidden = false;
   }
@@ -1184,6 +1656,187 @@
     closeOverlays();
     toast('团队已代初始化：资料、角色与邀请已保存');
   });
+
+  // ---------- roles / permissions / menus ----------
+  function roleScopeOf(code){ return ROLE_DATA[code] ? ROLE_DATA[code].scope : 'platform'; }
+  function rolePermCodes(role){
+    if(role.all) return PERMISSIONS.filter(function(p){ return p.s === role.scope; }).map(function(p){ return p.c; });
+    return role.perms || [];
+  }
+  function roleMenuCodes(role){
+    if(role.all) return MENU_LIB[role.scope].map(function(m){ return m.c; });
+    return role.menus || [];
+  }
+  function permissionTreeHtml(scope, selected, prefix){
+    var groups = {};
+    PERMISSIONS.filter(function(p){ return p.s === scope; }).forEach(function(p){ (groups[p.g] = groups[p.g] || []).push(p); });
+    var html = '';
+    Object.keys(groups).forEach(function(g){
+      html += '<div class="perm-group"><b>' + g + '</b>';
+      groups[g].forEach(function(p){
+        html += '<label class="perm-row"><input type="checkbox" ' + prefix + '="' + p.c + '" ' + (selected.indexOf(p.c) >= 0 ? 'checked' : '') + ' /> <span>' + p.n + '</span> <code>' + p.c + '</code></label>';
+      });
+      html += '</div>';
+    });
+    return html;
+  }
+  function menuTreeHtml(scope, selected){
+    var html = '';
+    MENU_LIB[scope].forEach(function(m){
+      html += '<label class="perm-row"><input type="checkbox" data-menu-code="' + m.c + '" ' + (selected.indexOf(m.c) >= 0 ? 'checked' : '') + ' /> <span>' + m.n + '</span> <code>' + m.c + '</code></label>';
+    });
+    return html;
+  }
+  function openRoleConfig(code){
+    var role = ROLE_DATA[code];
+    if(!role) return;
+    currentRole = code;
+    document.getElementById('rcTitle').textContent = role.name;
+    document.getElementById('rcSub').textContent = code + ' · ' + (role.scope === 'platform' ? '平台角色' : '租户角色模板') + ' · 绑定权限与菜单';
+    var badge = document.getElementById('rcScopeBadge');
+    badge.textContent = role.scope === 'platform' ? '平台角色' : '租户角色模板';
+    badge.className = 'badge ' + (role.scope === 'platform' ? 'indigo' : 'teal');
+    document.getElementById('rcState').textContent = code === 'PLATFORM_SUPER_ADMIN' ? '唯一 · 不可停用' : '启用';
+    document.getElementById('rcOwner').textContent = '绑定对象：' + role.members;
+    document.getElementById('rcName').value = role.name;
+    document.getElementById('rcCode').value = code;
+    document.getElementById('rcData').value = role.data;
+    document.getElementById('rcMembers').value = role.members;
+    var perms = rolePermCodes(role), menus = roleMenuCodes(role);
+    document.getElementById('rolePermTree').innerHTML = permissionTreeHtml(role.scope, perms, 'data-role-perm');
+    document.getElementById('roleMenuTree').innerHTML = menuTreeHtml(role.scope, menus);
+    document.getElementById('rcPermCount').textContent = perms.length + ' / ' + PERMISSIONS.filter(function(p){ return p.s === role.scope; }).length + ' 个权限点';
+    document.getElementById('modal-role-config').hidden = false;
+  }
+  document.getElementById('saveRoleConfig').addEventListener('click', function(){
+    var role = ROLE_DATA[currentRole];
+    if(!role) return;
+    var perms = Array.prototype.slice.call(document.querySelectorAll('#rolePermTree [data-role-perm]:checked')).map(function(el){ return el.dataset.rolePerm; });
+    var menus = Array.prototype.slice.call(document.querySelectorAll('#roleMenuTree [data-menu-code]:checked')).map(function(el){ return el.dataset.menuCode; });
+    role.perms = perms;
+    role.menus = menus;
+    role.all = perms.length === PERMISSIONS.filter(function(p){ return p.s === role.scope; }).length;
+    role.name = document.getElementById('rcName').value || role.name;
+    closeOverlays();
+    toast(role.name + ' 已保存：' + perms.length + ' 个权限、' + menus.length + ' 个菜单');
+  });
+
+  document.querySelectorAll('[data-role-scope]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      roleScope = btn.dataset.roleScope;
+      document.querySelectorAll('[data-role-scope]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      document.getElementById('platformRoleCards').hidden = roleScope !== 'platform';
+      document.getElementById('tenantRoleCards').hidden = roleScope !== 'tenant';
+      document.getElementById('platformRoleTable').closest('.table-wrap').hidden = roleScope !== 'platform';
+      document.getElementById('tenantRoleTableWrap').hidden = roleScope !== 'tenant';
+      document.getElementById('roleTableTitle').textContent = roleScope === 'platform' ? '平台角色清单' : '租户角色模板清单';
+      document.getElementById('roleTableSub').textContent = roleScope === 'platform' ? '平台后台角色；账号在「平台账号」中绑定，不能将平台角色授予租户成员' : '租户角色模板；开通团队时由平台初始化，组长可在团队后台二次配置';
+      document.getElementById('roleTableCount').textContent = roleScope === 'platform' ? '6 个角色' : '5 个角色模板';
+    });
+  });
+
+  function createRoleRow(code, role, scope){
+    var target = scope === 'platform' ? document.querySelector('#platformRoleTable tbody') : document.querySelector('#tenantRoleTable tbody');
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><b>' + role.name + '</b></td><td><span class="code">' + code + '</span></td><td><span class="badge ' + (scope === 'platform' ? 'teal' : 'amber') + '">' + (scope === 'platform' ? '平台' : '自定义') + '</span></td><td>0 / ' + PERMISSIONS.filter(function(p){ return p.s === scope; }).length + '</td><td>0 / ' + MENU_LIB[scope].length + '</td><td>' + (scope === 'platform' ? '0 个平台账号' : '0 个租户') + '</td><td>' + role.data + '</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-role-config="' + code + '">配置</button></td>';
+    target.appendChild(tr);
+  }
+  document.getElementById('createRole').addEventListener('click', function(){
+    var code = document.getElementById('rlCode').value.trim().toUpperCase();
+    var name = document.getElementById('rlName').value.trim();
+    var scope = document.getElementById('rlScope').value;
+    if(!code || !name){ toast('请填写角色名称与编码'); return; }
+    if(ROLE_DATA[code]){ toast('角色编码已存在'); return; }
+    var role = {name:name,scope:scope,data:document.getElementById('rlData').value,members:scope === 'platform' ? '0 个平台账号' : '0 个租户',perms:[],menus:[]};
+    ROLE_DATA[code] = role;
+    createRoleRow(code, role, scope);
+    closeOverlays();
+    toast('角色已创建：' + name + '（' + (scope === 'platform' ? '平台' : '租户') + '域）');
+  });
+
+  function applyPermFilter(){
+    var q = (document.getElementById('permSearch').value || '').toLowerCase();
+    document.querySelectorAll('#permissionTable tbody tr').forEach(function(tr){
+      var scopeOk = permScope === 'all' || tr.dataset.permScope === permScope;
+      tr.hidden = !(scopeOk && (!q || tr.textContent.toLowerCase().indexOf(q) >= 0));
+    });
+  }
+  document.querySelectorAll('[data-perm-scope]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      permScope = btn.dataset.permScope;
+      document.querySelectorAll('[data-perm-scope]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      applyPermFilter();
+    });
+  });
+  document.getElementById('permSearch').addEventListener('input', applyPermFilter);
+
+  function renderPermissionAssignment(){
+    var code = document.getElementById('permRoleSelect').value;
+    var role = ROLE_DATA[code];
+    if(!role) return;
+    document.getElementById('permRoleScope').textContent = role.scope === 'platform' ? '平台角色' : '租户角色';
+    document.getElementById('permRoleScope').className = 'badge ' + (role.scope === 'platform' ? 'indigo' : 'teal');
+    document.getElementById('permTree').innerHTML = permissionTreeHtml(role.scope, rolePermCodes(role), 'data-perm-check');
+  }
+  document.getElementById('permRoleSelect').addEventListener('change', renderPermissionAssignment);
+  document.getElementById('savePerms').addEventListener('click', function(){
+    var code = document.getElementById('permRoleSelect').value;
+    var role = ROLE_DATA[code];
+    var perms = Array.prototype.slice.call(document.querySelectorAll('#permTree [data-perm-check]:checked')).map(function(el){ return el.dataset.permCheck; });
+    role.perms = perms;
+    role.all = perms.length === PERMISSIONS.filter(function(p){ return p.s === role.scope; }).length;
+    toast(role.name + ' 权限已保存，缓存刷新已排队');
+  });
+
+  document.getElementById('createPermission').addEventListener('click', function(){
+    var name = document.getElementById('pmName').value.trim();
+    var code = document.getElementById('pmCode').value.trim();
+    var scope = document.getElementById('pmScope').value;
+    var type = document.getElementById('pmType').value;
+    if(!name || !code){ toast('请填写权限名称与标识'); return; }
+    PERMISSIONS.push({g:scope === 'platform' ? '平台治理' : '团队与成员',n:name,c:code,s:scope,t:type});
+    var tbody = document.querySelector('#permissionTable tbody');
+    var tr = document.createElement('tr');
+    tr.dataset.permScope = scope; tr.dataset.permType = type;
+    tr.innerHTML = '<td><b>' + name + '</b></td><td><span class="code">' + code + '</span></td><td><span class="badge ' + (scope === 'platform' ? 'indigo' : 'teal') + '">' + (scope === 'platform' ? '平台' : '租户') + '</span></td><td><span class="perm-type ' + (type === '菜单' ? 'menu' : type === 'API' ? 'api' : 'action') + '">' + type + '</span></td><td>0 个角色</td><td><span class="badge green">启用</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：权限点详情">详情</button></td>';
+    tbody.insertBefore(tr, tbody.firstChild);
+    closeOverlays();
+    toast('权限点已创建：' + code);
+  });
+
+  document.querySelectorAll('[data-menu-scope]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      menuScope = btn.dataset.menuScope;
+      document.querySelectorAll('[data-menu-scope]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      document.getElementById('platformMenuPanel').hidden = menuScope !== 'platform';
+      document.getElementById('tenantMenuPanel').hidden = menuScope !== 'tenant';
+    });
+  });
+
+  function openAdminRole(name, current){
+    document.getElementById('arName').value = name;
+    document.getElementById('arSub').textContent = name + ' · 当前角色 ' + (ROLE_DATA[current] ? ROLE_DATA[current].name : current) + '；租户角色不在可选范围。';
+    if(ROLE_DATA[current] && ROLE_DATA[current].scope === 'platform'){
+      document.getElementById('arRole').value = current;
+      document.getElementById('arScope').value = ROLE_DATA[current].data;
+    }
+    document.getElementById('modal-admin-role').hidden = false;
+  }
+  document.getElementById('saveAdminRole').addEventListener('click', function(){
+    var name = document.getElementById('arName').value;
+    var code = document.getElementById('arRole').value;
+    var role = ROLE_DATA[code];
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#adminTable tbody tr'));
+    var target = rows.filter(function(tr){ return tr.textContent.indexOf(name) >= 0; })[0];
+    if(target && role){
+      target.children[1].innerHTML = '<span class="badge ' + (code === 'PLATFORM_SUPER_ADMIN' ? 'indigo' : code === 'PLATFORM_FINANCE_ADMIN' ? 'amber' : 'teal') + '">' + role.name + '</span>';
+    }
+    closeOverlays();
+    toast(name + ' 已绑定平台角色：' + (role ? role.name : code));
+  });
+
+  // initialize role / permission selectors
+  renderPermissionAssignment();
 
   // ---------- tenant wizard ----------
   function ptSelectedPrice(){ return PT_PRICE[ptPlan] || 0; }
@@ -1423,7 +2076,34 @@
   function openOrder(id){
     currentOrder = id;
     var d = ORDER_DATA[id] || {tenant:'-',content:'-',amount:'-',channel:'-',status:'-',time:'-',invoice:'-',trade:'-'};
-    document.getElementById('orderDetail').innerHTML = '<div class="kv"><div><span>订单号</span><b>' + id + '</b></div><div><span>状态</span><b>' + d.status + '</b></div><div><span>租户</span><b>' + d.tenant + '</b></div><div><span>内容</span><b>' + d.content + '</b></div><div><span>金额</span><b>' + d.amount + '</b></div><div><span>支付方式</span><b>' + d.channel + '</b></div><div><span>支付时间</span><b>' + d.time + '</b></div><div><span>发票</span><b>' + d.invoice + '</b></div><div><span>渠道流水</span><b>' + d.trade + '</b></div></div>';
+    // 订单摘要：字段与链路节点一一对应，避免只看金额不看凭据
+    var html = '<div class="kv">'
+      + '<div><span>订单号</span><b>' + id + '</b></div>'
+      + '<div><span>状态</span><b>' + d.status + '</b></div>'
+      + '<div><span>租户</span><b>' + d.tenant + '</b></div>'
+      + '<div><span>内容</span><b>' + d.content + '</b></div>'
+      + '<div><span>金额</span><b>' + d.amount + '</b></div>'
+      + '<div><span>支付方式</span><b>' + d.channel + '</b></div>'
+      + '<div><span>服务期</span><b>' + (d.period || '-') + '</b></div>'
+      + '<div><span>席位</span><b>' + (d.seats || '-') + '</b></div>'
+      + '<div><span>发票</span><b>' + d.invoice + '</b></div>'
+      + '<div><span>渠道流水</span><b>' + d.trade + '</b></div>'
+      + '</div>';
+    // 事件时间线：每个节点写清谁在什么时候做了什么、留下什么凭据
+    html += '<div style="margin-top:15px"><b style="font-size:11px;color:#334155">订单事件时间线</b>'
+      + '<span style="font-size:9px;color:#94a3b8;margin-left:7px">从创建到开票，每一步都可追溯</span></div>';
+    html += '<div class="timeline" style="margin-top:10px">';
+    (d.events || []).forEach(function(ev){
+      var dot = ev.s === 'done' ? 'done' : ev.s === 'on' ? 'on' : '';
+      var txt = ev.s === 'done' ? '已完成' : ev.s === 'on' ? '进行中' : ev.s === 'bad' ? '已终止' : '待触发';
+      var color = ev.s === 'done' ? '#10b981' : ev.s === 'on' ? '#f59e0b' : ev.s === 'bad' ? '#f43f5e' : '#94a3b8';
+      html += '<div class="time-item"><span class="time-dot ' + dot + '"></span>'
+        + '<div class="time-content"><div class="time-top"><b>' + ev.title + '</b>'
+        + '<span style="font-size:8px;color:' + color + '">' + ev.t + ' · ' + txt + '</span></div>'
+        + '<div class="time-sub">' + ev.sub + '</div></div></div>';
+    });
+    html += '</div>';
+    document.getElementById('orderDetail').innerHTML = html;
     document.getElementById('refundOrder').hidden = d.status !== '已支付';
     document.getElementById('modal-order').hidden = false;
   }
@@ -1438,16 +2118,17 @@
   document.getElementById('createMenu').addEventListener('click', function(){
     var name = document.getElementById('mnName').value.trim();
     if(!name){ toast('请填写菜单名称'); return; }
+    var scope = document.getElementById('mnScope').value;
     var route = document.getElementById('mnRoute').value;
     var perm = document.getElementById('mnPerm').value;
     var sort = document.getElementById('mnSort').value;
     var visible = document.getElementById('mnVisible').value === '是';
     var role = document.getElementById('mnRole').value;
-    var tbody = document.querySelector('#menuTable tbody');
+    var tbody = document.querySelector(scope === 'platform' ? '#menuTable tbody' : '#tenantMenuTable tbody');
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td><b>' + name + '</b></td><td><span class="code">' + route + '</span></td><td><span class="code">' + perm + '</span></td><td>' + sort + '</td><td><span class="switch ' + (visible ? 'on' : '') + '" data-menu-switch></span></td><td><div class="role-menu"><span class="badge indigo">' + role + '</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td>';
+    tr.innerHTML = '<td><b>' + name + '</b></td><td><span class="code">' + route + '</span></td><td><span class="code">' + perm + '</span></td><td>' + sort + '</td><td><span class="switch ' + (visible ? 'on' : '') + '" data-menu-switch></span></td><td><div class="role-menu"><span class="badge ' + (scope === 'platform' ? 'indigo' : 'teal') + '">' + role + '</span></div></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单编辑抽屉">编辑</button></td>';
     tbody.appendChild(tr);
-    closeOverlays(); toast('菜单已创建，发布后生效');
+    closeOverlays(); toast((scope === 'platform' ? '平台' : '租户') + '菜单已创建，发布后生效');
   });
 
   // ---------- audit ----------
@@ -1510,7 +2191,6 @@
   });
 
   // ---------- misc ----------
-  document.getElementById('savePerms').addEventListener('click', function(){ toast('权限已保存，审计记录已生成'); });
   document.getElementById('globalSearch').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ toast('已搜索：' + this.value + '（演示数据）'); }
   });
@@ -1521,5 +2201,6 @@
 </script>
 </body>
 </html>
+
 
 

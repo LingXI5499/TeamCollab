@@ -95,6 +95,8 @@
   .meta i{width:5px;height:5px;border-radius:50%;background:#5eead4}
   .admin-card{grid-column:1/-1;background:linear-gradient(135deg,rgba(20,184,166,.14),rgba(91,91,247,.1));border-color:rgba(94,234,212,.22)}
   .admin-card:after{background:radial-gradient(600px 240px at 88% -20%,rgba(20,184,166,.22),transparent 70%)}
+  .team-card{grid-column:1/-1;background:linear-gradient(135deg,rgba(91,91,247,.16),rgba(244,63,94,.07));border-color:rgba(165,180,252,.26)}
+  .team-card:after{background:radial-gradient(600px 240px at 88% -20%,rgba(124,108,255,.26),transparent 70%)}
   .admin-preview{background:#0b1220;border-color:rgba(255,255,255,.1);height:230px}
   .admin-shot{display:grid;grid-template-columns:110px 1fr;height:100%;font-size:8px}
   .admin-side{background:#0d1628;border-right:1px solid rgba(255,255,255,.06);padding:9px 7px;display:flex;flex-direction:column;gap:5px;color:#94a3b8}
@@ -152,6 +154,47 @@
     <h1>三个端，<br /><em>协作与运营闭环。</em></h1>
     <p>PC 端负责规划、管理与审计；微信小程序负责成员随时查看任务、排计划、提交日报；独立平台运营后台负责租户开通、团队初始化、套餐订单、优惠券与平台 RBAC。同一套团队、项目、阶段、任务与计划数据。</p>
     <div class="hero-chips"><span>多租户隔离</span><span>可配置 RBAC</span><span>行业项目模板</span><span>任务完成条件</span><span>周计划 / 日计划</span><span>套餐计费</span><span>平台开通租户</span><span>团队初始化</span><span>平台运营后台</span><span>审计追踪</span></div>
+  </section>
+
+  <!-- 统一登录：四种身份从这里进入 -->
+  <section class="cards" style="margin-top:22px">
+    <article class="card team-card" style="grid-column:1/-1">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker">START HERE · AUTH & ONBOARDING</div>
+          <h2>统一登录 · 四种身份</h2>
+          <p>平台超级管理员、平台运营管理员、团队超级管理员（组长）、团队成员，四个角色从同一个入口登录，各自落到自己的界面。含注册、申请开通团队、激活邀请与团队成立流程。</p>
+        </div>
+        <span class="tag">4 个角色 · 1 个入口</span>
+      </div>
+      <div class="preview admin-preview">
+        <div class="admin-shot">
+          <div class="admin-side">
+            <b>TeamCollab Auth</b>
+            <i class="on">登录</i><i>注册</i><i>申请开通团队</i><i>激活邀请</i><i>团队初始化</i><i>首个项目</i>
+          </div>
+          <div class="admin-main">
+            <div class="admin-top"><b>登录工作台</b><span>按账号自动识别身份</span></div>
+            <div class="admin-kpis">
+              <div class="admin-kpi"><b>1</b><span>平台超管</span></div>
+              <div class="admin-kpi"><b>2</b><span>平台运营</span></div>
+              <div class="admin-kpi"><b>18</b><span>团队组长</span></div>
+              <div class="admin-kpi"><b>164</b><span>团队成员</span></div>
+            </div>
+            <div class="admin-graphs">
+              <div class="admin-graph"><b>身份与落地页</b><div style="font-size:9px;line-height:2;color:#94a3b8;padding-top:4px">超管 → 平台后台（全量）<br>运营 → 平台后台（受限）<br>组长 → 团队后台<br>成员 → 工作台</div></div>
+              <div class="admin-graph"><b>成立流程</b><div style="font-size:9px;line-height:2;color:#94a3b8;padding-top:4px">申请 → 审核<br>→ 开通 → 激活<br>→ 初始化 → 首个项目</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="chips"><span>登录</span><span>注册</span><span>申请开通团队</span><span>激活邀请</span><span>团队初始化</span><span>角色识别</span></div>
+        <a class="open" href="./login.html">打开登录页
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </article>
   </section>
 
   <section class="cards">
@@ -287,6 +330,47 @@
       <div class="card-foot">
         <div class="chips"><span>统计看板</span><span>开通租户</span><span>初始化审批</span><span>套餐</span><span>优惠券</span><span>订单退款</span><span>RBAC</span><span>菜单</span><span>审计</span></div>
         <a class="open" href="./admin.html">打开平台运营后台
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <!-- 团队管理后台：与平台后台构成双重后台，各管一域 -->
+  <section class="cards" style="margin-top:14px">
+    <article class="card team-card">
+      <div class="card-head">
+        <div>
+          <div class="card-kicker">Team Governance Console</div>
+          <h2>团队管理后台 · 组长自己的控制台</h2>
+          <p>一个团队一个租户，也有一套自己的后台。组长可管理成员与席位、分配角色、裁剪权限、调整菜单可见性、查看账单与审计；团队角色只在租户内生效，无法触碰平台角色与其他租户。</p>
+        </div>
+        <span class="tag">8 个团队治理模块</span>
+      </div>
+      <div class="preview admin-preview">
+        <div class="admin-shot">
+          <div class="admin-side">
+            <b>TeamCollab Team</b>
+            <i class="on">团队概览</i><i>成员与席位</i><i>角色管理</i><i>权限管理</i><i>菜单管理</i><i>团队设置</i><i>套餐与账单</i><i>审计日志</i>
+          </div>
+          <div class="admin-main">
+            <div class="admin-top"><b>团队概览</b><span>林知远 · 组长 OWNER</span></div>
+            <div class="admin-kpis">
+              <div class="admin-kpi"><b>18</b><span>团队成员</span></div>
+              <div class="admin-kpi"><b>18 / 20</b><span>席位使用</span></div>
+              <div class="admin-kpi"><b>5</b><span>团队角色</span></div>
+              <div class="admin-kpi"><b>4</b><span>进行中项目</span></div>
+            </div>
+            <div class="admin-graphs">
+              <div class="admin-graph"><b>席位增长</b><div class="admin-bars"><i style="height:30%"></i><i style="height:44%"></i><i style="height:52%"></i><i style="height:61%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:90%"></i></div></div>
+              <div class="admin-graph"><b>角色分布</b><div class="admin-donut"></div><div class="admin-legend"><span>组长</span><span>管理员</span><span>成员</span><span>观察员</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="chips"><span>团队概览</span><span>成员席位</span><span>角色分配</span><span>权限裁剪</span><span>菜单可见性</span><span>套餐账单</span><span>审计日志</span><span>所有权转让</span></div>
+        <a class="open" href="./team-admin.html">打开团队管理后台
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </a>
       </div>

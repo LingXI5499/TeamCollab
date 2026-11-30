@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 登录</title>
+<style>
+  :root{
+    --bg:#f4f6fb;--card:#fff;--line:#e4e9f4;--ink:#0f172a;--ink-2:#334155;
+    --muted:#64748b;--faint:#94a3b8;--brand:#5b5bf7;--brand-2:#7c6cff;
+    --teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e;--green:#10b981;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);background:var(--bg);font-size:13px;-webkit-font-smoothing:antialiased;
+  }
+  a{text-decoration:none;color:inherit}
+  button,input,select{font-family:inherit}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  .shell{display:grid;grid-template-columns:1.02fr .98fr;min-height:100vh}
+
+  /* ---------- 左侧品牌区：深色 + 细网格纹理，不用渐变堆砌 ---------- */
+  .brand-side{
+    position:relative;display:flex;flex-direction:column;padding:34px 42px 26px;color:#e2e8f0;overflow:hidden;
+    background:
+      linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,
+      linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%,
+      radial-gradient(720px 420px at 8% -6%,rgba(91,91,247,.20),transparent 62%),
+      linear-gradient(180deg,#0b1220,#0a1120 58%,#0c1526);
+  }
+  .brand-top{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+  .mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#151f36;border:1px solid rgba(255,255,255,.1);color:#a5b4fc}
+  .brand-top b{display:block;font-size:15px;color:#fff;letter-spacing:.2px}
+  .brand-top span{display:block;font-size:9px;color:#7c8aa5;letter-spacing:1.6px;margin-top:3px}
+
+  .brand-main{margin-top:auto;margin-bottom:auto;padding:40px 0 30px;position:relative;z-index:1;max-width:460px}
+  .kicker{font-size:9.5px;letter-spacing:2.4px;color:#818cf8;font-weight:700;margin-bottom:16px}
+  .brand-main h1{font-size:38px;line-height:1.24;letter-spacing:-1.4px;margin:0 0 18px;color:#fff;font-weight:700}
+  .brand-main h1 em{font-style:normal;color:#a5b4fc}
+  .brand-main p{font-size:12.5px;line-height:1.9;color:#93a3bd;margin:0;max-width:400px}
+
+  .role-list{display:flex;flex-direction:column;gap:7px;position:relative;z-index:1;margin-bottom:22px}
+  .role-item{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
+    border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.028);
+    border-radius:9px;padding:9px 11px;color:#cbd5e1;transition:.16s;
+  }
+  .role-item:hover{border-color:rgba(165,180,252,.36);background:rgba(91,91,247,.12)}
+  .role-item .dot{width:6px;height:6px;border-radius:50%;background:#64748b;flex:none}
+  .role-item.super .dot{background:#818cf8;box-shadow:0 0 0 3px rgba(129,140,248,.16)}
+  .role-item.ops .dot{background:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.14)}
+  .role-item.owner .dot{background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.14)}
+  .role-item.member .dot{background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.12)}
+  .role-item b{font-size:11.5px;color:#e2e8f0;font-weight:600}
+  .role-item span{font-size:9.5px;color:#7c8aa5;margin-left:auto;white-space:nowrap}
+  .role-item .arrow{color:#4b5a74;font-size:12px}
+  .brand-foot{font-size:9px;color:#4b5a74;letter-spacing:.4px;position:relative;z-index:1}
+
+  /* ---------- 右侧表单区 ---------- */
+  .form-side{display:flex;align-items:center;justify-content:center;padding:34px 30px;background:#fbfcff;position:relative}
+  .form-side:before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(620px 300px at 88% 4%,rgba(91,91,247,.06),transparent 66%);
+  }
+  .form-card{width:100%;max-width:404px;position:relative;z-index:1}
+
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:24px}
+  .tabs button{
+    border:0;background:transparent;padding:0 2px 12px;margin-right:22px;cursor:pointer;
+    font-size:12.5px;color:var(--faint);font-weight:600;position:relative;transition:.16s;
+  }
+  .tabs button:hover{color:var(--ink-2)}
+  .tabs button.on{color:var(--brand)}
+  .tabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--brand);border-radius:2px}
+
+  .pane[hidden]{display:none}
+  .pane h2{font-size:21px;letter-spacing:-.6px;margin:0 0 6px}
+  .pane .sub{font-size:11.5px;color:var(--muted);line-height:1.75;margin:0 0 22px}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field label .opt{font-weight:400;color:var(--faint);margin-left:5px}
+  .input{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:10px 12px;font-size:12px;color:var(--ink);outline:none;transition:.16s;
+  }
+  .input::placeholder{color:#b6bfd0}
+  .input:focus{border-color:#c3b8ff;box-shadow:0 0 0 3px rgba(91,91,247,.09)}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .code-row{display:flex;gap:8px}
+  .code-row .input{flex:1}
+  .btn-code{
+    border:1px solid var(--line);background:#f8faff;color:var(--brand);border-radius:9px;
+    font-size:10.5px;font-weight:600;padding:0 13px;cursor:pointer;white-space:nowrap;transition:.16s;
+  }
+  .btn-code:hover{border-color:#c3b8ff;background:#eef2ff}
+  .btn-code:disabled{color:var(--faint);cursor:not-allowed;background:#f8fafc}
+
+  .btn{
+    width:100%;border:0;border-radius:9px;padding:11px 14px;font-size:12.5px;font-weight:700;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.16s;
+  }
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 9px 22px -10px rgba(91,91,247,.55)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 13px 26px -10px rgba(91,91,247,.6)}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:#cfc7ff;color:var(--brand)}
+
+  .meta-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 18px;font-size:10.5px;color:var(--muted)}
+  .check{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .check input{width:13px;height:13px;accent-color:var(--brand)}
+  .link{color:var(--brand);font-weight:600;cursor:pointer}
+  .link:hover{text-decoration:underline}
+
+  .divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#b6bfd0;font-size:9.5px}
+  .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+
+  .oauth{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .oauth button{
+    border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px;font-size:11px;
+    color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.16s;
+  }
+  .oauth button:hover{border-color:#cfc7ff;background:#fbfcff}
+
+  .note{
+    margin-top:18px;padding:10px 12px;border:1px dashed #ddd5ff;background:#faf8ff;
+    border-radius:9px;font-size:10px;line-height:1.7;color:#6e648d;
+  }
+  .note b{color:#5b4ea8}
+
+  .success{
+    text-align:center;padding:26px 6px 8px;
+  }
+  .success .tick{
+    width:48px;height:48px;border-radius:50%;background:#ecfdf5;color:#0f766e;
+    display:grid;place-items:center;margin:0 auto 14px;border:1px solid #a7f3d0;
+  }
+  .success h3{font-size:17px;margin:0 0 7px;letter-spacing:-.4px}
+  .success p{font-size:11.5px;color:var(--muted);line-height:1.8;margin:0 0 16px}
+  .steps{display:flex;flex-direction:column;gap:0;text-align:left;margin:0 0 18px}
+  .step{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #eef2f8}
+  .step:last-child{border-bottom:0}
+  .step .n{width:20px;height:20px;border-radius:50%;background:#eef2ff;color:#4338ca;display:grid;place-items:center;font-size:9px;font-weight:700;flex:none}
+  .step b{font-size:11px;color:var(--ink-2);display:block;margin-bottom:2px}
+  .step span{font-size:10px;color:var(--muted);line-height:1.6}
+
+  .pwd-hint{font-size:9.5px;color:var(--faint);margin-top:5px;line-height:1.6}
+  .err{font-size:10px;color:#be123c;margin-top:5px;display:none}
+  .err.on{display:block}
+
+  @media (max-width:980px){
+    .shell{grid-template-columns:1fr}
+    .brand-side{padding:24px 24px 20px}
+    .brand-main{padding:26px 0 22px}
+    .brand-main h1{font-size:28px}
+    .role-list{display:none}
+    .form-side{padding:26px 22px 40px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ 左：品牌与四种身份 ============ -->
+  <aside class="brand-side">
+    <div class="brand-top">
+      <div class="mark">
+        <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      </div>
+      <div><b>TeamCollab</b><span>MULTI-TENANT COLLABORATION</span></div>
+    </div>
+
+    <div class="brand-main">
+      <div class="kicker">ONE PLATFORM · TWO CONSOLES · FOUR ROLES</div>
+      <h1>一个平台，<br>两套后台，<br><em>四种身份</em>。</h1>
+      <p>平台方运营 SaaS：租户、套餐、订单、平台账号。团队方管理自己的项目：成员、项目、按项目配置的角色与权限。两边互不越权。</p>
+    </div>
+
+    <div class="role-list">
+      <button class="role-item super" data-quick="super">
+        <span class="dot"></span><b>平台超级管理员</b><span>唯一 · 全平台</span><span class="arrow">→</span>
+      </button>
+      <button class="role-item ops" data-quick="ops">
+        <span class="dot"></span><b>平台运营管理员</b><span>受限 · 租户运营</span><span class="arrow">→</span>
+      </button>
+      <button class="role-item owner" data-quick="owner">
+        <span class="dot"></span><b>团队超级管理员（组长）</b><span>唯一 · 本团队</span><span class="arrow">→</span>
+      </button>
+      <button class="role-item member" data-quick="member">
+        <span class="dot"></span><b>团队成员</b><span>按项目授权</span><span class="arrow">→</span>
+      </button>
+    </div>
+
+    <div class="brand-foot">© 2026 TeamCollab · 高保真演示原型 · 示例数据，无后端</div>
+  </aside>
+
+  <!-- ============ 右：表单 ============ -->
+  <main class="form-side">
+    <div class="form-card">
+
+      <div class="tabs" id="tabs">
+        <button class="on" data-tab="login">登录</button>
+        <button data-tab="register">注册</button>
+        <button data-tab="apply">申请开通团队</button>
+      </div>
+
+      <!-- ---------- 登录 ---------- -->
+      <div class="pane" data-pane="login">
+        <h2>登录工作台</h2>
+        <p class="sub">按账号自动识别身份：平台账号进入平台后台，团队账号进入团队空间。</p>
+
+        <div class="field">
+          <label>账号</label>
+          <input class="input" id="loginAccount" placeholder="邮箱 / 手机号 / 演示账号 admin" value="admin" />
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input class="input" id="loginPwd" type="password" placeholder="请输入密码" value="demo1234" />
+          <div class="err" id="loginErr">账号或密码不正确；演示环境可用 admin / ops / owner / member</div>
+        </div>
+
+        <div class="meta-row">
+          <label class="check"><input type="checkbox" checked /> 记住这台设备</label>
+          <span class="link" data-toast="演示版：重置链接已发送至邮箱">忘记密码？</span>
+        </div>
+
+        <button class="btn primary" id="doLogin">
+          登录
+          <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+
+        <div class="divider">或使用</div>
+        <div class="oauth">
+          <button data-toast="演示版：企业微信扫码登录"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="9" cy="9" r="6"/><path d="M14 14l6 6"/></svg>企业微信</button>
+          <button data-toast="演示版：手机验证码登录"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>手机验证码</button>
+        </div>
+
+        <div class="note">
+          <b>演示账号：</b>admin 平台超管 · ops 平台运营 · owner 团队组长 · member 团队成员。密码任意。
+        </div>
+      </div>
+
+      <!-- ---------- 注册 ---------- -->
+      <div class="pane" data-pane="register" hidden>
+        <h2>注册个人账号</h2>
+        <p class="sub">注册后可以接受团队邀请，或申请开通自己的团队。平台账号不开放自助注册。</p>
+
+        <div class="row-2">
+          <div class="field"><label>姓名</label><input class="input" id="rgName" placeholder="张明" /></div>
+          <div class="field"><label>手机号</label><input class="input" id="rgPhone" placeholder="138 0000 0000" /></div>
+        </div>
+        <div class="field">
+          <label>邮箱</label>
+          <input class="input" id="rgEmail" placeholder="you@company.com" />
+        </div>
+        <div class="field">
+          <label>验证码</label>
+          <div class="code-row">
+            <input class="input" id="rgCode" placeholder="6 位数字" />
+            <button class="btn-code" id="rgSendCode">获取验证码</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>设置密码</label>
+          <input class="input" id="rgPwd" type="password" placeholder="至少 8 位，含数字与字母" />
+          <div class="pwd-hint">建议 12 位以上；平台与团队账号都支持后续开启二次验证。</div>
+        </div>
+        <div class="field">
+          <label>确认密码</label>
+          <input class="input" id="rgPwd2" type="password" placeholder="再次输入" />
+        </div>
+
+        <div class="meta-row">
+          <label class="check"><input type="checkbox" checked /> 我已阅读并同意服务条款与隐私政策</label>
+        </div>
+
+        <button class="btn primary" id="doRegister">创建账号</button>
+
+        <div class="note">
+          <b>注册之后：</b>没有团队的人默认落在「待加入」状态，可接受邀请或申请开通团队；平台账号由超管在平台后台任命，不开放注册。
+        </div>
+      </div>
+
+      <!-- ---------- 申请开通团队 ---------- -->
+      <div class="pane" data-pane="apply" hidden>
+        <div id="applyForm">
+          <h2>申请开通团队</h2>
+          <p class="sub">提交后由平台运营审核，通过后会给你发激活邀请。你将成为这个团队的组长（团队超管）。</p>
+
+          <div class="field"><label>团队名称</label><input class="input" id="apTeam" placeholder="例如：星舟科技" /></div>
+          <div class="row-2">
+            <div class="field">
+              <label>行业</label>
+              <select class="input" id="apIndustry">
+                <option>软件与互联网</option><option>工程与建筑</option><option>法律与咨询</option>
+                <option>教育</option><option>制造</option><option>其他</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>团队规模</label>
+              <select class="input" id="apSize">
+                <option>3–10 人</option><option>11–20 人</option><option>21–50 人</option><option>50 人以上</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>联系人</label><input class="input" id="apName" placeholder="你的姓名" /></div>
+            <div class="field"><label>手机号</label><input class="input" id="apPhone" placeholder="138 0000 0000" /></div>
+          </div>
+          <div class="field"><label>工作邮箱</label><input class="input" id="apEmail" placeholder="you@company.com" /></div>
+          <div class="field">
+            <label>验证码</label>
+            <div class="code-row">
+              <input class="input" id="apCode" placeholder="6 位数字" />
+              <button class="btn-code" id="apSendCode">获取验证码</button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <label class="check"><input type="checkbox" checked /> 同意《服务条款》与《数据处理协议》</label>
+          </div>
+
+          <button class="btn primary" id="doApply">提交申请</button>
+
+          <div class="note">
+            <b>开通流程：</b>提交申请 → 平台审核 → 开通租户与订阅 → 你收到激活邀请 → 设置密码 → 团队初始化（资料 / 角色 / 成员 / 模板）→ 创建首个项目。
+          </div>
+        </div>
+
+        <!-- 提交成功态 -->
+        <div id="applyDone" hidden>
+          <div class="success">
+            <div class="tick">
+              <svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M4 12l5 5 11-12"/></svg>
+            </div>
+            <h3>申请已提交</h3>
+            <p>平台运营会在 1 个工作日内审核。通过后你会收到激活邀请邮件。</p>
+          </div>
+          <div class="steps">
+            <div class="step"><span class="n">1</span><div><b>平台审核</b><span>核对团队信息与套餐意向，必要时电话确认</span></div></div>
+            <div class="step"><span class="n">2</span><div><b>开通租户与订阅</b><span>生成租户编号、套餐与席位，创建默认项目模板</span></div></div>
+            <div class="step"><span class="n">3</span><div><b>激活成为组长</b><span>设置密码并开启二次验证，成为团队唯一超级管理员</span></div></div>
+            <div class="step"><span class="n">4</span><div><b>团队初始化</b><span>补团队资料、邀请成员、选默认模板，然后创建首个项目</span></div></div>
+          </div>
+          <button class="btn ghost" id="backToLogin">返回登录</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // ---------- 演示账号 → 角色与落地页 ----------
+  var DEMO_ACCOUNTS = {
+    admin:  { role:'平台超级管理员', to:'admin.html?role=super' },
+    ops:    { role:'平台运营管理员', to:'admin.html?role=ops' },
+    owner:  { role:'团队超级管理员（组长）', to:'team-admin.html?role=owner' },
+    member: { role:'团队成员', to:'pc.html?role=member' }
+  };
+
+  var toastEl = document.createElement('div');
+  toastEl.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);background:#0f172a;color:#fff;padding:10px 15px;border-radius:9px;font-size:11px;box-shadow:0 16px 40px rgba(15,23,42,.3);opacity:0;pointer-events:none;transition:.2s;z-index:90';
+  document.body.appendChild(toastEl);
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.style.opacity = '1';
+    toastEl.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){
+      toastEl.style.opacity = '0';
+      toastEl.style.transform = 'translateX(-50%) translateY(12px)';
+    }, 2200);
+  }
+
+  // ---------- Tab 切换 ----------
+  var tabs = document.getElementById('tabs');
+  tabs.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-tab]');
+    if(!btn) return;
+    var name = btn.dataset.tab;
+    tabs.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b === btn); });
+    document.querySelectorAll('.pane').forEach(function(p){
+      p.hidden = p.dataset.pane !== name;
+    });
+  });
+
+  // ---------- 登录 ----------
+  function gotoByAccount(account){
+    var key = String(account || '').trim().toLowerCase();
+    var hit = DEMO_ACCOUNTS[key];
+    if(!hit) return false;
+    toast('已识别身份：' + hit.role + '，正在进入…');
+    setTimeout(function(){ location.href = hit.to; }, 420);
+    return true;
+  }
+
+  document.getElementById('doLogin').addEventListener('click', function(){
+    var account = document.getElementById('loginAccount').value;
+    var err = document.getElementById('loginErr');
+    if(!gotoByAccount(account)){
+      err.classList.add('on');
+      return;
+    }
+    err.classList.remove('on');
+  });
+
+  document.getElementById('loginAccount').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') document.getElementById('doLogin').click();
+  });
+  document.getElementById('loginPwd').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') document.getElementById('doLogin').click();
+  });
+
+  // ---------- 左侧四种身份快捷入口 ----------
+  document.querySelectorAll('[data-quick]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var map = {
+        super:  'admin.html?role=super',
+        ops:    'admin.html?role=ops',
+        owner:  'team-admin.html?role=owner',
+        member: 'pc.html?role=member'
+      };
+      var to = map[btn.dataset.quick];
+      if(to){
+        toast('进入演示：' + btn.querySelector('b').textContent);
+        setTimeout(function(){ location.href = to; }, 380);
+      }
+    });
+  });
+
+  // ---------- 验证码倒计时 ----------
+  function bindCode(btnId){
+    var btn = document.getElementById(btnId);
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      if(btn.disabled) return;
+      var n = 60;
+      btn.disabled = true;
+      btn.textContent = n + 's 后重发';
+      var timer = setInterval(function(){
+        n--;
+        if(n <= 0){
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = '获取验证码';
+          return;
+        }
+        btn.textContent = n + 's 后重发';
+      }, 1000);
+      toast('演示版：验证码已发送（任意 6 位可通过）');
+    });
+  }
+  bindCode('rgSendCode');
+  bindCode('apSendCode');
+
+  // ---------- 注册 ----------
+  document.getElementById('doRegister').addEventListener('click', function(){
+    var name = document.getElementById('rgName').value.trim();
+    var email = document.getElementById('rgEmail').value.trim();
+    var pwd = document.getElementById('rgPwd').value;
+    var pwd2 = document.getElementById('rgPwd2').value;
+    if(!name){ toast('请填写姓名'); return; }
+    if(!email){ toast('请填写邮箱'); return; }
+    if(pwd.length < 8){ toast('密码至少 8 位'); return; }
+    if(pwd !== pwd2){ toast('两次输入的密码不一致'); return; }
+    toast('账号已创建。可以接受团队邀请，或申请开通自己的团队');
+    setTimeout(function(){
+      tabs.querySelector('[data-tab="apply"]').click();
+    }, 900);
+  });
+
+  // ---------- 申请开通团队 ----------
+  document.getElementById('doApply').addEventListener('click', function(){
+    var team = document.getElementById('apTeam').value.trim();
+    var name = document.getElementById('apName').value.trim();
+    var phone = document.getElementById('apPhone').value.trim();
+    if(!team){ toast('请填写团队名称'); return; }
+    if(!name){ toast('请填写联系人'); return; }
+    if(!phone){ toast('请填写手机号'); return; }
+    document.getElementById('applyForm').hidden = true;
+    document.getElementById('applyDone').hidden = false;
+  });
+
+  document.getElementById('backToLogin').addEventListener('click', function(){
+    document.getElementById('applyDone').hidden = true;
+    document.getElementById('applyForm').hidden = false;
+    tabs.querySelector('[data-tab="login"]').click();
+  });
+
+  // ---------- 通用提示 ----------
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-toast]');
+    if(t) toast(t.dataset.toast);
+  });
+
+  // ---------- 初始化：按 URL 预填 ----------
+  (function initFromUrl(){
+    var q = new URLSearchParams(location.search);
+    var role = q.get('role');
+    if(role && DEMO_ACCOUNTS[role]){
+      document.getElementById('loginAccount').value = role;
+    }
+    var tab = q.get('tab');
+    if(tab){
+      var btn = tabs.querySelector('[data-tab="' + tab + '"]');
+      if(btn) btn.click();
+    }
+  })();
+</script>
+</body>
+</html>

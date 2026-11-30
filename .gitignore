@@ -19,6 +19,8 @@ node_modules/
 dist/
 build/
 .cache/
+target/
+*.class
 
 # Env / secrets
 .env

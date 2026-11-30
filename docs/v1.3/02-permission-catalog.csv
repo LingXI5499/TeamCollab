@@ -1,0 +1,87 @@
+﻿scope,perm_code,perm_name,perm_type,perm_group,platform_super,platform_support,tenant_owner,tenant_admin,project_lead,project_member,project_viewer,notes
+PLATFORM,platform:dashboard:view,平台看板查看,MENU,dashboard,Y,Y,,,,,,运营/收入/漏斗/订单健康度
+PLATFORM,platform:tenant:list,租户列表/详情,MENU,tenant,Y,Y,,,,,,只读元数据与订阅
+PLATFORM,platform:tenant:create,开通租户,BUTTON,tenant,Y,Y,,,,,,客服可代建
+PLATFORM,platform:tenant:update,修改租户元数据/套餐,BUTTON,tenant,Y,C,,,,,,客服仅服务字段；套餐/价格归超管
+PLATFORM,platform:tenant:suspend,停用/恢复租户,BUTTON,tenant,Y,-,,,,,,高风险，超管
+PLATFORM,platform:onboarding:manage,开通与初始化管理,BUTTON,tenant,Y,Y,,,,,,代初始化需 owner 授权
+PLATFORM,platform:onboarding:approve,审批自助开通申请,BUTTON,tenant,Y,Y,,,,,,客服可审批/转人工
+PLATFORM,platform:template:list,项目模板查看,MENU,template,Y,Y,,,,,,结构模板只读
+PLATFORM,platform:template:manage,项目模板编辑,BUTTON,template,Y,-,,,,,,结构模板，不含角色权限
+PLATFORM,platform:template:publish,项目模板发布/下架,BUTTON,template,Y,-,,,,,,发布后不可变
+PLATFORM,platform:plan:list,套餐查看,MENU,billing,Y,Y,,,,,,
+PLATFORM,platform:plan:manage,套餐/价格/权益编辑,BUTTON,billing,Y,-,,,,,,含席位单价/功能开关
+PLATFORM,platform:coupon:manage,优惠券管理,BUTTON,billing,Y,-,,,,,,发放/核销/停用
+PLATFORM,platform:order:view,订单查看,MENU,billing,Y,Y,,,,,,含支付状态/回调
+PLATFORM,platform:order:manage,订单操作（关单/补单）,BUTTON,billing,Y,-,,,,,,高风险
+PLATFORM,platform:refund:apply,退款代申请,BUTTON,refund,Y,Y,,,,,,客服可代租户提交
+PLATFORM,platform:refund:review,退款初审,BUTTON,refund,Y,Y,,,,,,核事实，不改金额
+PLATFORM,platform:refund:approve,退款终审,BUTTON,refund,Y,-,,,,,,定金额/执行，超管唯一
+PLATFORM,platform:invoice:apply,发票申请受理,BUTTON,invoice,Y,Y,,,,,,客服协助
+PLATFORM,platform:invoice:issue,发票开具/红冲,BUTTON,invoice,Y,-,,,,,,税务合规动作
+PLATFORM,platform:finance:view,经营分析查看,MENU,finance,Y,Y,,,,,,收入指标；成本/利润见 cost:manage
+PLATFORM,platform:cost:manage,成本录入/口径,BUTTON,finance,Y,-,,,,,,成本、毛利、净利
+PLATFORM,platform:role:manage,平台角色管理,BUTTON,rbac,Y,-,,,,,,
+PLATFORM,platform:permission:manage,平台权限目录管理,BUTTON,rbac,Y,-,,,,,,
+PLATFORM,platform:menu:manage,平台菜单管理,BUTTON,rbac,Y,-,,,,,,
+PLATFORM,platform:admin:manage,平台账号/员工管理,BUTTON,rbac,Y,-,,,,,,任命/停用/转让
+PLATFORM,platform:audit:view,平台审计查看,MENU,audit,Y,Y,,,,,,安全敏感子集
+PLATFORM,platform:audit:export,审计导出,BUTTON,audit,Y,-,,,,,,导出写审计/水印
+PLATFORM,platform:oplog:view,操作日志查看,MENU,audit,Y,Y,,,,,,全量业务动作只读
+PLATFORM,platform:support:ticket:manage,工单处理,BUTTON,support,Y,Y,,,,,,队列/分派/回复/关闭
+PLATFORM,platform:support:broadcast,公告触达,BUTTON,support,Y,Y,,,,,,仅服务类公告
+PLATFORM,platform:support:kb:manage,知识库维护,BUTTON,support,Y,Y,,,,,,
+PLATFORM,platform:support:grant:request,只读授权申请,BUTTON,support,Y,Y,,,,,,需租户审批
+PLATFORM,platform:subscription:view,订阅/权益查看,MENU,billing,Y,Y,,,,,,只读快照
+PLATFORM,platform:subscription:manage,订阅/权益调整,BUTTON,billing,Y,-,,,,,,补偿/人工调整
+PLATFORM,platform:tenant:export,租户数据导出,BUTTON,tenant,Y,-,,,,,,含个人信息，需审批
+TENANT,team:workbench:view,团队工作台查看,MENU,workbench,,,Y,Y,,,,
+TENANT,team:project:view,团队项目列表查看,MENU,project,,,Y,Y,,,,
+TENANT,team:project:create,创建项目（直建）,BUTTON,project,,,Y,Y,,,,成员走申请
+TENANT,team:project:apply,发起项目申请,BUTTON,project,,,Y,Y,,,,审批后建项目
+TENANT,team:member:view,成员列表查看,MENU,member,,,Y,Y,,,,
+TENANT,team:member:invite,邀请成员,BUTTON,member,,,Y,Y,,,,占席位
+TENANT,team:member:remove,移除成员,BUTTON,member,,,Y,Y,,,,不可移除 OWNER
+TENANT,team:member:role:assign,分配团队身份,BUTTON,member,,,Y,Y,,,,只能 OWNER/ADMIN/MEMBER
+TENANT,team:role:manage,团队角色管理,BUTTON,rbac,,,Y,Y,,,,不能改平台角色
+TENANT,team:role_template:manage,租户角色模板库,BUTTON,rbac,,,Y,Y,,,,受套餐配额
+TENANT,team:menu:manage,团队菜单可见性,BUTTON,rbac,,,Y,C,,,,不能删根菜单
+TENANT,team:settings:edit,团队设置编辑,BUTTON,settings,,,Y,Y,,,,含时区/Logo/协作规则
+TENANT,team:billing:view,套餐与账单查看,MENU,billing,,,Y,C,,,,ADMIN 授权范围
+TENANT,team:billing:pay,支付/续费/增购,BUTTON,billing,,,Y,-,,,,仅 OWNER
+TENANT,team:audit:view,团队审计查看,MENU,audit,,,Y,Y,,,,
+TENANT,team:notification:view,通知中心查看,MENU,notification,,,Y,Y,,,,
+TENANT,team:chat:send,团队群聊发言,BUTTON,chat,,,Y,Y,,,,观察员项目内只读
+TENANT,team:chat:manage,群公告/禁言/删消息,BUTTON,chat,,,Y,Y,,,,
+TENANT,team:export:data,团队数据导出,BUTTON,export,,,Y,C,,,,含个人信息，需二次确认
+TENANT,team:owner:transfer,转让 OWNER,BUTTON,owner,,,Y,-,,,,需对方接受
+TENANT,team:team:dissolve,解散团队,BUTTON,owner,,,Y,-,,,,二次确认+超管复核
+TENANT,team:usage:view,用量/配额查看,MENU,billing,,,Y,Y,,,,席位/项目/存储/API
+PROJECT,project:view,项目概览查看,MENU,project,,,,,Y,Y,Y,项目上下文
+PROJECT,project:edit,编辑项目,BUTTON,project,,,,,Y,-,-,
+PROJECT,project:archive,结项/归档,BUTTON,project,,,,,C,-,-,OWNER/ADMIN 终审
+PROJECT,project:member:view,项目成员查看,MENU,member,,,,,Y,Y,Y,
+PROJECT,project:member:manage,项目成员管理,BUTTON,member,,,,,Y,-,-,
+PROJECT,project:phase:manage,阶段增删/排序/门禁,BUTTON,phase,,,,,Y,-,-,
+PROJECT,project:phase:accept,阶段验收,BUTTON,phase,,,,,Y,-,-,不可验自己
+PROJECT,project:task:create,创建任务,BUTTON,task,,,,,Y,C,-,成员只能给自己建
+PROJECT,project:task:assign,指派负责人,BUTTON,task,,,,,Y,C,-,成员只能指派自己
+PROJECT,project:task:edit,编辑任务,BUTTON,task,,,,,Y,C,-,成员仅自己负责
+PROJECT,project:task:delete,删除任务,BUTTON,task,,,,,Y,-,-,软删
+PROJECT,project:task:submit,提交完成,BUTTON,task,,,,,Y,C,-,仅负责人
+PROJECT,project:task:verify,验收任务,BUTTON,task,,,,,Y,-,-,不可自验
+PROJECT,project:task:return,退回任务,BUTTON,task,,,,,Y,-,-,原因必填
+PROJECT,project:task:reopen,重开任务,BUTTON,task,,,,,Y,-,-,重置条件
+PROJECT,project:task:delay:apply,申请延期,BUTTON,task,,,,,Y,C,-,不可自批
+PROJECT,project:task:delay:approve,审批延期,BUTTON,task,,,,,Y,-,-,申请人≠审批人
+PROJECT,project:plan:view,周/日计划查看,MENU,plan,,,,,Y,Y,Y,观察员只读
+PROJECT,project:plan:week:manage,周计划排期/发布,BUTTON,plan,,,,,Y,-,-,
+PROJECT,project:plan:daily:write,日计划/工时填写,BUTTON,plan,,,,,Y,Y,-,仅本人
+PROJECT,project:plan:report:submit,日报提交,BUTTON,plan,,,,,Y,Y,-,提交后锁定
+PROJECT,project:comment:create,评论/@,BUTTON,collab,,,,,Y,Y,-,观察员只读
+PROJECT,project:file:upload,附件上传,BUTTON,collab,,,,,Y,Y,-,病毒扫描/签名 URL
+PROJECT,project:chat:send,项目群发言,BUTTON,collab,,,,,Y,Y,-,观察员只读
+PROJECT,project:role:manage,项目角色配置,BUTTON,rbac,,,,,C,-,-,模板范围内裁剪
+PROJECT,project:menu:manage,项目菜单可见性,BUTTON,rbac,,,,,C,-,-,只改 visible/sort
+PROJECT,project:audit:view,项目审计查看,MENU,audit,,,,,Y,-,-,
+PROJECT,project:export,项目数据导出,BUTTON,export,,,,,C,-,-,需额外授权

@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamCollab · 多租户商业化与治理业务闭环 V1.0</title>
+<style>
+  :root{
+    --bg:#f4f6fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e5eaf3;
+    --brand:#4f46e5;--brand2:#0891b2;--soft:#eef2ff;--ok:#059669;--ok-soft:#ecfdf5;
+    --warn:#d97706;--warn-soft:#fffbeb;--danger:#dc2626;--danger-soft:#fef2f2;
+    --radius:16px;--shadow:0 1px 2px rgba(16,24,40,.04),0 12px 30px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;font-size:14.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  .skip{position:absolute;left:-9999px;top:0;background:#fff;padding:10px 16px;z-index:100}
+  .skip:focus{left:16px;top:16px}
+
+  /* shell */
+  .sidebar{position:fixed;inset:0 auto 0 0;width:264px;background:#0b1220;color:#cbd5e1;padding:24px 16px 20px;overflow-y:auto;z-index:30;border-right:1px solid rgba(255,255,255,.06)}
+  .brand{display:flex;gap:11px;align-items:center;padding:0 6px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#6366f1,#0891b2);color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(79,70,229,.32);flex:none}
+  .brand b{display:block;color:#fff;font-size:15px;letter-spacing:.2px}
+  .brand span{display:block;color:#94a3b8;font-size:11px;margin-top:2px}
+  .nav-label{margin:20px 8px 7px;font-size:10px;letter-spacing:.16em;color:#64748b;text-transform:uppercase;font-weight:600}
+  .sidebar nav{display:flex;flex-direction:column;gap:2px}
+  .sidebar nav a{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;font-size:12.5px;color:#cbd5e1;border:1px solid transparent;transition:.16s}
+  .sidebar nav a span{width:21px;font-size:10.5px;color:#64748b;font-variant-numeric:tabular-nums;flex:none}
+  .sidebar nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  .sidebar nav a.active{background:linear-gradient(90deg,rgba(99,102,241,.24),rgba(8,145,178,.10));color:#fff;border-color:rgba(129,140,248,.26)}
+  .sidebar nav a.active span{color:#a5b4fc}
+  .side-meta{margin-top:22px;padding:12px 13px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:11.5px;color:#94a3b8;line-height:1.7}
+  .side-meta b{color:#e2e8f0}
+  main{margin-left:264px;padding:0 38px 90px;max-width:1240px}
+  .mobile-bar{display:none}
+
+  /* hero */
+  .hero{margin-top:26px;border-radius:24px;padding:40px 42px 32px;color:#fff;position:relative;overflow:hidden;background:
+    radial-gradient(900px 360px at 12% -10%,rgba(99,102,241,.50),transparent 62%),
+    radial-gradient(700px 340px at 92% 8%,rgba(8,145,178,.38),transparent 60%),
+    linear-gradient(135deg,#0b1220 0%,#151a3a 52%,#0b3b47 100%);
+    box-shadow:0 22px 60px rgba(15,23,42,.22);border:1px solid rgba(255,255,255,.08)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a5b4fc;font-weight:700;margin-bottom:13px}
+  .eyebrow:before{content:"";width:18px;height:2px;background:#a5b4fc;border-radius:2px}
+  .hero h1{margin:0;font-size:42px;line-height:1.08;letter-spacing:-.035em;font-weight:800;background:linear-gradient(90deg,#fff,#c7d2fe 60%,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-sub{margin:9px 0 0;font-size:17px;color:#e2e8f0;font-weight:500}
+  .hero-desc{margin:14px 0 0;max-width:820px;color:#cbd5e1;font-size:13.5px;line-height:1.8}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+  .hero-chips span{padding:4px 11px;border-radius:999px;font-size:11.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:24px}
+  .stat{padding:13px 15px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+  .stat b{display:block;font-size:21px;line-height:1.2;color:#fff;letter-spacing:-.02em}
+  .stat span{font-size:11.5px;color:#a8b3c7}
+  .doc-note{margin-top:16px;padding:10px 13px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#cbd5e1}
+
+  /* sections */
+  .section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 32px;margin:20px 0;box-shadow:var(--shadow);scroll-margin-top:20px}
+  .sec-head{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+  .sec-no{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 9px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:800;font-size:12px;letter-spacing:.04em;box-shadow:0 6px 14px rgba(79,70,229,.22)}
+  .sec-head h2{margin:0;font-size:21px;letter-spacing:-.01em}
+  .sec-head .sub{color:var(--muted);font-size:12px;margin-left:auto;text-align:right}
+  h3{font-size:15.5px;margin:24px 0 9px;letter-spacing:-.005em}
+  h4{font-size:13.5px;margin:16px 0 7px;color:#374151}
+  p{margin:0 0 11px;color:#374151}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  strong{font-weight:650}
+  ul,ol{margin:0 0 11px;padding-left:20px;color:#374151}
+  li{margin:2px 0}
+
+  /* chips/callouts */
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11px;border:1px solid var(--line);background:#fbfcff;color:#475569;white-space:nowrap}
+  .chip.b{background:var(--soft);border-color:#dfe5ff;color:#4338ca}
+  .chip.g{background:var(--ok-soft);border-color:#d1fae5;color:#047857}
+  .chip.w{background:var(--warn-soft);border-color:#fde68a;color:#92400e}
+  .chip.r{background:var(--danger-soft);border-color:#fecdd3;color:#be123c}
+  .callout{display:flex;gap:10px;align-items:flex-start;background:#f8faff;border:1px dashed #c7d2fe;border-radius:11px;padding:12px 14px;color:#3730a3;font-size:12.5px;line-height:1.75;margin:12px 0}
+  .callout b{color:#312e81}
+  .callout.w{background:var(--warn-soft);border-color:#fde68a;color:#92400e}
+  .callout.w b{color:#78350f}
+  .callout.g{background:var(--ok-soft);border-color:#a7f3d0;color:#065f46}
+  .callout.g b{color:#064e3b}
+  .callout.r{background:var(--danger-soft);border-color:#fecdd3;color:#991b1b}
+  .callout.r b{color:#7f1d1d}
+
+  /* grids */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .box h4{margin:0 0 6px;font-size:13px}
+  .box p{margin:0;font-size:12px;color:#64748b;line-height:1.7}
+  .box .big{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#0f172a}
+  .box .tag{font-size:10px;color:#94a3b8;letter-spacing:.08em;text-transform:uppercase}
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:10px 0 4px}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:#fff}
+  .kpi b{display:block;font-size:21px;letter-spacing:-.02em;color:#0f172a}
+  .kpi span{display:block;font-size:10.5px;color:#94a3b8;margin-top:3px}
+  .kpi em{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:2px}
+
+  /* tables */
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;margin:10px 0}
+  table{width:100%;border-collapse:collapse;min-width:650px}
+  th{font-size:10.5px;text-align:left;color:#64748b;background:#f8fafc;padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600}
+  td{font-size:12px;color:#374151;padding:9px 11px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fbfcff}
+  td b{color:#0f172a}
+  .center{text-align:center}
+  .yes{color:#047857;font-weight:600}
+  .no{color:#be123c;font-weight:600}
+  .partial{color:#b45309;font-weight:600}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+
+  /* formula */
+  .formula{background:#0b1220;color:#dbeafe;border-radius:11px;padding:13px 15px;margin:10px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.9;overflow:auto;border:1px solid rgba(255,255,255,.08)}
+  .formula .k{color:#a5f3fc}.formula .v{color:#fde68a}.formula .c{color:#94a3b8}
+  .calc{background:#f8fafc;border:1px solid #eef2f8;border-radius:11px;padding:12px 14px;font-size:12.5px;color:#475569;line-height:1.9}
+  .calc b{color:#0f172a}
+  .calc .total{border-top:1px dashed #dbe3ef;margin-top:6px;padding-top:7px;font-size:14px;color:#4338ca;font-weight:700}
+
+  /* flow */
+  .flow{display:grid;gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:11px 0;align-items:start}
+  .flow.c4{grid-template-columns:repeat(4,1fr)}.flow.c5{grid-template-columns:repeat(5,1fr)}.flow.c6{grid-template-columns:repeat(6,1fr)}.flow.c8{grid-template-columns:repeat(8,1fr)}.flow.c9{grid-template-columns:repeat(9,1fr)}
+  .step{position:relative;padding-right:16px}
+  .step:not(:last-child):after{content:"→";position:absolute;right:2px;top:8px;color:#c7d2fe;font-size:14px}
+  .step .n{width:22px;height:22px;border-radius:50%;background:var(--soft);color:#4338ca;display:grid;place-items:center;font-size:9.5px;font-weight:700}
+  .step b{display:block;font-size:11.5px;color:#334155;margin-top:5px;line-height:1.4}
+  .step span{display:block;font-size:10.5px;color:#94a3b8;line-height:1.5;margin-top:2px}
+  .step.rose .n{background:var(--danger-soft);color:#be123c}
+  .step.green .n{background:var(--ok-soft);color:#047857}
+
+  /* state pills */
+  .states{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+  .state{padding:4px 9px;border-radius:7px;font-size:11px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0}
+  .state.a{background:var(--soft);border-color:#dfe5ff;color:#4338ca}
+  .state.g{background:var(--ok-soft);border-color:#d1fae5;color:#047857}
+  .state.w{background:var(--warn-soft);border-color:#fde68a;color:#92400e}
+  .state.r{background:var(--danger-soft);border-color:#fecdd3;color:#be123c}
+  .arrow{color:#cbd5e1;font-size:12px}
+
+  /* tabs visual */
+  .seg{display:inline-flex;gap:3px;background:#f1f5f9;padding:3px;border-radius:9px;margin:4px 0 12px}
+  .seg span{padding:5px 10px;border-radius:7px;font-size:11px;color:#64748b}
+  .seg span.on{background:#fff;color:#4338ca;font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+
+  /* footer */
+  .foot{color:#94a3b8;font-size:11.5px;text-align:center;padding:8px 0 30px}
+  .print-tip{position:fixed;right:18px;bottom:18px;background:#0b1220;color:#e2e8f0;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:11px;box-shadow:0 12px 28px rgba(15,23,42,.24);z-index:40;cursor:pointer}
+  .print-tip:hover{background:#151a3a}
+
+  @media(max-width:1080px){
+    .sidebar{transform:translateX(-100%);transition:.2s}
+    body.nav-open .sidebar{transform:none}
+    main{margin-left:0;padding:0 18px 70px}
+    .mobile-bar{display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 16px}
+    .mobile-bar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font-size:12px;color:#334155}
+    .mobile-bar b{font-size:13px}
+    .hero{padding:30px 24px 26px;margin-top:16px}
+    .hero h1{font-size:32px}
+    .hero-stats{grid-template-columns:1fr 1fr}
+    .section{padding:22px 18px}
+    .grid2,.grid3,.grid4,.kpi-grid{grid-template-columns:1fr 1fr}
+    .flow.c5,.flow.c6,.flow.c8,.flow.c9{grid-template-columns:1fr 1fr;gap:12px}
+    .step:not(:last-child):after{display:none}
+  }
+  @media(max-width:640px){
+    .grid2,.grid3,.grid4,.kpi-grid{grid-template-columns:1fr}
+    .hero h1{font-size:27px}
+    .sec-head .sub{display:none}
+    table{min-width:560px}
+  }
+  @media print{
+    .sidebar,.mobile-bar,.print-tip{display:none!important}
+    main{margin:0;max-width:none;padding:0}
+    body{background:#fff}
+    .section{break-inside:avoid;box-shadow:none;border-color:#ddd}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#s00">跳到正文</a>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">TC</div>
+    <div><b>TeamCollab</b><span>业务闭环设计 · V1.0</span></div>
+  </div>
+  <div class="nav-label">先看结论</div>
+  <nav>
+    <a href="#s00"><span>00</span>阅读指引与六个结论</a>
+    <a href="#s01"><span>01</span>范围与三层域</a>
+    <a href="#s02"><span>02</span>平台角色与治理边界</a>
+    <a href="#s03"><span>03</span>套餐、计价与权益</a>
+  </nav>
+  <div class="nav-label">商业闭环</div>
+  <nav>
+    <a href="#s04"><span>04</span>订单、支付与生效</a>
+    <a href="#s05"><span>05</span>退款、发票与对账</a>
+    <a href="#s06"><span>06</span>经营看板与财务口径</a>
+  </nav>
+  <div class="nav-label">交付闭环</div>
+  <nav>
+    <a href="#s07"><span>07</span>租户生命周期与开通</a>
+    <a href="#s08"><span>08</span>项目模板与角色模板</a>
+    <a href="#s09"><span>09</span>租户端角色/权限/菜单</a>
+    <a href="#s10"><span>10</span>协作、群聊与看板</a>
+  </nav>
+  <div class="nav-label">治理与落地</div>
+  <nav>
+    <a href="#s11"><span>11</span>日志、审计与证据链</a>
+    <a href="#s12"><span>12</span>六条端到端场景</a>
+    <a href="#s13"><span>13</span>权限矩阵与菜单矩阵</a>
+    <a href="#s14"><span>14</span>数据模型与接口</a>
+    <a href="#s15"><span>15</span>验收标准与非目标</a>
+    <a href="#s16"><span>16</span>落地顺序</a>
+  </nav>
+  <div class="side-meta">
+    <b>文档定位</b><br>
+    这是 <b>V1.2 开发规划</b> 的业务补充基线：只补“平台怎么收钱、租户怎么开通、模板怎么治理、权限怎么落地”，不改变三 Maven 模块与项目级 RBAC 的架构约束。<br><br>
+    <b>配套</b><br>
+    原型 <span class="mono">prototype/admin.html</span> · <span class="mono">team-admin.html</span><br>
+    迁移 <span class="mono">database/migration/V1.3__business_loop_closure.sql</span>
+  </div>
+</aside>
+
+<div class="mobile-bar">
+  <button id="navToggle" aria-label="打开目录">☰ 目录</button>
+  <b>TeamCollab 业务闭环 V1.0</b>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">MULTI-TENANT SAAS · BUSINESS LOOP V1.0</div>
+    <h1>从“能开通”到“能收钱、能交付、能治理”</h1>
+    <p class="hero-sub">平台运营域 + 租户治理域 + 项目协作域，一条账、一套模板、三层权限。</p>
+    <p class="hero-desc">这份文档解决当前最容易被做“散”的四件事：平台两个角色到底谁管什么；套餐、订单、支付、退款的钱怎么算；租户从申请到首个项目怎么初始化；项目模板和角色模板怎么区分、怎么版本化、怎么不覆盖租户的自定义。结论先给，流程、公式、状态机、权限矩阵和验收用例在后。</p>
+    <div class="hero-chips">
+      <span>一个租户 = 一个团队</span><span>只做软件研发项目</span><span>平台两角色</span><span>团队三身份</span><span>项目角色可模板化</span><span>钱与权限都要留痕</span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>2 + 3 + N</b><span>平台 2 岗 / 团队 3 身份 / 项目 N 角色</span></div>
+      <div class="stat"><b>9 步</b><span>租户开通到首个项目</span></div>
+      <div class="stat"><b>2 类模板</b><span>项目结构模板 + 角色治理模板</span></div>
+      <div class="stat"><b>1 本账</b><span>操作日志与审计日志同源分视图</span></div>
+    </div>
+    <div class="doc-note">版本：V1.0 · 2026-11-30 · 定位：业务闭环设计基线（补充 V1.2，不替代）。所有金额为人民币演示口径；支付渠道在 V1 用适配器 + 沙箱闭环，不接真实资金。</div>
+  </section>
+
+  <section class="section" id="s00">
+    <div class="sec-head"><div class="sec-no">00</div><h2>阅读指引与六个结论</h2><div class="sub">先统一口径，再看细节</div></div>
+
+    <p>当前项目已经有较完整的页面和数据库骨架，但业务上还有六个断点：平台角色边界靠页面文案维持、套餐价格缺少统一公式、退款与权益回收没有形成状态闭环、租户初始化步骤散落在多个向导、项目模板与角色模板混为一谈、操作日志和审计日志没有区分。本文档先把这六件事钉死。</p>
+
+    <div class="grid3">
+      <div class="box"><div class="tag">结论 01</div><h4>平台只设两个“可登录岗位”</h4><p>超级管理员（唯一）与平台客服。超管多的是<b>规则权</b>：角色/权限/菜单/员工/模板/成本录入/退款终审；客服扛<b>服务链</b>：开通、订单、催付、退款初审、工单。看板与经营数据两者都能看，但客服不能改规则、不能改成本。</p></div>
+      <div class="box"><div class="tag">结论 02</div><h4>团队身份固定，项目角色才可自定义</h4><p>团队级只有 OWNER / ADMIN / MEMBER 三个身份，不新增“副组长/观察员”这类团队身份。项目内的负责人、开发、测试、观察员是<b>项目角色</b>，可套模板、可自定义、只在当前项目生效。</p></div>
+      <div class="box"><div class="tag">结论 03</div><h4>项目模板 ≠ 角色模板</h4><p>项目模板只描述<b>阶段、任务蓝图、交付物、完成条件建议</b>；角色模板描述<b>角色、权限点、菜单、数据范围</b>。建项目时两者各取一个版本做快照，互不覆盖。</p></div>
+      <div class="box"><div class="tag">结论 04</div><h4>钱只认服务端回调</h4><p>前端订单状态只是展示。权益生效必须由“渠道回调 + 验签 + 幂等 + 金额核对 + 事务内授予”驱动；退款必须“客服初审 + 超管终审”双人分离。</p></div>
+      <div class="box"><div class="tag">结论 05</div><h4>看板先分口径，再谈图表</h4><p>GMV、实收、MRR、递延收入、毛利、净利是六个不同口径。平台看板必须标注口径与时间范围，收入指标与成本/利润分区展示，禁止用“销售额”冒充“利润”。</p></div>
+      <div class="box"><div class="tag">结论 06</div><h4>日志不是两张表，是一本账两个视图</h4><p>所有业务动作写同一份只追加事件账本，<b>操作日志</b>看全量业务动作，<b>审计日志</b>看安全敏感子集（权限、菜单、导出、资金、租户生命周期）。同源避免双写不一致。</p></div>
+    </div>
+
+    <div class="callout g"><b>一句话验收：</b>一个新租户能从申请走到首个项目；一笔钱能从下单走到权益生效、开票、退款回收；一个模板能从草稿发布到项目快照并被选择性升级；一次越权能从接口拒绝追到审计记录。这四条走通，才算业务闭环。</div>
+  </section>
+
+  <section class="section" id="s01">
+    <div class="sec-head"><div class="sec-no">01</div><h2>范围与三层域</h2><div class="sub">先把“谁的数据、谁的角色、谁的菜单”分开</div></div>
+
+    <p>V1 只做<b>软件研发项目</b>，不做工程、法律、经济、期末设计等通用项目类型。一个租户就是一个团队，团队人数 3–50 人；一个人可以同时在多个团队、多个项目里，但数据严格按 <span class="mono">tenant_id</span> 与 <span class="mono">project_id</span> 隔离。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>域</th><th>主体</th><th>角色/身份</th><th>能管什么</th><th>数据范围</th><th>菜单来源</th></tr></thead>
+        <tbody>
+          <tr><td><b>平台域</b><br><span class="muted">Platform</span></td><td>TeamCollab 运营方</td><td>超级管理员（唯一）<br>平台客服</td><td>租户、套餐、订单、支付、退款、发票、平台员工、平台角色/权限/菜单、项目模板、平台成本、平台日志</td><td>全平台元数据与订阅；<b>不读租户任务正文</b>，排障需 24h 只读授权</td><td>平台菜单（<span class="mono">platform_menu</span>）</td></tr>
+          <tr><td><b>租户域</b><br><span class="muted">Tenant</span></td><td>一个团队</td><td>OWNER（组长，唯一）<br>ADMIN（团队管理员）<br>MEMBER（成员）</td><td>成员与席位、团队资料、项目、角色模板库、账单与发票、团队日志、群聊管理</td><td>仅本租户 <span class="mono">tenant_id</span>；不能跨租户</td><td>团队菜单（固定 8 项，OWNER/ADMIN 可裁剪可见性）</td></tr>
+          <tr><td><b>项目域</b><br><span class="muted">Project</span></td><td>团队内一个项目</td><td>项目负责人、开发、测试、观察员、自定义角色（N 个）</td><td>阶段、任务、完成条件、周/日计划、评论、项目看板、项目内角色授权</td><td>仅当前 <span class="mono">project_id</span>；同一人在不同项目角色可不同</td><td>项目菜单（<span class="mono">project_menu</span>，按角色可见）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1.1 三条硬边界（服务端必须拒绝，不能只靠前端隐藏）</h3>
+    <div class="grid3">
+      <div class="box"><h4>平台角色 ≠ 租户角色</h4><p><span class="mono">PLATFORM_*</span> 只能授予 <span class="mono">platform_admin</span>；<span class="mono">TENANT_*</span> 只能授予 <span class="mono">tenant_member</span>。跨域绑定直接 403 并写审计。</p></div>
+      <div class="box"><h4>项目角色不跨项目</h4><p>角色编码在 <span class="mono">(tenant_id, project_id)</span> 内唯一。A 项目的“测试负责人”不能拿去给 B 项目授权。</p></div>
+      <div class="box"><h4>团队身份只有三个</h4><p>OWNER 唯一且只能转让；ADMIN 由 OWNER 任命；MEMBER 是默认身份。团队级不设 VIEWER，只读是项目角色。</p></div>
+    </div>
+
+    <h3>1.2 四个容易混淆的概念</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>概念</th><th>是什么</th><th>不是什么</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td><b>岗位</b></td><td>组织里的职责标签，用于描述“这个人平时干什么”</td><td>不是权限，不参与鉴权</td><td>产品经理、后端开发、测试</td></tr>
+          <tr><td><b>角色</b></td><td>权限与菜单的集合，参与鉴权</td><td>不是具体的人，不是岗位名</td><td>项目负责人、项目观察员</td></tr>
+          <tr><td><b>指派</b></td><td>把某个任务/阶段交给某个人负责</td><td>不是角色，不改变权限</td><td>“这个阶段由陈负责”</td></tr>
+          <tr><td><b>身份</b></td><td>团队级归属：OWNER / ADMIN / MEMBER</td><td>不是项目角色，不随项目变化</td><td>林知远是星舟科技 OWNER</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>设计理由：</b>小团队（3–10 人）里一个人本来就会兼多个岗位。如果把“产品/前端/后端/测试”都做成角色，会出现大量空角色和授权维护成本。正确做法是：团队身份稳定，项目角色按项目需要建，岗位只作为任务标签或成员资料展示。</div>
+  </section>
+
+  <section class="section" id="s02">
+    <div class="sec-head"><div class="sec-no">02</div><h2>平台角色与治理边界</h2><div class="sub">两个可登录岗位，一套规则权 + 一条服务链</div></div>
+
+    <p>平台后台不是“功能越多越好”，而是要把<b>规则权</b>和<b>服务权</b>分开。V1 只有两个可登录岗位；将来规模上来，再把财务、审计、运维从超管身上拆出去，而不是现在就造六个空角色。</p>
+
+    <div class="grid2">
+      <div class="box">
+        <div class="tag">PLATFORM_SUPER_ADMIN · 唯一</div>
+        <h4>超级管理员（陆沉）</h4>
+        <p>最终 BOSS：定规则、管员工、管模板、管成本、退款终审、异常兜底。可以执行客服的全部动作，但不日常替客服干活。</p>
+        <p><span class="chip b">角色/权限/菜单分配</span> <span class="chip b">平台员工任命</span> <span class="chip b">模板发布/下架</span> <span class="chip b">成本录入</span> <span class="chip b">退款终审</span> <span class="chip b">日志导出</span></p>
+      </div>
+      <div class="box">
+        <div class="tag">PLATFORM_SUPPORT · 可增配</div>
+        <h4>平台客服（顾棠）</h4>
+        <p>租户从注册到售后的整条服务链：开通、激活、初始化、订单、催付、退款受理初审、工单、回访、只读排障授权。</p>
+        <p><span class="chip g">开通/初始化</span> <span class="chip g">订单/催付/开票</span> <span class="chip g">退款初审</span> <span class="chip g">工单/回访</span> <span class="chip g">看板只读</span> <span class="chip r">不改规则</span></p>
+      </div>
+    </div>
+
+    <h3>2.1 能力矩阵：共有、独有、只读</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>能力</th><th class="center">超级管理员</th><th class="center">平台客服</th><th>边界说明</th></tr></thead>
+        <tbody>
+          <tr><td>平台运营看板（租户数、销售额、成本、利润）</td><td class="center yes">可看</td><td class="center yes">可看</td><td>两者共有；客服看的是只读快照，成本明细不可编辑</td></tr>
+          <tr><td>租户查询与详情</td><td class="center yes">可看</td><td class="center yes">可看</td><td>只读元数据与订阅，不读任务正文</td></tr>
+          <tr><td>开通租户 / 代初始化</td><td class="center yes">可执行</td><td class="center yes">可执行</td><td>代初始化需 owner 授权，≤24h</td></tr>
+          <tr><td>套餐配置 / 上下架 / 优惠券</td><td class="center yes">可改</td><td class="center partial">只读</td><td>客服可提建议，不能改价格与权益</td></tr>
+          <tr><td>订单查询 / 催付 / 开票</td><td class="center yes">可执行</td><td class="center yes">可执行</td><td>退款中订单冻结续费</td></tr>
+          <tr><td>退款受理与初审</td><td class="center yes">可执行</td><td class="center yes">可执行</td><td>申请人与初审人不能同一人</td></tr>
+          <tr><td>退款终审</td><td class="center yes">可执行</td><td class="center no">不可</td><td>初审与终审必须两个不同账号</td></tr>
+          <tr><td>项目模板维护 / 发布 / 下架</td><td class="center yes">可改</td><td class="center partial">只读</td><td>平台模板是平台资产，租户不能改</td></tr>
+          <tr><td>平台角色 / 权限 / 菜单分配</td><td class="center yes">可改</td><td class="center no">不可</td><td>客服没有 RBAC 写权限</td></tr>
+          <tr><td>平台员工任命 / 停用</td><td class="center yes">可改</td><td class="center no">不可</td><td>唯一超管可直接任命，写审计</td></tr>
+          <tr><td>成本录入 / 口径调整</td><td class="center yes">可改</td><td class="center partial">只读</td><td>成本明细属财务敏感数据</td></tr>
+          <tr><td>操作日志查看</td><td class="center yes">可看</td><td class="center yes">可看</td><td>客服仅看服务链相关；超管看全量</td></tr>
+          <tr><td>审计日志查看 / 导出</td><td class="center yes">可看可导出</td><td class="center partial">可看</td><td>导出仅超管；导出动作本身写审计</td></tr>
+          <tr><td>只读排障授权</td><td class="center yes">可批</td><td class="center yes">可申请</td><td>≤24h，Redis TTL 到时即时失效</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout w"><b>与旧口径的差异：</b>旧原型把“成本/净利”对客服隐藏。按最新业务要求，<b>平台运营看板（含成本、销售额、利润）两个角色共有</b>；但“改成本、改价格、改规则”仍然是超管独有。也就是：<b>知情权共享，操作权分离</b>。</div>
+
+    <h3>2.2 平台菜单与权限码</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单</th><th>路由</th><th>权限码</th><th class="center">超管</th><th class="center">客服</th></tr></thead>
+        <tbody>
+          <tr><td>平台看板</td><td class="mono">/platform/dashboard</td><td class="mono">platform:dashboard:view</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td>租户管理</td><td class="mono">/platform/tenants</td><td class="mono">platform:tenant:list</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td>开通与初始化</td><td class="mono">/platform/onboarding</td><td class="mono">platform:onboarding:manage</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td>项目模板</td><td class="mono">/platform/templates</td><td class="mono">platform:template:manage</td><td class="center yes">✓</td><td class="center partial">只读</td></tr>
+          <tr><td>角色管理</td><td class="mono">/platform/roles</td><td class="mono">platform:role:manage</td><td class="center yes">✓</td><td class="center no">—</td></tr>
+          <tr><td>权限管理</td><td class="mono">/platform/permissions</td><td class="mono">platform:permission:manage</td><td class="center yes">✓</td><td class="center no">—</td></tr>
+          <tr><td>菜单管理</td><td class="mono">/platform/menus</td><td class="mono">platform:menu:manage</td><td class="center yes">✓</td><td class="center no">—</td></tr>
+          <tr><td>平台账号</td><td class="mono">/platform/admins</td><td class="mono">platform:admin:manage</td><td class="center yes">✓</td><td class="center no">—</td></tr>
+          <tr><td>套餐与优惠券</td><td class="mono">/platform/plans</td><td class="mono">platform:plan:manage</td><td class="center yes">✓</td><td class="center partial">只读</td></tr>
+          <tr><td>订单与财务</td><td class="mono">/platform/orders</td><td class="mono">platform:order:manage</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td>经营分析</td><td class="mono">/platform/finance</td><td class="mono">platform:finance:view</td><td class="center yes">✓</td><td class="center yes">只读</td></tr>
+          <tr><td>平台审计</td><td class="mono">/platform/audit</td><td class="mono">platform:audit:view</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td>操作日志</td><td class="mono">/platform/oplogs</td><td class="mono">platform:oplog:view</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>为什么客服能看模板但不能改：</b>客服需要向租户解释“你们能用哪些模板、模板里有什么阶段”，所以必须有只读视图；但模板是跨租户的统一资产，改动会影响所有租户，必须由超管发布并留版本记录。</div>
+  </section>
+
+  <section class="section" id="s03">
+    <div class="sec-head"><div class="sec-no">03</div><h2>套餐、计价与权益</h2><div class="sub">价格不是一张表，是一组可重算的规则</div></div>
+
+    <p>套餐同时承担四个作用：<b>定价</b>（收多少钱）、<b>配额</b>（能用多少席位/项目/存储）、<b>功能开关</b>（能用哪些能力）、<b>服务等级</b>（审计保留、SLA、支持方式）。价格与权益必须由服务端按快照重算，前端只做展示。</p>
+
+    <h3>3.1 四档套餐（V1 基线）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>套餐</th><th>月价</th><th>席位</th><th>项目</th><th>存储</th><th>自定义项目角色</th><th>审计保留</th><th>关键权益</th></tr></thead>
+        <tbody>
+          <tr><td><b>Starter 试用版</b></td><td>¥0</td><td>3</td><td>3</td><td>1 GB</td><td>2</td><td>7 天</td><td>基础项目模板、团队群聊</td></tr>
+          <tr><td><b>Team 团队版</b></td><td>¥199 / 月</td><td>10</td><td>10</td><td>5 GB</td><td>5</td><td>90 天</td><td>全部项目模板、角色模板库、API 只读</td></tr>
+          <tr><td><b>Business 商业版</b></td><td>¥499 / 月</td><td>20</td><td>30</td><td>20 GB</td><td>10</td><td>180 天</td><td>API / Webhook、审计导出、优先支持</td></tr>
+          <tr><td><b>Enterprise 企业版</b></td><td>¥1,299 起 / 月</td><td>50+</td><td>不限</td><td>100 GB+</td><td>不限</td><td>365 天 / 永久</td><td>SSO、专属客户成功、私有化选项、SLA</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="small muted">套餐只定义“上限与开关”，不直接定义具体角色。租户能在上限内自定义角色，但不能突破平台开放的权限点集合。年付统一 8 折；Enterprise 走合同价，可单独配置折扣与账期。</p>
+
+    <h3>3.2 计价规则</h3>
+    <div class="formula">
+      <span class="c">// 新购 / 续费</span><br>
+      小计 subtotal = 套餐月价 × 账期月数 + max(0, 购买席位 − 套餐含席位) × 席位单价 × 账期月数<br>
+      年付折扣 discount = subtotal × (1 − 年付折扣率) <span class="c">// 月付时为 0</span><br>
+      优惠券 coupon = min(券面额, 券上限, subtotal − discount)<br>
+      <span class="k">应付 payable</span> = max(0, subtotal − discount − coupon)
+    </div>
+
+    <div class="calc">
+      <b>例：Business 年付，买 24 席，年付 8 折，券 ¥300</b><br>
+      套餐含 20 席，超 4 席；席位单价 ¥30/席/月。<br>
+      小计 = 499 × 12 + 4 × 30 × 12 = 5,988 + 1,440 = <b>¥7,428</b><br>
+      年付折扣 = 7,428 × 20% = <b>¥1,485.60</b><br>
+      券抵扣 = <b>¥300</b><br>
+      <div class="total">应付 = 7,428 − 1,485.60 − 300 = ¥5,642.40</div>
+    </div>
+
+    <h3>3.3 中途升级 / 增购席位</h3>
+    <div class="formula">
+      <span class="c">// 按剩余服务日折算，避免重复收费</span><br>
+      旧套餐剩余价值 = 旧套餐实付 × 剩余天数 ÷ 旧周期总天数<br>
+      新套餐应收 = 新套餐日价 × 剩余天数 <span class="c">// 日价 = 月价 × 12 ÷ 365</span><br>
+      <span class="k">升级补差</span> = max(0, 新套餐应收 − 旧套餐剩余价值 − 本次优惠)<br>
+      席位增购 = 新增席位 × 席位单价 × 剩余月数 <span class="c">// 不足一月按日折算</span>
+    </div>
+
+    <div class="callout w"><b>降级规则：</b>V1 不允许“降级退现金”。降级只在续费时生效；当前周期剩余价值转为账户余额，用于抵扣下一期，不退现。这样避免“先用高套餐再降级套利”。</div>
+
+    <h3>3.4 权益模型</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>权益类型</th><th>存在哪</th><th>怎么校验</th><th>变更时点</th></tr></thead>
+        <tbody>
+          <tr><td>配额型：席位、项目数、存储、API 调用</td><td><span class="mono">tenant_subscription</span> 快照 + <span class="mono">tenant_usage_snapshot</span></td><td>写入前校验上限；超限拒绝并提示升级</td><td>支付回调生效 / 续费 / 增购</td></tr>
+          <tr><td>功能型：模板范围、审计导出、API、SSO</td><td><span class="mono">package_plan.feature_json</span> → 订阅快照</td><td>接口注解 + 权益服务；前端隐藏不作为依据</td><td>权益生效时刷新 Redis 缓存</td></tr>
+          <tr><td>服务型：审计保留天数、SLA、支持方式</td><td>订阅快照 + 租户配置</td><td>日志清理任务按保留天数执行；工单按 SLA 计时</td><td>套餐变更 / 续费</td></tr>
+          <tr><td>治理型：自定义角色上限、模板可用范围</td><td>订阅快照</td><td>创建角色 / 应用模板时校验</td><td>套餐变更</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout g"><b>关键原则：</b>租户的业务数据不因套餐到期而删除。到期只进入 <b>PAST_DUE → SUSPENDED</b>：可读不可写、可导出、可续费恢复；超过 90 天未续费才进入注销流程，注销前必须二次确认并保留导出包。</div>
+  </section>
+  <section class="section" id="s04">
+    <div class="sec-head"><div class="sec-no">04</div><h2>订单、支付与权益生效</h2><div class="sub">一条订单一条命，权益只认回调</div></div>
+
+    <p>订单是“购买意图 + 金额快照”，支付是“渠道事实”，权益是“服务结果”。三者必须分开建状态，不能用一个 <span class="mono">paid</span> 布尔值糊过去。否则退款、续费、升级、对账都会出错。</p>
+
+    <h3>4.1 订单类型</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类型</th><th>触发</th><th>金额口径</th><th>权益变化</th><th>是否生成新周期</th></tr></thead>
+        <tbody>
+          <tr><td><b>NEW</b> 新购</td><td>试用转付费 / 直接购买</td><td>套餐价 × 账期 + 超席</td><td>从 TRIAL 或空订阅转为 ACTIVE</td><td>是</td></tr>
+          <tr><td><b>RENEW</b> 续费</td><td>到期前 30/7/1 天提醒</td><td>当前套餐价 × 新账期</td><td>服务期顺延，配额不变或按新套餐</td><td>是</td></tr>
+          <tr><td><b>SEAT_EXPAND</b> 席位增购</td><td>邀请成员时超席</td><td>新增席位 × 单价 × 剩余周期</td><td>只增席位上限，不换套餐</td><td>否，跟随当前周期</td></tr>
+          <tr><td><b>UPGRADE</b> 升级</td><td>套餐能力不足</td><td>新套餐剩余价值 − 旧套餐剩余价值</td><td>套餐、配额、功能立即升级</td><td>否，原周期不变</td></tr>
+          <tr><td><b>DOWNGRADE</b> 降级</td><td>续费时选择更低套餐</td><td>按新套餐续费价</td><td>下一周期生效，剩余价值转余额</td><td>是，下一周期</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2 订单状态机</h3>
+    <div class="states">
+      <span class="state">CREATED 已创建</span><span class="arrow">→</span>
+      <span class="state a">PENDING 待支付</span><span class="arrow">→</span>
+      <span class="state g">PAID 已支付</span><span class="arrow">→</span>
+      <span class="state g">EFFECTIVE 已生效</span>
+      <span class="arrow">↘</span><span class="state w">REFUNDING 退款中</span><span class="arrow">→</span><span class="state r">REFUNDED 已退款</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>状态</th><th>含义</th><th>可流转到</th><th>触发条件</th><th>超时/异常</th></tr></thead>
+        <tbody>
+          <tr><td><b>CREATED</b></td><td>订单已生成，金额已快照</td><td>PENDING / CLOSED</td><td>用户选择支付方式</td><td>24h 未发起支付自动关闭</td></tr>
+          <tr><td><b>PENDING</b></td><td>已调起渠道，等待支付</td><td>PAID / CLOSED</td><td>渠道回调成功或主动关单</td><td>24h 未支付自动关闭；可重新下单</td></tr>
+          <tr><td><b>PAID</b></td><td>渠道确认收款，验签通过</td><td>EFFECTIVE / REFUNDING</td><td>权益授予事务成功</td><td>授予失败进入补偿队列，不丢单</td></tr>
+          <tr><td><b>EFFECTIVE</b></td><td>权益已写入订阅快照</td><td>REFUNDING</td><td>租户申请退款且满足条件</td><td>—</td></tr>
+          <tr><td><b>REFUNDING</b></td><td>退款审批中或渠道处理中</td><td>REFUNDED / EFFECTIVE</td><td>退款成功 / 驳回</td><td>渠道失败可重试；驳回回到 EFFECTIVE</td></tr>
+          <tr><td><b>REFUNDED</b></td><td>资金已退，权益已回收</td><td>—</td><td>退款回调验签成功</td><td>终态，不可再支付</td></tr>
+          <tr><td><b>CLOSED</b></td><td>未支付关闭</td><td>—</td><td>超时 / 用户取消</td><td>终态，可重新下单</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.3 支付全链路（8 步）</h3>
+    <div class="flow c8">
+      <div class="step"><div class="n">1</div><b>套餐配置</b><span>价格/席位/账期折扣/券</span></div>
+      <div class="step"><div class="n">2</div><b>创建订单</b><span>服务端重算金额并快照</span></div>
+      <div class="step"><div class="n">3</div><b>发起支付</b><span>微信/支付宝/对公</span></div>
+      <div class="step"><div class="n">4</div><b>渠道回调</b><span>异步 notify，不信任前端</span></div>
+      <div class="step"><div class="n">5</div><b>验签幂等</b><span>trade_no 唯一 + 金额核对</span></div>
+      <div class="step green"><div class="n">6</div><b>权益生效</b><span>事务内写订阅快照</span></div>
+      <div class="step"><div class="n">7</div><b>账单变更</b><span>周期/券/递延收入</span></div>
+      <div class="step"><div class="n">8</div><b>开票对账</b><span>发票/流水/凭证三方一致</span></div>
+    </div>
+
+    <div class="callout r"><b>安全底线：</b>回调入口只做三件事——验签、幂等、落回调流水；真正的权益授予由内部服务在事务里完成。任何“前端支付成功页”都不能作为开通依据。</div>
+
+    <h3>4.4 幂等与补偿</h3>
+    <div class="grid3">
+      <div class="box"><h4>幂等键</h4><p><span class="mono">payment_notify(channel, trade_no)</span> 唯一索引。重复回调直接返回成功，不重复授予权益。</p></div>
+      <div class="box"><h4>金额核对</h4><p>回调金额必须等于订单 <span class="mono">payable_amount</span>；不一致进入异常队列，人工核对，不自动开通。</p></div>
+      <div class="box"><h4>补偿队列</h4><p>PAID 但授予失败：订单保持 PAID，写失败原因，定时任务重试；超过 3 次告警给客服。</p></div>
+    </div>
+
+    <h3>4.5 权益生效事务</h3>
+    <div class="formula">
+      <span class="c">// 同一个本地事务内完成，失败全部回滚</span><br>
+      1. 校验订单状态 = PAID 且未生效<br>
+      2. 写 tenant_subscription：plan_code / seat_limit / project_limit / period / feature_json<br>
+      3. 刷新 Redis 权益缓存 key：<span class="v">tc:entitlement:{tenantId}</span><br>
+      4. 更新 tenant.plan_code / seat_limit / renew_date<br>
+      5. 订单置 EFFECTIVE，写 operation log：<span class="v">ORDER_EFFECTIVE</span><br>
+      6. 发 MQ：<span class="v">subscription.activated</span> → 通知、发票、客户成功
+    </div>
+
+    <h3>4.6 续费、逾期与冻结</h3>
+    <div class="states">
+      <span class="state g">ACTIVE</span><span class="arrow">→</span>
+      <span class="state w">PAST_DUE（到期未续，可读可导出）</span><span class="arrow">→</span>
+      <span class="state r">SUSPENDED（超 15 天，只读）</span><span class="arrow">→</span>
+      <span class="state">CLOSED（超 90 天，注销流程）</span>
+    </div>
+    <ul>
+      <li><b>到期前 30/7/1 天</b>：站内信 + 邮件 + 平台待办提醒；客服可代下单。</li>
+      <li><b>到期当天</b>：进入 PAST_DUE，仍可读写 15 天，顶部横幅提示续费。</li>
+      <li><b>第 16 天</b>：SUSPENDED，成员只能查看与导出，不能新建任务/项目/成员。</li>
+      <li><b>第 90 天</b>：进入注销审批，OWNER 确认 + 平台超管复核；数据导出包保留 30 天后删除。</li>
+      <li><b>续费恢复</b>：清欠后立即恢复 ACTIVE，原数据与权限不变，不要求重建团队。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="s05">
+    <div class="sec-head"><div class="sec-no">05</div><h2>退款、发票与对账</h2><div class="sub">钱退多少、权益怎么收、账怎么平</div></div>
+
+    <h3>5.1 退款资格</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>条件</th><th>是否可退</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>订单已支付且已生效，服务期未结束</td><td class="yes">可申请</td><td>按未使用天数折算</td></tr>
+          <tr><td>订单已支付但未生效（系统异常）</td><td class="yes">可全额退</td><td>优先修复生效；无法修复则全额退</td></tr>
+          <tr><td>订单待支付 / 已关闭</td><td class="no">不可退</td><td>没有资金发生</td></tr>
+          <tr><td>已开票</td><td class="partial">可退，需红冲</td><td>先作废/红冲发票，再退款</td></tr>
+          <tr><td>已退款 / 退款中</td><td class="no">不可重复</td><td>退款单唯一，状态机控制</td></tr>
+          <tr><td>已使用超过 80% 服务期</td><td class="partial">原则不退</td><td>特殊客诉由超管特批，写原因</td></tr>
+          <tr><td>优惠券抵扣部分</td><td class="no">不退</td><td>券是营销让利，不折现</td></tr>
+          <tr><td>渠道手续费</td><td class="partial">按合同</td><td>默认由平台承担；大额退款可在合同中约定扣回</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2 退款金额公式</h3>
+    <div class="formula">
+      <span class="c">// 已用月份按“原价”折算，年付折扣在退款时扣回</span><br>
+      已用原价 = 套餐月价 × 已用整月 + 套餐月价 ÷ 30 × 已用零天数<br>
+      <span class="k">应退金额</span> = max(0, 订单实付 − 已用原价 − 渠道手续费)<br>
+      <span class="c">// 券抵扣不退；增购席位按同一公式分摊</span>
+    </div>
+
+    <div class="calc">
+      <b>例：Business 年付 ¥4,790.40（原价 ¥5,988，年付 8 折），使用 2 个月 10 天后申请退款</b><br>
+      已用原价 = 499 × 2 + 499 ÷ 30 × 10 = 998 + 166.33 = <b>¥1,164.33</b><br>
+      应退 = 4,790.40 − 1,164.33 = <b>¥3,626.07</b><br>
+      <span class="muted">若订单用了 ¥300 券，实付为 ¥4,490.40，则应退 ¥3,326.07；券不退。</span>
+      <div class="total">退款后权益：立即降级到 Starter 或按剩余服务期保留？见 5.4</div>
+    </div>
+
+    <h3>5.3 退款审批链</h3>
+    <div class="flow c7">
+      <div class="step"><div class="n">1</div><b>发起申请</b><span>OWNER 或客服提交原因/凭证</span></div>
+      <div class="step"><div class="n">2</div><b>金额折算</b><span>服务端按公式重算</span></div>
+      <div class="step"><div class="n">3</div><b>客服初审</b><span>核对事实、订单、使用情况</span></div>
+      <div class="step"><div class="n">4</div><b>超管终审</b><span>独立复核金额与合规</span></div>
+      <div class="step rose"><div class="n">5</div><b>渠道退款</b><span>原路退回，记录流水</span></div>
+      <div class="step"><div class="n">6</div><b>回调验签</b><span>refund_no 幂等</span></div>
+      <div class="step rose"><div class="n">7</div><b>权益回收</b><span>降级/释放席位/红冲发票</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>退款状态</th><th>谁在操作</th><th>允许下一步</th><th>关键约束</th></tr></thead>
+        <tbody>
+          <tr><td><b>APPLIED</b> 已申请</td><td>OWNER / 客服</td><td>REVIEWING / REJECTED</td><td>原因必填；关联订单必须 EFFECTIVE</td></tr>
+          <tr><td><b>REVIEWING</b> 初审中</td><td>客服</td><td>APPROVED / REJECTED</td><td>初审人 ≠ 申请人</td></tr>
+          <tr><td><b>APPROVED</b> 已终审</td><td>超管</td><td>REFUNDING / REJECTED</td><td>终审人 ≠ 初审人；金额不可改</td></tr>
+          <tr><td><b>REFUNDING</b> 渠道处理中</td><td>系统 / 客服</td><td>REFUNDED / FAILED</td><td>冻结续费与套餐变更</td></tr>
+          <tr><td><b>REFUNDED</b> 已退款</td><td>系统</td><td>—</td><td>回收权益、红冲发票、写审计</td></tr>
+          <tr><td><b>REJECTED</b> 已驳回</td><td>客服 / 超管</td><td>可重新申请</td><td>驳回原因必填并通知 OWNER</td></tr>
+          <tr><td><b>FAILED</b> 渠道失败</td><td>系统</td><td>可重试</td><td>保留失败流水，不重复扣款</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.4 退款后的权益回收</h3>
+    <div class="grid2">
+      <div class="box"><h4>全额退款（未生效或 7 天无理由）</h4><p>订阅回退到上一个有效快照；若没有上一个快照，降为 Starter 试用；释放所有超出席位；停用自定义角色超出配额的部分（保留数据，不可新增）。</p></div>
+      <div class="box"><h4>部分退款（按未使用天数）</h4><p>服务期缩短到“已使用终点”；套餐不降级，但到期后不再续；已产生的项目/成员数据保留，配额按新到期日校验。</p></div>
+    </div>
+    <div class="callout w"><b>不要做的事：</b>退款成功不能直接删除租户或项目。钱可以退，数据不能瞬间清空；正确做法是“权益回收 + 状态降级 + 保留导出”，让租户自己决定是否注销。</div>
+
+    <h3>5.5 发票</h3>
+    <ul>
+      <li>可开票对象：已支付且未全额退款的订单；退款后按红字发票冲减。</li>
+      <li>开票信息：抬头、税号、地址电话、开户行账号；专票需一般纳税人资质。</li>
+      <li>开票状态：<span class="mono">PENDING → ISSUED → VOID/RED</span>；开票失败保留原因，客服跟进。</li>
+      <li>V1 只做“开票申请 + 状态记录 + 红冲记录”，不对接税控系统；生产接入需合规供应商。</li>
+    </ul>
+
+    <h3>5.6 对账</h3>
+    <div class="formula">
+      <span class="c">// 三方一致才能关账</span><br>
+      渠道流水（微信/支付宝/银行） = 平台订单实付 + 退款红字 + 手续费<br>
+      平台订单 = 订阅快照变更 + 发票记录<br>
+      财务凭证 = 收入 + 递延 + 退款 + 成本<br>
+      <span class="k">差异 = 0</span> 才允许月结；差异进入“待查池”，客服/财务跟进
+    </formula>
+    <p class="small muted">对账不是“导出 Excel 看一眼”，而是每天自动跑一次渠道流水与订单的勾对，差异按订单号/流水号落到待查池；月结前必须清零。</p>
+  </section>
+
+  <section class="section" id="s06">
+    <div class="sec-head"><div class="sec-no">06</div><h2>经营看板与财务口径</h2><div class="sub">收入、现金、利润是三件事</div></div>
+
+    <p>平台看板最容易犯的错，是把“销售额”当成“收入”，把“收入”当成“利润”。这三个词在财务上完全不同。看板必须先标口径，再画图。</p>
+
+    <h3>6.1 六个核心口径</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标</th><th>定义</th><th>公式</th><th>用途</th><th>不能拿来干什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>GMV / 销售额</b></td><td>本期支付成功的订单实付总额，含未履约部分</td><td>Σ 订单实付（支付成功）</td><td>看销售规模、渠道占比</td><td>不能当收入，不能算利润</td></tr>
+          <tr><td><b>净收入</b></td><td>GMV 扣除退款后的收入</td><td>GMV − 本期退款额</td><td>利润表起点</td><td>不等于现金到账</td></tr>
+          <tr><td><b>实收现金</b></td><td>本期实际到账减去实际退出</td><td>支付成功 − 退款成功</td><td>现金流、对账</td><td>不等于本期收入</td></tr>
+          <tr><td><b>MRR</b></td><td>月度经常性收入，年付按月摊</td><td>月付实收 + 年付实收 ÷ 12 + 席位增购月度化</td><td>衡量订阅健康度</td><td>不含一次性实施费</td></tr>
+          <tr><td><b>ARR</b></td><td>年度化经常性收入</td><td>MRR × 12</td><td>年度规模</td><td>不是已到账金额</td></tr>
+          <tr><td><b>递延收入</b></td><td>已收但尚未履约的服务期金额</td><td>年付实收 × 剩余月份 ÷ 12</td><td>资产负债、收入确认</td><td>不是可自由支配现金</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.2 利润表（演示月）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>行次</th><th>项目</th><th class="center">本月金额</th><th>计算口径</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>订阅收入（GMV）</td><td class="center">¥42,860.00</td><td>支付成功订单实付</td></tr>
+          <tr><td>2</td><td>减：退款</td><td class="center">−¥1,591.67</td><td>本期退款成功</td></tr>
+          <tr><td>3</td><td><b>净收入</b></td><td class="center"><b>¥41,268.33</b></td><td>1 − 2</td></tr>
+          <tr><td>4</td><td>支付通道费</td><td class="center">¥1,240.00</td><td>微信/支付宝费率约 0.6%–1%</td></tr>
+          <tr><td>5</td><td>云资源与数据库</td><td class="center">¥2,100.00</td><td>ECS/RDS/Redis/MQ 分摊</td></tr>
+          <tr><td>6</td><td>存储与 CDN</td><td class="center">¥620.00</td><td>对象存储、流量</td></tr>
+          <tr><td>7</td><td>短信 / 邮件 / 推送</td><td class="center">¥480.00</td><td>激活、通知、账单</td></tr>
+          <tr><td>8</td><td>第三方服务</td><td class="center">¥1,800.00</td><td>监控、日志、工单、电子签</td></tr>
+          <tr><td>9</td><td><b>直接成本小计</b></td><td class="center"><b>¥6,240.00</b></td><td>4+5+6+7+8</td></tr>
+          <tr><td>10</td><td><b>毛利</b></td><td class="center"><b>¥35,028.33</b></td><td>3 − 9</td></tr>
+          <tr><td>11</td><td>人力成本（研发/客服/运维）</td><td class="center">¥18,000.00</td><td>工资社保公积金分摊</td></tr>
+          <tr><td>12</td><td>营销与渠道</td><td class="center">¥4,200.00</td><td>广告、内容、渠道佣金、券成本</td></tr>
+          <tr><td>13</td><td>管理费用</td><td class="center">¥1,800.00</td><td>办公、差旅、软件订阅</td></tr>
+          <tr><td>14</td><td><b>净利</b></td><td class="center"><b>¥11,028.33</b></td><td>10 − 11 − 12 − 13</td></tr>
+          <tr><td>15</td><td><b>净利率</b></td><td class="center"><b>26.7%</b></td><td>14 ÷ 3</td></tr>
+          <tr><td>16</td><td>毛利率</td><td class="center"><b>84.9%</b></td><td>10 ÷ 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.3 成本分类与归集</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>成本类型</th><th>是否随租户变化</th><th>归集方式</th><th>录入人</th><th>看板展示</th></tr></thead>
+        <tbody>
+          <tr><td>支付通道费</td><td>变动</td><td>按渠道流水自动计算</td><td>系统</td><td>直接成本</td></tr>
+          <tr><td>云资源 / 存储 / CDN</td><td>半变动</td><td>按席位或项目数分摊到租户</td><td>超管</td><td>直接成本</td></tr>
+          <tr><td>短信 / 邮件 / 推送</td><td>变动</td><td>按发送量</td><td>系统</td><td>直接成本</td></tr>
+          <tr><td>第三方服务</td><td>固定</td><td>按月合同金额</td><td>超管</td><td>直接成本</td></tr>
+          <tr><td>人力成本</td><td>固定</td><td>按团队人数分摊</td><td>超管</td><td>运营费用</td></tr>
+          <tr><td>营销 / 渠道佣金</td><td>变动</td><td>按活动/渠道归集</td><td>超管</td><td>运营费用</td></tr>
+          <tr><td>管理费用</td><td>固定</td><td>按月总额</td><td>超管</td><td>运营费用</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.4 单位经济</h3>
+    <div class="kpi-grid">
+      <div class="kpi"><b>¥1,909</b><span>ARPU</span><em>MRR ÷ 付费租户 15</em></div>
+      <div class="kpi"><b>¥22,908</b><span>LTV</span><em>ARPU × 平均生命周期 12 月</em></div>
+      <div class="kpi"><b>¥280</b><span>CAC</span><em>营销成本 ÷ 新增付费租户 15</em></div>
+      <div class="kpi"><b>81.8×</b><span>LTV / CAC</span><em>健康线 ≥ 3，优秀 ≥ 5</em></div>
+    </div>
+    <div class="formula">
+      ARPU = MRR ÷ 付费租户数<br>
+      LTV = ARPU × 平均生命周期（月）<br>
+      CAC = 本期营销与渠道成本 ÷ 本期新增付费租户数<br>
+      回收期（Payback）= CAC ÷ ARPU<br>
+      流失率 = 本期流失租户 ÷ 期初租户<br>
+      试用转化率 = 试用到期转付费数 ÷ 试用到期数
+    </div>
+
+    <h3>6.5 看板布局与权限</h3>
+    <div class="grid2">
+      <div class="box"><h4>平台经营看板（超管 / 客服共有）</h4><p>第一屏：租户总数、活跃租户、MRR、GMV、净收入、毛利、净利；第二屏：MRR 趋势、套餐分布、租户增长、初始化漏斗；第三屏：订单状态、支付渠道、成本结构、待处理队列。</p><p><span class="chip b">客服只读</span> <span class="chip b">超管可录入成本</span></p></div>
+      <div class="box"><h4>租户 BOSS 看板（OWNER / ADMIN）</h4><p>席位使用率、项目健康度（按时/逾期/阻塞）、成员负载、套餐用量（项目/存储/API）、本月账单与下次续费、审计告警、角色覆盖情况。</p><p><span class="chip g">不含平台成本与利润</span> <span class="chip g">不跨租户比较</span></p></div>
+    </div>
+
+    <div class="callout r"><b>看板三条禁令：</b>① 不把 GMV 标成“收入”；② 不把毛利标成“净利”；③ 不用演示数据对外宣称真实经营结果。所有图表必须显示时间范围与口径脚注。</div>
+  </section>
+
+  <section class="section" id="s07">
+    <div class="sec-head"><div class="sec-no">07</div><h2>租户生命周期与开通初始化</h2><div class="sub">把“开通”拆成可重试的九步</div></div>
+
+    <p>开通不是一个“创建成功”弹窗，而是一条跨平台域、租户域、计费域、消息域的长事务。必须拆步骤、记进度、可重试、可回滚。</p>
+
+    <h3>7.1 两个维度，不要混成一个状态</h3>
+    <div class="grid2">
+      <div class="box"><h4>生命周期阶段（lifecycle_stage）</h4><p>描述“这个租户走到哪一步”：<br><span class="mono">APPLIED → PROVISIONED → ACTIVATED → INITIALIZED → ACTIVE → CLOSED</span></p></div>
+      <div class="box"><h4>计费状态（billing_status）</h4><p>描述“钱的状态”：<br><span class="mono">TRIAL / ACTIVE / PAST_DUE / SUSPENDED / CANCELLED</span></p></div>
+    </div>
+
+    <div class="callout w"><b>为什么必须拆：</b>一个租户可以“已初始化但欠费”（lifecycle=INITIALIZED，billing=PAST_DUE），也可以“已激活但还在试用”（ACTIVATED + TRIAL）。用一个 status 字段表达，必然出现“到底是冻结还是没初始化”的歧义。</div>
+
+    <h3>7.2 生命周期状态机</h3>
+    <div class="states">
+      <span class="state">APPLIED 已申请</span><span class="arrow">→</span>
+      <span class="state a">PROVISIONED 已生成</span><span class="arrow">→</span>
+      <span class="state a">ACTIVATED 已激活</span><span class="arrow">→</span>
+      <span class="state g">INITIALIZED 已初始化</span><span class="arrow">→</span>
+      <span class="state g">ACTIVE 使用中</span><span class="arrow">→</span>
+      <span class="state r">CLOSED 已注销</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th>谁推动</th><th>完成标志</th><th>可执行动作</th><th>失败/超时</th></tr></thead>
+        <tbody>
+          <tr><td><b>APPLIED</b></td><td>客服 / 官网自助</td><td>申请单落库，资料完整</td><td>审核、补资料、拒绝</td><td>7 天未跟进自动关闭</td></tr>
+          <tr><td><b>PROVISIONED</b></td><td>系统 + 客服</td><td>租户、OWNER 账号、订阅快照、默认配置已生成</td><td>重发激活、代初始化</td><td>失败保留进度，可重试，不重复建租户</td></tr>
+          <tr><td><b>ACTIVATED</b></td><td>OWNER</td><td>设置密码 + 2FA，接受邀请</td><td>进入团队初始化</td><td>邀请 7 天过期，可重发</td></tr>
+          <tr><td><b>INITIALIZED</b></td><td>OWNER</td><td>团队资料、成员、默认模板、规则已确认</td><td>创建首个项目</td><td>可跳过部分步骤，但必须保留审计</td></tr>
+          <tr><td><b>ACTIVE</b></td><td>OWNER / 系统</td><td>创建首个项目或明确“暂不建项目”</td><td>正常使用、续费、扩容</td><td>欠费进入 PAST_DUE</td></tr>
+          <tr><td><b>CLOSED</b></td><td>OWNER + 超管</td><td>数据导出完成、欠费结清、二次确认</td><td>只读归档 30 天</td><td>不可恢复；需重新开通</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>7.3 九步开通清单</h3>
+    <div class="flow c9">
+      <div class="step"><div class="n">1</div><b>线索/申请</b><span>来源、行业、规模、联系方式</span></div>
+      <div class="step"><div class="n">2</div><b>资格与套餐</b><span>席位、账期、试用、合同</span></div>
+      <div class="step"><div class="n">3</div><b>创建租户</b><span>租户编码、数据空间、OWNER 账号</span></div>
+      <div class="step"><div class="n">4</div><b>订阅与订单</b><span>订单、支付/试用、权益快照</span></div>
+      <div class="step"><div class="n">5</div><b>默认治理</b><span>团队身份、菜单、审计策略、配额</span></div>
+      <div class="step"><div class="n">6</div><b>所有者激活</b><span>密码、2FA、接受邀请</span></div>
+      <div class="step"><div class="n">7</div><b>团队初始化</b><span>资料、成员、默认模板、规则</span></div>
+      <div class="step"><div class="n">8</div><b>首个项目</b><span>选模板、阶段、成员（可跳过）</span></div>
+      <div class="step green"><div class="n">9</div><b>交付回访</b><span>确认可用、培训、7 天回访</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>步骤</th><th>执行方</th><th>写入什么</th><th>幂等键</th><th>失败怎么办</th></tr></thead>
+        <tbody>
+          <tr><td>1 线索/申请</td><td>客服 / 官网</td><td><span class="mono">tenant_apply</span> 或工单</td><td>申请单号</td><td>补资料；7 天未跟进关闭</td></tr>
+          <tr><td>2 资格与套餐</td><td>客服</td><td>套餐建议、合同/备注</td><td>申请单号</td><td>转人工审批；不生成订单</td></tr>
+          <tr><td>3 创建租户</td><td>系统（客服触发）</td><td><span class="mono">tenant</span>、OWNER 账号、租户编码</td><td><span class="mono">apply_no</span></td><td>已存在则复用，不重复建</td></tr>
+          <tr><td>4 订阅与订单</td><td>系统</td><td><span class="mono">subscription_order</span>、<span class="mono">tenant_subscription</span></td><td><span class="mono">order_no</span></td><td>支付超时关单；试用直接生效</td></tr>
+          <tr><td>5 默认治理</td><td>系统</td><td>默认团队身份、菜单、审计策略、配额、模板可用范围</td><td><span class="mono">tenant_id + step</span></td><td>按步骤重试；不覆盖已改配置</td></tr>
+          <tr><td>6 所有者激活</td><td>OWNER</td><td>密码、2FA、激活时间</td><td><span class="mono">invite_code</span></td><td>7 天过期重发；换邮箱需客服</td></tr>
+          <tr><td>7 团队初始化</td><td>OWNER</td><td>团队资料、成员邀请、默认模板、计划规则</td><td><span class="mono">tenant_id + step</span></td><td>可跳过；跳过项写审计</td></tr>
+          <tr><td>8 首个项目</td><td>OWNER</td><td><span class="mono">project</span> + 模板快照</td><td><span class="mono">project_code</span></td><td>可暂不建；平台不代建</td></tr>
+          <tr><td>9 交付回访</td><td>客服</td><td>回访记录、培训记录、满意度</td><td><span class="mono">ticket_no</span></td><td>7 天未回访进待办</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>7.4 初始化配置清单</h3>
+    <div class="grid3">
+      <div class="box"><h4>治理配置</h4><p>OWNER 唯一身份、ADMIN 默认权限、团队菜单 8 项、项目菜单模板、审计保留天数、导出开关。</p></div>
+      <div class="box"><h4>模板配置</h4><p>可用项目模板范围（按套餐）、默认项目模板、默认角色模板、自定义角色配额、模板版本快照。</p></div>
+      <div class="box"><h4>协作配置</h4><p>全员群自动创建、项目群按项目创建、通知偏好、@ 规则、文件大小上限、群聊保留期。</p></div>
+    </div>
+
+    <div class="callout g"><b>平台不替租户做的事：</b>不创建项目、不创建任务、不邀请成员（代初始化需 owner 授权且 ≤24h）、不改租户套餐（只能建议）。平台只负责“把空房间准备好”，不替租户“搬家”。</div>
+
+    <h3>7.5 异常与回滚</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>异常</th><th>处理</th><th>用户看到什么</th><th>审计</th></tr></thead>
+        <tbody>
+          <tr><td>租户创建成功但订单创建失败</td><td>保留租户为 PROVISIONED，订单补偿任务重试；客服可手动补单</td><td>“开通处理中，稍后刷新”</td><td>开通失败原因 + 重试次数</td></tr>
+          <tr><td>支付成功但权益未生效</td><td>订单保持 PAID，权益补偿队列重试；3 次失败告警</td><td>“支付成功，权益生效中”</td><td>PAYMENT_NOTIFY + GRANT_FAILED</td></tr>
+          <tr><td>激活邮件退信</td><td>换渠道（短信/企业微信）重发；客服可手动生成激活链接</td><td>“激活链接已重发”</td><td>ACTIVATION_RESEND</td></tr>
+          <tr><td>初始化中途退出</td><td>保留已完成步骤，下次从断点继续；不重复建成员</td><td>“继续初始化（3/5）”</td><td>INIT_STEP_SAVED</td></tr>
+          <tr><td>代初始化授权过期</td><td>立即中止，要求重新授权；已做操作保留但标注</td><td>“授权已过期，请联系组长”</td><td>SUPPORT_GRANT_EXPIRED</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="s08">
+    <div class="sec-head"><div class="sec-no">08</div><h2>项目模板与角色模板</h2><div class="sub">结构归结构，权限归权限，版本归版本</div></div>
+
+    <p>当前最容易混的是“模板”两个字。项目模板和角色模板解决的是两个完全不同的问题：前者解决“项目长什么样”，后者解决“谁能干什么”。必须拆开建、拆开版本化、拆开授权。</p>
+
+    <div class="grid2">
+      <div class="box">
+        <div class="tag">PROJECT TEMPLATE</div>
+        <h4>项目结构模板</h4>
+        <p>定义阶段顺序、每阶段的任务蓝图、建议交付物、完成条件建议、阶段门禁。它<b>不定义权限、不定义人员、不生成真实任务</b>。</p>
+        <p><span class="chip b">阶段</span> <span class="chip b">任务蓝图</span> <span class="chip b">交付物</span> <span class="chip b">完成条件</span></p>
+      </div>
+      <div class="box">
+        <div class="tag">ROLE TEMPLATE</div>
+        <h4>角色治理模板</h4>
+        <p>定义角色集合、每个角色的权限点、菜单、数据范围、是否可自定义。它<b>不定义阶段、不定义任务、不绑定具体成员</b>。</p>
+        <p><span class="chip g">角色</span> <span class="chip g">权限点</span> <span class="chip g">菜单</span> <span class="chip g">数据范围</span></p>
+      </div>
+    </div>
+
+    <h3>8.1 项目结构模板的内容</h3>
+    <div class="formula">
+      {
+        "tmplCode": "SOFTWARE",
+        "version": 2,
+        "name": "软件研发项目",
+        "description": "需求 → 设计 → 开发 → 测试 → 发布验收",
+        "phases": [
+          { "code": "REQ", "name": "需求", "order": 1, "gate": "需求基线确认",
+            "tasks": [
+              { "code": "REQ_RESEARCH", "name": "需求调研", "deliverable": "调研纪要",
+                "conditions": ["访谈记录齐全", "关键干系人确认"] },
+              { "code": "REQ_DOC", "name": "需求说明", "deliverable": "需求文档 v1",
+                "conditions": ["范围与验收标准明确", "评审通过"] }
+            ] },
+          { "code": "DESIGN", "name": "设计", "order": 2, "gate": "设计评审通过", "tasks": ["..."] },
+          { "code": "DEV", "name": "开发", "order": 3, "gate": "提测通过", "tasks": ["..."] },
+          { "code": "TEST", "name": "测试", "order": 4, "gate": "缺陷清零", "tasks": ["..."] },
+          { "code": "RELEASE", "name": "发布验收", "order": 5, "gate": "验收签字", "tasks": ["..."] }
+        ]
+      }
+    </div>
+
+    <p class="small muted">模板只提供“骨架 + 建议”，创建项目时可由 OWNER/项目负责人增删阶段、改任务、改完成条件。模板里的任务蓝图不会自动变成真实任务，避免一建项目就生成几十条空任务。</p>
+
+    <h3>8.2 角色模板的内容</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>内置角色</th><th>编码</th><th>权限范围</th><th>默认授予</th><th>数据范围</th><th>可自定义</th></tr></thead>
+        <tbody>
+          <tr><td>项目负责人</td><td class="mono">PROJECT_LEAD</td><td>项目全量：建阶段、派任务、验收、管成员、看项目审计</td><td>项目创建时指定</td><td>本项目</td><td class="yes">可裁剪，不可加平台权限</td></tr>
+          <tr><td>项目成员</td><td class="mono">PROJECT_MEMBER</td><td>领任务、写计划、提交完成条件、评论、查看本项目看板</td><td>加入项目默认</td><td>本项目 + 被指派对象</td><td class="yes">可裁剪</td></tr>
+          <tr><td>项目观察员</td><td class="mono">PROJECT_VIEWER</td><td>只读项目、任务、计划、周报；不能提交/评论/改状态/导出</td><td>外部顾问、旁听</td><td>本项目只读</td><td class="yes">可裁剪</td></tr>
+          <tr><td>测试负责人</td><td class="mono">PROJECT_TEST_LEAD</td><td>测试计划、用例、缺陷、测试报告；可验收测试类任务</td><td>按需</td><td>本项目测试对象</td><td class="yes">租户自定义</td></tr>
+          <tr><td>开发成员</td><td class="mono">PROJECT_DEV</td><td>开发任务、代码评审、提测、缺陷修复</td><td>按需</td><td>本项目开发对象</td><td class="yes">租户自定义</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>平台角色模板 vs 租户角色模板：</b>平台维护“内置角色模板”（只读下发）；租户可以“克隆”成自己的角色模板，在上限内改名、裁剪权限、调整菜单。租户不能修改平台模板本身，也不能新增平台未开放的权限点。</div>
+
+    <h3>8.3 版本与发布</h3>
+    <div class="states">
+      <span class="state">DRAFT 草稿</span><span class="arrow">→</span>
+      <span class="state a">VALIDATING 校验中</span><span class="arrow">→</span>
+      <span class="state g">PUBLISHED 已发布</span><span class="arrow">→</span>
+      <span class="state w">DEPRECATED 已下架</span>
+    </div>
+    <ul>
+      <li><b>版本不可变：</b>已发布的版本不能原地修改；改内容 = 新建 <span class="mono">version + 1</span>。</li>
+      <li><b>发布校验：</b>至少 1 个阶段；阶段顺序唯一；每个任务蓝图至少 1 条必选完成条件；角色编码唯一；每个角色至少 1 个权限；不能包含 <span class="mono">platform:*</span> 权限。</li>
+      <li><b>发布人：</b>仅超管；发布动作写审计（模板编码、版本、差异摘要）。</li>
+      <li><b>下架：</b>不影响已创建项目；只禁止新建项目选用。已用项目仍可查看旧版本。</li>
+      <li><b>克隆：</b>任何版本可克隆为草稿，用于快速做行业变体。</li>
+    </ul>
+
+    <h3>8.4 项目创建：双快照</h3>
+    <div class="flow c6">
+      <div class="step"><div class="n">1</div><b>选项目模板</b><span>按套餐可用范围过滤</span></div>
+      <div class="step"><div class="n">2</div><b>选角色模板</b><span>内置或租户自定义</span></div>
+      <div class="step"><div class="n">3</div><b>预览结构</b><span>阶段/任务蓝图/角色/权限</span></div>
+      <div class="step"><div class="n">4</div><b>裁剪</b><span>删阶段、改角色、调菜单</span></div>
+      <div class="step"><div class="n">5</div><b>冻结快照</b><span>template_version + role_version</span></div>
+      <div class="step green"><div class="n">6</div><b>建项目</b><span>生成阶段与角色实例</span></div>
+    </div>
+
+    <div class="formula">
+      project.template_id = 项目模板 ID<br>
+      project.template_version = 项目模板版本 <span class="c">// 用于差异对比</span><br>
+      project.role_template_code = 角色模板编码<br>
+      project.role_template_version = 角色模板版本<br>
+      project.customized = 0/1 <span class="c">// 是否在项目内改过结构或角色</span>
+    </div>
+
+    <h3>8.5 模板升级：只做“差异 + 选择性应用”</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>变更类型</th><th>升级行为</th><th>是否覆盖项目</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td>新增阶段</td><td>提示“可追加”，由项目负责人选择</td><td class="no">不自动</td><td>模板 v2 增加“安全评审”阶段</td></tr>
+          <tr><td>新增任务蓝图</td><td>提示“可追加到对应阶段”</td><td class="no">不自动</td><td>测试阶段新增“回归测试”</td></tr>
+          <tr><td>修改完成条件</td><td>显示新旧对比，逐条选择</td><td class="no">不自动</td><td>“评审通过”改为“评审 + 签字”</td></tr>
+          <tr><td>删除阶段/任务</td><td>只提示，不删除项目内已有内容</td><td class="no">不自动</td><td>模板移除“复盘”，项目保留</td></tr>
+          <tr><td>角色权限调整</td><td>显示权限差异，项目负责人选择同步</td><td class="no">不自动</td><td>观察员新增“导出”权限</td></tr>
+          <tr><td>角色删除</td><td>禁止直接删；先停用并检查成员绑定</td><td class="no">不自动</td><td>合并“测试负责人”到“开发”</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout g"><b>升级原则：</b>模板是“建议”，项目是“事实”。模板升级永远不能静默覆盖项目内的自定义；只能生成差异清单，由项目负责人勾选应用，应用结果写审计。这样既能让最佳实践流动，又不会破坏正在交付的项目。</div>
+
+    <h3>8.6 套餐对模板的门禁</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>套餐</th><th>可用项目模板</th><th>可用角色模板</th><th>自定义角色上限</th><th>模板升级</th></tr></thead>
+        <tbody>
+          <tr><td>Starter</td><td>软件基础版</td><td>3 个内置角色</td><td>2</td><td>仅查看</td></tr>
+          <tr><td>Team</td><td>软件标准版 + 自定义</td><td>全部内置 + 租户克隆</td><td>5</td><td>可选择性应用</td></tr>
+          <tr><td>Business</td><td>全部 + 行业增强</td><td>全部 + 租户自定义</td><td>10</td><td>可选择性应用 + 差异导出</td></tr>
+          <tr><td>Enterprise</td><td>全部 + 专属模板</td><td>不限</td><td>不限</td><td>专属客户成功协助</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.7 租户自定义角色的配额与边界</h3>
+    <div class="grid3">
+      <div class="box"><h4>可自定义</h4><p>角色名称、职责说明、菜单可见性、平台已开放权限点的组合、数据范围（项目内）。</p></div>
+      <div class="box"><h4>不可自定义</h4><p>平台未开放的权限点、跨租户数据范围、平台角色、计费/开票/所有权转让等系统保留权限。</p></div>
+      <div class="box"><h4>配额耗尽</h4><p>提示升级套餐或停用不用的自定义角色；不能通过删除项目绕过配额统计（按租户角色库计数）。</p></div>
+    </div>
+  </section>
+  <section class="section" id="s09">
+    <div class="sec-head"><div class="sec-no">09</div><h2>租户端角色、权限与菜单</h2><div class="sub">团队身份固定，项目角色可套模板、可自定义</div></div>
+
+    <p>租户 BOSS 后台不是“平台后台的缩小版”。它只需要管三件事：<b>人</b>（成员与席位）、<b>项目</b>（项目与项目角色）、<b>钱</b>（套餐与账单）。平台角色、平台菜单、平台模板都不在租户后台出现。</p>
+
+    <h3>9.1 团队三身份（固定，不可新增）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>身份</th><th>唯一性</th><th>核心权限</th><th>不能做什么</th><th>变更方式</th></tr></thead>
+        <tbody>
+          <tr><td><b>OWNER 组长</b></td><td>每团队唯一</td><td>成员、席位、项目、角色模板、账单、发票、审计、所有权转让、解散团队</td><td>不能把平台角色授予成员；不能跨租户</td><td>只能主动转让，不能直接退出</td></tr>
+          <tr><td><b>ADMIN 团队管理员</b></td><td>可多个</td><td>成员邀请/移除（除 OWNER）、项目创建、项目角色配置、日志查看</td><td>不能改套餐/账单、不能转让 OWNER、不能改团队根菜单</td><td>OWNER 任命/撤销</td></tr>
+          <tr><td><b>MEMBER 成员</b></td><td>默认身份</td><td>被授权项目内的任务、计划、评论、群聊</td><td>不能管成员、不能看账单、不能改项目配置</td><td>邀请加入默认 MEMBER</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout w"><b>为什么团队级没有“观察员”：</b>观察员本质是“某个项目只读”。如果做成团队身份，会出现“团队观察员却能看所有项目”的越权。只读必须挂在项目角色上。</div>
+
+    <h3>9.2 租户角色模板库</h3>
+    <div class="flow c5">
+      <div class="step"><div class="n">1</div><b>平台下发</b><span>内置角色模板（只读）</span></div>
+      <div class="step"><div class="n">2</div><b>租户克隆</b><span>复制成租户模板，改名/裁剪</span></div>
+      <div class="step"><div class="n">3</div><b>项目应用</b><span>建项目时选择模板</span></div>
+      <div class="step"><div class="n">4</div><b>项目实例</b><span>生成本项目角色，可再裁剪</span></div>
+      <div class="step green"><div class="n">5</div><b>成员绑定</b><span>一人多角色，权限取并集</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>层级</th><th>存在哪</th><th>谁能改</th><th>是否跨项目</th><th>生命周期</th></tr></thead>
+        <tbody>
+          <tr><td>平台角色模板</td><td><span class="mono">project_template</span> / <span class="mono">template_role</span></td><td>平台超管</td><td>跨租户通用</td><td>版本化，发布后不可变</td></tr>
+          <tr><td>租户角色模板</td><td><span class="mono">tenant_role_template</span></td><td>OWNER / ADMIN</td><td>本租户内跨项目复用</td><td>可克隆、可停用，受套餐配额限制</td></tr>
+          <tr><td>项目角色实例</td><td><span class="mono">project_role</span> + 权限/菜单关联</td><td>OWNER / ADMIN / 项目负责人（授权内）</td><td>仅当前项目</td><td>随项目归档；不可跨项目复制权限</td></tr>
+          <tr><td>成员角色绑定</td><td><span class="mono">project_member_role</span></td><td>项目负责人以上</td><td>仅当前项目</td><td>成员移出项目即解除</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.3 权限点分组</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>分组</th><th>典型权限码</th><th>说明</th><th>默认给谁</th></tr></thead>
+        <tbody>
+          <tr><td>团队治理</td><td class="mono">team:member:invite / team:member:remove / team:role:manage / team:billing:view</td><td>成员、角色、账单、团队设置</td><td>OWNER；部分给 ADMIN</td></tr>
+          <tr><td>项目结构</td><td class="mono">project:create / project:phase:manage / project:member:manage</td><td>建项目、阶段、项目成员</td><td>OWNER / ADMIN / 项目负责人</td></tr>
+          <tr><td>任务执行</td><td class="mono">task:create / task:assign / task:submit / task:verify / task:delay:apply</td><td>任务创建、指派、提交、验收、延期</td><td>项目成员按角色；验收仅负责人以上</td></tr>
+          <tr><td>计划</td><td class="mono">plan:week:manage / plan:daily:write / plan:report:submit</td><td>周计划、日计划、日报</td><td>项目负责人 / 成员本人</td></tr>
+          <tr><td>协作</td><td class="mono">comment:create / chat:send / file:upload</td><td>评论、群聊发言、附件</td><td>项目成员；观察员只读</td></tr>
+          <tr><td>数据与导出</td><td class="mono">project:export / audit:view / audit:export</td><td>项目导出、审计查看/导出</td><td>OWNER / ADMIN；导出需额外授权</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.4 有效权限计算</h3>
+    <div class="formula">
+      <span class="c">// 三层叠加，取并集；数据范围取最紧</span><br>
+      团队身份权限 = ROLE_PERM[team_role] <span class="c">// OWNER / ADMIN / MEMBER</span><br>
+      项目角色权限 = UNION(project_role_permission WHERE member ∈ project_member_role)<br>
+      <span class="k">有效权限</span> = 团队身份权限 ∪ 项目角色权限<br>
+      <span class="k">数据范围</span> = MIN(团队范围, 项目范围, 对象指派范围)<br>
+      <span class="c">// 敏感权限硬约束：MEMBER 永远不能获得 billing:manage / owner:transfer / platform:*</span>
+    </div>
+
+    <div class="calc">
+      <b>例：唐可（MEMBER）在“星图 App”是 PROJECT_MEMBER，在“数据中台”是 PROJECT_VIEWER</b><br>
+      团队身份：MEMBER → 基础任务权限（task:submit / comment:create / plan:daily:write）<br>
+      星图 App：+ task:create / project:view / chat:send → <b>可建任务、可发言</b><br>
+      数据中台：仅 project:view → <b>只读，不能发言</b><br>
+      <div class="total">结论：同一个人在不同项目权限不同；不能把 A 项目的角色带到 B 项目。</div>
+    </div>
+
+    <h3>9.5 菜单渲染</h3>
+    <div class="grid3">
+      <div class="box"><h4>团队菜单（8 项）</h4><p>工作台、通知、群聊、项目、看板、周/日计划、团队概览、成员与席位、套餐账单、日志。OWNER/ADMIN 可见治理项，MEMBER 隐藏账单与角色管理。</p></div>
+      <div class="box"><h4>项目菜单（按项目角色）</h4><p>项目概览、任务看板、任务详情、周/日计划、项目成员、项目角色、项目设置。观察员只看到只读项。</p></div>
+      <div class="box"><h4>按钮级权限</h4><p>菜单可见 ≠ 能操作。新建、删除、导出、验收等按钮由 <span class="mono">perm_code</span> 控制；接口再做一次校验。</p></div>
+    </div>
+
+    <div class="callout r"><b>前端隐藏不是安全：</b>所有菜单与按钮都必须有服务端权限校验。前端只负责“不展示不该看的入口”，不能负责“阻止越权”。</div>
+
+    <h3>9.6 模板与自定义冲突</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>冲突</th><th>检测</th><th>处理选项</th><th>默认</th><th>审计</th></tr></thead>
+        <tbody>
+          <tr><td>租户模板角色编码与平台模板相同</td><td>克隆时按编码比对</td><td>覆盖 / 重命名 / 跳过</td><td>重命名（加 <span class="mono">_CUSTOM</span>）</td><td>记录来源模板与版本</td></tr>
+          <tr><td>项目角色编码与租户模板相同但权限不同</td><td>应用模板时 diff</td><td>保留本地 / 应用模板 / 合并</td><td>保留本地</td><td>记录差异摘要</td></tr>
+          <tr><td>模板升级新增权限，项目角色未包含</td><td>版本 diff</td><td>选择性同步 / 忽略</td><td>忽略，仅提示</td><td>记录同步范围</td></tr>
+          <tr><td>自定义角色超出套餐配额</td><td>创建时校验</td><td>升级套餐 / 停用旧角色</td><td>拒绝创建</td><td>记录配额拒绝</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.7 OWNER 转让与 ADMIN 任命</h3>
+    <ul>
+      <li><b>OWNER 转让：</b>现任 OWNER 发起 → 目标成员接受 → 原 OWNER 降为 ADMIN → 写审计。全程不可由平台客服代点“同意”。</li>
+      <li><b>ADMIN 任命：</b>OWNER 在成员页选择成员 → 授予 ADMIN → 立即生效；撤销后回到 MEMBER。</li>
+      <li><b>OWNER 离职：</b>平台不能直接删除 OWNER；只能由 OWNER 转让或走“团队注销”流程（需超管复核）。</li>
+      <li><b>唯一性：</b>数据库用 <span class="mono">owner_slot</span> 虚拟列唯一索引兜底，应用层先校验。</li>
+    </ul>
+  </section>
+
+  <section class="section" id="s10">
+    <div class="sec-head"><div class="sec-no">10</div><h2>协作、群聊与看板</h2><div class="sub">消息要能到达，看板要能决策</div></div>
+
+    <h3>10.1 群聊的三种会话</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类型</th><th>成员范围</th><th>谁可创建</th><th>谁可管理</th><th>典型用途</th></tr></thead>
+        <tbody>
+          <tr><td><b>TEAM_ALL 全员群</b></td><td>团队全部成员</td><td>系统开通时自动创建</td><td>OWNER / ADMIN</td><td>公告、团队协作、跨项目同步</td></tr>
+          <tr><td><b>PROJECT 项目群</b></td><td>项目成员 + 该项目角色</td><td>项目创建时自动创建</td><td>项目负责人 / ADMIN</td><td>项目日常沟通、文件、@</td></tr>
+          <tr><td><b>DIRECT 私聊</b></td><td>两名成员</td><td>成员发起</td><td>双方</td><td>一对一沟通</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10.2 消息模型</h3>
+    <div class="formula">
+      message = {<br>
+        &nbsp;msg_id, tenant_id, conversation_id, sender_id, type,<br>
+        &nbsp;content, mentions[], attachments[], reply_to,<br>
+        &nbsp;seq, create_time, status <span class="c">// SENT / DELIVERED / READ</span><br>
+      }<br>
+      conversation_state = { conversation_id, member_id, last_read_seq, unread_count, muted }
+    </div>
+
+    <div class="grid3">
+      <div class="box"><h4>实时通道</h4><p>WebSocket 按 <span class="mono">tenant:{tenantId}:conversation:{conversationId}</span> 订阅；发送后广播，离线成员上线后按 <span class="mono">seq</span> 拉增量。</p></div>
+      <div class="box"><h4>未读一致</h4><p>未读以 <span class="mono">last_read_seq</span> 为准，不靠前端计数。PC/小程序/后台三端共享同一 Redis 计数，已读后同步清零。</p></div>
+      <div class="box"><h4>消息类型</h4><p>文本、图片、文件、系统消息、任务卡片、@提醒。文件只存对象存储 key，不存二进制；下载需权限校验。</p></div>
+    </div>
+
+    <h3>10.3 群聊权限与边界</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>动作</th><th>OWNER/ADMIN</th><th>项目负责人</th><th>项目成员</th><th>观察员</th></tr></thead>
+        <tbody>
+          <tr><td>在全员群发言</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>在项目群发言</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">只读</td></tr>
+          <tr><td>@全员</td><td class="yes">✓</td><td class="partial">仅本项目</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>删除消息 / 禁言</td><td class="yes">✓</td><td class="partial">本项目群</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>上传文件</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+          <tr><td>查看历史</td><td class="yes">全部</td><td class="yes">本项目</td><td class="yes">本项目</td><td class="yes">本项目只读</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>保留与合规：</b>群聊默认保留 2 年（Enterprise 可配置）；删除消息仅管理员可执行，且保留审计元数据（谁删、何时、哪条）。平台不读群聊正文，排障需租户授权。</div>
+
+    <h3>10.4 项目看板</h3>
+    <div class="grid2">
+      <div class="box"><h4>看板列</h4><p>待开始 → 进行中 → 待确认 → 已完成；按阶段泳道分组；逾期/阻塞单独标记。拖动只改展示状态，真正状态由服务端状态机校验。</p></div>
+      <div class="box"><h4>卡片信息</h4><p>任务标题、项目/阶段、唯一负责人、优先级、截止时间、完成条件进度（3/4）、评论数、延期标记。观察员只读。</p></div>
+    </div>
+
+    <h3>10.5 租户 BOSS 看板</h3>
+    <div class="kpi-grid">
+      <div class="kpi"><b>18 / 20</b><span>席位使用</span><em>Business 套餐</em></div>
+      <div class="kpi"><b>6</b><span>进行中项目</span><em>上限 30</em></div>
+      <div class="kpi"><b>72%</b><span>本周计划完成率</span><em>环比 +6%</em></div>
+      <div class="kpi"><b>3</b><span>逾期任务</span><em>2 个阻塞</em></div>
+    </div>
+    <ul>
+      <li><b>项目健康：</b>按项目看“按时交付率、逾期任务、阻塞任务、阶段门禁通过率”。</li>
+      <li><b>成员负载：</b>本周计划工时 / 可用工时，超过 100% 标红；不展示具体任务正文给非项目成员。</li>
+      <li><b>套餐用量：</b>席位、项目数、存储、API 调用；接近上限提前 14 天提醒 OWNER。</li>
+      <li><b>账单与审计：</b>本月账单、下次续费日、待开票、近 7 天高风险操作。</li>
+    </ul>
+  </section>
+  <section class="section" id="s11">
+    <div class="sec-head"><div class="sec-no">11</div><h2>日志、审计与证据链</h2><div class="sub">一本账，两个视图，只追加不可改</div></div>
+
+    <p>“操作日志”和“审计日志”不是两套数据。所有业务动作写同一份<b>只追加事件账本</b>：操作日志看全量业务动作，审计日志看安全敏感子集。这样不会出现“操作日志有、审计日志没有”的双写不一致。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>视图</th><th>记录什么</th><th>典型动作</th><th>谁看</th><th>保留</th></tr></thead>
+        <tbody>
+          <tr><td><b>操作日志</b></td><td>全部业务动作：谁、何时、对什么对象、做了什么、结果如何</td><td>开通租户、改套餐、下单、催付、开票、建项目、邀请成员</td><td>超管全量；客服服务链；租户 OWNER/ADMIN 本团队</td><td>平台 3 年；租户按套餐 audit_days</td></tr>
+          <tr><td><b>审计日志</b></td><td>安全敏感子集：权限、菜单、角色、导出、资金、生命周期、越权尝试</td><td>PERMISSION_UPDATE、ROLE_ASSIGN、REFUND_FINAL_APPROVE、TENANT_CLOSE、AUDIT_EXPORT、ACCESS_DENIED</td><td>超管全量；客服仅服务链；租户 OWNER/ADMIN</td><td>同上</td></tr>
+          <tr><td><b>登录日志</b></td><td>登录、失败、锁定、2FA、异地</td><td>LOGIN_SUCCESS / LOGIN_FAIL / MFA_CHALLENGE</td><td>超管；本人可看自己的</td><td>1 年</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>11.1 事件字段与写入路径</h3>
+    <div class="formula">
+      log = { id, log_type, <span class="c">// OPERATION / SECURITY / LOGIN</span><br>
+      &nbsp;actor_id, actor_name, actor_role, actor_type, <span class="c">// PLATFORM / TENANT / SYSTEM</span><br>
+      &nbsp;action, action_name, module, object_type, object_id, object_name,<br>
+      &nbsp;before_json, after_json, <span class="c">// 脱敏后的前后值，敏感字段掩码</span><br>
+      &nbsp;result, <span class="c">// SUCCESS / FAIL / PARTIAL</span><br>
+      &nbsp;reason, ip, ua, trace_id, create_time }
+    </div>
+    <div class="flow c5">
+      <div class="step"><div class="n">1</div><b>业务动作</b><span>Controller 校验权限</span></div>
+      <div class="step"><div class="n">2</div><b>切面拦截</b><span>@AuditLog 采集前后值</span></div>
+      <div class="step"><div class="n">3</div><b>同事务落库</b><span>关键动作与业务同事务</span></div>
+      <div class="step"><div class="n">4</div><b>异步归档</b><span>MQ → ES / 冷存储</span></div>
+      <div class="step"><div class="n">5</div><b>查询/导出</b><span>按权限过滤，导出加水印</span></div>
+    </div>
+    <div class="callout w"><b>关键动作必须同事务：</b>退款终审、权限变更、租户注销、余额调整。日志写失败则业务回滚；普通浏览日志可异步，但不能反过来说“日志丢了所以业务没发生”。</div>
+
+    <h3>11.2 不可篡改、脱敏与导出</h3>
+    <ul>
+      <li><b>只追加：</b>日志表只允许 INSERT，禁止 UPDATE/DELETE；归档表同样只读。</li>
+      <li><b>哈希链（增强项）：</b>每条日志带 <span class="mono">prev_hash + hash</span>，按日形成链，导出附校验文件。</li>
+      <li><b>导出水印：</b>CSV/PDF 带操作人、时间、用途、水印；导出动作本身写一条 SECURITY 日志。</li>
+      <li><b>脱敏：</b>手机号、邮箱、身份证、银行卡、密码、token 一律掩码，前后值不存明文。</li>
+      <li><b>越权尝试：</b>403/401 也记录，包含请求路径、所需权限、实际角色、trace_id。</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>数据</th><th>保留</th><th>清理方式</th><th>清理前</th></tr></thead>
+        <tbody>
+          <tr><td>平台操作/审计日志</td><td>3 年（V1 永久保留，后续归档）</td><td>冷存储归档</td><td>生成归档摘要，校验哈希链</td></tr>
+          <tr><td>租户审计日志</td><td>7 / 90 / 180 / 365 天（按套餐）</td><td>定时任务按租户保留期删除</td><td>提前 30 天通知 OWNER</td></tr>
+          <tr><td>登录日志</td><td>1 年</td><td>按月分区删除</td><td>保留最近 90 天热数据</td></tr>
+          <tr><td>群聊消息</td><td>2 年 / 企业可配</td><td>冷存储</td><td>保留会话元数据</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="s12">
+    <div class="sec-head"><div class="sec-no">12</div><h2>六条端到端场景</h2><div class="sub">每条都走通状态、金额、权限、日志</div></div>
+
+    <h3>场景 1 · 自助试用转付费</h3>
+    <div class="flow c7">
+      <div class="step"><div class="n">1</div><b>官网申请</b><span>团队/邮箱/规模</span></div>
+      <div class="step"><div class="n">2</div><b>自动开通</b><span>Starter 14 天试用</span></div>
+      <div class="step"><div class="n">3</div><b>OWNER 激活</b><span>密码 + 2FA</span></div>
+      <div class="step"><div class="n">4</div><b>团队初始化</b><span>邀请 3 人、选模板</span></div>
+      <div class="step"><div class="n">5</div><b>到期提醒</b><span>第 7/3/1 天</span></div>
+      <div class="step"><div class="n">6</div><b>升级下单</b><span>Business 年付</span></div>
+      <div class="step green"><div class="n">7</div><b>支付生效</b><span>回调验签→权益</span></div>
+    </div>
+    <div class="grid2">
+      <div class="box"><h4>状态与金额</h4><p>tenant：PROVISIONED → ACTIVATED → INITIALIZED → ACTIVE；billing：TRIAL → ACTIVE。订单 ¥4,790.40（Business 年付 8 折），无券。</p></div>
+      <div class="box"><h4>日志与异常</h4><p>写 TENANT_CREATE、ACTIVATION、ORDER_PAID、SUBSCRIPTION_ACTIVATED。支付超时则订单 CLOSED，租户仍可用到试用到期，不立即冻结。</p></div>
+    </div>
+
+    <h3>场景 2 · 客服协助 Enterprise 开通</h3>
+    <div class="flow c8">
+      <div class="step"><div class="n">1</div><b>销售线索</b><span>合同/席位/账期</span></div>
+      <div class="step"><div class="n">2</div><b>客服建租户</b><span>OWNER 账号、租户编码</span></div>
+      <div class="step"><div class="n">3</div><b>对公订单</b><span>¥15,588 年付</span></div>
+      <div class="step"><div class="n">4</div><b>到账确认</b><span>超管/财务核对流水</span></div>
+      <div class="step"><div class="n">5</div><b>权益生效</b><span>50 席 + 专属模板</span></div>
+      <div class="step"><div class="n">6</div><b>OWNER 激活</b><span>企业邮箱 + SSO</span></div>
+      <div class="step"><div class="n">7</div><b>代初始化</b><span>owner 授权 ≤24h</span></div>
+      <div class="step green"><div class="n">8</div><b>交付回访</b><span>培训 + 7 天回访</span></div>
+    </div>
+    <div class="callout w"><b>边界：</b>客服可代填团队资料、邀请成员、选默认模板，但不能代替 OWNER 创建项目、不能改套餐、不能点“同意转让”。代操作写 <span class="mono">SUPPORT_ASSIST</span> 并附授权凭证。</div>
+
+    <h3>场景 3 · 中期升级 + 增购 4 席</h3>
+    <div class="calc">
+      当前 Business 年付，已用 4 个月，剩余 8 个月；实付 ¥4,790.40，旧套餐剩余价值 = 4,790.40 × 8/12 = <b>¥3,193.60</b>。<br>
+      升级 Enterprise（¥1,299/月，年付 8 折），剩余 8 个月应收 = 1,299 × 8 × 0.8 = <b>¥8,313.60</b>。<br>
+      升级补差 = 8,313.60 − 3,193.60 = <b>¥5,120.00</b>。<br>
+      增购 4 席（Enterprise 席位单价 ¥40/席/月），剩余 8 个月 = 4 × 40 × 8 = <b>¥1,280.00</b>。<br>
+      <div class="total">本次应付 ¥6,400.00；支付成功后立即升级，周期不变，发票按差额开具。</div>
+    </div>
+
+    <h3>场景 4 · 使用 2 个月后申请退款</h3>
+    <div class="flow c8">
+      <div class="step"><div class="n">1</div><b>OWNER 申请</b><span>原因 + 凭证</span></div>
+      <div class="step"><div class="n">2</div><b>系统折算</b><span>¥3,626.07</span></div>
+      <div class="step"><div class="n">3</div><b>客服初审</b><span>核对使用/发票</span></div>
+      <div class="step"><div class="n">4</div><b>超管终审</b><span>金额/合规</span></div>
+      <div class="step rose"><div class="n">5</div><b>原路退款</b><span>渠道流水</span></div>
+      <div class="step"><div class="n">6</div><b>回调验签</b><span>refund_no 幂等</span></div>
+      <div class="step rose"><div class="n">7</div><b>权益回收</b><span>降级/缩期</span></div>
+      <div class="step"><div class="n">8</div><b>红冲发票</b><span>财务凭证</span></div>
+    </div>
+    <div class="grid2">
+      <div class="box"><h4>金额</h4><p>实付 ¥4,790.40；已用 2 月 10 天原价 ¥1,164.33；应退 ¥3,626.07。券不退，渠道费按合同。</p></div>
+      <div class="box"><h4>权限</h4><p>申请人与初审人不同；初审人与终审人不同；退款中冻结续费/升级；退款完成写 SECURITY 日志并通知 OWNER。</p></div>
+    </div>
+
+    <h3>场景 5 · 模板 v2 发布，项目选择性升级</h3>
+    <div class="flow c7">
+      <div class="step"><div class="n">1</div><b>平台建草稿</b><span>v2 增加安全评审</span></div>
+      <div class="step"><div class="n">2</div><b>校验</b><span>阶段/条件/角色合法</span></div>
+      <div class="step"><div class="n">3</div><b>发布</b><span>仅超管，写审计</span></div>
+      <div class="step"><div class="n">4</div><b>项目看到差异</b><span>v1 vs v2</span></div>
+      <div class="step"><div class="n">5</div><b>负责人勾选</b><span>只加“安全评审”</span></div>
+      <div class="step"><div class="n">6</div><b>应用</b><span>追加阶段，不覆盖</span></div>
+      <div class="step green"><div class="n">7</div><b>审计</b><span>TEMPLATE_APPLY</span></div>
+    </div>
+    <div class="callout g"><b>失败案例：</b>模板 v2 把“测试”改名“质量保障”，项目内已改名“测试验收”，升级不能强行覆盖；只提示“模板名称已变更”，由项目负责人决定是否跟随。</div>
+
+    <h3>场景 6 · 自定义角色与模板冲突</h3>
+    <div class="calc">
+      租户从平台克隆“PROJECT_TEST_LEAD”，改为“测试负责人”，增加 <span class="mono">task:verify</span>，删掉 <span class="mono">project:export</span>。<br>
+      项目 A 又本地调整：给该角色加 <span class="mono">plan:week:manage</span>。<br>
+      平台模板 v2 给测试负责人新增 <span class="mono">bug:assign</span>。<br>
+      <b>系统行为：</b>显示三项差异（平台新增 bug:assign、项目新增 plan:week:manage、租户删除 project:export），默认“保留本地”，项目负责人可逐项勾选同步；不静默覆盖。<br>
+      <div class="total">结果：项目 A 角色 = 本地配置 + 选择性同步；租户模板不变；差异写入审计。</div>
+    </div>
+  </section>
+
+  <section class="section" id="s13">
+    <div class="sec-head"><div class="sec-no">13</div><h2>权限矩阵与菜单矩阵</h2><div class="sub">一张表说清谁能干什么</div></div>
+
+    <h3>13.1 平台功能矩阵</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>功能</th><th class="center">超管</th><th class="center">客服</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>看板：租户数 / GMV / 成本 / 利润</td><td class="center yes">✓</td><td class="center yes">✓（只读）</td><td>知情权共享</td></tr>
+          <tr><td>租户列表 / 详情 / 生命周期</td><td class="center yes">✓</td><td class="center yes">✓</td><td>不读业务正文</td></tr>
+          <tr><td>开通 / 激活重发 / 代初始化</td><td class="center yes">✓</td><td class="center yes">✓</td><td>代初始化需授权</td></tr>
+          <tr><td>套餐配置 / 上下架 / 优惠券</td><td class="center yes">✓</td><td class="center partial">只读</td><td>价格与权益归超管</td></tr>
+          <tr><td>订单 / 支付 / 退款初审 / 开票</td><td class="center yes">✓</td><td class="center yes">✓</td><td>退款双人分离</td></tr>
+          <tr><td>退款终审</td><td class="center yes">✓</td><td class="center no">—</td><td>超管独有</td></tr>
+          <tr><td>项目模板 / 角色模板维护</td><td class="center yes">✓</td><td class="center partial">只读</td><td>跨租户资产</td></tr>
+          <tr><td>平台角色 / 权限 / 菜单</td><td class="center yes">✓</td><td class="center no">—</td><td>超管独有</td></tr>
+          <tr><td>平台员工任命 / 停用</td><td class="center yes">✓</td><td class="center no">—</td><td>超管独有</td></tr>
+          <tr><td>成本录入 / 口径调整</td><td class="center yes">✓</td><td class="center no">—</td><td>客服只读</td></tr>
+          <tr><td>操作日志 / 审计日志查看</td><td class="center yes">✓</td><td class="center yes">✓</td><td>客服仅服务链</td></tr>
+          <tr><td>日志导出</td><td class="center yes">✓</td><td class="center no">—</td><td>导出写审计</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>13.2 租户功能矩阵</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>功能</th><th class="center">OWNER</th><th class="center">ADMIN</th><th class="center">MEMBER</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>邀请 / 移除成员</td><td class="center yes">✓</td><td class="center yes">✓（不可移除 OWNER）</td><td class="center no">—</td><td>移除写审计</td></tr>
+          <tr><td>调整席位 / 套餐 / 账单</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td><td>OWNER 独有</td></tr>
+          <tr><td>转让 OWNER / 解散团队</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td><td>二次确认</td></tr>
+          <tr><td>创建项目 / 归档项目</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center partial">可申请</td><td>成员走申请制</td></tr>
+          <tr><td>租户角色模板库</td><td class="center yes">✓</td><td class="center yes">✓（配额内）</td><td class="center no">—</td><td>平台模板只读</td></tr>
+          <tr><td>项目角色 / 权限 / 菜单</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td>项目负责人可裁剪本项目</td></tr>
+          <tr><td>团队审计 / 操作日志</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td>不能看他人私聊</td></tr>
+          <tr><td>群聊管理（公告/禁言）</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">—</td><td>项目群由项目负责人管</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>13.3 项目功能矩阵</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>功能</th><th class="center">项目负责人</th><th class="center">开发/测试</th><th class="center">观察员</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>阶段增删 / 门禁</td><td class="center yes">✓</td><td class="center no">—</td><td class="center no">—</td><td>改动写项目审计</td></tr>
+          <tr><td>创建 / 指派任务</td><td class="center yes">✓</td><td class="center partial">可建，只能指派自己</td><td class="center no">—</td><td>唯一负责人</td></tr>
+          <tr><td>提交完成 / 验收</td><td class="center yes">✓（验收）</td><td class="center partial">可提交，不可验收</td><td class="center no">—</td><td>不可自验</td></tr>
+          <tr><td>周 / 日计划</td><td class="center yes">✓</td><td class="center yes">✓（本人）</td><td class="center no">只读</td><td>日报提交后锁定</td></tr>
+          <tr><td>评论 / 群聊发言</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center no">只读</td><td>观察员不能发言</td></tr>
+          <tr><td>项目导出</td><td class="center partial">需额外授权</td><td class="center no">—</td><td class="center no">—</td><td>导出写审计</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>13.4 菜单矩阵</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>端</th><th>菜单</th><th>谁能看到</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>平台</td><td>看板 / 租户 / 开通 / 模板 / 角色 / 权限 / 菜单 / 账号 / 套餐 / 订单 / 经营 / 审计 / 操作日志</td><td>超管全部；客服看板/租户/开通/套餐只读/订单/经营只读/审计/操作日志</td><td>平台菜单独立</td></tr>
+          <tr><td>团队</td><td>工作台 / 通知 / 群聊 / 项目 / 看板 / 计划 / 概览 / 成员 / 模板库 / 角色 / 权限 / 菜单 / 设置 / 账单 / 日志</td><td>OWNER 全部；ADMIN 除账单与所有权；MEMBER 业务项</td><td>团队菜单固定 8 项 + 治理项</td></tr>
+          <tr><td>项目</td><td>概览 / 看板 / 任务 / 计划 / 成员 / 角色 / 设置</td><td>按项目角色</td><td>观察员只读</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="s14">
+    <div class="sec-head"><div class="sec-no">14</div><h2>数据模型与接口</h2><div class="sub">现有 41 张表 + V1.3 补 5 张，不动主架构</div></div>
+
+    <h3>14.1 现有表怎么承载闭环</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>闭环环节</th><th>核心表</th><th>现状</th><th>V1.3 要补什么</th></tr></thead>
+        <tbody>
+          <tr><td>套餐/订单/支付/退款</td><td><span class="mono">package_plan, subscription_order, payment_notify, refund_order, refund_notify, invoice</span></td><td>已有</td><td>套餐加席位单价/功能权益/版本；订单加账期月数与套餐版本</td></tr>
+          <tr><td>租户生命周期</td><td><span class="mono">tenant, tenant_member, tenant_invite</span></td><td>已有</td><td>租户加激活/初始化/首项目时间；新增 <span class="mono">tenant_subscription</span> 快照</td></tr>
+          <tr><td>项目模板</td><td><span class="mono">project_template, template_role, project</span></td><td>只有编码/名称/版本，缺内容</td><td>模板加 <span class="mono">content_json, publish_status, plan_scope</span>；项目加角色模板版本</td></tr>
+          <tr><td>项目 RBAC</td><td><span class="mono">project_role, project_permission, project_menu, project_role_permission, project_role_menu, project_member_role</span></td><td>已有</td><td>新增 <span class="mono">tenant_role_template</span> 做跨项目复用</td></tr>
+          <tr><td>日志</td><td><span class="mono">tenant_audit_log</span></td><td>只有租户审计，字段少</td><td>扩展 log_type/前后值/结果/trace；新增 <span class="mono">platform_audit_log</span></td></tr>
+          <tr><td>经营成本</td><td>无</td><td>缺失</td><td>新增 <span class="mono">platform_cost_record</span></td></tr>
+          <tr><td>用量与配额</td><td>无</td><td>缺失</td><td>新增 <span class="mono">tenant_usage_snapshot</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>14.2 V1.3 新增五张表</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>表</th><th>作用</th><th>关键字段</th><th>唯一约束</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">tenant_subscription</span></td><td>当前权益快照，支付生效时写入</td><td>tenant_id, plan_code, plan_version, seat_limit, project_limit, status, period_start/end, feature_json</td><td><span class="mono">uk_tenant</span></td></tr>
+          <tr><td><span class="mono">tenant_role_template</span></td><td>租户可复用角色模板库</td><td>tenant_id, role_code, role_name, source_type, permission_json, menu_json, data_scope, version, status</td><td><span class="mono">(tenant_id, role_code, version)</span></td></tr>
+          <tr><td><span class="mono">tenant_usage_snapshot</span></td><td>月度用量与配额校验</td><td>tenant_id, stat_month, seat_used, project_count, storage_mb, api_calls</td><td><span class="mono">(tenant_id, stat_month)</span></td></tr>
+          <tr><td><span class="mono">platform_cost_record</span></td><td>平台成本录入与利润计算</td><td>cost_type, cost_name, amount, period, allocation_rule, tenant_id, created_by</td><td><span class="mono">cost_no</span></td></tr>
+          <tr><td><span class="mono">platform_audit_log</span></td><td>平台操作/审计/登录统一账本</td><td>log_type, actor, action, object, before/after, result, ip, trace_id</td><td>无（只追加）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>14.3 接口分组</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>分组</th><th>关键接口</th><th>权限</th></tr></thead>
+        <tbody>
+          <tr><td>平台看板/经营</td><td class="mono">GET /api/v1/platform/dashboard · GET /api/v1/platform/finance/summary · POST /api/v1/platform/finance/costs</td><td>dashboard:超级/客服；costs:POST 仅超管</td></tr>
+          <tr><td>平台模板</td><td class="mono">GET/POST /api/v1/platform/templates · POST /{id}/publish · POST /{id}/clone · GET /{id}/diff</td><td>超管写，客服只读</td></tr>
+          <tr><td>租户开通</td><td class="mono">POST /api/v1/platform/tenants · POST /{id}/provision · POST /{id}/activate/resend · POST /{id}/init</td><td>超级/客服</td></tr>
+          <tr><td>套餐/订单/退款</td><td class="mono">GET/POST /api/v1/platform/plans · /orders · /refunds · /invoices</td><td>订单/退款初审：两者；终审：超管</td></tr>
+          <tr><td>租户角色模板</td><td class="mono">GET/POST /api/v1/tenant/role-templates · POST /{id}/apply</td><td>OWNER/ADMIN</td></tr>
+          <tr><td>项目模板应用</td><td class="mono">GET /api/v1/projects/{id}/template-diff · POST /api/v1/projects/{id}/template-apply</td><td>项目负责人/ADMIN</td></tr>
+          <tr><td>日志</td><td class="mono">GET /api/v1/platform/logs · GET /api/v1/tenant/logs · POST /logs/export</td><td>查看按域；导出仅超管/OWNER</td></tr>
+          <tr><td>支付回调</td><td class="mono">POST /api/v1/billing/notify/{channel} · POST /api/v1/billing/refund-notify/{channel}</td><td>公开，验签 + 幂等</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout"><b>接口原则：</b>统一 <span class="mono">Result&lt;T&gt;</span> 返回；权限码注解 + 服务层再校验；金额字段一律 <span class="mono">decimal</span>，禁止前端传金额；回调接口不返回业务细节，只返回成功/失败。</div>
+  </section>
+
+  <section class="section" id="s15">
+    <div class="sec-head"><div class="sec-no">15</div><h2>验收标准与非目标</h2><div class="sub">以证据验收，不以“页面有”验收</div></div>
+
+    <h3>15.1 十二条验收用例</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>用例</th><th>通过标准</th><th>证据</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>开通幂等</td><td>同一申请重复提交，只产生 1 个租户、1 个订阅、1 个 OWNER</td><td>接口日志 + 数据库唯一键</td></tr>
+          <tr><td>02</td><td>支付回调重放</td><td>同一 trade_no 回调 10 次，权益只授予 1 次</td><td>payment_notify 唯一键 + 订单状态</td></tr>
+          <tr><td>03</td><td>金额重算</td><td>前端篡改金额后下单，服务端按套餐重算并拒绝异常</td><td>订单金额与套餐公式一致</td></tr>
+          <tr><td>04</td><td>退款双人分离</td><td>申请人=初审人 或 初审人=终审人时，接口拒绝</td><td>403 + 审计记录</td></tr>
+          <tr><td>05</td><td>退款权益回收</td><td>退款成功后套餐降级/缩期，超额席位不可再用</td><td>订阅快照 + 席位校验</td></tr>
+          <tr><td>06</td><td>平台角色不能授予租户</td><td>跨域绑定返回 403 并写审计</td><td>接口测试 + 审计</td></tr>
+          <tr><td>07</td><td>项目角色不跨项目</td><td>A 项目角色不能用于 B 项目授权</td><td>project_id 校验</td></tr>
+          <tr><td>08</td><td>模板升级不覆盖</td><td>已自定义项目升级后，原阶段/角色保留，差异可查</td><td>项目快照 + diff 记录</td></tr>
+          <tr><td>09</td><td>自定义角色配额</td><td>超过套餐上限时拒绝创建，提示升级</td><td>配额校验 + 错误码</td></tr>
+          <tr><td>10</td><td>日志不可删改</td><td>日志表无 UPDATE/DELETE 入口；导出带水印</td><td>权限测试 + 导出样本</td></tr>
+          <tr><td>11</td><td>看板口径一致</td><td>GMV/净收入/毛利/净利与订单、成本表逐项对得上</td><td>对账报表</td></tr>
+          <tr><td>12</td><td>群聊跨端未读</td><td>PC 已读后小程序未读清零；离线消息补拉不重复</td><td>seq + last_read_seq 测试</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>15.2 明确不做</h3>
+    <div class="grid2">
+      <div class="box"><h4>V1 不做</h4><p>真实资金清算、税控开票、多币种、多税区、代理商/分销、通用行业项目（工程/法律/经济）、AI 自动排期、跨租户 Benchmark、平台读租户任务正文。</p></div>
+      <div class="box"><h4>可以后续做</h4><p>财务/审计/运维岗位拆分、企业 SSO、专属模板市场、API 开放平台、按用量计费、客户成功健康分、私有化部署。</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="s16">
+    <div class="sec-head"><div class="sec-no">16</div><h2>落地顺序</h2><div class="sub">先闭环，再增强</div></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>阶段</th><th>做什么</th><th>产出</th><th>验收</th></tr></thead>
+        <tbody>
+          <tr><td><b>P0 口径</b></td><td>本文档评审；确认套餐价、退款公式、模板边界、角色层级</td><td>V1.0 基线 + 待拍板清单</td><td>产品/开发/测试对口径无歧义</td></tr>
+          <tr><td><b>P1 数据</b></td><td>执行 V1.3 迁移；补套餐字段、模板内容、订阅快照、成本表、平台日志</td><td>46 张表 + 种子菜单/权限</td><td>迁移可重复部署；旧数据不丢</td></tr>
+          <tr><td><b>P2 平台</b></td><td>经营看板、成本录入、项目模板/角色模板、操作日志</td><td>平台后台新页面 + 接口</td><td>金额口径验收 11 通过</td></tr>
+          <tr><td><b>P3 租户</b></td><td>租户角色模板库、操作日志、模板差异应用</td><td>团队后台新页面 + 接口</td><td>模板升级不覆盖 08 通过</td></tr>
+          <tr><td><b>P4 计费</b></td><td>支付适配器、回调、退款、开票、对账</td><td>沙箱闭环 + 对账单</td><td>01–05 全通过</td></tr>
+          <tr><td><b>P5 收口</b></td><td>越权、日志、群聊、性能与演示脚本</td><td>验收报告 + 演示数据</td><td>12 条全通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout g"><b>最小可演示闭环（建议先做）：</b>开通租户（含订阅快照）→ 下单支付（沙箱）→ 权益生效 → 建项目（选模板 + 角色模板）→ 邀请成员 → 任务/看板 → 退款（双人审批）→ 经营看板数字变化 → 操作日志可查。这条链走通，再补模板版本 diff、成本录入、复杂报表。</div>
+  </section>
+  <div class="foot">TeamCollab · 多租户商业化与治理业务闭环 V1.0 · 演示口径，不构成真实合同或财务建议</div>
+</main>
+
+<button class="print-tip" onclick="window.print()">打印 / 导出 PDF</button>
+<script>
+  const sections=[...document.querySelectorAll('main section[id]')];
+  const links=[...document.querySelectorAll('.sidebar nav a')];
+  function spy(){
+    let current=sections[0]?.id;
+    const top=window.scrollY+140;
+    sections.forEach(s=>{ if(s.offsetTop<=top) current=s.id; });
+    links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));
+  }
+  window.addEventListener('scroll',spy,{passive:true});
+  window.addEventListener('load',spy);
+  document.getElementById('navToggle').addEventListener('click',()=>document.body.classList.toggle('nav-open'));
+  links.forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('nav-open')));
+</script>
+</body>
+</html>

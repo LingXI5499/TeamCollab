@@ -1,0 +1,35 @@
+﻿id,priority,epic,task,owner,estimate_days,depends_on,write_scope,acceptance
+V13-001,P0,基线,冻结 V1.3 口径：6 个决策签字；合并 V1.2 + 闭环 V1.0 + 本包；更新 docs/README 指向,Docs,2,,docs/,6 个决策有签字；全站不再出现 30/41/46、2/3/4/5、13/18/27/34/40 的未决冲突
+V13-002,P0,权限,定稿 permission 目录 86 条；生成 platform/team/project 三 scope 的 CSV 与 seed,A,2,V13-001,docs/v1.3/02-permission-catalog.csv;database/init/03-seed-permissions-v1.3.sql,86 条唯一 code；每个角色默认权限数与 README 一致；无目录外 code
+V13-003,P0,数据模型,执行/修正 V1.3 迁移 SQL；空库 + 41 表旧库各跑一遍；补回填脚本,C,3,"V13-001,V13-002",database/migration/V1.3__business_loop.sql,空库/旧库均通过；旧数据不丢；新增 20 表存在
+V13-004,P0,身份,建 sys_user；tenant_member.user_id 回填；登录改为全局账号 + 团队选择,A,3,V13-003,backend/teamcollab-service/.../auth;pojo/entity,同一邮箱加入 2 个团队可登录/切换；跨团队数据不串
+V13-005,P0,RBAC,建 role_template/tenant_role_template/project_member；project_role 加 source_*；project_role_permission 加 perm_code,A,3,V13-003,"database/migration,backend/rbac",角色模板可发布/克隆；项目角色可追溯来源；项目成员可加入/退出
+V13-006,P0,模板,project_template.content_json + SOFTWARE v1 seed；发布校验；建项目双快照,B,3,"V13-003,V13-005",docs/v1.3/05-template.schema.json;database/init/04-seed-template-v1.3.sql;backend/project,模板 Schema 校验通过；发布后不可改；项目记录 template_version + role_policy_version
+V13-007,P0,计费,tenant_subscription append-only；支付生效写快照；权益查询接口,C,3,V13-003,backend/billing;database,支付成功只追加 1 条 ACTIVE 快照；旧快照 SUPERSEDED；退款可回退
+V13-008,P0,订单,package_plan/订单字段补齐；订单 7 态状态机 + order_event；金额服务端重算,C,4,"V13-003,V13-007",backend/billing;pojo,前端改价被拒；金额可复算；非法流转 40904
+V13-009,P0,支付,Mock 支付适配器；回调验签/幂等/金额核对；超时关单,C,3,V13-008,backend/billing,同一 trade_no 重放 10 次只生效 1 次；金额不符进异常队列
+V13-010,P0,退款,退款 7 态；客服初审 + 超管终审；权益回收；同单进行中唯一,C,4,"V13-007,V13-008",backend/billing;database,自批/初审=终审被拒；退款后席位/套餐回收；并发退款只成功 1 笔
+V13-011,P0,券/发票,coupon/coupon_redemption/invoice 字段；券锁定/核销/释放；发票 PENDING→ISSUED→RED,C,3,V13-008,backend/billing;database,券并发不超发；已开票退款先生成红字
+V13-012,P0,项目/任务,project goal/code/dates；task 工时/阻塞；daily_plan 工时/唯一键,B,3,V13-003,backend/project;backend/taskmodule;pojo,项目无 goal 不能建；任务可记预估/实际/阻塞；日计划一人一天唯一
+V13-013,P0,客服,support_ticket SLA 字段；support_grant 申请-审批-生效-到期-撤销,A,2,V13-003,backend/notification? backend/support(新增),客服不能看正文；租户审批后 24h 只读；到期自动失效
+V13-014,P0,审计,operation_log + outbox_event；@AuditLog 切面；platform_audit_log 视图,A/C,3,V13-003,backend/audit;backend/config,所有写操作有日志；失败也记；导出带水印；平台视图可查
+V13-015,P0,契约,OpenAPI 3.1 骨架：认证/团队/项目/任务/计划/模板/RBAC/计费/退款/发票/券/工单/授权,A,2,V13-002,docs/v1.3/openapi.yaml(新增),openapi lint 通过；每个页面按钮能映射到接口/权限码
+V13-016,P0,原型,按 07 清单改 P0：入口/状态/金额/角色口径,Docs,4,V13-001,prototype/,P0 页面无 27/34/40；团队端有建项目/初始化/工单/退款/发票入口
+V13-017,P0,测试,25 条验收用例落地；越权/状态机/幂等/金额分组,Test,4,"V13-002,V13-003",docs/v1.3/09-acceptance-tests.md,至少 20 条自动化；P0 全绿
+V13-018,P0,运维,Docker Compose + Flyway + CI + Testcontainers 最小集,Ops,3,V13-003,docker-compose.yml;.github/;backend,docker compose up 一键起 MySQL/Redis/MQ/后端/前端；迁移可重复
+V13-019,P0,安全,多租户越权 12 条自动化；跨项目/跨租户/平台越界,Test,2,"V13-004,V13-005",backend/test,12 条全 403 + 审计
+V13-020,P0,演示,修演示数据：零金额退款/席位单价/年付退款/PC 与小程序金额口径,Docs,1,V13-016,prototype/,无 ¥0 退款；Business 席位单价唯一；同一订单两端口径一致
+V13-021,P1,模板,项目模板差异/选择性应用；租户角色模板库 UI/API,B,4,V13-006,backend/project;frontend/views/project,模板升级不覆盖；差异可查看/勾选；克隆角色受套餐配额
+V13-022,P1,计费,订单/退款/发票/券完整 API 与前端页面,C,4,"V13-009,V13-010,V13-011",backend/billing;frontend/views/billing,租户可退款/开票；平台可审/执行/重试；券可在结算使用
+V13-023,P1,客服,工单 SLA/CSAT/回访；工单关联订单/退款,A,3,V13-013,backend/support;frontend/views/support,超时升级；CSAT 可记录；账单工单带出订单
+V13-024,P1,审计,操作日志/审计日志/登录日志三视图；导出水印,A,2,V13-014,frontend/views/audit,三视图可切换；导出有操作人/时间/用途
+V13-025,P1,计划,周计划容量/冲突；日计划锁定/解锁；负载校准,B,2,V13-012,backend/plan;frontend/views/plan,工时超容量标红；提交后锁定；负责人只看不代填
+V13-026,P1,通知,通知渠道（站内/邮件/短信/小程序）与偏好,C,2,V13-014,backend/notification,渠道可选；失败重试；未读三端一致
+V13-027,P1,导出,团队数据导出（项目/任务/成员/审计）,C,2,V13-014,backend/audit;backend/tenant,异步导出；ZIP 到邮箱；导出写审计
+V13-028,P1,认证,2FA（TOTP）/登录日志/找回密码/登录限流,A,2,V13-004,backend/auth,2FA 可开启/校验/恢复码；登录失败锁定
+V13-029,P1,原型,admin 模板/经营/操作日志；team-admin 角色模板/账单退款/发票,Docs,4,V13-016,prototype/,P1 页面可点通；无死链
+V13-030,P1,前端,PC/移动端角色裁剪：成员看不到治理页；项目申请替代直建,Docs,2,V13-016,prototype/pc.html;prototype/mobile.html,成员端无平台控制台/角色/账单/审计；申请项目可提交
+V13-031,P2,IM,评估腾讯云 IM/Mattermost；不自研 WS+Mongo,C,1,V13-001,docs/adr/,有 ADR；若接 SDK 有 PoC
+V13-032,P2,体验,空/错/载/权限不足四态；a11y/时区/金额格式,Docs,2,V13-016,prototype/;frontend/styles,四态示例；键盘可操作；时区正确
+V13-033,P2,性能,100 任务看板/项目概览/分页/50 并发压测,Test,2,V13-012,backend/test,达到 V1.2 性能目标；慢 SQL 有索引
+V13-034,P2,发布,发布/回滚/备份恢复 runbook；演示脚本,Ops,2,V13-018,docs/v1.3/runbook.md(新增),按 runbook 可发布/回滚；备份可恢复

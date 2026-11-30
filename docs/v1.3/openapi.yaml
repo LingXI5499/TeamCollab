@@ -1,0 +1,488 @@
+openapi: 3.1.0
+info:
+  title: TeamCollab API
+  version: 1.3.0-draft
+  description: |
+    V1.3 契约骨架。只定义路径、方法、权限码、错误码与核心 Schema；
+    完整字段以 docs/v1.3/03-state-machines.md 与 04-data-model.md 为准。
+    统一前缀 /api；业务接口带 X-Tenant-Id；写接口带 X-Idempotency-Key。
+servers:
+  - url: http://localhost:8080
+    description: 本地
+tags:
+  - name: auth
+  - name: team
+  - name: project
+  - name: task
+  - name: plan
+  - name: template
+  - name: rbac
+  - name: billing
+  - name: support
+  - name: notice
+  - name: audit
+security:
+  - bearerAuth: []
+paths:
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: 登录（账号密码 / 微信 / 验证码）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account, loginType]
+              properties:
+                account: { type: string }
+                password: { type: string }
+                loginType: { type: string, enum: [PASSWORD, WECHAT, EMAIL_CODE] }
+      responses:
+        "200":
+          description: 双 Token + 团队列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoginResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/auth/refresh:
+    post:
+      tags: [auth]
+      summary: 刷新 access token
+      security: []
+      responses:
+        "200": { description: OK }
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: 当前用户 + 团队角色 + 项目角色
+      responses:
+        "200": { description: OK }
+  /api/auth/teams:
+    get:
+      tags: [auth]
+      summary: 我加入的团队
+      responses:
+        "200": { description: OK }
+  /api/teams:
+    post:
+      tags: [team]
+      summary: 创建团队（创建者成为 OWNER）
+      responses:
+        "200": { description: OK }
+  /api/teams/{teamId}/members:
+    get:
+      tags: [team]
+      summary: 成员列表
+      parameters:
+        - { name: teamId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/teams/{teamId}/invitations:
+    post:
+      tags: [team]
+      summary: 生成邀请（7 天）
+      parameters:
+        - { name: teamId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/invitations/{token}/accept:
+    post:
+      tags: [team]
+      summary: 接受邀请（占席位）
+      security: []
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  /api/projects:
+    get:
+      tags: [project]
+      summary: 项目列表
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [project]
+      summary: 直建项目（OWNER/ADMIN）
+      responses:
+        "200": { description: OK }
+  /api/projects/apply:
+    post:
+      tags: [project]
+      summary: 成员发起项目申请
+      responses:
+        "200": { description: OK }
+  /api/projects/{projectId}:
+    get:
+      tags: [project]
+      summary: 项目详情 + 阶段摘要
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/projects/{projectId}/template-diff:
+    get:
+      tags: [project, template]
+      summary: 模板差异
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/projects/{projectId}/template-apply:
+    post:
+      tags: [project, template]
+      summary: 选择性应用模板差异
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/projects/{projectId}/phases:
+    get:
+      tags: [project]
+      summary: 阶段列表
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [project]
+      summary: 新建阶段
+      parameters:
+        - { name: projectId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/phases/{phaseId}/submit:
+    post:
+      tags: [project]
+      summary: 提交阶段验收
+      parameters:
+        - { name: phaseId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/phases/{phaseId}/accept:
+    post:
+      tags: [project]
+      summary: 阶段验收通过
+      parameters:
+        - { name: phaseId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/tasks:
+    post:
+      tags: [task]
+      summary: 创建任务 + 完成条件
+      responses:
+        "200": { description: OK }
+  /api/tasks/{taskId}:
+    get:
+      tags: [task]
+      summary: 任务详情 + 条件 + 事件
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/tasks/{taskId}/submit:
+    post:
+      tags: [task]
+      summary: 提交完成（校验必选条件）
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/tasks/{taskId}/verify:
+    post:
+      tags: [task]
+      summary: 验收（不可自验）
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/tasks/{taskId}/return:
+    post:
+      tags: [task]
+      summary: 退回（原因必填）
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/tasks/{taskId}/delay-apply:
+    post:
+      tags: [task]
+      summary: 延期申请
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/plans/daily/{dailyId}/submit:
+    post:
+      tags: [plan]
+      summary: 提交日计划 + 日报（锁定）
+      parameters:
+        - { name: dailyId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/project-templates:
+    get:
+      tags: [template]
+      summary: 可用项目模板
+      responses:
+        "200": { description: OK }
+  /api/platform/templates:
+    get:
+      tags: [template]
+      summary: 平台模板列表（超管写/客服只读）
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [template]
+      summary: 新建/克隆模板
+      responses:
+        "200": { description: OK }
+  /api/platform/templates/{templateId}/publish:
+    post:
+      tags: [template]
+      summary: 发布模板（校验后不可变）
+      parameters:
+        - { name: templateId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /api/system/routes:
+    get:
+      tags: [rbac]
+      summary: 当前用户动态路由/菜单
+      responses:
+        "200": { description: OK }
+  /api/tenant/role-templates:
+    get:
+      tags: [rbac]
+      summary: 租户角色模板库
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [rbac]
+      summary: 克隆/新建租户角色模板
+      responses:
+        "200": { description: OK }
+  /api/billing/orders:
+    post:
+      tags: [billing]
+      summary: 创建订阅订单（服务端重算）
+      responses:
+        "200": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/billing/orders/{orderNo}:
+    get:
+      tags: [billing]
+      summary: 订单详情 + 事件
+      parameters:
+        - { name: orderNo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  /api/billing/notify/{channel}:
+    post:
+      tags: [billing]
+      summary: 支付回调（验签 + 幂等 + 金额核对）
+      security: []
+      parameters:
+        - { name: channel, in: path, required: true, schema: { type: string, enum: [WECHAT, ALIPAY, BANK] } }
+      responses:
+        "200": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/billing/refunds:
+    post:
+      tags: [billing]
+      summary: 退款申请
+      responses:
+        "200": { description: OK }
+  /api/platform/refunds/{refundNo}/review:
+    post:
+      tags: [billing]
+      summary: 客服初审
+      parameters:
+        - { name: refundNo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/platform/refunds/{refundNo}/approve:
+    post:
+      tags: [billing]
+      summary: 超管终审
+      parameters:
+        - { name: refundNo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/platform/refunds/{refundNo}/retry:
+    post:
+      tags: [billing]
+      summary: 渠道失败重试
+      parameters:
+        - { name: refundNo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  /api/billing/invoices:
+    post:
+      tags: [billing]
+      summary: 申请开票
+      responses:
+        "200": { description: OK }
+  /api/platform/invoices/{invoiceId}/issue:
+    post:
+      tags: [billing]
+      summary: 开具/红冲
+      parameters:
+        - { name: invoiceId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/billing/coupons/validate:
+    post:
+      tags: [billing]
+      summary: 校验券（锁定前）
+      responses:
+        "200": { description: OK }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/support/tickets:
+    get:
+      tags: [support]
+      summary: 工单列表（客服全部/租户自己的）
+      responses:
+        "200": { description: OK }
+    post:
+      tags: [support]
+      summary: 提交工单
+      responses:
+        "200": { description: OK }
+  /api/support/tickets/{ticketId}/replies:
+    post:
+      tags: [support]
+      summary: 回复（内部备注仅客服可见）
+      parameters:
+        - { name: ticketId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/support/grants:
+    post:
+      tags: [support]
+      summary: 客服申请只读授权（需租户审批）
+      responses:
+        "200": { description: OK }
+  /api/support/grants/{grantId}/approve:
+    post:
+      tags: [support]
+      summary: 租户 OWNER/ADMIN 批准授权
+      parameters:
+        - { name: grantId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200": { description: OK }
+  /api/notices:
+    get:
+      tags: [notice]
+      summary: 通知列表
+      responses:
+        "200": { description: OK }
+  /api/notices/stream:
+    get:
+      tags: [notice]
+      summary: SSE 实时通知
+      responses:
+        "200": { description: text/event-stream }
+  /api/platform/oplogs:
+    get:
+      tags: [audit]
+      summary: 操作日志
+      responses:
+        "200": { description: OK }
+  /api/platform/audit-logs:
+    get:
+      tags: [audit]
+      summary: 平台审计（安全敏感子集）
+      responses:
+        "200": { description: OK }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    BadRequest:
+      description: 参数/校验失败
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: 未登录/Token 失效
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: 状态机/职责分离/金额/资格冲突
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [code, message, traceId]
+      properties:
+        code: { type: integer, example: 40905 }
+        message: { type: string, example: "审批人不能与申请人相同" }
+        traceId: { type: string }
+    Page:
+      type: object
+      properties:
+        pageNum: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        list: { type: array, items: {} }
+    LoginResult:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer }
+        teams:
+          type: array
+          items:
+            type: object
+            properties:
+              tenantId: { type: integer, format: int64 }
+              name: { type: string }
+              planCode: { type: string }
+    Order:
+      type: object
+      properties:
+        orderNo: { type: string }
+        orderType: { type: string, enum: [NEW, RENEW, SEAT_EXPAND, UPGRADE, DOWNGRADE] }
+        status: { type: string, enum: [CREATED, PENDING, PAID, EFFECTIVE, REFUNDING, REFUNDED, CLOSED] }
+        subtotal: { type: number }
+        discount: { type: number }
+        couponAmount: { type: number }
+        taxAmount: { type: number }
+        payable: { type: number }
+        currency: { type: string, default: CNY }
+    Refund:
+      type: object
+      properties:
+        refundNo: { type: string }
+        status: { type: string, enum: [APPLIED, REVIEWING, APPROVED, REFUNDING, REFUNDED, REJECTED, FAILED] }
+        amount: { type: number }
+        refundAmount: { type: number }
+        reason: { type: string }
+    Subscription:
+      type: object
+      properties:
+        tenantId: { type: integer, format: int64 }
+        seq: { type: integer }
+        planCode: { type: string }
+        planVersion: { type: integer }
+        seatLimit: { type: integer }
+        projectLimit: { type: integer }
+        periodStart: { type: string, format: date }
+        periodEnd: { type: string, format: date }
+        status: { type: string, enum: [ACTIVE, SUPERSEDED, REVOKED] }

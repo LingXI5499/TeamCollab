@@ -21,7 +21,7 @@
 | 原型 | **17 个单文件原型**：五端（登录 / 平台后台 2 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引** + **业务实现与数据库设计** + **接口设计** + **真实业务模型（纠偏版）** + **平台角色与职责（两角色）** + **最终开发范围确认**；index 双栏「原型介绍站」；各后台顶栏京东式双栏导航；客服助手可收成球并与导航互斥 |
 | 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 13 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
 | 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus，1 个占位页，无业务页面 |
-| 数据库 | **41 张关系表 + 3 个 Mongo 集合 + 7 类 Redis key + 2 个 ES 索引**：`database/schema/` 5 个域（平台 13 / 租户 2 / 项目 RBAC 10 / 业务 9 / 协作客服 7）+ 初始化数据；非关系型设计见 `database/nosql-design.md`，可视化见 `prototype/design.html` |
+| 数据库 | **41 张关系表 + 3 个 Mongo 集合 + 7 类 Redis key + 2 个 ES 索引**：`database/schema/` 5 个域（平台 13 / 租户 2 / 项目 RBAC 10 / 业务 9 / 协作客服 7）+ 初始化数据；非关系型设计见 `database/nosql-design.md`，可视化见 `prototype/design.html`；**V1.3 修订包目标 61 张表（待评审）** |
 | 接口契约 | `docs/api-design.md`（9 组接口 + 错误码 + 请求响应示例）|
 | 开发约定 | `AGENTS.md` + `skills/`（7 类技能）已就绪 |
 | 团队 | 6 人（3 全栈 + 1 测试 + 1 运维 + 1 文档原型） |
@@ -182,6 +182,7 @@ TeamCollab/
 
 | 文档 | 说明 | 状态 |
 | --- | --- | --- |
+| [TeamCollab V1.3 修订包](docs/v1.3/README.md) | 审查报告结论落成的 10 个交付物：权限目录、状态机、迁移 SQL、模板 Schema、原型修改清单、25 条验收用例 | **待评审** |
 | [TeamCollab 开发规划 V1.2](docs/TeamCollab-开发规划-V1.2.html) | 四角色功能矩阵、C01–C06 核心流程、FN-01–FN-38 功能清单、16 模块、四域数据库与 14 类待建实体、架构、接口、分工、迭代、验收 | **当前唯一基线** |
 | [TeamCollab 开发规划 V1.1](docs/99-archive/TeamCollab-开发规划-V1.1.html) | 上一版基线（13 模块 / 28 张规划表名），只读归档 | 历史版本 |
 | [历史资料归档](docs/99-archive/README.md) | Asterway / Nexus 需求文档的归档说明（旧原型已清理） | 只读 |

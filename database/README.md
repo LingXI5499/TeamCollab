@@ -2,6 +2,9 @@
 
 MySQL 8 + InnoDB + utf8mb4。共享库 + `tenant_id` 行级隔离；平台级表不带 `tenant_id`，由租户拦截器显式忽略。
 
+> **V1.3 迁移草案（待评审）**：`migration/V1.3__business_loop.sql`（新增 20 表/字段，不删旧表）；权限种子 `init/03-seed-permissions-v1.3.sql`；模板种子 `init/04-seed-template-v1.3.sql`。
+> 执行顺序：`schema/01–05` → `migration/V1.3__business_loop.sql` → `init/01` → `init/02` → `init/03` → `init/04`。详见 [docs/v1.3/04-data-model.md](../docs/v1.3/04-data-model.md)。
+
 ## 分域与执行顺序
 
 | 顺序 | 文件 | 域 | 说明 |
@@ -12,10 +15,13 @@ MySQL 8 + InnoDB + utf8mb4。共享库 + `tenant_id` 行级隔离；平台级表
 | 4 | `schema/04-business.sql` | 业务域 | 阶段、任务、完成条件、周/日计划、评论、通知 |
 | 5 | `schema/05-collaboration.sql` | 协作与客服域 | 邀请激活、延期申请、客服工单/回复、只读授权、附件元数据、任务事件 |
 | 6 | `nosql-design.md` | 非关系型设计 | 实体归属判据、MongoDB/Redis/ES/对象存储设计、跨库一致性 |
-| 7 | `init/01-seed-platform.sql` | 初始化 | 唯一超管、6 个平台角色、平台菜单、套餐 |
-| 8 | `migration/` | 迁移 | Flyway 风格 `V<版本>__描述.sql`，上线后只追加不改历史 |
+| 7 | `init/01-seed-platform.sql` | 初始化 | 唯一超管、2 个平台角色（超管/客服）、平台菜单、套餐 |
+| 8 | `init/02-seed-template.sql` | 初始化 | 旧 seed 6 个项目模板 + 模板角色骨架；V1.3 建议只保留 SOFTWARE/CUSTOM，其余 4 个标 DRAFT/占位 |
+| 9 | `migration/V1.3__business_loop.sql` | 迁移 | V1.3：身份/订阅/模板/退款/发票/工单/审计，新增 20 表 |
+| 10 | `init/03-seed-permissions-v1.3.sql` | 初始化 | 86 条权限目录 + 平台角色绑定 + 3 个项目角色模板 |
+| 11 | `init/04-seed-template-v1.3.sql` | 初始化 | SOFTWARE v1 模板内容（5 阶段 10 个任务蓝图） |
 
-共 41 张关系表 + 3 个 MongoDB 集合 + 7 类 Redis key + 2 个 ES 索引。可视化讲解见 `prototype/design.html`。
+> 当前 schema 为 **41 张关系表**；V1.3 迁移后为 **61 张表 + 1 个视图**（见顶部说明）。
 
 ## 权限模型（两层 + 项目级）
 

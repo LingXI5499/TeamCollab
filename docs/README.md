@@ -1,6 +1,7 @@
 # TeamCollab 文档中心
 
 > **当前开发基线：** [TeamCollab-开发规划-V1.2.html](TeamCollab-开发规划-V1.2.html)（单 HTML）。V1.1 已归档至 `99-archive/`。
+> **V1.3 修订包（待评审）：** [v1.3/README.md](v1.3/README.md) — 把《业务闭环审查报告》的结论落成 10 个交付物（权限目录、状态机、迁移 SQL、模板 Schema、原型修改清单、验收用例等）；评审通过后再合并为 `TeamCollab-开发规划-V1.3.html`。
 > 历史资料统一放在 `99-archive/`，只读，不作为开发依据。
 
 ## 目录结构

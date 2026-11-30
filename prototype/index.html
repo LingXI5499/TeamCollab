@@ -122,7 +122,7 @@ var CATS=[
    ux:['邀请成员（链接/邮箱/批量）','修改角色与席位','移除成员、重发邀请','按角色/状态筛选'],
    flow:['进入成员页','邀请/选择成员','设置团队角色','确认席位','写审计'],
    crud:[['成员席位','组长/管理员邀请','组长/管理员移除（不可移除自己/OWNER）','改角色/席位','全体成员可见','接受邀请后启用']],
-   note:'团队级身份只有 OWNER / ADMIN / MEMBER / VIEWER；真正的数据权限还在项目级角色，两层都过才允许。'},
+   note:'团队级身份只有 OWNER / ADMIN / MEMBER；观察员/项目负责人是项目角色；真正的数据权限还在项目级角色，两层都过才允许。'},
   {n:'团队角色与权限',f:'team-admin.html#roles',ic:'角',intro:'团队自定义角色、功能权限与菜单；与平台 RBAC 完全隔离。',tags:['RBAC','菜单','权限点','审计'],
    data:['默认角色与自定义角色列表','功能权限点、菜单绑定','角色下成员数、变更记录'],
    ux:['新建角色、继承默认角色','勾选权限点与菜单','保存后刷新权限缓存'],
@@ -350,5 +350,6 @@ q.addEventListener('input',function(){renderTree(q.value);});
 renderTree('');
 show(0);
 </script>
+<a href="baseline.html" style="position:fixed;right:18px;bottom:18px;z-index:999;display:inline-flex;align-items:center;gap:7px;background:#0f766e;color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:10px 14px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(15,118,110,.7)">V1.3 开发基线</a>
 </body>
 </html>

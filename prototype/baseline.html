@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamCollab · V1.3 原型冻结基线</title>
+<style>
+  :root{
+    --ink:#0f172a; --sub:#475569; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f6f8fb; --card:#ffffff; --brand:#0f766e; --brand-2:#115e59;
+    --amber:#b45309; --rose:#be123c; --indigo:#3730a3;
+    --radius:14px; --shadow:0 1px 2px rgba(15,23,42,.04),0 12px 30px -18px rgba(15,23,42,.25);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:14px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .top-in{max-width:1180px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .mark{width:30px;height:30px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:10px;letter-spacing:.08em}
+  .top-nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .top-nav a{font-size:12px;color:var(--sub);padding:6px 10px;border-radius:8px}
+  .top-nav a:hover{background:#f1f5f9;text-decoration:none;color:var(--ink)}
+  .hero{background:#0b1220;color:#e2e8f0;padding:56px 22px 48px}
+  .hero-in{max-width:1180px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#5eead4;font-weight:700}
+  .hero h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:10px 0 14px;letter-spacing:-.02em}
+  .hero p{color:#94a3b8;max-width:760px;margin:0 0 22px;font-size:15px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cbd5e1;border-radius:999px;padding:6px 11px;font-size:11px}
+  .chip b{color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 22px 70px;display:grid;grid-template-columns:220px 1fr;gap:34px}
+  .side{position:sticky;top:74px;align-self:start}
+  .side b{display:block;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+  .side a{display:block;font-size:12px;color:var(--sub);padding:7px 10px;border-left:2px solid transparent;border-radius:0 8px 8px 0}
+  .side a:hover{background:#fff;border-left-color:var(--brand);text-decoration:none;color:var(--ink)}
+  .side .note{margin-top:18px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.6}
+  main{min-width:0}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 28px;margin:0 0 18px}
+  section h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+  section h2 .no{font-size:11px;color:var(--brand);font-weight:800;letter-spacing:.12em;display:block;margin-bottom:4px}
+  section .lead{color:var(--muted);margin:0 0 18px;font-size:13px}
+  h3{font-size:14px;margin:22px 0 8px}
+  p{margin:8px 0}
+  ul{margin:8px 0 0 18px;padding:0}
+  li{margin:5px 0}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  .box{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fbfdff}
+  .box b{display:block;font-size:12px;margin-bottom:4px}
+  .box span{font-size:12px;color:var(--muted)}
+  .box .big{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#f8fafc}
+  tr:last-child td{border-bottom:0}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;background:#f1f5f9;border-radius:5px;padding:1px 5px;color:#334155}
+  .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:700;white-space:nowrap}
+  .ok{background:#ecfdf5;color:#047857}.warn{background:#fffbeb;color:#b45309}.stop{background:#fff1f2;color:#be123c}.info{background:#eef2ff;color:#3730a3}
+  .callout{border-left:3px solid var(--brand);background:#f0fdfa;padding:12px 14px;border-radius:0 9px 9px 0;font-size:12px;color:#134e4a;margin-top:14px}
+  .callout.warn{border-left-color:var(--amber);background:#fffbeb;color:#78350f}
+  .callout.rose{border-left-color:var(--rose);background:#fff1f2;color:#881337}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .step{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+  .step b{display:block;font-size:11px;color:var(--brand);margin-bottom:3px}
+  .step span{font-size:11px;color:var(--muted)}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 12px;font-size:12px;font-weight:600}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .footer{max-width:1180px;margin:0 auto;padding:0 22px 40px;color:var(--muted);font-size:11px}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}.side{position:static;display:none}.grid,.steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.grid,.steps{grid-template-columns:1fr}section{padding:20px 16px}.top-in{padding:10px 14px}.top-nav{display:none}}
+  @media print{.top,.side,.hero{display:none}body{background:#fff}.wrap{display:block;padding:0}section{box-shadow:none;break-inside:avoid;margin:0 0 10px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="mark">T</span><div>TeamCollab<small>V1.3 PROTOTYPE BASELINE</small></div></div>
+    <nav class="top-nav">
+      <a href="index.html">原型总览</a>
+      <a href="login.html">登录</a>
+      <a href="team-admin.html">团队后台</a>
+      <a href="admin.html">平台后台</a>
+      <a href="pc.html">PC 工作台</a>
+      <a href="mobile.html">小程序</a>
+      <a href="support.html">客服台</a>
+      <a href="../docs/v1.3/README.md">V1.3 文档</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div class="eyebrow">FROZEN PROTOTYPE · DEVELOPMENT HANDOFF</div>
+    <h1>原型冻结：从这一页开始做开发</h1>
+    <p>这是 TeamCollab 的最后一轮原型修复与升级基线。页面仍保留演示数据与 toast，但角色、权限、订单状态、金额口径、模板边界已经收口。后续开发以本页 + <code>docs/v1.3/</code> 为准，原型只修 bug，不再加页面。</p>
+    <div class="chips">
+      <span class="chip">版本 <b>V1.3-final</b></span>
+      <span class="chip">日期 <b>2026-11-30</b></span>
+      <span class="chip">团队身份 <b>3</b></span>
+      <span class="chip">平台角色 <b>2</b></span>
+      <span class="chip">权限目录 <b>86</b></span>
+      <span class="chip">订单状态 <b>7</b></span>
+      <span class="chip">项目角色模板 <b>3</b></span>
+      <span class="chip">V1 结构模板 <b>2</b></span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <aside class="side">
+    <b>本页目录</b>
+    <a href="#start">01 开发起点</a>
+    <a href="#roles">02 角色与权限</a>
+    <a href="#money">03 钱与状态</a>
+    <a href="#pages">04 页面地图</a>
+    <a href="#demo">05 仍是演示态</a>
+    <a href="#p0">06 开发 P0</a>
+    <a href="#change">07 变更记录</a>
+    <div class="note">本页不是需求文档，是“原型 → 开发”的交接单。遇到冲突，以 <code>docs/v1.3/01-baseline-changes.md</code> 和本页为准。</div>
+  </aside>
+
+  <main>
+    <section id="start">
+      <h2><span class="no">01 / START HERE</span>开发起点：六条硬规则</h2>
+      <p class="lead">原型已经冻结。开发先按这六条做，不要在旧页面文案里找口径。</p>
+      <div class="grid">
+        <div class="box"><b>① 身份两层</b><span>全局 <code>sys_user</code> + 租户 <code>tenant_member</code>；一人可加入多团队。</span></div>
+        <div class="box"><b>② 团队三身份</b><span>OWNER / ADMIN / MEMBER；观察员、项目负责人是项目角色。</span></div>
+        <div class="box"><b>③ 平台两角色</b><span>超管 + 客服；“6 类”只是岗位权限组，V1 不建空角色。</span></div>
+        <div class="box"><b>④ 权限一目录</b><span>86 条：平台 36 / 团队 22 / 项目 28；角色只引用目录码。</span></div>
+        <div class="box"><b>⑤ 模板两分离</b><span>项目结构模板 ≠ 角色模板；建项目双快照，发布后不可变。</span></div>
+        <div class="box"><b>⑥ 钱认回调</b><span>订单 7 态；权益快照 append-only；退款客服初审 + 超管终审。</span></div>
+      </div>
+      <div class="callout"><b>开发顺序：</b>先 V13-001 口径冻结 → V13-002 权限目录 → V13-003 迁移 → V13-004/005 身份与 RBAC → V13-006/007/008 模板/权益/订单。完整任务见 <a href="../docs/v1.3/08-backlog.csv">08-backlog.csv</a>。</div>
+    </section>
+
+    <section id="roles">
+      <h2><span class="no">02 / ROLES</span>角色、权限、菜单的唯一口径</h2>
+      <p class="lead">原型里出现的“团队角色 5 个 / 观察员 / 项目负责人”是旧口径；本轮已把可改的地方收口，开发不得再按旧口径建表。</p>
+      <table>
+        <thead><tr><th>层</th><th>身份/角色</th><th>数量</th><th>能做什么</th><th>不能做什么</th></tr></thead>
+        <tbody>
+          <tr><td>平台域</td><td>PLATFORM_SUPER_ADMIN<br>PLATFORM_SUPPORT</td><td>2</td><td>超管：规则/员工/模板/成本/退款终审；客服：开通/订单/退款初审/工单/授权申请</td><td>平台角色不能授予租户成员；客服不做终审、不改 RBAC；超管不读租户正文</td></tr>
+          <tr><td>租户域</td><td>OWNER / ADMIN / MEMBER</td><td>3</td><td>OWNER 全量；ADMIN 成员/项目/角色（不含账单支付/转让）；MEMBER 执行</td><td>不设团队级 VIEWER；不能跨租户；不能把项目角色当团队身份</td></tr>
+          <tr><td>项目域</td><td>PROJECT_LEAD / PROJECT_MEMBER / PROJECT_VIEWER + 租户自定义</td><td>3 基础 + N</td><td>负责人拆阶段/派任务/验收；成员执行；观察员只读</td><td>项目角色不跨项目；观察员不能写/导出；角色编码在项目内唯一</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><b>原型里的旧痕迹：</b>平台后台的“租户角色模板”Tab 已隐藏；团队后台成员筛选里的“负责人/观察员”按项目角色理解；PC 成员端的平台控制台/角色/账单/审计在 <code>?role=member</code> 下隐藏。开发不要照抄这些旧入口，按 <code>02-permission-catalog.csv</code> 建权限。</div>
+    </section>
+
+    <section id="money">
+      <h2><span class="no">03 / MONEY &amp; STATE</span>订单、支付、退款、发票、权益</h2>
+      <p class="lead">原型里的金额是演示值；开发必须服务端重算。状态机以 <a href="../docs/v1.3/03-state-machines.md">03-state-machines.md</a> 为准。</p>
+      <div class="grid">
+        <div class="box"><b>订单 7 态</b><span>CREATED → PENDING → PAID → EFFECTIVE → REFUNDING → REFUNDED；CREATED/PENDING → CLOSED。开票状态不进订单。</span></div>
+        <div class="box"><b>退款 7 态</b><span>APPLIED → REVIEWING → APPROVED → REFUNDING → REFUNDED；REJECTED / FAILED。申请≠初审≠终审。</span></div>
+        <div class="box"><b>发票 4 态</b><span>PENDING → ISSUED → RED / VOID；已开票退款先红冲。</span></div>
+      </div>
+      <table>
+        <thead><tr><th>口径</th><th>V1.3 规则</th><th>原型现状</th></tr></thead>
+        <tbody>
+          <tr><td>席位单价</td><td>Business ¥30/席/月；Enterprise ¥40；合同价单独配置</td><td>已把 4 席 ¥200 改为 ¥120、PC 加购改为 ¥60/¥150；以服务端报价为准</td></tr>
+          <tr><td>年付 8 折</td><td>只对基础费 + 超额席位；订单保存折扣基数/金额/公式版本</td><td>PC 与小程序统一“小计 ¥5,988 / 折扣 −¥1,198 / 应付 ¥4,790”</td></tr>
+          <tr><td>退款折算</td><td>已用原价 + 券不退 + 渠道费；服务端按价格快照/已用周期重算</td><td>原型只做估算；不再写死固定 90%</td></tr>
+          <tr><td>权益生效</td><td><code>tenant_subscription</code> append-only；支付回调驱动</td><td>原型只展示“已生效”，开发必须写快照</td></tr>
+          <tr><td>优惠券</td><td>券表/核销表/结算校验；并发不超发</td><td>PC 有券码输入（演示），移动端/团队后台无入口，开发补齐</td></tr>
+        </tbody>
+      </table>
+      <div class="callout rose"><b>开发红线：</b>前端改金额一律拒绝；支付成功页不等于权益生效；退款申请通过不等于资金退回；发票状态不能写回订单状态。</div>
+    </section>
+
+    <section id="pages">
+      <h2><span class="no">04 / PAGE MAP</span>页面地图：哪些稳定、哪些演示、哪些延后</h2>
+      <p class="lead">页面数量不是目标。开发按“角色 + 旅程”取页面，不要因为某个页面存在就以为对应能力已实现。</p>
+      <table>
+        <thead><tr><th>页面</th><th>角色</th><th>状态</th><th>开发说明</th></tr></thead>
+        <tbody>
+          <tr><td><a href="login.html">login.html</a></td><td>访客 / 四身份</td><td><span class="badge ok">稳定</span></td><td>登录、注册、申请开通、激活；开发补团队选择/2FA</td></tr>
+          <tr><td><a href="team-admin.html">team-admin.html</a></td><td>OWNER / ADMIN</td><td><span class="badge ok">稳定</span></td><td>团队治理主入口：工作台、成员、项目、角色、账单、审计、群聊</td></tr>
+          <tr><td><a href="admin.html">admin.html</a></td><td>平台超管 / 客服</td><td><span class="badge ok">稳定</span></td><td>租户、开通、套餐、订单、退款、RBAC、审计；模板/经营/操作日志为 P1</td></tr>
+          <tr><td><a href="pc.html">pc.html</a></td><td>成员 / 项目负责人</td><td><span class="badge warn">演示</span></td><td>成员执行端；平台控制台/角色/账单/审计在 member 视角隐藏，开发不要复制</td></tr>
+          <tr><td><a href="mobile.html">mobile.html</a></td><td>成员 / OWNER</td><td><span class="badge warn">演示</span></td><td>执行 + 支付；退款/发票/工单为 P0 开发项，原型未闭环</td></tr>
+          <tr><td><a href="support.html">support.html</a></td><td>平台客服</td><td><span class="badge warn">演示</span></td><td>工单/授权/SLA；SLA 字段与租户审批为 P0 开发项</td></tr>
+          <tr><td><a href="members.html">members.html</a> / <a href="rules.html">rules.html</a> / <a href="roles.html">roles.html</a></td><td>说明页</td><td><span class="badge info">参考</span></td><td>解释角色/规则；数字以本页和 V1.3 包为准</td></tr>
+        </tbody>
+      </table>
+      <h3>明确延后（V1 不做）</h3>
+      <ul>
+        <li>自研 IM（Mongo/WS/未读）：先用通知 + 评论；群聊接腾讯云 IM/Mattermost。</li>
+        <li>自动续费/委托代扣、真实税控、三方对账、券叠加、多币种、SSO/SCIM。</li>
+        <li>工程/法律/经济/期末设计 4 个行业模板：V1 只做软件 + 空白；其余标 DRAFT。</li>
+      </ul>
+    </section>
+
+    <section id="demo">
+      <h2><span class="no">05 / STILL DEMO</span>原型里仍然是演示态的东西</h2>
+      <p class="lead">这些不是“已完成”，开发时必须接服务端；原型保留它们只是为了讲故事。</p>
+      <ul>
+        <li><b>toast 按钮：</b>导出、催付、开票、下载、退款、审批等大量按钮只弹提示。</li>
+        <li><b>演示数据：</b>金额、席位、日期、订单状态是写死的；以 <code>09-acceptance-tests.md</code> 的断言为准。</li>
+        <li><b>退款估算：</b>原型只按未使用周期估算；服务端必须按价格快照、券、已用天数重算。</li>
+        <li><b>平台控制台：</b>PC 里的平台控制台是历史演示；正式入口是 <code>admin.html</code>。</li>
+        <li><b>租户角色模板：</b>平台后台的旧 Tab 已隐藏；租户角色模板归团队后台，平台只维护项目结构模板 + 角色模板。</li>
+        <li><b>群聊/未读：</b>前端演示；开发要么接 IM SDK，要么先降级为通知 + 评论。</li>
+      </ul>
+    </section>
+
+    <section id="p0">
+      <h2><span class="no">06 / P0 HANDOFF</span>开发 P0：先做这 10 件事</h2>
+      <p class="lead">按依赖排序；前一项不完成，后一项不开始。</p>
+      <div class="steps">
+        <div class="step"><b>01 口径</b><span>V1.3 基线签字；冲突表清零</span></div>
+        <div class="step"><b>02 权限</b><span>86 条目录 + 角色模板</span></div>
+        <div class="step"><b>03 迁移</b><span>空库/旧库各跑一遍</span></div>
+        <div class="step"><b>04 身份</b><span>sys_user + tenant_member</span></div>
+        <div class="step"><b>05 RBAC</b><span>项目角色 + 项目成员</span></div>
+        <div class="step"><b>06 模板</b><span>结构/角色模板 + 双快照</span></div>
+        <div class="step"><b>07 权益</b><span>tenant_subscription</span></div>
+        <div class="step"><b>08 订单</b><span>7 态 + 支付回调幂等</span></div>
+        <div class="step"><b>09 退款</b><span>双人 + 权益回收</span></div>
+        <div class="step"><b>10 审计</b><span>operation_log 一本账</span></div>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="../docs/v1.3/README.md">V1.3 修订包</a>
+        <a class="btn" href="../docs/v1.3/01-baseline-changes.md">01 基线变更</a>
+        <a class="btn" href="../docs/v1.3/02-permission-catalog.csv">02 权限目录</a>
+        <a class="btn" href="../docs/v1.3/03-state-machines.md">03 状态机</a>
+        <a class="btn" href="../docs/v1.3/04-data-model.md">04 数据模型</a>
+        <a class="btn" href="../docs/v1.3/08-backlog.csv">08 Backlog</a>
+        <a class="btn" href="../docs/v1.3/09-acceptance-tests.md">09 验收用例</a>
+        <a class="btn" href="../docs/v1.3/openapi.yaml">OpenAPI</a>
+      </div>
+      <div class="callout"><b>开发完成的定义：</b>接口可用 + 页面可用 + 单测/集成测试通过 + 审计有记录 + 文档更新；缺一项不算完成。P0 用例见 <a href="../docs/v1.3/09-acceptance-tests.md">09</a>，至少 20 条自动化。</div>
+    </section>
+
+    <section id="change">
+      <h2><span class="no">07 / CHANGELOG</span>本轮修复记录（2026-11-30）</h2>
+      <table>
+        <thead><tr><th>范围</th><th>修复/升级</th></tr></thead>
+        <tbody>
+          <tr><td>角色</td><td>平台后台隐藏“租户角色模板”旧 Tab；团队身份收口为 OWNER/ADMIN/MEMBER；观察员/项目负责人改标项目角色；PC 成员端治理入口在 member 视角隐藏。</td></tr>
+          <tr><td>订单/金额</td><td>订单状态图去掉“待开票/已开票”，发票独立；4 席 ¥200→¥120、席位单价统一 ¥30；PC 收银台小计/折扣与小程序一致；退款估算不再写死 90%，改按未使用周期估算。</td></tr>
+          <tr><td>页面</td><td>新增本页作为开发交接基线；登录/团队后台/平台后台/PC/小程序/客服台入口统一；旧说明页数字与 V1.3 对齐。</td></tr>
+          <tr><td>文档</td><td>V1.3 修订包（权限目录/状态机/迁移/模板 Schema/原型清单/Backlog/验收/OpenAPI）已提交。</td></tr>
+        </tbody>
+      </table>
+      <div class="callout warn"><b>冻结规则：</b>从本页起，原型只修 bug，不再加页面、不再改角色/金额口径。需要新增能力，先改 <code>docs/v1.3/</code>，再改原型。</div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  TeamCollab · V1.3-final 原型冻结基线 · 2026-11-30 · 开发以本页 + <code>docs/v1.3/</code> 为准
+</footer>
+
+</body>
+</html>

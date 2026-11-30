@@ -174,7 +174,7 @@ var MODULES={
   m05:{code:'M05',name:'团队与席位',domain:'项目规划域',prio:'P0 · 开发 B',tag:'teal',
     goal:'一个团队 = 一个租户，席位 3–20；管成员邀请、移除、角色分配与席位用量。',
     users:'组长林知远（唯一 OWNER）、团队管理员周予安与苏晚、12 位具名成员。',
-    rules:['共享库 + tenant_id 行级隔离，MyBatis-Plus 租户拦截器统一注入','邀请四种方式：链接（有效期/次数）、邮箱、批量导入、邀请记录','团队级身份只有 OWNER / ADMIN；其余身份都挂在项目下','席位用量按套餐上限：Business 20 席'],
+    rules:['共享库 + tenant_id 行级隔离，MyBatis-Plus 租户拦截器统一注入','邀请四种方式：链接（有效期/次数）、邮箱、批量导入、邀请记录','治理身份只有 OWNER/ADMIN；MEMBER 是默认成员；观察员/项目负责人挂在项目下','席位用量按套餐上限：Business 20 席'],
     pages:['team-admin.html#members','team-admin.html#overview','members.html','mobile.html#team'],
     tables:['tenant','tenant_member'],
     perm:'移除成员、改席位仅 OWNER / ADMIN；成员不能看账单与席位费用。',

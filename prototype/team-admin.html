@@ -1895,7 +1895,7 @@
           <div>
             <div class="eyebrow">PROJECTS & TEMPLATES</div>
             <h1>项目与模板</h1>
-            <p>角色、权限、菜单都是<b>项目级</b>的：每个项目独立一套，从模板继承后可在项目内改，互不影响。团队级只保留「组长 / 团队管理员」两个身份。</p>
+            <p>角色、权限、菜单都是<b>项目级</b>的：每个项目独立一套，从模板继承后可在项目内改，互不影响。团队级只保留 OWNER/ADMIN/MEMBER 三个身份；项目负责人/观察员属于项目角色。</p>
           </div>
           <div class="page-actions">
             <button class="btn ghost" data-toast="演示版：模板库由平台维护，团队只读"><svg class="i i-xs"><use href="#i-lock"/></svg>模板库（平台只读）</button>
@@ -1911,7 +1911,7 @@
         <div class="stat-grid">
           <div class="stat"><div class="stat-top"><span class="stat-ico purple"><svg class="i"><use href="#i-project"/></svg></span><span class="delta">6 个</span></div><h3>6</h3><p>团队项目 · 4 个进行中</p></div>
           <div class="stat"><div class="stat-top"><span class="stat-ico teal"><svg class="i"><use href="#i-shield"/></svg></span><span class="badge slate">12 个</span></div><h3>12</h3><p>项目角色实例 · 跨项目不同</p></div>
-          <div class="stat"><div class="stat-top"><span class="stat-ico amber"><svg class="i"><use href="#i-key"/></svg></span><span class="badge slate">40 个</span></div><h3>40</h3><p>项目权限点 · 去重后</p></div>
+          <div class="stat"><div class="stat-top"><span class="stat-ico amber"><svg class="i"><use href="#i-key"/></svg></span><span class="badge slate">28 个</span></div><h3>28</h3><p>项目权限点（目录 28 条）</p></div>
           <div class="stat"><div class="stat-top"><span class="stat-ico blue"><svg class="i"><use href="#i-check-square"/></svg></span><span class="badge slate">3 个</span></div><h3>3</h3><p>已自定义 · 其余继承模板</p></div>
         </div>
 
@@ -1984,22 +1984,22 @@
 
         <div class="scope-banner">
           <svg class="i i-sm"><use href="#i-info"/></svg>
-          <span><b>当前作用域：星图 App（软件项目 · 模板 v2）。</b>本页所有角色只对这个项目生效。团队级只保留「组长 / 团队管理员」两个身份，其余角色都挂在项目下，不同项目可以完全不同。</span>
+          <span><b>当前作用域：星图 App（软件项目 · 模板 v2）。</b>本页所有角色只对这个项目生效。团队级只保留 OWNER/ADMIN/MEMBER 三个身份；项目负责人/观察员属于项目角色，其余角色都挂在项目下，不同项目可以完全不同。</span>
         </div>
 
         <div class="info-strip"><svg class="i i-sm"><use href="#i-lock"/></svg><span><b>双重后台边界：</b>平台后台管「平台角色」与「项目角色模板」（模板由平台只读下发）；这里管「星舟科技 · 星图 App」自己的项目角色实例。团队组长可分配角色、裁剪权限与菜单，但不能创建平台角色、不能改模板、不能跨项目或跨租户授权。</span></div>
 
         <!-- 角色适配链路：说明模板如何变成团队可用的角色 -->
         <div class="adapt-flow">
-          <div class="adapt-box"><span class="tag">① 平台模板</span><b>TENANT_ADMIN · 21 / 27</b><span>平台统一定义权限点与菜单，<em>只读</em>；租户不能改模板本身。</span></div>
+          <div class="adapt-box"><span class="tag">① 平台模板</span><b>TENANT_ADMIN · 22 / 22</b><span>平台统一定义权限点与菜单，<em>只读</em>；租户不能改模板本身。</span></div>
           <div class="adapt-arrow">→</div>
-          <div class="adapt-box"><span class="tag">② 团队实例</span><b>星舟 · 管理员 · 16 / 18</b><span>组长在上限内裁剪，<em>可停用、可改菜单可见性</em>，不能超出模板上限。</span></div>
+          <div class="adapt-box"><span class="tag">② 团队实例</span><b>星舟 · 管理员 · 19 / 22</b><span>组长在上限内裁剪，<em>可停用、可改菜单可见性</em>，不能超出模板上限。</span></div>
           <div class="adapt-arrow">→</div>
           <div class="adapt-box"><span class="tag">③ 成员绑定</span><b>2 人 · 菜单 8 / 8</b><span>授予成员后生效；<em>一人可多角色</em>，权限取并集，菜单取并集。</span></div>
         </div>
         <div class="info-strip warn" style="margin-top:10px"><svg class="i i-sm"><use href="#i-alert"/></svg><span><b>组长能做什么：</b>分配角色、裁剪权限、调整菜单可见性、新建自定义角色。<b>不能做什么：</b>新增平台未开放的权限点、修改平台模板、跨租户授权；转让 OWNER 只能主动发起转让流程，不能直接移除自己。</span></div>
 
-        <div class="section-title"><div><h2>团队级身份</h2><p>不随项目变化：组长（团队超管，唯一）与团队管理员</p></div><span class="badge indigo">2 个身份 · 全团队</span></div>
+        <div class="section-title"><div><h2>团队级身份</h2><p>不随项目变化：组长（团队超管，唯一）、团队管理员与成员</p></div><span class="badge indigo">2 个身份 · 全团队</span></div>
 
         <div class="role-grid">
           <div class="role-card owner">
@@ -2007,7 +2007,7 @@
             <h3>组长 / 所有者</h3><div class="role-code">TENANT_OWNER</div>
             <p class="role-desc">团队最高权限，负责订阅、所有权与治理边界；不可被移除或降级。</p>
             <div class="role-meters">
-              <div class="role-meter">权限<b>18 / 18</b><span class="progress"><i style="width:100%"></i></span></div>
+              <div class="role-meter">权限<b>22 / 22</b><span class="progress"><i style="width:100%"></i></span></div>
               <div class="role-meter">菜单<b>8 / 8</b><span class="progress"><i style="width:100%"></i></span></div>
             </div>
             <div class="role-card-foot"><span class="role-count">成员 <b data-role-count="owner">1</b> 人</span><div class="role-avatars"><span class="avatar" style="background:#6757f5">林</span></div></div>
@@ -2019,7 +2019,7 @@
             <h3>团队管理员</h3><div class="role-code">TENANT_ADMIN</div>
             <p class="role-desc">管理成员、项目、角色与菜单；不能转让所有权、不能删除团队。</p>
             <div class="role-meters">
-              <div class="role-meter">权限<b>16 / 18</b><span class="progress teal"><i style="width:89%"></i></span></div>
+              <div class="role-meter">权限<b>19 / 22</b><span class="progress teal"><i style="width:89%"></i></span></div>
               <div class="role-meter">菜单<b>8 / 8</b><span class="progress teal"><i style="width:100%"></i></span></div>
             </div>
             <div class="role-card-foot"><span class="role-count">成员 <b data-role-count="admin">2</b> 人</span><div class="role-avatars"><span class="avatar" style="background:#16b6a3">周</span><span class="avatar" style="background:#f0a020">苏</span></div></div>
@@ -2034,7 +2034,7 @@
             <h3>项目负责人</h3><div class="role-code">PROJECT_LEAD</div>
             <p class="role-desc">本项目的交付负责人：拆分阶段、派任务、验收；权限只覆盖本项目，不跨项目。</p>
             <div class="role-meters">
-              <div class="role-meter">权限<b>12 / 18</b><span class="progress"><i style="width:67%;background:linear-gradient(90deg,#f6bd58,#ed9b16)"></i></span></div>
+              <div class="role-meter">权限<b>28 / 28</b><span class="progress"><i style="width:67%;background:linear-gradient(90deg,#f6bd58,#ed9b16)"></i></span></div>
               <div class="role-meter">菜单<b>7 / 8</b><span class="progress"><i style="width:87%;background:linear-gradient(90deg,#f6bd58,#ed9b16)"></i></span></div>
             </div>
             <div class="role-card-foot"><span class="role-count">成员 <b data-role-count="lead">3</b> 人</span><div class="role-avatars"><span class="avatar" style="background:#3b7df6">陈</span><span class="avatar" style="background:#e85667">顾</span><span class="avatar" style="background:#7c5cff">许</span></div></div>
@@ -2046,7 +2046,7 @@
             <h3>项目成员</h3><div class="role-code">PROJECT_MEMBER</div>
             <p class="role-desc">本项目成员：领任务、写计划、提交完成条件、评论；不能管理成员或改项目配置。</p>
             <div class="role-meters">
-              <div class="role-meter">权限<b>9 / 18</b><span class="progress"><i style="width:50%;background:linear-gradient(90deg,#9aa0b5,#b8bdcc)"></i></span></div>
+              <div class="role-meter">权限<b>13 / 28</b><span class="progress"><i style="width:50%;background:linear-gradient(90deg,#9aa0b5,#b8bdcc)"></i></span></div>
               <div class="role-meter">菜单<b>6 / 8</b><span class="progress"><i style="width:75%;background:linear-gradient(90deg,#9aa0b5,#b8bdcc)"></i></span></div>
             </div>
             <div class="role-card-foot"><span class="role-count">成员 <b data-role-count="member">10</b> 人</span><div class="role-avatars"><span class="avatar" style="background:#0fa968">唐</span><span class="avatar" style="background:#7d849c">罗</span><span class="avatar" style="background:#94a3b8">韩</span></div></div>
@@ -2058,7 +2058,7 @@
             <h3>项目观察员</h3><div class="role-code">PROJECT_VIEWER</div>
             <p class="role-desc">本项目只读：看板、任务、计划与周报；不能提交、评论、改状态或导出数据。</p>
             <div class="role-meters">
-              <div class="role-meter">权限<b>4 / 18</b><span class="progress"><i style="width:22%;background:linear-gradient(90deg,#c4c8d6,#dfe1e8)"></i></span></div>
+              <div class="role-meter">权限<b>3 / 28</b><span class="progress"><i style="width:22%;background:linear-gradient(90deg,#c4c8d6,#dfe1e8)"></i></span></div>
               <div class="role-meter">菜单<b>3 / 8</b><span class="progress"><i style="width:37%;background:linear-gradient(90deg,#c4c8d6,#dfe1e8)"></i></span></div>
             </div>
             <div class="role-card-foot"><span class="role-count">成员 <b data-role-count="viewer">2</b> 人</span><div class="role-avatars"><span class="avatar" style="background:#bcc0cf">江</span></div></div>
@@ -2072,11 +2072,11 @@
             <table id="teamRoleTable">
               <thead><tr><th>角色</th><th>编码</th><th>类型</th><th>成员</th><th>权限</th><th>菜单</th><th>作用域</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
               <tbody>
-                <tr data-role-row="owner"><td><b>团队超级管理员（组长）</b></td><td><span class="code">TENANT_OWNER</span></td><td><span class="badge indigo">团队唯一</span></td><td>1</td><td>18 / 18</td><td>8 / 8</td><td>全团队 · 全部项目</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="owner">配置</button><button class="btn xs ghost" data-toast="演示版：组长角色不可停用">•••</button></div></td></tr>
-                <tr data-role-row="admin"><td><b>团队管理员</b></td><td><span class="code">TENANT_ADMIN</span></td><td><span class="badge teal">团队级</span></td><td>2</td><td>16 / 18</td><td>8 / 8</td><td>全团队 · 全部项目</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="admin">配置</button><button class="btn xs ghost" data-toast="演示版：管理员角色可停用">•••</button></div></td></tr>
-                <tr data-role-row="lead"><td><b>项目负责人</b></td><td><span class="code">PROJECT_LEAD</span></td><td><span class="badge amber">项目 · 自定义</span></td><td>3</td><td>12 / 18</td><td>7 / 8</td><td>仅星图 App</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="lead">配置</button><button class="btn xs ghost" data-toast="演示版：自定义角色可删除">•••</button></div></td></tr>
-                <tr data-role-row="member"><td><b>项目成员</b></td><td><span class="code">PROJECT_MEMBER</span></td><td><span class="badge slate">项目 · 内置</span></td><td>10</td><td>9 / 18</td><td>6 / 8</td><td>仅星图 App</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="member">配置</button><button class="btn xs ghost" data-toast="演示版：内置角色不可删除">•••</button></div></td></tr>
-                <tr data-role-row="viewer"><td><b>项目观察员</b></td><td><span class="code">PROJECT_VIEWER</span></td><td><span class="badge slate">项目 · 内置</span></td><td>2</td><td>4 / 18</td><td>3 / 8</td><td>仅星图 App</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="viewer">配置</button><button class="btn xs ghost" data-toast="演示版：观察员角色不可停用">•••</button></div></td></tr>
+                <tr data-role-row="owner"><td><b>团队超级管理员（组长）</b></td><td><span class="code">TENANT_OWNER</span></td><td><span class="badge indigo">团队唯一</span></td><td>1</td><td>22 / 22</td><td>8 / 8</td><td>全团队 · 全部项目</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="owner">配置</button><button class="btn xs ghost" data-toast="演示版：组长角色不可停用">•••</button></div></td></tr>
+                <tr data-role-row="admin"><td><b>团队管理员</b></td><td><span class="code">TENANT_ADMIN</span></td><td><span class="badge teal">团队级</span></td><td>2</td><td>19 / 22</td><td>8 / 8</td><td>全团队 · 全部项目</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="admin">配置</button><button class="btn xs ghost" data-toast="演示版：管理员角色可停用">•••</button></div></td></tr>
+                <tr data-role-row="lead"><td><b>项目负责人</b></td><td><span class="code">PROJECT_LEAD</span></td><td><span class="badge amber">项目 · 自定义</span></td><td>3</td><td>28 / 28</td><td>7 / 8</td><td>仅星图 App</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="lead">配置</button><button class="btn xs ghost" data-toast="演示版：自定义角色可删除">•••</button></div></td></tr>
+                <tr data-role-row="member"><td><b>项目成员</b></td><td><span class="code">PROJECT_MEMBER</span></td><td><span class="badge slate">项目 · 内置</span></td><td>10</td><td>13 / 28</td><td>6 / 8</td><td>仅星图 App</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="member">配置</button><button class="btn xs ghost" data-toast="演示版：内置角色不可删除">•••</button></div></td></tr>
+                <tr data-role-row="viewer"><td><b>项目观察员</b></td><td><span class="code">PROJECT_VIEWER</span></td><td><span class="badge slate">项目 · 内置</span></td><td>2</td><td>3 / 28</td><td>3 / 8</td><td>仅星图 App</td><td><span class="badge green">启用</span></td><td style="text-align:right"><div class="row-actions"><button class="btn xs ghost" data-role-config="viewer">配置</button><button class="btn xs ghost" data-toast="演示版：观察员角色不可停用">•••</button></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -2090,7 +2090,7 @@
           <div>
             <div class="eyebrow">PROJECT RBAC · PERMISSIONS</div>
             <h1>项目权限</h1>
-            <p>当前项目：<b>星图 App</b>。18 个项目权限点，按「菜单 / 按钮 / API / 数据」四类拆分；角色只在本项目内生效，跨项目与跨租户授权都会被服务端拒绝。</p>
+            <p>当前项目：<b>星图 App</b>。28 个项目权限点，按「菜单 / 按钮 / API / 数据」四类拆分；角色只在本项目内生效，跨项目与跨租户授权都会被服务端拒绝。</p>
           </div>
           <div class="page-actions">
             <button class="btn ghost" data-toast="演示版：权限变更申请已提交平台审核"><svg class="i i-xs"><use href="#i-lock"/></svg>申请新权限点</button>
@@ -2111,7 +2111,7 @@
         <div class="info-strip warn"><svg class="i i-sm"><use href="#i-alert"/></svg><span><b>成员不能直接建项目：</b>成员用 <code class="code">project:apply</code> 提交申请（目标 + 模板 + 预招募成员），组长 / 管理员审批通过后由服务端建项目，申请人自动成为该项目负责人；审批人与申请人不能相同。任务<b>验收</b>只允许负责人 / 管理员，且不能验收自己创建或提交的任务。</span></div>
 
         <div class="stat-grid">
-          <div class="stat"><div class="stat-top"><span class="stat-ico purple"><svg class="i"><use href="#i-key"/></svg></span><span class="delta">18 个</span></div><h3>18</h3><p>团队权限点 · 4 个类型</p></div>
+          <div class="stat"><div class="stat-top"><span class="stat-ico purple"><svg class="i"><use href="#i-key"/></svg></span><span class="delta">22 个</span></div><h3>22</h3><p>团队权限点 · 4 个类型</p></div>
           <div class="stat"><div class="stat-top"><span class="stat-ico teal"><svg class="i"><use href="#i-users"/></svg></span><span class="badge slate">7 个</span></div><h3>7</h3><p>团队治理 · 成员 / 角色 / 菜单</p></div>
           <div class="stat"><div class="stat-top"><span class="stat-ico amber"><svg class="i"><use href="#i-project"/></svg></span><span class="badge slate">6 个</span></div><h3>6</h3><p>项目与任务 · 创建 / 编辑 / 验收</p></div>
           <div class="stat"><div class="stat-top"><span class="stat-ico blue"><svg class="i"><use href="#i-card"/></svg></span><span class="badge slate">5 个</span></div><h3>5</h3><p>计划 / 账单 / 审计 · 只读与支付</p></div>
@@ -2165,7 +2165,7 @@
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
               <div class="field" style="min-width:210px"><label>目标角色</label><select id="teamPermRoleSelect"><option value="owner">组长 / 所有者</option><option value="admin" selected>团队管理员</option><option value="lead">项目负责人</option><option value="member">成员</option><option value="viewer">观察员</option></select></div>
               <span class="badge teal" id="teamPermRoleScope" style="margin-top:16px">团队角色</span>
-              <span style="font-size:10.5px;color:var(--muted);margin-top:16px">18 个权限点 · 仅本团队</span>
+              <span style="font-size:10.5px;color:var(--muted);margin-top:16px">22 个权限点 · 仅本团队</span>
             </div>
             <div class="perm-tree" id="teamPermTree" style="grid-template-columns:repeat(3,1fr);max-height:none"></div>
           </div>
@@ -2256,7 +2256,7 @@
             <p>团队订阅由组长 / 所有者管理。支付、续费、增购席位与发票都在团队侧完成；平台只做订单归集与对账。</p>
           </div>
           <div class="page-actions">
-            <button class="btn ghost" data-toast="演示版：已导出 2026 年度账单 PDF"><svg class="i i-xs"><use href="#i-download"/></svg>导出账单</button>
+            <button class="btn ghost" data-toast="演示版：退款申请将进入平台客服初审（P0 开发项）">申请退款</button><button class="btn ghost" data-toast="演示版：开票申请将进入发票队列（P0 开发项）">申请开票</button><button class="btn ghost" data-toast="演示版：已导出 2026 年度账单 PDF"><svg class="i i-xs"><use href="#i-download"/></svg>导出账单</button>
             <button class="btn primary" data-upgrade><svg class="i i-xs"><use href="#i-trend"/></svg>升级套餐</button>
           </div>
         </div>
@@ -2311,7 +2311,7 @@
             <div class="card-head"><div><h3>支付方式</h3><p>默认扣款渠道 · 续费前 3 天提醒</p></div><span class="badge green">可用</span></div>
             <div class="card-body">
               <div class="pay-card"><span class="pay-logo"><svg class="i"><use href="#i-card"/></svg></span><div><b>微信支付</b><span>尾号 8842 · 企业认证</span></div><button class="btn xs ghost" data-toast="演示版：更换支付方式">更换</button></div>
-              <div class="coupon-line"><svg class="i i-sm"><use href="#i-card"/></svg><span><b>年付优惠</b> · 年付自动 8 折，本周期已省 <b>¥1,198</b></span><button class="btn xs ghost" style="margin-left:auto" data-toast="演示版：优惠明细">明细</button></div>
+              <div class="coupon-line"><svg class="i i-sm"><use href="#i-card"/></svg><span><b>年付优惠</b> · 年付自动 8 折；升级年付可省 <b>¥1,198</b></span><button class="btn xs ghost" style="margin-left:auto" data-toast="演示版：优惠明细">明细</button></div>
               <div class="setting-row" style="margin-top:6px"><div><b>自动续费</b><span>到期前自动扣款，避免席位冻结</span></div><button class="switch on" data-auto-renew></button></div>
               <div class="setting-row"><div><b>续费提醒</b><span>提前 3 天通知组长与管理员</span></div><button class="switch on" data-renew-remind></button></div>
             </div>
@@ -2325,7 +2325,7 @@
               <thead><tr><th>订单号</th><th>类型</th><th>套餐 / 项目</th><th>金额</th><th>支付渠道</th><th>状态</th><th>时间</th><th style="text-align:right">操作</th></tr></thead>
               <tbody>
                 <tr><td><span class="code">ORD-2026-11-0018</span></td><td>订阅续费</td><td>Business · 20 席位 · 月付</td><td><b>¥499.00</b></td><td>微信支付</td><td><span class="badge green">已支付</span></td><td>2026-11-28 09:12</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：订单详情与支付流水">详情</button></td></tr>
-                <tr><td><span class="code">ORD-2026-09-0012</span></td><td>席位增购</td><td>+2 席位 · 月付</td><td><b>¥40.00</b></td><td>微信支付</td><td><span class="badge green">已支付</span></td><td>2026-09-16 14:08</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：订单详情与支付流水">详情</button></td></tr>
+                <tr><td><span class="code">ORD-2026-09-0012</span></td><td>席位增购</td><td>+2 席位 · 月付</td><td><b>¥60.00</b></td><td>微信支付</td><td><span class="badge green">已支付</span></td><td>2026-09-16 14:08</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：订单详情与支付流水">详情</button></td></tr>
                 <tr><td><span class="code">ORD-2026-08-0009</span></td><td>套餐升级</td><td>Team → Business · 差价</td><td><b>¥300.00</b></td><td>对公转账</td><td><span class="badge green">已支付</span></td><td>2026-08-21 11:25</td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：订单详情与支付流水">详情</button></td></tr>
               </tbody>
             </table>
@@ -2585,7 +2585,7 @@
       </div>
 
       <div class="modal-section" style="margin-top:15px">
-        <div class="modal-section-title">权限绑定 <span id="rcPermCount">16 / 18 个权限点</span></div>
+        <div class="modal-section-title">权限绑定 <span id="rcPermCount">19 / 22 个权限点</span></div>
         <div class="perm-tree" id="rolePermTree"></div>
       </div>
       <div class="modal-section">
@@ -2779,9 +2779,9 @@
   var ROLES = {
     owner:{name:'组长 / 所有者', code:'TENANT_OWNER', members:1, data:'全部团队', color:'purple', perms:ALL_PERMS.slice(), menus:ALL_MENUS.slice(), all:true},
     admin:{name:'团队管理员', code:'TENANT_ADMIN', members:2, data:'全部团队', color:'teal', perms:ALL_PERMS.filter(function(c){ return c !== 'billing:pay' && c !== 'team:settings:edit'; }), menus:ALL_MENUS.slice(), all:false},
-    lead:{name:'项目负责人', code:'TENANT_PROJECT_LEAD', members:3, data:'所属项目', color:'amber', perms:['team:member:view','team:member:invite','project:view','project:apply','project:edit','task:create','task:assign','task:verify','plan:view','notify:send','billing:view','audit:view'], menus:['workbench','projects','tasks','plans','notifications','team','billing'], all:false},
+    lead:{name:'项目负责人', code:'PROJECT_LEAD', members:3, data:'所属项目', color:'amber', perms:['team:member:view','team:member:invite','project:view','project:apply','project:edit','task:create','task:assign','task:verify','plan:view','notify:send','billing:view','audit:view'], menus:['workbench','projects','tasks','plans','notifications','team','billing'], all:false},
     member:{name:'成员', code:'TENANT_MEMBER', members:10, data:'团队内', color:'slate', perms:['team:member:view','project:view','project:apply','task:create','plan:view','notify:send','billing:view'], menus:['workbench','projects','tasks','plans','notifications','billing'], all:false},
-    viewer:{name:'观察员', code:'TENANT_VIEWER', members:2, data:'团队内 · 只读', color:'gray', perms:['team:member:view','project:view','plan:view','billing:view'], menus:['workbench','projects','plans'], all:false}
+    viewer:{name:'项目观察员', code:'PROJECT_VIEWER', members:2, data:'仅项目只读', color:'gray', perms:['team:member:view','project:view','plan:view','billing:view'], menus:['workbench','projects','plans'], all:false}
   };
   var currentRole = 'admin';
   var currentMember = '';
@@ -2867,7 +2867,7 @@
     role.perms = Array.prototype.slice.call(document.querySelectorAll('#teamPermTree [data-team-perm]:checked')).map(function(el){ return el.dataset.teamPerm; });
     role.all = role.perms.length === PERMISSIONS.length;
     renderMatrix();
-    toast(role.name + ' 权限已保存：' + role.perms.length + ' / 18 个权限点');
+    toast(role.name + ' 权限已保存：' + role.perms.length + ' / 22 个权限点');
   });
   renderTeamPermAssignment();
 
@@ -2885,7 +2885,7 @@
     document.getElementById('rcCode').value = role.code;
     document.getElementById('rcData').value = role.data === '所属项目' ? '所属项目' : role.data.indexOf('只读') >= 0 ? '团队内 · 只读' : '全部团队';
     document.getElementById('rcMemberCount').value = role.members + ' 人';
-    document.getElementById('rcPermCount').textContent = role.perms.length + ' / 18 个权限点';
+    document.getElementById('rcPermCount').textContent = role.perms.length + ' / 22 个权限点';
     document.getElementById('rolePermTree').innerHTML = permissionTreeHtml(role.perms, 'data-role-perm');
     document.getElementById('roleMenuTree').innerHTML = menuTreeHtml(role.menus);
     openModal('modal-team-role-config');

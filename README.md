@@ -18,10 +18,11 @@
 | 项 | 状态 |
 | --- | --- |
 | 需求与开发规划 | **V1.2**：四角色功能矩阵、C01–C06 核心流程、FN-01–FN-38 功能清单、四域 30 张表 + 14 类待建实体 |
-| 原型 | **12 个单文件原型**：五端（登录 / 平台后台 6 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引**；index 已重构为双栏「原型介绍站」（左侧分类树 / 右侧数据·交互·操作·增删改查），各后台顶栏下拉升级为京东式双栏导航：左栏三个端（租户端 / 管理端 / 小程序端）+ 账号与开通 + 原型说明，悬浮即切换右栏完整页面清单；客服助手可收成球并与导航互斥 |
+| 原型 | **16 个单文件原型**：五端（登录 / 平台后台 6 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引** + **业务实现与数据库设计** + **接口设计** + **角色职责与业务边界** + **最终开发范围确认**；index 已重构为双栏「原型介绍站」（左侧分类树 / 右侧数据·交互·操作·增删改查），各后台顶栏下拉升级为京东式双栏导航：左栏三个端（租户端 / 管理端 / 小程序端）+ 账号与开通 + 原型说明，悬浮即切换右栏完整页面清单；客服助手可收成球并与导航互斥 |
 | 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 13 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
 | 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus，1 个占位页，无业务页面 |
-| 数据库 | **已建 30 张表**：`database/schema/` 4 个域（平台 11 / 租户 2 / 项目 RBAC 9 / 业务 8）+ 初始化数据；优惠券、群聊消息、邀请、订阅权益等 14 类待补 |
+| 数据库 | **41 张关系表 + 3 个 Mongo 集合 + 7 类 Redis key + 2 个 ES 索引**：`database/schema/` 5 个域（平台 13 / 租户 2 / 项目 RBAC 10 / 业务 9 / 协作客服 7）+ 初始化数据；非关系型设计见 `database/nosql-design.md`，可视化见 `prototype/design.html` |
+| 接口契约 | `docs/api-design.md`（9 组接口 + 错误码 + 请求响应示例）|
 | 开发约定 | `AGENTS.md` + `skills/`（7 类技能）已就绪 |
 | 团队 | 6 人（3 全栈 + 1 测试 + 1 运维 + 1 文档原型） |
 | 周期 | 6 周（2026-11-30 → 2027-01-10） |
@@ -69,11 +70,12 @@ TeamCollab/
 ├── frontend/                                   # 前端骨架（Vue 3.5 + Vite + Element Plus）
 │   └── src/{api,views,components,stores,router,composables,utils,types,styles}
 ├── database/                                   # 数据库
-│   ├── schema/                                 # 01-platform / 02-tenant / 03-project-rbac / 04-business
+│   ├── schema/                                 # 01-platform / 02-tenant / 03-project-rbac / 04-business / 05-collaboration
+│   ├── nosql-design.md                          # MongoDB / Redis / ES / 对象存储设计
 │   ├── init/                                   # 平台与项目模板初始化数据
 │   └── migration/                              # 版本化迁移
 ├── skills/                                     # 项目技能库（7 类）
-├── prototype/                                  # 高保真原型（10 个单文件）
+├── prototype/                                  # 高保真原型（13 个单文件）
 │   ├── index.html                              # 聚合介绍站：左侧分类树 + 右侧数据/交互/操作/CRUD
 │   ├── mobile-index.html                       # 微信小程序独立原型索引（15 页 hash 深链）
 │   ├── login.html                              # 登录 / 注册 / 申请开通团队（8 种身份一键进入）
@@ -85,10 +87,13 @@ TeamCollab/
 │   ├── help.html                               # 培训与使用手册
 │   ├── members.html                            # 租户成员实例台账（星舟科技 12 位具名成员 + 权限三层）
 │   ├── modules.html                            # 业务模块逐个分析（M01–M16 七项分析 + 具体例子）
-│   └── rules.html                              # 五条业务决策（项目/任务/计划/完成/延期）+ 24 类对象 CRUD 矩阵
+│   ├── rules.html                              # 六条业务决策 + 24 类对象 CRUD 矩阵
+│   ├── design.html                             # 业务实现与数据库设计（实体/存储划分/表关系）
+│   └── api.html                                # 接口设计（工单/审批单/核心业务 + REST 契约）
 └── docs/
     ├── README.md
     ├── TeamCollab-开发规划-V1.2.html          # 当前唯一基线
+    ├── api-design.md                          # 接口设计（9 组接口 + 错误码）
     └── 99-archive/                            # 历史资料，只读
         ├── README.md
         ├── TeamCollab-开发规划-V1.1.html       # 上一版基线
@@ -111,7 +116,11 @@ TeamCollab/
 | [prototype/help.html](prototype/help.html) | 培训与使用手册 | 六步上手、平台 6 类 / 团队 5 类角色手册、权限三层计算、退款折算、FAQ |
 | [prototype/members.html](prototype/members.html) | **租户成员实例台账** | 星舟科技 12 位具名成员；每人团队身份、各项目不同角色、真实任务、周/日计划、权限三层判定、能/不能做什么；含权限三层算例与身份×角色矩阵 |
 | [prototype/modules.html](prototype/modules.html) | **业务模块逐个分析** | M01–M16 每模块按「问题 → 使用者 → 核心规则 → 原型页面 → 数据表 → 权限边界 → 具体例子」七项展开，四域分组，附模块地图与 30 张表清单 |
-| [prototype/rules.html](prototype/rules.html) | **业务决策权与 CRUD 矩阵** | 五条决策链：项目直建+申请制、任务创建≠指派≠验收、计划分三层谁的事谁排、完成由验收人判定（不可自验）、延期申请≠自批；24 类业务对象逐项列出谁能增/删/改 |
+| [prototype/rules.html](prototype/rules.html) | **业务决策权与 CRUD 矩阵** | 六条决策链：项目直建+申请制、任务创建≠指派≠验收、计划分三层、完成由验收人判定（不可自验）、延期申请≠自批、超管=平台权限并集；24 类业务对象逐项列出谁能增/删/改（退款口径：客服初审核事实、财务复核定金额） |
+| [prototype/roles.html](prototype/roles.html) | **角色职责与业务边界** | 按「对什么结果负责」而非权限数量定义角色：核心业务=租户交付、平台六岗=支撑层；逐岗讲职责/产出/边界；三张辨析讲透运营 vs 客服（主动 vs 被动）、钱与客服（事权财权分离）、审计为何只读、一张工单如何跨岗接力 |
+| [prototype/scope.html](prototype/scope.html) | **最终开发范围确认** | 先确认做什么/不做什么/分几期：核心业务是主体做深、六岗做支撑够用、小程序做执行闭环；明确六件不做的事、四期排期、6 个待拍板决策 |
+| [prototype/design.html](prototype/design.html) | **业务实现与数据库设计** | 全部实体归属清单 + 五维分库判据；41 张 MySQL 表、3 个 Mongo 集合、7 类 Redis key、2 个 ES 索引；物理 ER 与跨库一致性方案 |
+| [prototype/api.html](prototype/api.html) | **接口设计** | 工单/审批单/核心业务三概念分清；统一 /api 契约 + 三层校验；9 组接口含审批三段式、工单授权、消息推送 |
 
 ### 八种身份与落地页
 

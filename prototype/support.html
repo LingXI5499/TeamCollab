@@ -205,7 +205,7 @@
           <div class="card"><div class="card-head"><div><h3>待办工单</h3><p>按超时风险排序，点工单号查看处理轨迹</p></div><a class="btn xs" data-nav-btn="tickets">查看全部</a></div><div class="table-wrap"><table><thead><tr><th>工单号</th><th>租户</th><th>类型</th><th>状态</th></tr></thead><tbody id="todoTickets"></tbody></table></div></div>
           <div class="card"><div class="card-head"><div><h3>客服能做什么 / 不能做什么</h3><p>数据边界写在这里，操作由服务端鉴权</p></div></div><div class="rule-list">
             <div class="rule"><b>能做</b><span>工单受理与流转、激活链接重发、公告触达、知识库维护、申请租户业务只读授权。</span></div>
-            <div class="rule"><b>不能做</b><span>不能退款、不能改套餐价格、不能改角色权限、不能代替租户建项目或改业务数据。</span></div>
+            <div class="rule"><b>不能做</b><span>不能决定退款金额、不能执行退款（只核事实并转财务）、不能改套餐价格、不能改角色权限、不能代替租户建项目或改业务数据。</span></div>
             <div class="rule"><b>授权</b><span>进入任务/评论/附件前必须由租户组长授权，最长 24 小时，全程写平台审计。</span></div>
             <div class="rule"><b>升级</b><span>涉及资金与权限的诉求转财务 / 超管，客服只做记录与跟踪。</span></div>
           </div></div>
@@ -220,7 +220,7 @@
           <div class="table-toolbar"><div class="filters"><button class="chip active" data-ticket-filter="all">全部 8</button><button class="chip" data-ticket-filter="open">待受理 3</button><button class="chip" data-ticket-filter="doing">处理中 3</button><button class="chip" data-ticket-filter="wait">待确认 1</button><button class="chip" data-ticket-filter="done">已解决 1</button></div><div class="search" style="margin-left:auto"><svg class="i"><use href="#i-search"/></svg><input id="ticketSearch" placeholder="搜索工单 / 租户…" /></div></div>
           <div class="table-wrap"><table><thead><tr><th>工单号</th><th>租户</th><th>类型</th><th>问题</th><th>提交时间</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody id="ticketTable"></tbody></table></div>
         </div>
-        <div class="callout warn"><b>升级规则：</b>工单超过 4 小时未响应自动升级给运营管理员；涉及退款 / 权限的工单客服只能转交，不能自行闭环。</div>
+        <div class="callout warn"><b>升级与路由规则：</b>工单超过 4 小时未响应自动升级给运营管理员；账单/退款类工单客服只做<b>事实初审</b>（订单是否有效、是否重复购买），金额由<b>财务复核</b>决定并执行，客服不自行闭环；系统故障转技术运维，续费/扩容转运营。</div>
       </section>
 
       <!-- 租户协助 -->

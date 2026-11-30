@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 最终开发范围确认</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:700}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1440px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:28px;margin:0 0 12px;letter-spacing:-1px;line-height:1.35}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:960px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1440px;margin:0 auto;padding:24px 26px 60px}
+  .layout{display:grid;grid-template-columns:228px 1fr;gap:22px}
+  .side{position:sticky;top:80px;align-self:start}
+  .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:12px}
+  .side-title{font-size:9px;color:#94a3b8;letter-spacing:1px;padding:6px 8px 8px}
+  .side-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;font-size:10px;color:#64748b;margin-bottom:2px}
+  .side-item:hover{background:#f6f7ff;color:#4338ca}.side-item.active{background:#eef2ff;color:#4338ca;font-weight:600}
+  .side-links a{display:flex;justify-content:space-between;font-size:10px;color:#64748b;padding:7px 9px;border-radius:7px}
+  .side-links a:hover{background:#f6f7ff;color:#4338ca}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;min-height:640px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:20px}
+  .panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px}
+  .panel-head p{font-size:10px;color:var(--muted);line-height:1.75;margin:0;max-width:780px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}.badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}.badge.slate{background:#f1f5f9;color:#475569}
+  .card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
+  .card h3{font-size:12px;margin:0 0 8px;color:#1e293b}
+  .card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 8px}
+  .card ul{margin:6px 0 0;padding-left:16px}.card li{font-size:10px;color:var(--muted);line-height:1.85;margin-bottom:2px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.85;margin:14px 0}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .callout.rose{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:10px}
+  th{color:#94a3b8;text-align:left;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;line-height:1.6}
+  tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 5px;border-radius:4px}
+  .deep-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .deep-links a{font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:6px 9px;border-radius:7px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+  .flow .n{font-size:9px;color:#475569;background:#f8fafc;border:1px solid var(--line);padding:7px 10px;border-radius:8px}
+  .flow .n b{color:#4338ca}.flow .n.act{background:#eef2ff;border-color:#c7d2fe}
+  .flow .arr{color:#94a3b8;font-size:11px}
+  .tag{display:inline-block;font-size:8px;padding:3px 8px;border-radius:99px;margin:2px 4px 2px 0}
+  .tag.must{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+  .tag.next{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}
+  .tag.later{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+  .tag.no{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+  .yes-no{display:flex;gap:8px;align-items:flex-start;font-size:10px;color:var(--muted);line-height:1.7;margin-bottom:8px}
+  .yes-no .mk{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;color:#fff}
+  .yes-no .mk.y{background:#10b981}.yes-no .mk.n{background:#f43f5e}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static}.grid-2,.grid-3{grid-template-columns:1fr}.wrap{padding:18px 16px 40px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">T</span><div><b>TeamCollab</b><span>最终开发范围确认</span></div></div>
+  <span class="top-tag">做什么 · 不做什么 · 分期</span>
+  <div class="top-actions">
+    <a class="btn" href="index.html">原型介绍站</a>
+    <a class="btn" href="roles.html">角色职责</a>
+    <a class="btn" href="modules.html">模块分析</a>
+  </div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="eyebrow">FINAL SCOPE · V1.2 BASELINE</div>
+  <h1>先确认我们到底交付什么,再决定怎么开发。</h1>
+  <p>职责理清后,开发范围就收敛了:<b style="color:#c7d2fe">核心业务(租户端的项目/任务/计划/协作/交付)是主体,必须做深做透;平台六岗是支撑,按职责做够用即可;小程序端保留执行与协作闭环</b>。这一页明确"做什么、不做什么、分几期",作为立项与排期的确认基线。</p>
+  <div class="hero-chips"><span>1 条核心业务主线</span><span>3 个端</span><span>6 类平台岗位</span><span>41 张表</span><span>9 组接口</span><span>明确不做的 6 件事</span></div>
+</div></section>
+
+<div class="wrap"><div class="layout">
+  <aside class="side">
+    <div class="side-card"><div class="side-title">范围确认</div>
+      <button class="side-item active" data-p="answer">① 一句话结论</button>
+      <button class="side-item" data-p="what">② 到底要开发什么</button>
+      <button class="side-item" data-p="not">③ 明确不做什么</button>
+    </div>
+    <div class="side-card"><div class="side-title">三个端</div>
+      <button class="side-item" data-p="tenant">④ 租户端(主体)</button>
+      <button class="side-item" data-p="platform">⑤ 管理端(支撑)</button>
+      <button class="side-item" data-p="mini">⑥ 小程序端(执行)</button>
+    </div>
+    <div class="side-card"><div class="side-title">排期</div>
+      <button class="side-item" data-p="phase">⑦ 分期建议</button>
+      <button class="side-item" data-p="confirm">⑧ 待你确认的关键决策</button>
+    </div>
+    <div class="side-card"><div class="side-title">配套</div>
+      <div class="side-links"><a href="roles.html">角色职责 ↗</a><a href="modules.html">M01–M16 ↗</a><a href="design.html">数据库设计 ↗</a></div>
+    </div>
+  </aside>
+
+  <main class="panel" id="panel"></main>
+</div></div>
+
+<script>
+var panel=document.getElementById('panel');var P={};
+
+P.answer={title:'一句话结论',tag:'先收敛再开发',head:'把前面所有分析收敛成一句话:我们做的是"让团队把项目交付出去"的协作 SaaS,其余都是围绕它的支撑。范围就该按这句话裁剪。',body:function(){return `
+  <div class="answer-box" style="border:1px solid #c7d2fe;background:#f6f7ff;border-radius:12px;padding:16px 18px;margin-bottom:16px">
+    <div style="font-size:10px;color:#4338ca;font-weight:600;margin-bottom:8px">产品定义</div>
+    <div style="font-size:14px;color:#0f172a;line-height:1.9;font-weight:600">TeamCollab = 一个多租户隔离的企业团队协作 SaaS。租户在自己的空间里用「项目→任务→计划→验收」把工作交付出去;平台方提供开通、计费、客服、审计、运维等支撑能力,但绝不介入租户业务正文。</div>
+  </div>
+  <div class="grid-3">
+    <div class="card" style="border-top:3px solid #14b8a6"><h3>主体:核心业务</h3><p>租户端的项目、任务、计划、协作、验收、延期。<b>这是产品存在的理由</b>,必须做深做透。</p></div>
+    <div class="card" style="border-top:3px solid #5b5bf7"><h3>支撑:平台六岗</h3><p>超管/运营/客服/财务/审计/运维,按各自职责做够用,不追求大而全。</p></div>
+    <div class="card" style="border-top:3px solid #f59e0b"><h3>延伸:小程序端</h3><p>保留执行与协作闭环(看任务、排计划、日报、通知、群聊),砍掉治理页。</p></div>
+  </div>
+  <div class="callout teal"><b>范围裁剪原则:</b>凡是"租户把工作交付出去"直接相关的,做;凡是"平台自身管理与合规"必需的,做够用;凡是"看起来高级但和这两件无关"的,不做。这条原则贯穿下面每一页。</div>
+  <div class="callout warn"><b>之前原型的问题不是业务错了:</b>项目/任务/计划/验收/延期这些核心业务链是对的,不用推翻。要修的是①用权限数量定义角色(已建 roles.html 改正)②几处职责重叠表述(已修 rules/support/admin)。所以是"修正口径 + 确认范围",不是"推倒重来"。</div>
+  <div class="deep-links"><a data-p="what">看要开发什么</a><a data-p="not">看不做什么</a><a href="roles.html">角色职责模型</a></div>`;}};
+
+P.what={title:'到底要开发什么',tag:'做深主体 · 做够支撑',head:'按"主体→支撑→延伸"三层列出要开发的东西,并标注优先级:must=一期必做,next=二期,later=后续。',body:function(){return `
+  <div class="card"><h3>一、核心业务主体(租户端) <span class="tag must">必须做深</span></h3>
+    <div class="table-wrap"><table><thead><tr><th>模块</th><th>要开发的能力</th><th>关键规则</th><th>优先级</th></tr></thead><tbody>
+      <tr><td><b>团队与成员</b></td><td>开通、邀请激活、席位、成员角色</td><td>接受邀请才计席位;OWNER 不可移除</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>项目与阶段</b></td><td>直建+申请制、阶段门禁、结项归档</td><td>组长/管理员直建;成员申请审批</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>任务</b></td><td>创建、指派、完成条件、提交/验收分离</td><td>不可自验;唯一负责人;必挂阶段</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>计划</b></td><td>周计划、日计划/日报、容量校准</td><td>提交锁定;负责人只看不代填</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>延期与验收</b></td><td>延期申请审批、逾期处理、事件留痕</td><td>不可自批;≤7天/≤2次;逾期14天关闭</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>协作</b></td><td>评论、@通知、群聊、附件</td><td>按租户隔离;系统记录不可人工改</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>权限三层</b></td><td>菜单→权限码→数据范围</td><td>项目角色按项目独立;观察员只读</td><td><span class="tag must">must</span></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="card"><h3>二、平台支撑岗(管理端) <span class="tag next">做够用</span></h3>
+    <div class="table-wrap"><table><thead><tr><th>岗位</th><th>要开发的最小能力</th><th>优先级</th></tr></thead><tbody>
+      <tr><td><b>超管</b></td><td>任命/停用管理员、定义角色权限菜单、兜底裁决、唯一不可增</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>运营</b></td><td>租户开通审批、套餐方案、续费扩容、健康度、模板公告</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>客服</b></td><td>工单受理、答疑、激活重发、问题路由、只读授权、回访</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>财务</b></td><td>订单、退款复核定金额、开票红冲、对账关账</td><td><span class="tag next">next</span></td></tr>
+      <tr><td><b>审计</b></td><td>只追加日志、查询导出、异常告警、合规取证</td><td><span class="tag must">must</span></td></tr>
+      <tr><td><b>运维</b></td><td>发布回滚、监控告警、集成配置、菜单发布</td><td><span class="tag next">next</span></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="card"><h3>三、商业闭环 <span class="tag next">二期</span></h3><p>注册/自助申请 → 开通 → 套餐订阅 → 支付回调 → 续费/退款 → 开票对账。<span class="tag must">must</span> 开通与支付回调(决定权益生效);<span class="tag next">next</span> 退款、发票、对账;<span class="tag later">later</span> 优惠券叠加、复杂定价。</p></div>
+  <div class="card"><h3>四、小程序端 <span class="tag next">二期</span></h3><p>保留:微信登录、工作台、看项目/任务、排计划、日报、通知、群聊、支付。<b>砍掉</b>:角色配置、审计、平台后台等治理页(在 PC/管理端做)。</p></div>
+  <div class="callout info"><b>技术落点(已设计好):</b>41 张 MySQL 表(<a href="design.html" style="color:#4338ca">design.html</a>)、3 个 Mongo 集合、7 类 Redis key、2 个 ES 索引、9 组 REST 接口(<a href="api.html" style="color:#4338ca">api.html</a>)。表结构与接口契约已与上面的模块一一对应,可直接进入开发。</div>
+  <div class="deep-links"><a href="modules.html">M01–M16 模块清单</a><a href="design.html">41 张表设计</a><a data-p="not">看不做什么</a></div>`;}};
+
+P.not={title:'明确不做什么',tag:'边界即效率',head:'写清楚"不做"和写清楚"做"同样重要——它防止范围蔓延,也防止把职责搞混。下面六件事明确不做。',body:function(){return `
+  <div class="card"><h3>六件明确不做的事</h3>
+    <div class="yes-no"><span class="mk n">×</span><div><b>平台方不读租户业务正文。</b>六岗和超管看到的都是平台元数据;排障须走租户授权+限时+审计。客服默认看不到任务正文。</div></div>
+    <div class="yes-no"><span class="mk n">×</span><div><b>超管不日常替各岗位干活。</b>它是制度设计者+兜底者,保留能力但不日常介入,否则问责失效。</div></div>
+    <div class="yes-no"><span class="mk n">×</span><div><b>客服不决定金额、不执行退款、不改业务数据。</b>只做事实初审与路由;金额归财务,业务归项目负责人。</div></div>
+    <div class="yes-no"><span class="mk n">×</span><div><b>审计不参与任何业务操作。</b>只追加、不可删改,连超管都受监督——能改的日志不叫审计。</div></div>
+    <div class="yes-no"><span class="mk n">×</span><div><b>运维不看金额与业务正文。</b>最小权限:修系统不需要知道谁欠钱、任务写了什么。</div></div>
+    <div class="yes-no"><span class="mk n">×</span><div><b>一期不做复杂商业功能。</b>优惠券叠加、多级分销、复杂定价、CRM 销售漏斗都不在一期范围。</div></div>
+  </div>
+  <div class="callout rose"><b>一条最容易被突破的边界:</b>"反正超管权限最大,直接让他看一眼任务帮租户排查吧"——<b>不行</b>。一旦为方便开了口子,多租户隔离就名存实亡。正确做法永远是"租户授权 + 限时 + 审计",连超管都不例外。</div>
+  <div class="callout teal"><b>另一个不做:"为了功能全而做"。</b>平台六岗做到职责够用即可。比如客服工作台不需要做成 CRM,只要把"受理→分类→路由→回访"这条链做顺;审计不需要复杂 BI,只要日志可信、可导出、可取证。</div>
+  <div class="deep-links"><a data-p="what">看要开发什么</a><a href="roles.html">六岗职责边界</a><a data-p="phase">看分期建议</a></div>`;}};
+
+P.tenant={title:'租户端(主体)',tag:'做深 · 产品价值所在',head:'租户端是产品的主体,对应 4 个原型页面。它承载全部核心业务,开发投入应占大头。',body:function(){return `
+  <div class="card"><h3>页面与覆盖的能力</h3>
+    <div class="table-wrap"><table><thead><tr><th>原型</th><th>覆盖</th><th>对应核心业务</th></tr></thead><tbody>
+      <tr><td><b>pc.html</b></td><td>工作台、项目、任务看板、任务详情、周计划、日计划、通知、角色权限、订单</td><td>项目/任务/计划/验收/延期 全流程</td></tr>
+      <tr><td><b>team-admin.html</b></td><td>成员席位、团队角色、菜单权限、审计、验收看板、周计划</td><td>团队治理与项目管控</td></tr>
+      <tr><td><b>login.html</b></td><td>注册、登录、激活、自助申请开通</td><td>租户开通入口</td></tr>
+      <tr><td><b>help.html</b></td><td>六步上手、分角色手册、FAQ</td><td>降低上手门槛(与客服知识库共用)</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout teal"><b>开发重心:</b>任务模块(完成条件、提交/验收分离、延期审批)是核心中的核心,规则最多、最容易被误解。建议以 <a href="rules.html" style="color:#4338ca;text-decoration:underline">rules.html</a> 的六条决策链作为验收标准逐条实现。</div>
+  <div class="callout info"><b>租户端客服助手:</b>右下角悬浮球,可展开/收起,与导航互斥——这是客服在租户侧的服务入口(提交工单、激活重发、只读授权申请),属于主体的一部分。</div>
+  <div class="deep-links"><a href="pc.html">PC 原型</a><a href="team-admin.html">团队后台</a><a href="rules.html">核心业务规则</a></div>`;}};
+
+P.platform={title:'管理端(支撑)',tag:'按职责做够用',head:'管理端一个后台六类视角,职责决定可见菜单与操作。按 roles.html 的职责边界实现,不必追求功能大而全。',body:function(){return `
+  <div class="card"><h3>六视角与职责(与 roles.html 一致)</h3>
+    <div class="table-wrap"><table><thead><tr><th>视角</th><th>职责</th><th>原型入口</th></tr></thead><tbody>
+      <tr><td>超管</td><td>定规则、管队伍、兜底</td><td><a href="admin.html?role=super" style="color:#4338ca">admin.html?role=super</a></td></tr>
+      <tr><td>运营</td><td>客户生命周期与增长</td><td><a href="admin.html?role=ops" style="color:#4338ca">?role=ops</a></td></tr>
+      <tr><td>财务</td><td>资金正确性与合规</td><td><a href="admin.html?role=finance" style="color:#4338ca">?role=finance</a></td></tr>
+      <tr><td>客服</td><td>单次求助被解决</td><td><a href="admin.html?role=support" style="color:#4338ca">?role=support</a> / <a href="support.html" style="color:#4338ca">客服工作台</a></td></tr>
+      <tr><td>审计</td><td>行为可追溯可问责</td><td><a href="admin.html?role=audit" style="color:#4338ca">?role=audit</a></td></tr>
+      <tr><td>运维</td><td>系统可用性与安全</td><td><a href="admin.html?role=tech" style="color:#4338ca">?role=tech</a></td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout warn"><b>实现要点:</b>六视角切换在 admin.html 已用白名单控制可见菜单,但<b>真正的权限硬约束必须在服务端</b>——前端隐藏只是演示。三层校验(菜单→权限码→数据范围)见 <a href="api.html" style="color:#4338ca;text-decoration:underline">api.html</a>。</div>
+  <div class="callout teal"><b>客服工作台独立成页(support.html):</b>因为客服职责链(受理→分类→路由→回访)比平台后台里一个菜单复杂,单独做工作台原型,并与租户侧悬浮球联动。</div>
+  <div class="deep-links"><a href="admin.html">平台后台</a><a href="support.html">客服工作台</a><a href="roles.html">职责边界</a></div>`;}};
+
+P.mini={title:'小程序端(执行闭环)',tag:'做执行 · 砍治理',head:'小程序端是执行与协作的延伸,保留"随时处理工作"的闭环,砍掉所有治理与配置页。',body:function(){return `
+  <div class="card"><h3>保留什么 / 砍掉什么</h3>
+    <div class="grid-2">
+      <div class="card" style="margin:0;border-left:3px solid #10b981"><h3 style="color:#047857">保留(做)</h3><ul><li>微信登录、工作台</li><li>看项目/任务、勾完成条件</li><li>排计划、填日报</li><li>收通知、进群聊、@</li><li>买套餐支付</li></ul></div>
+      <div class="card" style="margin:0;border-left:3px solid #f43f5e"><h3 style="color:#be123c">砍掉(不做)</h3><ul><li>角色权限配置</li><li>审计日志</li><li>平台后台</li><li>套餐改价</li><li>成员席位管理</li></ul></div>
+    </div>
+  </div>
+  <div class="callout info"><b>取舍原则:</b>手机上做的是"执行动作"(看、勾、填、聊、付),治理动作(配置、审计、审批规则)回到 PC/管理端。15 个页面的索引见 <a href="mobile-index.html" style="color:#4338ca;text-decoration:underline">mobile-index.html</a>。</div>
+  <div class="deep-links"><a href="mobile-index.html">小程序索引</a><a href="mobile.html">小程序原型</a></div>`;}};
+
+P.phase={title:'分期建议',tag:'可执行的排期',head:'按依赖关系分四期:核心业务先跑通,再补商业化,再上支撑岗,最后小程序。每期都有可验收的产出。',body:function(){return `
+  <div class="card"><h3>四期路线</h3>
+    <div class="table-wrap"><table><thead><tr><th>期</th><th>主题</th><th>交付内容</th><th>验收标准</th></tr></thead><tbody>
+      <tr><td><b>一期</b></td><td>核心业务闭环</td><td>团队/成员 → 项目/阶段 → 任务(完成条件+提交验收) → 计划 → 延期 → 协作 → 权限三层</td><td>一条任务从创建到验收的完整链路可跑通,不可自验/不可自批生效</td></tr>
+      <tr><td><b>二期</b></td><td>商业化闭环</td><td>注册/自助申请 → 开通 → 套餐订阅 → 支付回调 → 权益生效</td><td>支付回调验签幂等,权益只认服务端状态</td></tr>
+      <tr><td><b>三期</b></td><td>平台支撑岗</td><td>超管/管理员体系、运营开通、客服工单+授权、审计日志、财务退款对账、运维发布</td><td>六视角权限隔离,租户业务正文不可越权访问</td></tr>
+      <tr><td><b>四期</b></td><td>小程序 + 深化</td><td>小程序执行闭环、退款发票对账完善、监控告警</td><td>手机端完成执行动作,治理页不出现在小程序</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout teal"><b>为什么这个顺序:</b>核心业务是产品价值,必须先跑通验证;商业化让产品能收费;支撑岗在有了真实租户和钱之后才有意义;小程序是体验延伸,最后做。审计日志建议从一期就埋点(越早留痕越完整),只是查询界面可在三期做。</div>
+  <div class="callout warn"><b>贯穿全部四期的一条线:</b>多层租户隔离 + 三层权限校验 + 全操作审计。这不是某一期的功能,而是每一期都必须守住的底座。</div>
+  <div class="deep-links"><a data-p="confirm">看待确认决策</a><a href="design.html">数据库设计</a><a href="api.html">接口设计</a></div>`;}};
+
+P.confirm={title:'待你确认的关键决策',tag:'拍板后即可开工',head:'范围已经收敛,但有几个产品级决策需要你拍板。确认后即可按一期路线进入正式开发。',body:function(){return `
+  <div class="card"><h3>需要你确认的 6 件事</h3>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>决策点</th><th>建议默认值</th><th>你的选择</th></tr></thead><tbody>
+      <tr><td>1</td><td>租户业务正文是否对平台方完全隔离?</td><td>完全隔离,排障走授权+限时+审计</td><td>待确认</td></tr>
+      <tr><td>2</td><td>超管是否保留全部能力但不日常介入?</td><td>是,能力并集/职责兜底</td><td>待确认</td></tr>
+      <tr><td>3</td><td>运营与客服是否合并为一个岗位?</td><td>不合并,方向相反各自独立</td><td>待确认</td></tr>
+      <tr><td>4</td><td>退款是否强制客服初审+财务复核双人?</td><td>是,事权财权分离</td><td>待确认</td></tr>
+      <tr><td>5</td><td>一期是否只做核心业务+开通支付?</td><td>是,支撑岗与小程序放后续</td><td>待确认</td></tr>
+      <tr><td>6</td><td>套餐与定价是否沿用现有 4 档?</td><td>Starter/Team/Business/Enterprise</td><td>待确认</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout info"><b>怎么确认:</b>逐条回复"同意"或给出你的选择即可。有任何一条要改,我会同步修正 roles.html、rules.html、admin.html、scope.html 四处的口径,保持一致后再开工。</div>
+  <div class="callout teal"><b>本次已完成的修正(口径统一):</b>① 新建 roles.html——按职责定义六岗,讲透运营vs客服、钱与客服、审计价值;② 新建本页 scope.html——确认开发范围;③ 修 rules.html 退款口径矛盾(客服初审只核事实、财务定金额);④ 修 support.html 客服边界与路由规则;⑤ 修 admin.html 六角色卡片(职责前置、权限数降为能力上限);⑥ 两页接入 index.html 聚合导航。</div>
+  <div class="deep-links"><a href="index.html">返回总导航</a><a href="roles.html">角色职责</a><a data-p="answer">回到结论</a></div>`;}};
+
+function render(k){
+  if(!P[k])k='answer';var p=P[k];
+  panel.innerHTML='<div class="panel-head"><div><h2>'+p.title+'</h2><p>'+p.head+'</p></div><span class="badge indigo">'+p.tag+'</span></div>'+p.body();
+  document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',b.dataset.p===k);});
+  window.scrollTo({top:0,behavior:'smooth'});
+  try{history.replaceState(null,'','#'+k);}catch(e){}
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b){e.preventDefault();render(b.dataset.p);}});
+render(location.hash.replace('#','')||'answer');
+</script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 角色职责与业务边界</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:700}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1440px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:29px;margin:0 0 12px;letter-spacing:-1px;line-height:1.35}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:960px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1440px;margin:0 auto;padding:24px 26px 60px}
+  .layout{display:grid;grid-template-columns:228px 1fr;gap:22px}
+  .side{position:sticky;top:80px;align-self:start}
+  .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:12px}
+  .side-title{font-size:9px;color:#94a3b8;letter-spacing:1px;padding:6px 8px 8px}
+  .side-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;font-size:10px;color:#64748b;margin-bottom:2px}
+  .side-item:hover{background:#f6f7ff;color:#4338ca}.side-item.active{background:#eef2ff;color:#4338ca;font-weight:600}
+  .side-links a{display:flex;justify-content:space-between;font-size:10px;color:#64748b;padding:7px 9px;border-radius:7px}
+  .side-links a:hover{background:#f6f7ff;color:#4338ca}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;min-height:640px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:20px}
+  .panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px}
+  .panel-head p{font-size:10px;color:var(--muted);line-height:1.75;margin:0;max-width:780px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}.badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}.badge.slate{background:#f1f5f9;color:#475569}
+  .card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
+  .card h3{font-size:12px;margin:0 0 8px;color:#1e293b}
+  .card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 8px}
+  .card ul{margin:6px 0 0;padding-left:16px}.card li{font-size:10px;color:var(--muted);line-height:1.85;margin-bottom:2px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.85;margin:14px 0}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .callout.rose{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:10px}
+  th{color:#94a3b8;text-align:left;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;line-height:1.6}
+  tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 5px;border-radius:4px}
+  .deep-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .deep-links a{font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:6px 9px;border-radius:7px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+  .flow .n{font-size:9px;color:#475569;background:#f8fafc;border:1px solid var(--line);padding:7px 10px;border-radius:8px}
+  .flow .n b{color:#4338ca}.flow .n.act{background:#eef2ff;border-color:#c7d2fe}
+  .flow .arr{color:#94a3b8;font-size:11px}
+  .who{color:#4338ca;font-weight:600}.no{color:#cbd5e1}.yes{color:#047857}
+  .rolecard{border:1px solid var(--line);border-left:4px solid var(--indigo);border-radius:12px;padding:15px 16px;margin-bottom:12px;background:#fff}
+  .rolecard .rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .rolecard .rh .av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+  .rolecard .rh b{font-size:13px}.rolecard .rh span{font-size:9px;color:#94a3b8;display:block;margin-top:2px}
+  .rolecard .mission{font-size:10px;color:#334155;line-height:1.8;margin:4px 0 10px}
+  .rolecard .mission b{color:#4338ca}
+  .avatars{display:flex;gap:5px;flex-wrap:wrap}.avatars span{font-size:9px;padding:4px 8px;border-radius:99px;background:#f1f5f9;color:#475569}
+  .answer{border:1px solid #c7d2fe;background:#f6f7ff;border-radius:11px;padding:13px 15px;margin:0 0 14px}
+  .answer .q{font-size:11px;font-weight:600;color:#4338ca;margin-bottom:6px}
+  .answer .a{font-size:10px;color:#334155;line-height:1.85}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:9px;color:#94a3b8;margin:8px 0}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static}.grid-2,.grid-3{grid-template-columns:1fr}.wrap{padding:18px 16px 40px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">T</span><div><b>TeamCollab</b><span>角色职责与业务边界</span></div></div>
+  <span class="top-tag">核心业务 · 六岗职责 · 为什么不重合</span>
+  <div class="top-actions">
+    <a class="btn" href="index.html">原型介绍站</a>
+    <a class="btn" href="rules.html">业务决策权</a>
+    <a class="btn" href="support.html">客服工作台</a>
+  </div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="eyebrow">ROLE &amp; RESPONSIBILITY · V1.2 BASELINE</div>
+  <h1>六类管理员不是"权限多寡",而是"对六件不同的事负责"。</h1>
+  <p>这一页回答最容易糊涂的问题:超管到底干什么、运营和客服是不是重合、钱与客服什么关系、审计有什么用、运维为什么看不到金额。口径是——<b style="color:#c7d2fe">角色按"对什么结果负责"定义,不按"拥有多少权限点"定义</b>;权限数量只是能力上限,不是岗位职责。所有例子沿用星舟科技与平台六位具名管理员。</p>
+  <div class="hero-chips"><span>核心业务 = 租户交付</span><span>平台六岗 = 支撑层</span><span>按职责定义</span><span>能力 ≠ 职责</span><span>主动 vs 被动</span><span>四眼原则</span><span>审计不可删改</span></div>
+</div></section>
+
+<div class="wrap"><div class="layout">
+  <aside class="side">
+    <div class="side-card"><div class="side-title">先建立正确认知</div>
+      <button class="side-item active" data-p="basis">① 角色该怎么定义</button>
+      <button class="side-item" data-p="value">② 价值流全景</button>
+      <button class="side-item" data-p="core">③ 核心业务是什么</button>
+    </div>
+    <div class="side-card"><div class="side-title">六个平台岗位</div>
+      <button class="side-item" data-p="super">④ 超级管理员</button>
+      <button class="side-item" data-p="ops">⑤ 运营</button>
+      <button class="side-item" data-p="support">⑥ 客服</button>
+      <button class="side-item" data-p="finance">⑦ 财务</button>
+      <button class="side-item" data-p="audit">⑧ 审计</button>
+      <button class="side-item" data-p="tech">⑨ 技术运维</button>
+    </div>
+    <div class="side-card"><div class="side-title">最容易混的边界</div>
+      <button class="side-item" data-p="overlap">⑩ 运营 vs 客服</button>
+      <button class="side-item" data-p="money">⑪ 钱与客服 / 财务</button>
+      <button class="side-item" data-p="relay">⑫ 一张工单的接力</button>
+      <button class="side-item" data-p="matrix">⑬ 六岗职责总表</button>
+    </div>
+    <div class="side-card"><div class="side-title">配套</div>
+      <div class="side-links"><a href="rules.html">决策权与 CRUD ↗</a><a href="api.html">接口设计 ↗</a><a href="support.html">客服工作台 ↗</a></div>
+    </div>
+  </aside>
+
+  <main class="panel" id="panel"></main>
+</div></div>
+
+<script>
+var panel=document.getElementById('panel');
+var P={};
+
+P.basis={title:'角色到底该怎么定义',tag:'按职责 · 不按权限数量',head:'你觉得当前设计"不清晰",根源是用"权限点数量"定义角色:超管 34/34、运营 24/34、财务 18/34……这只说明"能看到多少",回答不了"这个岗位为什么存在、每天干什么"。换成"对什么结果负责",一切就清楚了。',body:function(){return `
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid #f43f5e"><h3>错误的定义方式</h3>
+      <p>用权限点数量定义角色:</p>
+      <ul><li>超管 = 34/34 权限 → 所以是"最大的"</li><li>运营 = 24/34 → 所以"比客服大"</li><li>客服 = 14/34 → 所以"权限小"</li></ul>
+      <p style="color:#be123c;margin-top:8px"><b>问题:</b>这是"能力清单",不是"职责说明"。它解释不了为什么要有客服、为什么审计只读、为什么超管不日常干活。</p></div>
+    <div class="card" style="border-left:4px solid #14b8a6"><h3>正确的定义方式</h3>
+      <p>用"对什么结果负责"定义角色,每个岗位绑定一个不可替代的产出:</p>
+      <ul><li>超管 → 对<b>平台规则本身</b>负责</li><li>运营 → 对<b>租户生命周期与增长</b>负责</li><li>客服 → 对<b>单次求助被解决</b>负责</li><li>财务 → 对<b>资金正确性</b>负责</li><li>审计 → 对<b>行为可追溯可问责</b>负责</li><li>运维 → 对<b>系统可用性</b>负责</li></ul></div>
+  </div>
+  <div class="callout teal"><b>关键区分 —— 能力(can) ≠ 职责(should):</b>超管的权限是"所有平台权限的并集",这是<b>能力上限</b>,保证极端情况有人能兜底;但它的<b>职责</b>是定规则和管队伍,不是日常替财务复核、替客服回工单。一个人如果既是运动员又是裁判,审计和问责就失效了。所以"能干所有事"和"应该天天干所有事"是两回事。</div>
+  <div class="card"><h3>三问定位法 —— 判断任何岗位都问这三句</h3>
+    <div class="table-wrap"><table><thead><tr><th>问题</th><th>作用</th><th>例子(运营)</th></tr></thead><tbody>
+      <tr><td><b>对什么结果负责?</b></td><td>定岗位存在的理由</td><td>租户的续费率、扩容率、活跃度</td></tr>
+      <tr><td><b>日常产出什么?</b></td><td>定具体工作</td><td>开通审批、套餐方案、续费沟通、流失预警</td></tr>
+      <tr><td><b>什么绝不能让他做?</b></td><td>定边界与制衡</td><td>不能决定退款金额、不能回答具体故障</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout info"><b>接下来:</b>先看价值流全景,理解"核心业务"和"支撑岗位"的位置关系;再逐个看六岗的职责;最后看三张边界辨析,把你最关心的重合问题一次讲透。</div>
+  <div class="deep-links"><a data-p="value">价值流全景</a><a data-p="overlap">运营 vs 客服辨析</a><a href="rules.html#super">超管权限边界</a></div>`;}};
+
+P.value={title:'价值流全景:一条主线 + 一层支撑',tag:'核心业务 vs 支撑层',head:'先分清"谁创造客户价值"和"谁保障这件事能发生"。核心业务只有一条,由租户自己完成;平台六岗都在支撑层,谁都不直接写核心业务数据。',body:function(){return `
+  <div class="answer"><div class="q">整条价值链长什么样?</div><div class="a">租户用平台把项目交付出去:<b>开通团队 → 建项目 → 拆任务 → 排计划 → 执行提交 → 验收 → 交付</b>。这条线产生客户价值,是平台存在的理由。平台方的六个岗位围着它转,目的是让它<b>能发生、持续发生、安全合规地发生</b>。</div></div>
+  <div class="card"><h3>两层结构</h3>
+    <div class="flow"><span class="n act"><b>核心业务</b> 租户域</span><span class="arr">←</span><span class="n"><b>支撑层</b> 平台域六岗</span></div>
+    <div class="table-wrap"><table><thead><tr><th>层</th><th>谁</th><th>对什么负责</th><th>数据归属</th></tr></thead><tbody>
+      <tr><td><b>核心业务层</b></td><td>租户成员(OWNER/ADMIN/LEAD/MEMBER)</td><td>把项目按时交付出去</td><td>租户域,平台不读正文</td></tr>
+      <tr><td><b>支撑层</b></td><td>超管 / 运营 / 客服 / 财务 / 审计 / 运维</td><td>让核心业务能持续、安全、合规地发生</td><td>平台域元数据</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout warn"><b>这条边界是整套设计的安全底座:</b>平台六岗看到的是"平台侧元数据"——租户名称、套餐、席位、账单状态;看不到任务正文、评论内容、附件。要排障,必须走和客服一样的"<b>租户授权 + 限时 + 审计</b>"流程,连超管也不例外。</div>
+  <div class="callout teal"><b>一句话记住:</b>核心业务是"租户在平台上干活",六个岗位是"让这个活干得成、干得久、干得安全"。理解了这一点,就不会问"客服为什么不能改任务"——因为那根本不是客服的活,是核心业务层里项目负责人和负责人的活。</div>
+  <div class="deep-links"><a data-p="core">核心业务是什么</a><a data-p="matrix">六岗总表</a><a href="modules.html">M01–M16 模块分析</a></div>`;}};
+
+P.core={title:'核心业务到底是什么',tag:'租户交付 · 平台不介入',head:'"核心业务"不是一个抽象词,它特指租户用平台完成项目交付的动作链。把它说清楚,才能反过来理解每个平台岗位为什么是"支撑"。',body:function(){return `
+  <div class="answer"><div class="q">核心业务 = 什么?</div><div class="a">租户在平台上完成的一次完整交付:<b>建项目 → 定阶段 → 拆任务 → 排周/日计划 → 成员执行提交 → 负责人验收 → 阶段推进 → 项目交付</b>。这里产生的项目、任务、计划、评论、附件,就是核心业务数据。</div></div>
+  <div class="card"><h3>核心业务的三条铁律(来自决策权页面)</h3>
+    <ul><li><b>提交 ≠ 完成:</b>负责人提交"待确认",项目负责人/阶段负责人/管理员验收才算完成,不可自验。</li><li><b>创建 ≠ 指派 ≠ 验收:</b>组长/管理员可直建项目和派任务;成员只能建自己的、认领制;观察员只读。</li><li><b>延期 ≠ 改日期:</b>带原因、审批、次数上限、事件留痕,逾期 14 天自动关闭。</li></ul>
+  </div>
+  <div class="callout info"><b>谁在做核心业务:</b>星舟科技的林知远(组长)、陈放(项目负责人)、周予安/赵明/许棠(成员)。平台六位管理员(HR 表里那位客服顾棠、财务周砚等)<b>都不在核心业务数据里写东西</b>——他们只保障这个协作能跑起来。</div>
+  <div class="callout teal"><b>和"工单/审批单"的区别:</b>核心业务 = 日常 CRUD(改的是项目/任务/计划);审批单 = 等别人点头才生效(申请→审批→服务端执行);工单 = 服务求助(只记服务过程,不改业务数据)。详见 <a href="api.html" style="color:#4338ca;text-decoration:underline">接口设计页</a>。</div>
+  <div class="deep-links"><a href="rules.html#task">完成判定规则</a><a href="pc.html">PC 核心业务原型</a><a data-p="basis">角色定义方法</a></div>`;}};
+
+function roleCard(o){return '<div class="rolecard" style="border-left-color:'+o.c+'"><div class="rh"><span class="av" style="background:'+o.c+'">'+o.av+'</span><div><b>'+o.name+'</b><span>'+o.code+' · '+o.person+'</span></div></div>'+
+  '<div class="mission"><b>对什么负责:</b>'+o.mission+'</div>'+
+  '<div class="grid-2"><div class="card" style="margin:0"><h3>日常产出(干什么)</h3><ul>'+o.do.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+  '<div class="card" style="margin:0"><h3>绝不能做(边界)</h3><ul>'+o.dont.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div></div>'+
+  '<div style="margin-top:11px"><div class="avatars">'+o.tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div></div></div>';}
+
+P.super={title:'超级管理员:制度设计者 + 最终兜底',tag:'唯一 · 不可新增 · 只能转让',head:'超管不是"权限最大的全能打杂工",而是平台的所有者和制度设计者。它拥有全部权限是"能力上限",目的是极端情况下有人兜底;但它的职责是定规则、管队伍、裁例外。',body:function(){return `
+  <div class="answer"><div class="q">超管的作用到底是什么?</div><div class="a">三件事:<b>①定制度</b>(定义角色/权限/菜单) <b>②管队伍</b>(任命、停用六类管理员) <b>③兜底裁决</b>(处理无人可批的例外、纠纷、系统级封禁)。它是"所有权"角色——唯一、不可新增第二个、只能转让,这是所有权属性,不是"权限应该更大"。</div></div>
+  ${roleCard({c:'#5b5bf7',av:'陆',name:'超级管理员',code:'PLATFORM_SUPER_ADMIN',person:'陆沉',
+    mission:'对<b>平台规则本身</b>和<b>管理员队伍</b>负责——规则对不对、有没有人滥用权力、极端情况有没有人能拍板。',
+    do:['任命/停用平台管理员,改角色与数据范围','定义平台角色、权限点、菜单并发布','改套餐价格、上下架套餐(留审计)','处理退款争议、系统级封禁、例外审批','转让超管身份(唯一变更方式)'],
+    dont:['不日常替财务做退款复核','不日常替客服回工单','不能新增第二个超管','不能删除管理员(只停用)','不能看租户任务正文'],
+    tags:['能力上限 34/34','职责=定规则+管队伍','租户正文仍隔离','操作全写审计']})}
+  <div class="callout warn"><b>为什么"能替别人干活"但不该天天干:</b>超管权限是并集,技术上能做财务复核、客服重发、运维发菜单。但如果超管天天这么做,责任就全集中到一个人身上,审计也分不清"制度设计者"和"执行者"。正确做法是:常规操作由对应岗位完成,超管<b>保留兜底与纠偏能力但不日常介入</b>。</div>
+  <div class="callout rose"><b>连超管都不能越过的一条线:</b>超管看得到租户名称、套餐、席位、账单等平台元数据,但<b>看不到星舟科技赵明的任务正文</b>。要排障,须走与客服相同的租户授权 + 时限 + 审计流程。这是防止"最高权力=最高窥探"的关键设计。</div>
+  <div class="deep-links"><a href="rules.html#super">决策权:超管边界 R17–R20</a><a href="admin.html?role=super">超管视角原型</a><a data-p="audit">谁来监督超管</a></div>`;}};
+
+P.ops={title:'运营:客户生命周期与商业增长',tag:'主动 · 面向租户群体',head:'你的直觉对了一半:运营确实"维护客户关系",但更准确说是维护客户关系里"商业"的那一面——让客户进来、用起来、付对钱、留下来。它和客服维护的是关系的两个不同维度。',body:function(){return `
+  <div class="answer"><div class="q">运营到底是干什么的?</div><div class="a">对<b>租户从注册到续费的全生命周期</b>负责,目标是可商业化的结果:开通数、活跃度、续费率、扩容率、客单价。运营看的是"租户群健康度",主动找客户;客服看的是"一次具体求助",被动等客户。</div></div>
+  ${roleCard({c:'#14b8a6',av:'沈',name:'运营管理员',code:'PLATFORM_OPS_ADMIN',person:'沈聿',
+    mission:'对<b>租户的生命周期与商业增长</b>负责——客户能不能进来、用不用得起来、会不会续费和扩容。',
+    do:['开通审批、代建租户、初始化引导','设计套餐内容、席位、优惠券方案','监控租户健康度:席位用量、活跃度、到期','主动做续费、扩容、流失挽回沟通','维护项目模板与平台公告'],
+    dont:['不决定退款金额(那是财务)','不改套餐价格(价格属制度,归超管)','不回答"激活邮件没收到"这类具体求助','不任命平台管理员'],
+    tags:['主动触达','面向租户群','周/月/季度尺度','看数据找客户']})}
+  <div class="callout teal"><b>具体例子:</b>运营沈聿看到星舟科技席位用到 9/10、 Business 版 20 天后到期、近 30 天活跃度下滑——他主动联系林知远,推荐升到 Enterprise 年付并安排客户成功回访。这是"平台找客户",不是"客户找平台"。</div>
+  <div class="callout info"><b>和"客户成功(CS)"的关系:</b>在很多 SaaS 公司,这部分的续费、回访、流失预警就叫客户成功;开通、套餐、定价叫产品/商业化运营。本原型把它们合并为"运营管理员"一个岗位——因为对团队协作 SaaS 来说,这两件事通常同一个人或同一个小组负责。</div>
+  <div class="deep-links"><a data-p="overlap">运营 vs 客服为什么不重合</a><a href="admin.html?role=ops">运营视角原型</a><a href="admin.html#onboarding">开通与初始化</a></div>`;}};
+
+P.support={title:'客服:服务台与问题路由器',tag:'被动 · 面向单次求助',head:'客服很好理解,但真实 SaaS 里它不只是"答疑":它是服务台(Service Desk)——受理求助、分类、自助解决、精准转交、跟踪闭环。核心价值是"分流":把每个问题送到能真正解决它的人手里。',body:function(){return `
+  <div class="answer"><div class="q">真实 SaaS 客服到底干什么?</div><div class="a">六件事:<b>①工单受理与分类 ②一线答疑(引知识库) ③账号与开通协助 ④问题路由派单 ⑤只读排障 ⑥服务记录与回访</b>。关键能力是"转交准确"——账单转财务、故障转运维、续费转运营、越权转超管,而不是自己硬扛。</div></div>
+  ${roleCard({c:'#6366f1',av:'顾',name:'客服管理员',code:'PLATFORM_SUPPORT_ADMIN',person:'顾棠',
+    mission:'对<b>每一次具体的求助被解决</b>负责——用户遇到问题时,有人接、有人管、有结果。',
+    do:['受理工单并按类型分类:开通/激活/账单/故障/咨询','一线答疑,引用知识库保持口径一致','账号协助:激活链接重发、邀请邮件重发','问题路由:账单→财务,故障→运维,续费→运营','需要看业务正文时申请租户只读授权(≤24h)','服务记录、回访、满意度跟踪'],
+    dont:['不决定退款金额(只核事实)','不修改租户业务数据','不修改角色权限与套餐价格','默认看不到任务正文'],
+    tags:['被动触发','面向单次事件','分钟/小时/天尺度','租户侧悬浮球入口']})}
+  <div class="card"><h3>衡量客服的四个真实指标(说明它到底产出什么)</h3>
+    <div class="grid-2"><div class="card" style="margin:0"><h3>效率</h3><p>首次响应时长(本原型 SLA 4 小时)、工单解决时长。租户侧客服助手就是缩短首次响应的入口。</p></div>
+    <div class="card" style="margin:0"><h3>质量</h3><p>自助解决率(知识库命中)、转交准确率(有没有找对人)、满意度。</p></div></div>
+  </div>
+  <div class="callout warn"><b>为什么客服"看不到业务正文"却还能帮上忙:</b>大部分求助(开通、激活、套餐、怎么建项目)根本不需要看业务数据,知识库和元数据就够。少数排障需要看时,走租户组长授权的只读窗口(≤24h,可撤销,全程审计)——最小必要可见性。</div>
+  <div class="deep-links"><a href="support.html">客服工作台原型</a><a data-p="overlap">和运营的区别</a><a data-p="money">和财务的钱关系</a><a data-p="relay">一张工单的接力</a></div>`;}};
+
+P.finance={title:'财务:资金正确性与四眼原则',tag:'管钱 · 与客服分工',head:'财务管的是"钱":收对钱、退对钱、账对得上、税票合规。你和客服的关系,核心是"客服碰事、财务碰钱"——客服核实事实,财务决定金额并执行,两个人互相制衡。',body:function(){return `
+  <div class="answer"><div class="q">钱与客服之间到底是什么关系?</div><div class="a">一笔退款要过四道手:<b>发起(组长/客服) → 客服初审(核事实) → 财务复核(定金额+合规) → 渠道执行+对账</b>。客服碰"事"——核实是不是重复购买、订单是否有效;财务碰"钱"——计算折算金额、执行退款、记账。这是"四眼原则",申请人与审批人、初审与复核都不能是同一人。</div></div>
+  ${roleCard({c:'#f59e0b',av:'周',name:'财务管理员',code:'PLATFORM_FINANCE_ADMIN',person:'周砚',
+    mission:'对<b>资金的正确性与合规</b>负责——每一分钱进出都有据可查、金额正确、账实相符。',
+    do:['订单与支付回调核对、异常订单处理','退款复核:折算金额、执行渠道退款','开票与红冲,退款先红冲再退','三方对账:渠道流水=平台订单=财务凭证','收入确认与财务报表'],
+    dont:['不回答使用问题或系统故障','不看租户业务正文','不管租户开通与套餐内容','不能一个人完成退款全流程'],
+    tags:['资金闸门','初审≠复核','金额服务端重算','对账差异必须归零']})}
+  <div class="card"><h3>一笔退款的"事权"与"财权"分离</h3>
+    <div class="flow"><span class="n">组长/客服<b>发起</b></span><span class="arr">→</span><span class="n act">客服<b>初审</b>:核事实</span><span class="arr">→</span><span class="n act">财务<b>复核</b>:定金额</span><span class="arr">→</span><span class="n">渠道退款+对账</span></div>
+    <div class="table-wrap"><table><thead><tr><th>环节</th><th>谁</th><th>碰什么</th><th>不碰什么</th></tr></thead><tbody>
+      <tr><td>发起</td><td>组长 / 客服</td><td>描述问题、提交凭证</td><td>不决定结果</td></tr>
+      <tr><td>初审</td><td><span class="who">客服顾棠</span></td><td>核事实:订单是否有效、是否重复购买</td><td>不算金额、不打款</td></tr>
+      <tr><td>复核</td><td><span class="who">财务周砚</span></td><td>算金额、查合规、执行退款</td><td>不与初审同一人</td></tr>
+      <tr><td>对账</td><td>财务 + 系统</td><td>三方流水一致才关账</td><td>差异不归零不能关账</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout rose"><b>为什么非要两个人:</b>防止内部舞弊和误操作。如果客服既能核事实又能打款,一个账号就能把钱转走。拆成"初审核事实 + 复核定金额 + 服务端重算",任何一步出问题都有另一双眼睛拦住。</div>
+  <div class="deep-links"><a href="admin.html?role=finance">财务视角原型</a><a href="admin.html#orders">订单与退款全链路</a><a data-p="support">客服职责</a></div>`;}};
+
+P.audit={title:'审计:内控与合规的黑匣子',tag:'只读 · 不可删改 · 独立',head:'审计"看起来没产出",恰恰是因为它正常运行。它是公司的黑匣子和内控机制:让每个操作可追溯、可问责、可举证,并且连超管自己都删不掉记录。',body:function(){return `
+  <div class="answer"><div class="q">审计到底有什么用?</div><div class="a">四个用途:<b>①事后追责</b>(谁在什么时间改了价/退了款/看了数据,不可抵赖) <b>②合规举证</b>(等保、ISO27001、客户安全审查、纠纷取证) <b>③制衡超管</b>(唯一能记录超管自己的机制) <b>④异常发现</b>(高频导出、越权尝试、异常退款模式)。</div></div>
+  ${roleCard({c:'#94a3b8',av:'谢',name:'审计管理员',code:'PLATFORM_AUDIT_ADMIN',person:'谢临',
+    mission:'对<b>行为可追溯、可问责、可举证</b>负责——任何操作都能回答"谁、何时、做了什么、结果如何"。',
+    do:['只读查询平台审计与登录日志','定期出审计报告、异常行为告警','纠纷与安全事件的取证材料','审计归档与保留策略管理'],
+    dont:['不参与任何业务操作(否则失去独立性)','不能修改或删除审计记录','不能导出租户业务正文','不能给自己扩权'],
+    tags:['只读 9/34','只追加不可改','连超管都受监督','合规底座']})}
+  <div class="callout warn"><b>为什么审计必须只读、不可删改:</b>自己能被被审计者修改的日志,不叫审计。所以审计记录只追加、不可改、不可删;审计管理员自己也只能读。这是审计的<b>生命线</b>——一旦能改,整套问责和合规举证就作废了。</div>
+  <div class="callout teal"><b>它和监督超管是什么关系:</b>超管权力最大,但超管的操作也会写审计——而且超管删不掉。这就是"谁来监督监督者"的答案:不是另一个人,而是一套<b>谁都改不了的留痕机制</b>。客服申请业务授权、财务退款、运维发菜单,全部进入这条链。</div>
+  <div class="deep-links"><a href="admin.html?role=audit">审计视角原型</a><a href="support.html#audit">服务审计</a><a data-p="super">超管的边界</a></div>`;}};
+
+P.tech={title:'技术运维:系统可用性与工程安全',tag:'最小权限 · 不看金额正文',head:'运维管的是"机器和系统":让平台稳定、安全、可发布、可恢复。它看不到金额和业务正文不是能力不足,而是最小权限——修服务器不需要知道谁欠钱、任务写了什么。',body:function(){return `
+  ${roleCard({c:'#8b5cf6',av:'韩',name:'技术运维',code:'PLATFORM_TECH_ADMIN',person:'韩川',
+    mission:'对<b>系统可用性与工程安全</b>负责——平台不宕机、发布可控、故障可恢复、集成正常。',
+    do:['版本发布、回滚、灰度','监控与告警、故障定位与恢复','集成配置(API/Webhook)、菜单发布','数据备份与恢复、安全补丁'],
+    dont:['不看财务金额与订单','不看租户任务正文与评论','不管租户开通与套餐','不改权限体系(那是超管)'],
+    tags:['可用性 SLA','发布/回滚','监控告警','最小权限']})}
+  <div class="callout info"><b>为什么刻意不让它看金额和业务正文:</b>最小权限原则。运维修的是基础设施,看得到反而增加数据泄露面——一个能看所有租户正文的运维账号,一旦被盗,损失比故障更大。所以运维只看日志、指标、系统状态。</div>
+  <div class="callout teal"><b>它和客服怎么配合:</b>客服受理到"系统故障"类求助(比如支付成功但席位没开通),转给运维;运维修复后通知客服,客服回访用户并关闭工单。客服面向"用户",运维面向"系统",通过工单接力。</div>
+  <div class="deep-links"><a href="admin.html?role=tech">运维视角原型</a><a data-p="relay">工单接力全流程</a><a href="design.html">系统实现设计</a></div>`;}};
+
+P.overlap={title:'运营 vs 客服:方向相反,不会重合',tag:'最核心的辨析',head:'你会觉得重合,是因为两者都"跟客户打交道"。但方向完全相反:客服是"客户找平台"(被动、单个事件),运营是"平台找客户"(主动、群体生命周期)。同一个租户,两件事,两个岗位。',body:function(){return `
+  <div class="answer"><div class="q">一句话区分</div><div class="a">客服解决"<b>客户现在遇到的这一个具体问题</b>";运营经营"<b>这个客户长期的价值与关系</b>"。前者是分钟/小时级的响应,后者是周/月/季度级的经营。</div></div>
+  <div class="table-wrap"><table><thead><tr><th>维度</th><th style="color:#0f766e">运营(沈聿)</th><th style="color:#4338ca">客服(顾棠)</th></tr></thead><tbody>
+    <tr><td><b>关注对象</b></td><td>租户(群体 / 生命周期)</td><td>求助(单个 / 事件)</td></tr>
+    <tr><td><b>触发方式</b></td><td><span class="yes">主动</span> —— 看数据找客户</td><td><span class="who">被动</span> —— 客户提工单才来</td></tr>
+    <tr><td><b>时间尺度</b></td><td>周 / 月 / 季度</td><td>分钟 / 小时 / 天</td></tr>
+    <tr><td><b>产出指标</b></td><td>续费率、扩容率、活跃度、健康度</td><td>响应时长、解决率、转交准确率、满意度</td></tr>
+    <tr><td><b>是否碰钱</b></td><td>定套餐/价格方案(价格变更归超管)</td><td>核事实,不核金额</td></tr>
+    <tr><td><b>典型动作</b></td><td>续费沟通、流失挽回、扩容推荐</td><td>重发激活、答疑、派单、回访</td></tr>
+  </tbody></table></div>
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid #14b8a6"><h3>场景 A · 平台找客户 → 运营</h3><p>星舟科技席位用到 9/10、还有 20 天到期、活跃度下滑。<b>运营沈聿</b>主动联系林知远,推荐升级 Enterprise 年付、安排回访。客户没提任何问题,是运营看数据发现的。</p></div>
+    <div class="card" style="border-left:4px solid #6366f1"><h3>场景 B · 客户找平台 → 客服</h3><p>林知远反馈"激活邮件一直没收到,没法邀请成员"。<b>客服顾棠</b>受理工单,核对账号后重发激活链接(有效 7 天),回访确认收到后关闭。这是一次具体求助。</p></div>
+  </div>
+  <div class="callout teal"><b>确实存在一个交接点:</b>客服在 service 过程中发现"这家客户快到期了/席位不够了",会把线索<b>转给运营</b>跟进;运营在续费沟通中发现"客户有个功能不会用",会<b>引导客户提工单或转客服</b>。两者互补交接,但职责从不重叠。</div>
+  <div class="deep-links"><a data-p="ops">运营职责</a><a data-p="support">客服职责</a><a data-p="relay">交接接力实例</a></div>`;}};
+
+P.money={title:'钱与客服 / 财务:事权与财权分离',tag:'四眼原则 · 双人闭环',head:'客服会"碰到"退款流程,但绝不"决定"钱。客服核事实,财务定金额并执行,服务端再重算一遍——三道保险,任何一个账号都无法独自把钱转走。',body:function(){return `
+  <div class="answer"><div class="q">为什么客服能"初审"退款,却说它不管钱?</div><div class="a">因为"初审"核的是<b>事实</b>(这单是不是重复购买、订单是否有效、凭证是否齐全),不是<b>金额</b>。金额由财务复核时按服务端规则折算,退款由财务执行。客服有"发起权"和"事实核对权",没有"金额决定权"和"资金执行权"。</div></div>
+  <div class="card"><h3>退款全链路 · 谁碰什么</h3>
+    <div class="flow"><span class="n"><b>1</b> 发起</span><span class="arr">→</span><span class="n"><b>2</b> 客服初审</span><span class="arr">→</span><span class="n act"><b>3</b> 财务复核</span><span class="arr">→</span><span class="n"><b>4</b> 渠道退款</span><span class="arr">→</span><span class="n"><b>5</b> 权益回收</span><span class="arr">→</span><span class="n"><b>6</b> 对账关账</span></div>
+    <div class="table-wrap"><table><thead><tr><th>角色</th><th>动作</th><th>碰的是</th><th>硬约束</th></tr></thead><tbody>
+      <tr><td>组长 / 客服</td><td>发起申请</td><td>问题与凭证</td><td>填原因</td></tr>
+      <tr><td><span class="who">客服顾棠</span></td><td>初审</td><td>事实核对</td><td>≠ 复核人</td></tr>
+      <tr><td><span class="who">财务周砚</span></td><td>复核 + 执行</td><td>金额、合规、打款</td><td>金额服务端重算</td></tr>
+      <tr><td>系统</td><td>回调 + 回收权益</td><td>支付状态、租户降级</td><td>以回调为准</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout rose"><b>三道保险:</b>① 申请人 ≠ 审批人;② 初审 ≠ 复核;③ 金额服务端重算,前端状态不作权益依据。这样即使客服账号被盗,也无法独立完成一笔退款。</div>
+  <div class="callout info"><b>具体例子:</b>星舟科技重复购买 Business 版申请退款,客服顾棠初审确认"订单有效、确系重复购买"(核事实),财务周砚复核按未使用月份折算 ¥415.83(定金额)并执行退款,系统收到渠道回调后回收席位并降级,最后三方对账归零关账。全程写审计。</div>
+  <div class="deep-links"><a href="admin.html#orders">退款全链路原型</a><a href="rules.html">CRUD 矩阵</a><a data-p="finance">财务职责</a></div>`;}};
+
+P.relay={title:'一张工单的接力:六个岗位如何协作',tag:'把六岗串起来',head:'最能说明"职责分工而非重合"的,是看一张跨岗位工单如何接力。每个岗位只在自己的职责段出手,交接有记录,全程审计——像接力赛,不是混战。',body:function(){return `
+  <div class="answer"><div class="q">场景</div><div class="a">星舟科技反馈:"付了 Business 版的钱,但席位一直没开通,成员邀请发不出去。"这一句话同时涉及钱、系统、席位和服务,正好把六岗串起来。</div></div>
+  <div class="card"><h3>接力全过程</h3>
+    <div class="flow"><span class="n"><b>1</b> 客服受理</span><span class="arr">→</span><span class="n"><b>2</b> 财务核对</span><span class="arr">→</span><span class="n"><b>3</b> 运维排查</span><span class="arr">→</span><span class="n"><b>4</b> 运营确认</span><span class="arr">→</span><span class="n"><b>5</b> 客服回访</span></div>
+    <div class="table-wrap"><table><thead><tr><th>步骤</th><th>岗位</th><th>做了什么</th><th>边界</th></tr></thead><tbody>
+      <tr><td>1</td><td><span style="color:#4338ca;font-weight:600">客服顾棠</span></td><td>受理工单、分类为"支付/开通",查到订单已支付</td><td>只看订单元数据,不改业务</td></tr>
+      <tr><td>2</td><td><span style="color:#b45309;font-weight:600">财务周砚</span></td><td>核对渠道流水与平台订单,确认已支付未回调</td><td>不动退款,只核资金事实</td></tr>
+      <tr><td>3</td><td><span style="color:#6d28d9;font-weight:600">运维韩川</span></td><td>定位支付回调集成故障并修复,补发回调</td><td>不看金额明细</td></tr>
+      <tr><td>4</td><td><span style="color:#0f766e;font-weight:600">运营沈聿</span></td><td>确认套餐权益与席位正确落位</td><td>不回答技术故障</td></tr>
+      <tr><td>5</td><td><span style="color:#4338ca;font-weight:600">客服顾棠</span></td><td>回访林知远、确认可用、关闭工单、沉淀知识库</td><td>跟踪到闭环</td></tr>
+      <tr><td>全程</td><td><span style="color:#64748b;font-weight:600">审计谢临</span></td><td>每一步操作留痕,可追溯可举证</td><td>只读不可改</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout teal"><b>超管在哪:</b>这条链里超管<del style="color:#94a3b8">没有出手</del>——因为每个环节都有对应的负责人。只有当"没人能批"或"岗位之间争议不下"时,超管才兜底介入。这正说明超管是"制度与兜底",不是"日常打杂"。</div>
+  <div class="callout warn"><b>这就是为什么职责必须清晰:</b>如果运营和客服职责重合,这张接力赛就会变成"两个人抢着做同一段、关键环节没人负责"。清晰边界 = 每个问题都有唯一明确的负责人 + 明确的交接点。</div>
+  <div class="deep-links"><a href="support.html">客服工作台</a><a data-p="overlap">运营 vs 客服</a><a data-p="matrix">六岗总表</a></div>`;}};
+
+P.matrix={title:'六岗职责边界总表',tag:'一页看全',head:'把六个岗位放在一张表里横向对照:对什么负责、日常产出、主动还是被动、绝不做什么、对应真人。这是前面所有内容的浓缩。',body:function(){return `
+  <div class="table-wrap"><table><thead><tr><th>岗位</th><th>对什么结果负责</th><th>日常产出</th><th>主动/被动</th><th>绝不碰</th><th>真人</th></tr></thead><tbody>
+    <tr><td><b>超级管理员</b></td><td>平台规则与管理队伍</td><td>任命管理员、定权限菜单、兜底裁决</td><td>按需</td><td>租户业务正文</td><td>陆沉</td></tr>
+    <tr><td><b>运营</b></td><td>租户生命周期与增长</td><td>开通审批、套餐方案、续费扩容、流失挽回</td><td><span class="yes">主动</span></td><td>退款金额、具体故障</td><td>沈聿</td></tr>
+    <tr><td><b>客服</b></td><td>单次求助被解决</td><td>工单受理、答疑、重发激活、派单、回访</td><td><span class="who">被动</span></td><td>金额决定、业务数据</td><td>顾棠</td></tr>
+    <tr><td><b>财务</b></td><td>资金正确性与合规</td><td>退款复核执行、开票红冲、对账关账</td><td>按单</td><td>业务正文、使用问题</td><td>周砚</td></tr>
+    <tr><td><b>审计</b></td><td>行为可追溯可问责</td><td>日志查询、异常告警、取证报告</td><td>持续</td><td>任何业务操作</td><td>谢临</td></tr>
+    <tr><td><b>技术运维</b></td><td>系统可用性与安全</td><td>发布回滚、监控告警、故障恢复、集成</td><td>按需</td><td>金额、业务正文</td><td>韩川</td></tr>
+  </tbody></table></div>
+  <div class="legend"><span><i style="background:#14b8a6"></i>主动经营</span><span><i style="background:#6366f1"></i>被动响应</span><span><i style="background:#f59e0b"></i>资金决策</span><span><i style="background:#94a3b8"></i>独立监督</span></div>
+  <div class="callout teal"><b>最终结论:</b>六个岗位各有唯一职责和不可替代的产出,边界通过"绝对不能做什么"来锁定。运营和客服方向相反,不会重合;客服和财务事权财权分离,互相制衡;审计独立只读,监督所有人包括超管;运维最小权限,只保系统;超管定规则、管队伍、做兜底,不日常替任何人干活。</div>
+  <div class="callout info"><b>落地一致性:</b>这套职责与 <a href="rules.html" style="color:#4338ca;text-decoration:underline">rules.html</a> 的 CRUD 矩阵、<a href="api.html" style="color:#4338ca;text-decoration:underline">api.html</a> 的权限码、<a href="admin.html" style="color:#4338ca;text-decoration:underline">admin.html</a> 的六视角白名单一一对应——职责决定可见菜单,菜单决定权限码,权限码决定数据范围。</div>
+  <div class="deep-links"><a href="rules.html">决策权与 CRUD</a><a href="admin.html">平台后台六视角</a><a href="index.html">返回总导航</a></div>`;}};
+
+function render(k){
+  if(!P[k])k='basis';
+  var p=P[k];
+  panel.innerHTML='<div class="panel-head"><div><h2>'+p.title+'</h2><p>'+p.head+'</p></div><span class="badge indigo">'+p.tag+'</span></div>'+p.body();
+  document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',b.dataset.p===k);});
+  window.scrollTo({top:0,behavior:'smooth'});
+  try{history.replaceState(null,'','#'+k);}catch(e){}
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b){e.preventDefault();render(b.dataset.p);}});
+render(location.hash.replace('#','')||'basis');
+</script>
+</body>
+</html>

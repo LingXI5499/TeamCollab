@@ -73,6 +73,29 @@
   .side-links a:hover{background:#f2f0ff;color:var(--brand)}
   .side-copy{font-size:10px;color:#b3b5c6;padding:10px 8px 0}
 
+  /* ---------- 租户客服助手（悬浮） ---------- */
+  .support-fab{position:fixed;right:22px;bottom:22px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);color:#fff;border:0;display:grid;place-items:center;box-shadow:0 12px 30px -8px rgba(91,91,247,.55);cursor:pointer;z-index:70;transition:.2s}
+  .support-fab:hover{transform:translateY(-3px) scale(1.04)}
+  .support-fab .badge{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:#f43f5e;font-size:8px;display:grid;place-items:center;border:2px solid #fff}
+  .support-panel{position:fixed;right:22px;bottom:80px;width:350px;max-height:min(560px,calc(100vh - 100px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 28px 70px -24px rgba(15,23,42,.45);z-index:69;display:flex;flex-direction:column;overflow:hidden}
+  .sp-head{padding:14px 16px;background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;display:flex;align-items:center;gap:10px}
+  .sp-head .av{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#5b5bf7,#14b8a6);display:grid;place-items:center;font-size:13px;font-weight:700}
+  .sp-head b{font-size:12px}.sp-head small{display:block;font-size:8px;color:#a5b4fc;margin-top:3px}
+  .sp-head .x{margin-left:auto;background:rgba(255,255,255,.12);border:0;color:#fff;width:26px;height:26px;border-radius:7px;cursor:pointer}
+  .sp-body{padding:14px 16px;overflow:auto;flex:1}
+  .sp-tabs{display:flex;gap:5px;margin-bottom:12px}
+  .sp-tabs button{flex:1;font-size:9px;padding:7px 4px;border:1px solid var(--line);background:#f8fafc;color:#64748b;border-radius:7px;cursor:pointer}
+  .sp-tabs button.on{background:#eef2ff;border-color:#c7d2fe;color:#4338ca;font-weight:600}
+  .sp-item{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px}
+  .sp-item b{font-size:10px;color:#334155;display:block;margin-bottom:4px}
+  .sp-item p{font-size:9px;color:#64748b;line-height:1.7;margin:0 0 7px}
+  .sp-item a,.sp-item button{font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:5px 9px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
+  .sp-msg{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:9px;line-height:1.7;color:#475569;background:#fbfcff}
+  .sp-msg.me{background:#eef2ff;border-color:#c7d2fe;margin-left:30px}
+  .sp-input{display:flex;gap:6px;padding:11px 14px;border-top:1px solid var(--line)}
+  .sp-input input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:10px;outline:0}
+  .sp-input button{border:0;background:#5b5bf7;color:#fff;border-radius:8px;padding:0 12px;font-size:10px;cursor:pointer}
+
   /* ---------- main / topbar ---------- */
   .main{flex:1;min-width:0;display:flex;flex-direction:column}
   .topbar{height:66px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:15}
@@ -93,6 +116,64 @@
   .user-chip b{display:block;font-size:12px;line-height:1.2}
   .user-chip span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
   .topbar .btn{height:34px}
+  /* 统一视角切换器：一个按钮跳全部 */
+  .role-picker{position:relative}
+  .role-picker>#viewSwitch .i-xs{transform:rotate(90deg);opacity:.6}
+  .view-menu{position:absolute;right:0;top:calc(100% + 8px);width:288px;max-height:calc(100vh - 92px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 45px -18px rgba(15,23,42,.35);padding:8px;z-index:60}
+  .view-menu-title{font-size:8px;color:#94a3b8;padding:4px 7px 8px;letter-spacing:.4px;text-transform:uppercase}
+  .view-menu-sec{font-size:8px;color:#94a3b8;letter-spacing:.6px;padding:10px 7px 5px;margin-top:2px;border-top:1px solid #f1f5f9}
+  .view-menu-sec:first-child{border-top:0;margin-top:0}
+  .view-menu>a{display:flex;align-items:center;gap:8px;padding:7px;border-radius:8px}
+  .view-menu>a:hover{background:#f6f7ff}
+  .view-menu>a.on{background:#f2efff}
+  .view-menu .av-mini{width:24px;height:24px;border-radius:7px;color:#fff;display:grid;place-items:center;font-size:9px;font-weight:700;flex:none;background:#7568ff}
+  .view-menu>a b{display:block;font-size:9px;color:#334155}
+  .view-menu>a small{display:block;font-size:8px;color:#94a3b8;margin-top:2px}
+  .view-menu>a .go{margin-left:auto;color:#94a3b8;font-size:11px}
+  .view-menu-foot{display:flex;justify-content:space-between;border-top:1px solid #f1f5f9;margin-top:6px;padding:8px 7px 2px}
+  .view-menu-foot a{font-size:8px;color:#5b5bf7}
+  /* ===== 原型导航：京东式双栏悬浮菜单 ===== */
+  .pmenu{position:absolute;right:0;top:calc(100% + 8px);width:min(780px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:hidden;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 28px 70px -24px rgba(15,23,42,.42);z-index:80;display:flex;flex-direction:column}
+  .pmenu[hidden]{display:none!important}
+  .pmenu-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #f1f5f9;background:linear-gradient(90deg,#f8faff,#fff)}
+  .pmenu-head b{font-size:11px;color:#1e293b}
+  .pmenu-head span{font-size:9px;color:#94a3b8;margin-left:8px}
+  .pmenu-close{margin-left:auto;border:0;background:#f1f5f9;border-radius:6px;width:22px;height:22px;color:#64748b;cursor:pointer;font-size:14px;line-height:1}
+  .pmenu-close:hover{background:#e2e8f0;color:#334155}
+  .pmenu-body{display:flex;min-height:340px;max-height:calc(100vh - 170px)}
+  .pmenu-rail{width:158px;flex:none;background:#f8fafc;border-right:1px solid #eef2f7;padding:8px 6px;overflow:auto}
+  .pc-rail{width:100%;display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:9px;padding:9px 8px;text-align:left;cursor:pointer;color:#334155}
+  .pc-rail:hover,.pc-rail.on{background:#fff;box-shadow:0 4px 12px -6px rgba(15,23,42,.2)}
+  .pc-rail.on{color:#4f46e5}
+  .pc-rail i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#7568ff;flex:none}
+  .pc-rail[data-pcat="platform"] i{background:#5b5bf7}
+  .pc-rail[data-pcat="mini"] i{background:#f59e0b}
+  .pc-rail[data-pcat="account"] i{background:#0ea5e9}
+  .pc-rail[data-pcat="guide"] i{background:#64748b}
+  .pc-rail b{display:block;font-size:10px}
+  .pc-rail small{display:block;font-size:8px;color:#94a3b8;margin-top:2px}
+  .pc-rail em{margin-left:auto;font-style:normal;color:#cbd5e1;font-size:12px}
+  .pmenu-rail-sep{height:1px;background:#e2e8f0;margin:7px 6px}
+  .pmenu-stage{flex:1;min-width:0;overflow:auto;padding:14px 16px 12px;background:#fff}
+  .pmenu-panel[hidden]{display:none!important}
+  .pmenu-panel-head{display:flex;align-items:baseline;gap:10px;margin-bottom:11px}
+  .pmenu-panel-head b{font-size:12px;color:#1e293b}
+  .pmenu-panel-head span{font-size:9px;color:#94a3b8}
+  .pmenu-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .pmenu-group{border:1px solid #eef2f7;border-radius:10px;padding:10px;background:#fcfdff}
+  .pmenu-group>b{display:block;font-size:9px;color:#64748b;margin-bottom:7px;padding-bottom:6px;border-bottom:1px dashed #e2e8f0}
+  .pmenu-group>a{display:flex;align-items:center;gap:7px;padding:6px 4px;border-radius:7px;text-decoration:none;color:#334155}
+  .pmenu-group>a:hover{background:#eef2ff}
+  .pmenu-group>a .mi{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:8px;font-weight:700;color:#fff;background:#7568ff;flex:none}
+  .pmenu-group>a b{font-size:9px;display:block}
+  .pmenu-group>a small{display:block;font-size:8px;color:#94a3b8;margin-top:1px}
+  .pmenu-group>a .ar{margin-left:auto;font-size:9px;color:#cbd5e1}
+  .pmenu-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .pmenu-chips a{font-size:8px;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;padding:3px 6px;text-decoration:none}
+  .pmenu-chips a:hover,.pmenu-chips a.on{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
+  .pmenu-foot{border-top:1px solid #f1f5f9;padding:8px 16px;display:flex;justify-content:space-between;background:#fbfcff}
+  .pmenu-foot a{font-size:9px;color:#5b5bf7;text-decoration:none}
+  @media(max-width:900px){.pmenu{width:calc(100vw - 24px)}.pmenu-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
   .btn{border:0;border-radius:10px;height:38px;padding:0 15px;font-size:12.5px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .18s,box-shadow .18s,background .18s;white-space:nowrap}
   .btn:active{transform:translateY(1px)}
@@ -108,7 +189,7 @@
   .btn.sm{height:32px;padding:0 12px;font-size:11.5px}
   .btn.lg{height:44px;padding:0 20px;font-size:13.5px;border-radius:12px}
 
-  .content{padding:26px 32px 70px;max-width:1380px;width:100%;margin:0 auto}
+  .content{padding:26px 32px 70px;max-width:none;width:100%;margin:0}
   .page{display:none;animation:pageIn .35s ease both}
   .page.active{display:block}
   @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -806,6 +887,8 @@
         <a href="admin.html"><svg class="i i-sm"><use href="#i-shield"/></svg>平台后台（演示入口）</a>
         <a href="pc.html"><svg class="i i-sm"><use href="#i-external"/></svg>进入任务工作台</a>
         <a href="index.html"><svg class="i i-sm"><use href="#i-grid"/></svg>返回原型入口</a>
+        <a href="help.html"><svg class="i i-sm"><use href="#i-info"/></svg>使用手册</a>
+        <a href="support.html"><svg class="i i-sm"><use href="#i-chat"/></svg>客服工单</a>
       </div>
       <div class="side-copy">© 2026 TeamCollab · 团队空间</div>
     </div>
@@ -822,14 +905,147 @@
       </div>
       <div class="top-actions">
         <span class="plan-pill"><i></i><span id="topPlan">Business</span> · <span id="topSeat">18/20</span> 席位</span>
-        <a class="btn ghost sm" href="pc.html?role=member"><svg class="i i-xs"><use href="#i-check-square"/></svg>成员视角</a>
-        <a class="btn ghost sm" href="admin.html"><svg class="i i-xs"><use href="#i-shield"/></svg>平台后台（演示）</a>
-        <a class="btn ghost sm" href="login.html"><svg class="i i-xs"><use href="#i-key"/></svg>切换账号</a>
+        <div class="role-picker">
+          <button class="btn ghost sm" id="viewSwitch"><svg class="i i-xs"><use href="#i-grid"/></svg>原型导航<svg class="i i-xs"><use href="#i-chev"/></svg></button>
+          <div class="pmenu" id="viewMenu" hidden>
+            <div class="pmenu-head"><b>原型导航</b><span>一个原型 = 一个入口 · 悬浮左侧分类，右侧展开该端全部页面</span><button class="pmenu-close" type="button" aria-label="关闭导航">×</button></div>
+            <div class="pmenu-body">
+              <div class="pmenu-rail">
+                <button type="button" class="pc-rail on" data-pcat="tenant"><i>租</i><span><b>租户端</b><small>团队空间</small></span><em>›</em></button>
+                <button type="button" class="pc-rail" data-pcat="platform"><i>管</i><span><b>管理端</b><small>平台侧</small></span><em>›</em></button>
+                <button type="button" class="pc-rail" data-pcat="mini"><i>微</i><span><b>小程序端</b><small>独立原型</small></span><em>›</em></button>
+                <div class="pmenu-rail-sep"></div>
+                <button type="button" class="pc-rail" data-pcat="account"><i>登</i><span><b>账号与开通</b><small>登录注册</small></span><em>›</em></button>
+                <button type="button" class="pc-rail" data-pcat="guide"><i>说</i><span><b>原型说明</b><small>规则与分析</small></span><em>›</em></button>
+              </div>
+              <div class="pmenu-stage">
+
+                <div class="pmenu-panel" data-pcat="tenant">
+                  <div class="pmenu-panel-head"><b>租户端 · 团队空间</b><span>成员、项目、任务、计划全部按租户隔离</span></div>
+                  <div class="pmenu-groups">
+                    <div class="pmenu-group"><b>团队治理</b>
+                      <a href="team-admin.html"><span class="mi" style="background:#7568ff">管</span><span><b>团队管理后台</b><small>席位 · RBAC · 审计 · 延期审批</small></span><span class="ar">↗</span></a>
+                      <a href="team-admin.html#members"><span class="mi" style="background:#8b5cf6">成</span><span><b>成员与席位</b><small>邀请 · 角色 · 停用</small></span><span class="ar">↗</span></a>
+                      <a href="members.html"><span class="mi" style="background:#0ea5e9">例</span><span><b>成员实例台账</b><small>12 人具名权限算例</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>执行工作台</b>
+                      <a href="pc.html"><span class="mi" style="background:#14b8a6">PC</span><span><b>PC 工作台</b><small>项目 · 任务 · 周/日计划</small></span><span class="ar">↗</span></a>
+                      <a href="pc.html#projects"><span class="mi" style="background:#22c55e">项</span><span><b>项目与阶段</b><small>向导 · 模板 · 里程碑</small></span><span class="ar">↗</span></a>
+                      <a href="pc.html#task"><span class="mi" style="background:#f59e0b">任</span><span><b>任务详情</b><small>完成条件 · 提交 · 申请延期</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>移动协作</b>
+                      <a href="mobile-index.html"><span class="mi" style="background:#f59e0b">微</span><span><b>微信小程序索引</b><small>另一套原型 · 15 页全量</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#chats"><span class="mi" style="background:#6366f1">信</span><span><b>消息会话</b><small>全员群 · 项目群 · 私聊</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#chatroom"><span class="mi" style="background:#8b5cf6">群</span><span><b>工作群聊</b><small>公告 · 文件 · @ 提及</small></span><span class="ar">↗</span></a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pmenu-panel" data-pcat="platform">
+                  <div class="pmenu-panel-head"><b>管理端 · 平台侧</b><span>平台运营、客服与六类管理员视角</span></div>
+                  <div class="pmenu-groups">
+                    <div class="pmenu-group"><b>平台后台</b>
+                      <a href="admin.html"><span class="mi" style="background:#5b5bf7">陆</span><span><b>平台运营后台</b><small>租户 · 套餐 · 订单 · RBAC</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html#tenants"><span class="mi" style="background:#0ea5e9">租</span><span><b>租户管理</b><small>开通 · 初始化 · 停用</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html#orders"><span class="mi" style="background:#f59e0b">单</span><span><b>订单与退款</b><small>支付 · 核销 · 退款审批</small></span><span class="ar">↗</span></a>
+                      <div class="pmenu-chips"><a href="admin.html?role=super" data-view="super">超管</a><a href="admin.html?role=ops" data-view="ops">运营</a><a href="admin.html?role=finance" data-view="finance">财务</a><a href="admin.html?role=support" data-view="support">客服</a><a href="admin.html?role=audit" data-view="audit">审计</a><a href="admin.html?role=tech" data-view="tech">运维</a></div>
+                    </div>
+                    <div class="pmenu-group"><b>六类管理员视角</b>
+                      <a href="admin.html?role=super" data-view="super"><span class="mi" style="background:#5b5bf7">陆</span><span><b>超级管理员</b><small>唯一 · 全平台 · 不可新增</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html?role=ops" data-view="ops"><span class="mi" style="background:#14b8a6">沈</span><span><b>运营管理员</b><small>租户开通 · 套餐 · 模板</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html?role=finance" data-view="finance"><span class="mi" style="background:#f59e0b">周</span><span><b>财务管理员</b><small>订单 · 退款复核</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html?role=support" data-view="support"><span class="mi" style="background:#6366f1">顾</span><span><b>客服管理员</b><small>工单 · 授权 · 协助</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html?role=audit" data-view="audit"><span class="mi" style="background:#94a3b8">谢</span><span><b>审计管理员</b><small>只读审计与导出</small></span><span class="ar">↗</span></a>
+                      <a href="admin.html?role=tech" data-view="tech"><span class="mi" style="background:#8b5cf6">韩</span><span><b>技术运维</b><small>发布 · 集成 · 监控</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>客服与支持</b>
+                      <a href="support.html"><span class="mi" style="background:#6366f1">客</span><span><b>客服工单台</b><small>工单 · 授权 · 激活重发</small></span><span class="ar">↗</span></a>
+                      <a href="team-admin.html"><span class="mi" style="background:#14b8a6">助</span><span><b>租户客服助手</b><small>右下角悬浮球 · 可收起</small></span><span class="ar">↗</span></a>
+                      <a href="help.html"><span class="mi" style="background:#64748b">册</span><span><b>使用手册</b><small>分角色上手 · FAQ</small></span><span class="ar">↗</span></a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pmenu-panel" data-pcat="mini">
+                  <div class="pmenu-panel-head"><b>小程序端 · 独立原型</b><span>与 PC 并列的两套体系之一 · 15 页按业务分组</span></div>
+                  <div class="pmenu-groups">
+                    <div class="pmenu-group"><b>入口与工作台</b>
+                      <a href="mobile.html#login"><span class="mi" style="background:#0ea5e9">1</span><span><b>微信登录</b><small>授权登录与身份识别</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#home"><span class="mi" style="background:#14b8a6">2</span><span><b>工作台</b><small>今日待办 · 快捷入口</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>项目与任务</b>
+                      <a href="mobile.html#projects"><span class="mi" style="background:#7568ff">3</span><span><b>项目列表</b><small>我参与的项目</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#project"><span class="mi" style="background:#8b5cf6">4</span><span><b>项目详情</b><small>阶段 · 成员 · 进度</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#task"><span class="mi" style="background:#f59e0b">5</span><span><b>任务详情</b><small>条件 · 提交 · 延期</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#create"><span class="mi" style="background:#22c55e">6</span><span><b>新建项目</b><small>申请制 · 向导</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#newtask"><span class="mi" style="background:#10b981">7</span><span><b>新建任务</b><small>自认领 · 指派</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>计划与通知</b>
+                      <a href="mobile.html#plan"><span class="mi" style="background:#6366f1">8</span><span><b>计划</b><small>周计划 · 日计划</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#notifications"><span class="mi" style="background:#f43f5e">9</span><span><b>通知</b><small>待办 · 逾期 · 验收</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>协作与团队</b>
+                      <a href="mobile.html#chats"><span class="mi" style="background:#3b82f6">10</span><span><b>消息会话</b><small>群聊 · 私聊 · 未读</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#chatroom"><span class="mi" style="background:#8b5cf6">11</span><span><b>工作群聊</b><small>公告 · 文件 · @</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#team"><span class="mi" style="background:#0ea5e9">12</span><span><b>团队与成员</b><small>通讯录 · 角色</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>我的与套餐</b>
+                      <a href="mobile.html#profile"><span class="mi" style="background:#64748b">13</span><span><b>我的</b><small>个人设置 · 帮助</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#billing"><span class="mi" style="background:#f59e0b">14</span><span><b>套餐与账单</b><small>席位 · 续费</small></span><span class="ar">↗</span></a>
+                      <a href="mobile.html#pay"><span class="mi" style="background:#ef4444">15</span><span><b>确认订单</b><small>支付流程</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>取舍说明</b>
+                      <a href="mobile-index.html"><span class="mi" style="background:#f59e0b">索</span><span><b>小程序页面索引</b><small>15 页全量 · 分组理由</small></span><span class="ar">↗</span></a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pmenu-panel" data-pcat="account">
+                  <div class="pmenu-panel-head"><b>账号与开通</b><span>登录、注册、申请开通、邀请激活的完整链路</span></div>
+                  <div class="pmenu-groups">
+                    <div class="pmenu-group"><b>身份入口</b>
+                      <a href="login.html"><span class="mi" style="background:#0ea5e9">登</span><span><b>登录 / 注册</b><small>按账号识别身份</small></span><span class="ar">↗</span></a>
+                      <a href="login.html#apply"><span class="mi" style="background:#14b8a6">开</span><span><b>申请开通团队</b><small>六步向导 · 初始化快照</small></span><span class="ar">↗</span></a>
+                      <a href="login.html#activate"><span class="mi" style="background:#94a3b8">邀</span><span><b>邀请激活</b><small>邀请码 · 7 天有效</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>账号治理</b>
+                      <a href="admin.html#admins"><span class="mi" style="background:#5b5bf7">平</span><span><b>平台账号管理</b><small>新建 · 启停 · 角色</small></span><span class="ar">↗</span></a>
+                      <a href="team-admin.html#members"><span class="mi" style="background:#7568ff">团</span><span><b>团队成员账号</b><small>邀请 · 席位 · 停用</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>总入口</b>
+                      <a href="index.html"><span class="mi" style="background:#4f46e5">站</span><span><b>原型介绍聚合站</b><small>双栏分类 · 数据交互操作</small></span><span class="ar">↗</span></a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pmenu-panel" data-pcat="guide">
+                  <div class="pmenu-panel-head"><b>原型说明</b><span>不算独立原型，讲清业务决策与模块边界</span></div>
+                  <div class="pmenu-groups">
+                    <div class="pmenu-group"><b>业务决策</b>
+                      <a href="rules.html"><span class="mi" style="background:#f43f5e">规</span><span><b>决策权与 CRUD</b><small>谁能建 · 谁能验收 · 谁能改</small></span><span class="ar">↗</span></a>
+                      <a href="rules.html#delay"><span class="mi" style="background:#f59e0b">延</span><span><b>延期处理规则</b><small>申请 · 审批 · 自动关闭</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>数据与模块</b>
+                      <a href="members.html"><span class="mi" style="background:#0ea5e9">例</span><span><b>成员实例台账</b><small>具名权限三层算例</small></span><span class="ar">↗</span></a>
+                      <a href="modules.html"><span class="mi" style="background:#14b8a6">模</span><span><b>业务模块分析</b><small>M01–M16 逐项拆解</small></span><span class="ar">↗</span></a>
+                    </div>
+                    <div class="pmenu-group"><b>帮助</b>
+                      <a href="help.html"><span class="mi" style="background:#64748b">册</span><span><b>使用手册</b><small>六步上手 · FAQ</small></span><span class="ar">↗</span></a>
+                      <a href="support.html"><span class="mi" style="background:#6366f1">客</span><span><b>客服工单台</b><small>提交 · 授权 · 重发</small></span><span class="ar">↗</span></a>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <div class="pmenu-foot"><a href="index.html">打开原型介绍站 →</a><a href="help.html">使用手册 →</a></div>
+          </div>
+        </div>
         <button class="icon-btn" id="topBell" data-nav-jump="notifications"><svg class="i"><use href="#i-bell"/></svg><span class="dot" id="topBellDot"></span></button>
         <button class="btn primary" data-invite="1"><svg class="i i-xs"><use href="#i-plus"/></svg>邀请成员</button>
         <div class="user-chip">
           <span class="avatar">林</span>
-          <div><b>林志远</b><span>团队超级管理员</span></div>
+          <div><b>林知远</b><span>团队超级管理员</span></div>
         </div>
       </div>
     </header>
@@ -852,7 +1068,7 @@
 
         <div class="wk-hero">
           <div>
-            <h2>林志远，周三好</h2>
+            <h2>林知远，周三好</h2>
             <p>你今天有 3 个任务到期，其中「星图 App 验收」关系到周五的里程碑；另外还有 3 个任务等你验收。</p>
           </div>
           <div class="acts">
@@ -1076,7 +1292,7 @@
           <div>
             <div class="eyebrow">TEAM CHAT</div>
             <h1>团队群聊</h1>
-            <p>星舟科技全员群 · 18 位成员在线协作；任务、文件与提醒都在同一条会话里，消息留存可追溯。</p>
+            <p>星舟科技全员群 · 12 位成员在线协作；任务、文件与提醒都在同一条会话里，消息留存可追溯。</p>
           </div>
           <div class="page-actions">
             <button class="btn ghost" data-toast="演示版：已打开群设置"><svg class="i i-xs"><use href="#i-settings"/></svg>群设置</button>
@@ -1094,7 +1310,7 @@
             <div class="chat-conv-list" id="chatConvList">
               <div class="chat-conv active" data-conv="team">
                 <span class="cc-av" style="background:linear-gradient(135deg,#6757f5,#8f7dff)">群<span class="online"></span></span>
-                <div class="cc-body"><div class="cc-top"><b>星舟科技 · 全员群</b><time>11:28</time></div><div class="cc-msg" data-last="team">林志远：验收通过后我更新里程碑</div></div>
+                <div class="cc-body"><div class="cc-top"><b>星舟科技 · 全员群</b><time>11:28</time></div><div class="cc-msg" data-last="team">林知远：验收通过后我更新里程碑</div></div>
                 <span class="cc-badge" data-badge="team">3</span>
               </div>
               <div class="chat-conv" data-conv="project">
@@ -1125,7 +1341,7 @@
           <div class="chat-main">
             <div class="chat-head">
               <span class="ch-av" id="chatHeadAv">群</span>
-              <div class="ch-info"><b id="chatHeadName">星舟科技 · 全员群</b><span><i></i><span id="chatHeadSub">18 位成员 · 12 人在线</span></span></div>
+              <div class="ch-info"><b id="chatHeadName">星舟科技 · 全员群</b><span><i></i><span id="chatHeadSub">12 位成员 · 9 人在线</span></span></div>
               <div class="ch-tools">
                 <button class="icon-btn" data-toast="演示版：发起语音通话"><svg class="i i-sm"><use href="#i-phone"/></svg></button>
                 <button class="icon-btn" data-toast="演示版：查看群文件"><svg class="i i-sm"><use href="#i-file"/></svg></button>
@@ -1135,12 +1351,12 @@
 
             <div class="chat-stream" id="chatStream">
               <div class="chat-day"><span>今天 11-30</span></div>
-              <div class="chat-sys"><span>林志远 邀请 韩沐 加入了群聊</span></div>
+              <div class="chat-sys"><span>林知远 邀请 韩沐 加入了群聊</span></div>
 
               <div class="msg">
                 <span class="m-av" style="background:#3b7df6">唐</span>
                 <div class="m-body"><div class="m-name">唐棠 <em>项目负责人</em></div>
-                  <div class="m-bubble">早上好，「登录页改版」的 2 个完成条件都勾完了，<span class="at">@林志远</span> 有空帮忙验收一下吗？</div>
+                  <div class="m-bubble">早上好，「登录页改版」的 2 个完成条件都勾完了，<span class="at">@林知远</span> 有空帮忙验收一下吗？</div>
                   <div class="m-time">09:12</div>
                 </div>
               </div>
@@ -1154,7 +1370,7 @@
                 </div>
               </div>
 
-              <div class="chat-sys"><span>林志远 将群公告更新为：本周验收截止周五 18:00</span></div>
+              <div class="chat-sys"><span>林知远 将群公告更新为：本周验收截止周五 18:00</span></div>
 
               <div class="msg mine">
                 <span class="m-av" style="background:#6757f5">林</span>
@@ -1199,7 +1415,7 @@
           <aside class="chat-right">
             <div class="cr-head"><b>群成员</b><span>18</span></div>
             <div class="chat-member-list">
-              <div class="chat-member"><span class="cm-av" style="background:#6757f5">林<span class="on"></span></span><div class="cm-info"><b>林志远（我）</b><span>在线</span></div><span class="cm-role">群主</span></div>
+              <div class="chat-member"><span class="cm-av" style="background:#6757f5">林<span class="on"></span></span><div class="cm-info"><b>林知远（我）</b><span>在线</span></div><span class="cm-role">群主</span></div>
               <div class="chat-member"><span class="cm-av" style="background:#3b7df6">唐<span class="on"></span></span><div class="cm-info"><b>唐棠</b><span>在线</span></div><span class="cm-role">管理</span></div>
               <div class="chat-member"><span class="cm-av" style="background:#16b6a3">周<span class="on"></span></span><div class="cm-info"><b>周予安</b><span>在线</span></div></div>
               <div class="chat-member"><span class="cm-av" style="background:#f0a020">苏<span class="on"></span></span><div class="cm-info"><b>苏晚</b><span>在线</span></div></div>
@@ -1207,7 +1423,7 @@
               <div class="chat-member"><span class="cm-av" style="background:#8f7dff">江<span class="on"></span></span><div class="cm-info"><b>江野</b><span>在线</span></div></div>
               <div class="chat-member"><span class="cm-av" style="background:#7b7e95">沈<span class="off"></span></span><div class="cm-info"><b>沈川</b><span>离线</span></div></div>
               <div class="chat-member"><span class="cm-av" style="background:#0fa968">吴<span class="off"></span></span><div class="cm-info"><b>吴桐</b><span>离线</span></div></div>
-              <div class="chat-member" style="justify-content:center;padding:9px 0"><button class="btn xs ghost" data-toast="演示版：共 18 位成员">查看全部 18 人</button></div>
+              <div class="chat-member" style="justify-content:center;padding:9px 0"><button class="btn xs ghost" data-toast="演示版：共 12 位成员">查看全部 12 人</button></div>
             </div>
           </aside>
         </div>
@@ -1468,7 +1684,7 @@
         <div class="hero">
           <div class="hero-left">
             <div class="hero-kicker"><i></i>TEAM HEALTH · 本周一 16:40</div>
-            <h2>林志远，下午好 👋</h2>
+            <h2>林知远，下午好 👋</h2>
             <p>星舟科技本周完成 42 个任务，交付节奏稳定。3 位成员本周有逾期任务，建议在周会前先做一次负载校准。</p>
             <div class="hero-tags">
               <span>Business 商业版</span>
@@ -1531,7 +1747,7 @@
           </div>
 
           <div class="card">
-            <div class="card-head"><div><h3>成员角色分布</h3><p>18 位成员按团队角色拆分</p></div><a class="link" href="#roles">管理角色<svg class="i i-xs"><use href="#i-arrow"/></svg></a></div>
+            <div class="card-head"><div><h3>成员角色分布</h3><p>12 位成员按团队角色拆分</p></div><a class="link" href="#roles">管理角色<svg class="i i-xs"><use href="#i-arrow"/></svg></a></div>
             <div class="donut-wrap">
               <div class="donut"><div class="center"><b>18</b><span>团队成员</span></div></div>
               <div class="legend">
@@ -1547,10 +1763,11 @@
 
         <div class="two-col" style="grid-template-columns:1fr 1fr">
           <div class="card">
-            <div class="card-head"><div><h3>待我处理</h3><p>组长视角 · 4 项需要今天决策</p></div><a class="link" href="#members">全部成员<svg class="i i-xs"><use href="#i-arrow"/></svg></a></div>
+            <div class="card-head"><div><h3>待我处理</h3><p>组长视角 · 5 项需要今天决策</p></div><a class="link" href="#members">全部成员<svg class="i i-xs"><use href="#i-arrow"/></svg></a></div>
             <div class="todo-list">
               <div class="todo"><span class="todo-ico amber"><svg class="i i-sm"><use href="#i-clock"/></svg></span><div><b>3 位成员负载超过 90%</b><span>周予安、陈放、唐棠 · 建议重排 5 个任务</span></div><button class="btn xs ghost" data-toast="演示版：已打开负载校准">校准</button></div>
               <div class="todo"><span class="todo-ico purple"><svg class="i i-sm"><use href="#i-check-square"/></svg></span><div><b>7 个任务等待验收</b><span>星图 App 3 个 · 数据中台 2 个 · 官网改版 2 个</span></div><button class="btn xs ghost" data-toast="演示版：已跳转任务验收">验收</button></div>
+              <div class="todo"><span class="todo-ico amber"><svg class="i i-sm"><use href="#i-clock"/></svg></span><div><b>1 条延期申请待审批</b><span>赵明 · 搜索筛选接口 · 申请重排到 12/02，理由已填</span></div><a class="btn xs ghost" href="rules.html#delay">审批规则</a></div>
               <div class="todo"><span class="todo-ico teal"><svg class="i i-sm"><use href="#i-users"/></svg></span><div><b>2 个邀请待接受</b><span>韩沐、江宁 · 邀请 3 天后过期</span></div><button class="btn xs ghost" data-invite="1">重发</button></div>
               <div class="todo"><span class="todo-ico amber"><svg class="i i-sm"><use href="#i-card"/></svg></span><div><b>12 月 28 日续费 Business</b><span>¥499 / 月 · 微信支付 · 18/20 席位</span></div><button class="btn xs ghost" data-nav-jump="billing">查看</button></div>
             </div>
@@ -1559,7 +1776,7 @@
             <div class="card-head"><div><h3>最近动态</h3><p>团队空间内的治理与协作动作</p></div><a class="link" href="#audit">审计日志<svg class="i i-xs"><use href="#i-arrow"/></svg></a></div>
             <div class="activity-list">
               <div class="activity"><span class="activity-dot"></span><div><b>周予安 将「星图 App 验收」指派给 唐棠</b><p>项目：星图 App · 截止 12 月 2 日</p></div><time>12 分钟前</time></div>
-              <div class="activity"><span class="activity-dot teal"></span><div><b>林志远 更新了「项目负责人」角色权限</b><p>新增 task:verify，移除 billing:view</p></div><time>1 小时前</time></div>
+              <div class="activity"><span class="activity-dot teal"></span><div><b>林知远 更新了「项目负责人」角色权限</b><p>新增 task:verify，移除 billing:view</p></div><time>1 小时前</time></div>
               <div class="activity"><span class="activity-dot amber"></span><div><b>苏晚 邀请 韩沐 加入「数据中台」项目</b><p>角色：成员 · 等待接受邀请</p></div><time>2 小时前</time></div>
               <div class="activity"><span class="activity-dot"></span><div><b>系统 自动关闭 2 个逾期 14 天的任务</b><p>项目：官网改版 · 已写入团队审计</p></div><time>昨天 18:20</time></div>
             </div>
@@ -1612,10 +1829,10 @@
             <table id="memberTable">
               <thead><tr><th>成员</th><th>团队角色</th><th>参与项目</th><th>席位状态</th><th>最近活跃</th><th style="text-align:right">操作</th></tr></thead>
               <tbody>
-                <tr data-member="林志远" data-role="owner">
-                  <td><div class="name-cell"><span class="avatar" style="background:linear-gradient(135deg,#6757f5,#9b8cff)">林</span><div><b>林志远</b><span>lin.zhiyuan@xingzhou.com</span></div></div></td>
+                <tr data-member="林知远" data-role="owner">
+                  <td><div class="name-cell"><span class="avatar" style="background:linear-gradient(135deg,#6757f5,#9b8cff)">林</span><div><b>林知远</b><span>lin.zhiyuan@xingzhou.com</span></div></div></td>
                   <td><span class="badge indigo">组长 / 所有者</span></td><td>6 个项目 · 全部</td><td><span class="badge green">已启用</span></td><td>刚刚</td>
-                  <td><div class="row-actions"><button class="btn xs ghost" data-member-role="林志远" data-role-key="owner">分配角色</button><button class="btn xs ghost" data-toast="演示版：组长 / 所有者不可移除">•••</button></div></td>
+                  <td><div class="row-actions"><button class="btn xs ghost" data-member-role="林知远" data-role-key="owner">分配角色</button><button class="btn xs ghost" data-toast="演示版：组长 / 所有者不可移除">•••</button></div></td>
                 </tr>
                 <tr data-member="周予安" data-role="admin">
                   <td><div class="name-cell"><span class="avatar" style="background:linear-gradient(135deg,#16b6a3,#4ad9c5)">周</span><div><b>周予安</b><span>zhou.yuan@xingzhou.com</span></div></div></td>
@@ -1665,7 +1882,7 @@
               </tbody>
             </table>
           </div>
-          <div class="table-foot"><span>显示 1–10 / 18 位成员 · 2 个邀请待接受</span><div class="pager"><button>‹</button><button class="active">1</button><button>2</button><button>›</button></div></div>
+          <div class="table-foot"><span>显示 1–10 / 12 位成员 · 2 个邀请待接受</span><div class="pager"><button>‹</button><button class="active">1</button><button>2</button><button>›</button></div></div>
         </div>
 
         <div class="info-strip teal"><svg class="i i-sm"><use href="#i-shield"/></svg><span><b>席位规则：</b>Business 版含 20 个席位；待接受邀请也占用席位。撤销邀请或移除成员会立即释放席位，可在「套餐与账单」增购席位。</span></div>
@@ -1879,6 +2096,18 @@
           </div>
         </div>
 
+        <!-- 权限计算规则：功能 × 数据范围 × 对象指派，三层同时通过才放行 -->
+        <div class="scope-banner" style="border-color:#c7d2fe;background:#f8faff;color:#3730a3">
+          <svg class="i" style="color:#5b5bf7"><use href="#i-shield"/></svg>
+          <div>
+            <b>权限怎么算：三层同时通过才允许，任一层不过就是 403 并写审计</b><br/>
+            ① <b>功能权限</b>：当前项目角色有没有这个权限码（如 <code class="code">task:create</code>）；前端隐藏按钮不算授权。<br/>
+            ② <b>数据范围</b>：<code class="code">ALL</code> 全部 / <code class="code">PROJECT</code> 所属项目 / <code class="code">SELF</code> 仅自己 —— 看项目 A 用 A 的角色，多项目不叠权限。<br/>
+            ③ <b>对象指派</b>：是不是这条任务的负责人 / 协作者 / 阶段负责人 —— 没有显式关系就命中不到。
+          </div>
+        </div>
+        <div class="info-strip warn"><svg class="i i-sm"><use href="#i-alert"/></svg><span><b>成员不能直接建项目：</b>成员用 <code class="code">project:apply</code> 提交申请（目标 + 模板 + 预招募成员），组长 / 管理员审批通过后由服务端建项目，申请人自动成为该项目负责人；审批人与申请人不能相同。任务<b>验收</b>只允许负责人 / 管理员，且不能验收自己创建或提交的任务。</span></div>
+
         <div class="stat-grid">
           <div class="stat"><div class="stat-top"><span class="stat-ico purple"><svg class="i"><use href="#i-key"/></svg></span><span class="delta">18 个</span></div><h3>18</h3><p>团队权限点 · 4 个类型</p></div>
           <div class="stat"><div class="stat-top"><span class="stat-ico teal"><svg class="i"><use href="#i-users"/></svg></span><span class="badge slate">7 个</span></div><h3>7</h3><p>团队治理 · 成员 / 角色 / 菜单</p></div>
@@ -1995,7 +2224,7 @@
               <div class="phone">
                 <div class="phone-status"><span>9:41</span><span>● ● ▰</span></div>
                 <div class="mini-app">
-                  <div class="mini-team"><span class="avatar">星</span><div><b>星舟科技</b><span>Business · 18 人团队</span></div></div>
+                  <div class="mini-team"><span class="avatar">星</span><div><b>星舟科技</b><span>Business · 12 人团队</span></div></div>
                   <div class="mini-title">成员端导航预览</div>
                   <div class="mini-nav">
                     <div class="preview-item active" data-preview-menu="workbench"><svg class="i"><use href="#i-grid"/></svg>工作台<span class="mini-count">4</span></div>
@@ -2134,7 +2363,7 @@
               <div class="field"><label>团队规模</label><select id="teamSize"><option>11–20 人</option><option>1–10 人</option><option>21–50 人</option><option>50 人以上</option></select></div>
               <div class="field"><label>时区</label><select id="teamTimezone"><option>Asia/Shanghai (UTC+8)</option><option>Asia/Tokyo (UTC+9)</option><option>America/Los_Angeles (UTC-8)</option></select></div>
               <div class="field"><label>每周起始日</label><select id="teamWeek"><option>周一</option><option>周日</option><option>周六</option></select></div>
-              <div class="field full"><label>团队简介</label><textarea id="teamDesc" rows="3">一支做数据产品与增长实验的 18 人团队，主要交付 Star 数据中台、星图 App 与官网改版。</textarea></div>
+              <div class="field full"><label>团队简介</label><textarea id="teamDesc" rows="3">一支做数据产品与增长实验的 12 人团队，主要交付数据中台、星图 App 与官网改版。</textarea></div>
             </div>
           </div>
 
@@ -2156,7 +2385,7 @@
           <div class="card-body" style="padding-top:16px">
             <div style="display:flex;align-items:center;gap:12px">
               <span class="avatar" style="width:43px;height:43px;background:linear-gradient(135deg,#6757f5,#9b8cff)">林</span>
-              <div style="flex:1"><b style="font-size:13px">林志远</b><span style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px">lin.zhiyuan@xingzhou.com · 组长 / 所有者 · 2026-03-12 创建团队</span></div>
+              <div style="flex:1"><b style="font-size:13px">林知远</b><span style="display:block;font-size:10.5px;color:var(--muted);margin-top:2px">lin.zhiyuan@xingzhou.com · 组长 / 所有者 · 2026-08-12 创建团队</span></div>
               <span class="badge indigo">唯一所有者</span>
               <button class="btn ghost sm" id="transferOwner">转让所有权</button>
             </div>
@@ -2164,7 +2393,7 @@
         </div>
 
         <div class="card danger-zone">
-          <div class="card-head"><div><h3>危险操作</h3><p>这些操作会影响全部 18 位成员，需二次确认并写入平台审计。</p></div><svg class="i" style="color:#d46b78"><use href="#i-alert"/></svg></div>
+          <div class="card-head"><div><h3>危险操作</h3><p>这些操作会影响全部 12 位成员，需二次确认并写入平台审计。</p></div><svg class="i" style="color:#d46b78"><use href="#i-alert"/></svg></div>
           <div class="card-body" style="padding-top:2px">
             <div class="danger-row"><div><b>导出团队全量数据</b><span>包含项目、任务、评论、成员与审计日志，ZIP 包会发送到所有者邮箱。</span></div><button class="btn ghost sm" data-toast="演示版：数据导出任务已创建">导出数据</button></div>
             <div class="danger-row"><div><b>解散团队</b><span>立即冻结全部席位，项目进入只读 30 天；30 天后永久删除且不可恢复。</span></div><button class="btn danger sm" id="dissolveTeam">解散团队</button></div>
@@ -2207,13 +2436,13 @@
             <table class="audit-table" id="teamAuditTable">
               <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>来源 IP</th><th>结果</th><th style="text-align:right">详情</th></tr></thead>
               <tbody>
-                <tr data-team-audit-type="role"><td>2026-11-30 16:22:08</td><td>林志远 · 组长</td><td><span class="code">ROLE_PERMISSION_UPDATE</span></td><td>项目负责人 / task:verify</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：审计详情含前后权限快照">查看</button></td></tr>
+                <tr data-team-audit-type="role"><td>2026-11-30 16:22:08</td><td>林知远 · 组长</td><td><span class="code">ROLE_PERMISSION_UPDATE</span></td><td>项目负责人 / task:verify</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：审计详情含前后权限快照">查看</button></td></tr>
                 <tr data-team-audit-type="member"><td>2026-11-30 16:05:41</td><td>周予安 · 管理员</td><td><span class="code">MEMBER_ROLE_ASSIGN</span></td><td>唐棠：成员 → 项目负责人</td><td>10.12.8.33</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：审计详情含角色变更">查看</button></td></tr>
                 <tr data-team-audit-type="member"><td>2026-11-30 15:40:26</td><td>苏晚 · 管理员</td><td><span class="code">INVITE_SEND</span></td><td>韩沐 · han.mu@xingzhou.com</td><td>10.12.8.50</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：邀请记录">查看</button></td></tr>
                 <tr data-team-audit-type="security"><td>2026-11-30 14:18:02</td><td>系统</td><td><span class="code">LOGIN_BLOCKED</span></td><td>江宁 · 连续 5 次验证码错误</td><td>113.88.22.9</td><td><span class="result-dot" style="color:#c14b5a"><i style="background:#e85667"></i>已阻断</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：安全事件详情">查看</button></td></tr>
-                <tr data-team-audit-type="billing"><td>2026-11-28 09:12:44</td><td>林志远 · 组长</td><td><span class="code">SUBSCRIPTION_RENEW</span></td><td>ORD-2026-11-0018 · ¥499</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>已支付</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：订单与支付流水">查看</button></td></tr>
-                <tr data-team-audit-type="role"><td>2026-11-27 17:09:18</td><td>林志远 · 组长</td><td><span class="code">MENU_VISIBILITY_UPDATE</span></td><td>审计日志：隐藏 → 仅组长</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单变更详情">查看</button></td></tr>
-                <tr data-team-audit-type="security"><td>2026-11-26 10:33:51</td><td>林志远 · 组长</td><td><span class="code">EXPORT_DATA</span></td><td>团队全量数据 ZIP</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：导出记录与下载有效期">查看</button></td></tr>
+                <tr data-team-audit-type="billing"><td>2026-11-28 09:12:44</td><td>林知远 · 组长</td><td><span class="code">SUBSCRIPTION_RENEW</span></td><td>ORD-2026-11-0018 · ¥499</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>已支付</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：订单与支付流水">查看</button></td></tr>
+                <tr data-team-audit-type="role"><td>2026-11-27 17:09:18</td><td>林知远 · 组长</td><td><span class="code">MENU_VISIBILITY_UPDATE</span></td><td>审计日志：隐藏 → 仅组长</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：菜单变更详情">查看</button></td></tr>
+                <tr data-team-audit-type="security"><td>2026-11-26 10:33:51</td><td>林知远 · 组长</td><td><span class="code">EXPORT_DATA</span></td><td>团队全量数据 ZIP</td><td>10.12.8.21</td><td><span class="result-dot"><i></i>成功</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：导出记录与下载有效期">查看</button></td></tr>
                 <tr data-team-audit-type="billing"><td>2026-11-25 16:12:30</td><td>周予安 · 管理员</td><td><span class="code">INVOICE_APPLY</span></td><td>INV-2026-11-019 · ¥499</td><td>10.12.8.33</td><td><span class="result-dot"><i></i>已开票</span></td><td style="text-align:right"><button class="btn xs ghost" data-toast="演示版：发票详情">查看</button></td></tr>
               </tbody>
             </table>
@@ -2430,7 +2659,7 @@
 
 <div class="modal" id="modal-dissolve" hidden>
   <div class="modal-card narrow">
-    <div class="modal-head"><div><h2 style="color:#b53c4b">解散团队</h2><p>此操作不可逆。全部 18 位成员将立即失去访问权限。</p></div><button class="modal-close" data-modal-close>✕</button></div>
+    <div class="modal-head"><div><h2 style="color:#b53c4b">解散团队</h2><p>此操作不可逆。全部 12 位成员将立即失去访问权限。</p></div><button class="modal-close" data-modal-close>✕</button></div>
     <div class="modal-body">
       <div class="info-strip warn"><svg class="i i-sm"><use href="#i-alert"/></svg><span>项目进入只读 30 天，30 天后永久删除。已支付费用不退，未使用周期按合同处理。</span></div>
       <div class="field" style="margin-top:13px"><label>输入团队名称「<b id="dangerTeamName">星舟科技</b>」确认</label><input class="input" id="dissolveName" placeholder="星舟科技" /></div>
@@ -2520,7 +2749,9 @@
     {g:'团队治理', n:'配置团队菜单', c:'team:menu:manage', t:'按钮'},
     {g:'团队治理', n:'编辑团队设置', c:'team:settings:edit', t:'API'},
     {g:'项目与任务', n:'查看项目', c:'project:view', t:'菜单'},
-    {g:'项目与任务', n:'创建项目', c:'project:create', t:'按钮'},
+    {g:'项目与任务', n:'发起项目申请', c:'project:apply', t:'按钮'},
+    {g:'项目与任务', n:'审批项目申请', c:'project:apply:approve', t:'按钮'},
+    {g:'项目与任务', n:'创建项目（直接）', c:'project:create', t:'按钮'},
     {g:'项目与任务', n:'编辑项目', c:'project:edit', t:'按钮'},
     {g:'项目与任务', n:'创建任务', c:'task:create', t:'按钮'},
     {g:'项目与任务', n:'指派任务', c:'task:assign', t:'按钮'},
@@ -2546,8 +2777,8 @@
   var ROLES = {
     owner:{name:'组长 / 所有者', code:'TENANT_OWNER', members:1, data:'全部团队', color:'purple', perms:ALL_PERMS.slice(), menus:ALL_MENUS.slice(), all:true},
     admin:{name:'团队管理员', code:'TENANT_ADMIN', members:2, data:'全部团队', color:'teal', perms:ALL_PERMS.filter(function(c){ return c !== 'billing:pay' && c !== 'team:settings:edit'; }), menus:ALL_MENUS.slice(), all:false},
-    lead:{name:'项目负责人', code:'TENANT_PROJECT_LEAD', members:3, data:'所属项目', color:'amber', perms:['team:member:view','team:member:invite','project:view','project:create','project:edit','task:create','task:assign','task:verify','plan:view','notify:send','billing:view','audit:view'], menus:['workbench','projects','tasks','plans','notifications','team','billing'], all:false},
-    member:{name:'成员', code:'TENANT_MEMBER', members:10, data:'团队内', color:'slate', perms:['team:member:view','project:view','project:edit','task:create','task:assign','task:verify','plan:view','notify:send','billing:view'], menus:['workbench','projects','tasks','plans','notifications','billing'], all:false},
+    lead:{name:'项目负责人', code:'TENANT_PROJECT_LEAD', members:3, data:'所属项目', color:'amber', perms:['team:member:view','team:member:invite','project:view','project:apply','project:edit','task:create','task:assign','task:verify','plan:view','notify:send','billing:view','audit:view'], menus:['workbench','projects','tasks','plans','notifications','team','billing'], all:false},
+    member:{name:'成员', code:'TENANT_MEMBER', members:10, data:'团队内', color:'slate', perms:['team:member:view','project:view','project:apply','task:create','plan:view','notify:send','billing:view'], menus:['workbench','projects','tasks','plans','notifications','billing'], all:false},
     viewer:{name:'观察员', code:'TENANT_VIEWER', members:2, data:'团队内 · 只读', color:'gray', perms:['team:member:view','project:view','plan:view','billing:view'], menus:['workbench','projects','plans'], all:false}
   };
   var currentRole = 'admin';
@@ -2646,7 +2877,7 @@
     document.getElementById('rcTitle').textContent = role.name;
     document.getElementById('rcSub').textContent = role.code + ' · 团队角色 · 绑定权限与菜单';
     document.getElementById('rcState').textContent = '启用 · ' + role.members + ' 位成员';
-    document.getElementById('rcMembers').textContent = key === 'owner' ? '林志远（所有者）' : key === 'admin' ? '周予安、苏晚' : key === 'lead' ? '陈放、顾小满、许澈' : key === 'viewer' ? '江宁 · 只读' : '唐棠、罗一舟、韩沐等 10 人';
+    document.getElementById('rcMembers').textContent = key === 'owner' ? '林知远（所有者）' : key === 'admin' ? '周予安、苏晚' : key === 'lead' ? '陈放、顾小满、许澈' : key === 'viewer' ? '江宁 · 只读' : '唐棠、罗一舟、韩沐等 10 人';
     document.getElementById('rcScopeBadge').textContent = '团队角色';
     document.getElementById('rcName').value = role.name;
     document.getElementById('rcCode').value = role.code;
@@ -3117,7 +3348,7 @@
 
   // ---------- 团队群聊 交互 ----------
   var CONV_DATA = {
-    team:{name:'星舟科技 · 全员群', av:'群', sub:'18 位成员 · 12 人在线'},
+    team:{name:'星舟科技 · 全员群', av:'群', sub:'12 位成员 · 9 人在线'},
     project:{name:'星图 App 项目群', av:'项', sub:'8 位成员 · 6 人在线'},
     plan:{name:'周计划同步', av:'计', sub:'12 位成员 · 5 人在线'},
     tang:{name:'唐棠', av:'唐', sub:'在线 · 项目负责人'},
@@ -3220,7 +3451,112 @@
     });
   }
   refreshRoleCounts();
+
+  // ---------- 统一视角切换下拉 ----------
+  var viewSwitch = document.getElementById('viewSwitch');
+  var viewMenu = document.getElementById('viewMenu');
+  if(viewSwitch && viewMenu){
+    viewSwitch.addEventListener('click', function(e){ e.stopPropagation(); var sp=document.getElementById('supportPanel'); if(sp) sp.hidden=true; viewMenu.hidden = !viewMenu.hidden; });
+    document.addEventListener('click', function(e){ if(!viewMenu.contains(e.target) && e.target !== viewSwitch && !viewSwitch.contains(e.target)) viewMenu.hidden = true; });
+    viewMenu.querySelectorAll('[data-team-view]').forEach(function(a){
+      a.addEventListener('click', function(){
+        var v = a.dataset.teamView;
+        var names = {owner:'组长 / OWNER',admin:'团队管理员',lead:'项目负责人',member:'团队成员'};
+        toast('已切换为' + names[v] + '视角（导航已跳转，写权限仍由服务端按项目角色判定）');
+        viewMenu.hidden = true;
+      });
+    });
+  }
 })();
 </script>
+
+<!-- ============ 租户客服助手（悬浮，全租户端统一） ============ -->
+<button class="support-fab" id="supportFab" title="客服助手" aria-label="客服助手">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 9 9 0 01-4-.9L3 21l1.9-4.6A8.4 8.4 0 013 11.5 8.5 8.5 0 0112 3a8.5 8.5 0 019 8.5z"/></svg>
+  <span class="badge">1</span>
+</button>
+<div class="support-panel" id="supportPanel" hidden>
+  <div class="sp-head">
+    <span class="av">顾</span>
+    <div><b>客服助手 · 顾棠</b><small>星舟科技专属 · 业务正文默认不可见</small></div>
+    <button class="x" id="supportClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="sp-body" id="supportBody">
+    <div class="sp-tabs">
+      <button class="on" data-sp-tab="faq">常见问题</button>
+      <button data-sp-tab="chat">在线客服</button>
+      <button data-sp-tab="ticket">提交工单</button>
+      <button data-sp-tab="auth">业务授权</button>
+    </div>
+    <div data-sp-pane="faq">
+      <div class="sp-item"><b>如何激活团队？</b><p>组长从邀请邮件进入登录页，用邀请码激活（7 天有效，过期可重发）。</p><a href="login.html">打开登录激活 ↗</a></div>
+      <div class="sp-item"><b>成员怎么加入？</b><p>组长/管理员在成员页邀请（链接/邮箱/批量），成员接受后计入席位。</p><a href="team-admin.html#members">成员与席位 ↗</a></div>
+      <div class="sp-item"><b>为什么成员不能建项目？</b><p>成员用「发起项目申请」，组长审批通过由服务端建项目，申请人自动成为负责人。</p><a href="rules.html">看决策规则 ↗</a></div>
+      <div class="sp-item"><b>套餐与账单怎么算？</b><p>Business ¥499/月，20 席位；席位预警、续费、开票在套餐账单页。</p><a href="team-admin.html#billing">套餐与账单 ↗</a></div>
+    </div>
+    <div data-sp-pane="chat" hidden>
+      <div class="sp-msg">你好，我是客服助手。请描述遇到的问题，我会转接客服管理员顾棠。</div>
+      <div class="sp-msg me" id="spMyMsg" hidden></div>
+    </div>
+    <div data-sp-pane="ticket" hidden>
+      <div class="sp-item"><b>提交工单</b><p>描述问题、附上截图，客服在工单队列处理。业务数据默认不可见，处理时可申请 ≤24h 只读授权。</p><a href="support.html">打开客服工单台 ↗</a></div>
+      <div class="sp-item"><b>重发激活邀请</b><p>激活链接过期，可让客服重发，有效期 7 天。</p><a href="support.html#tenants">租户协助 ↗</a></div>
+    </div>
+    <div data-sp-pane="auth" hidden>
+      <div class="sp-item"><b>业务只读授权（≤24h）</b><p>客服默认看不到任务正文。需要排障时由组长主动授权只读，超时自动失效，全程写审计。</p><button id="spGrant">申请 / 撤销授权</button></div>
+      <div class="sp-msg">当前状态：未授权。客服仅能查看租户元数据与订阅。</div>
+    </div>
+  </div>
+  <div class="sp-input" id="spInputWrap" hidden><input id="spInput" placeholder="描述你遇到的问题…" /><button id="spSend">发送</button></div>
+</div>
+<script>
+(function(){
+  var fab=document.getElementById('supportFab'),panel=document.getElementById('supportPanel');
+  if(!fab||!panel) return;
+  function toggle(open){ panel.hidden = open ? false : true; }
+  fab.addEventListener('click',function(e){ e.stopPropagation(); fab.querySelector('.badge').hidden=true; var vm=document.getElementById('viewMenu'); if(vm) vm.hidden=true; toggle(panel.hidden); });
+  document.addEventListener('click',function(e){ if(!panel.contains(e.target) && !fab.contains(e.target)) panel.hidden=true; });
+  document.getElementById('supportClose').addEventListener('click',function(){ toggle(false); });
+  panel.querySelectorAll('[data-sp-tab]').forEach(function(b){
+    b.addEventListener('click',function(){
+      panel.querySelectorAll('[data-sp-tab]').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      panel.querySelectorAll('[data-sp-pane]').forEach(function(p){ p.hidden = p.dataset.spPane !== b.dataset.spTab; });
+      document.getElementById('spInputWrap').hidden = b.dataset.spTab !== 'chat';
+    });
+  });
+  var input=document.getElementById('spInput'), mine=document.getElementById('spMyMsg');
+  function send(){
+    if(!input.value.trim()) return;
+    mine.hidden=false; mine.textContent='我：'+input.value.trim();
+    input.value='';
+    setTimeout(function(){ var m=document.createElement('div'); m.className='sp-msg'; m.textContent='已转接客服管理员顾棠，工单编号 TK-20261130-014，稍后回复。'; mine.parentNode.appendChild(m); }, 500);
+  }
+  document.getElementById('spSend').addEventListener('click',send);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+  var grant=document.getElementById('spGrant');
+  if(grant) grant.addEventListener('click',function(){ grant.textContent='已申请 · 待组长确认（≤24h）'; });
+})();
+
+  /* 原型导航：悬浮左栏分类，右侧展开对应端页面 */
+  (function(){
+    var menu = document.getElementById('roleMenu') || document.getElementById('viewMenu');
+    if(!menu) return;
+    var rails = menu.querySelectorAll('.pc-rail'), panels = menu.querySelectorAll('.pmenu-panel');
+    function activate(k){
+      rails.forEach(function(r){ r.classList.toggle('on', r.getAttribute('data-pcat') === k); });
+      panels.forEach(function(p){ p.hidden = p.getAttribute('data-pcat') !== k; });
+    }
+    rails.forEach(function(r){
+      r.addEventListener('mouseenter', function(){ activate(r.getAttribute('data-pcat')); });
+      r.addEventListener('focus', function(){ activate(r.getAttribute('data-pcat')); });
+      r.addEventListener('click', function(e){ e.preventDefault(); activate(r.getAttribute('data-pcat')); });
+    });
+    var closeBtn = menu.querySelector('.pmenu-close');
+    if(closeBtn) closeBtn.addEventListener('click', function(){ menu.hidden = true; });
+    activate('tenant');
+  })();
+</script>
+
 </body>
 </html>

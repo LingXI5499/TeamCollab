@@ -25,7 +25,7 @@
 
   /* ---------- 左侧品牌区：深色 + 细网格纹理，不用渐变堆砌 ---------- */
   .brand-side{
-    position:relative;display:flex;flex-direction:column;padding:34px 42px 26px;color:#e2e8f0;overflow:hidden;
+    position:relative;display:flex;flex-direction:column;padding:34px 42px 26px;color:#e2e8f0;overflow-x:hidden;overflow-y:auto;
     background:
       linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/100% 26px,
       linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 100%,
@@ -37,13 +37,27 @@
   .brand-top b{display:block;font-size:15px;color:#fff;letter-spacing:.2px}
   .brand-top span{display:block;font-size:9px;color:#7c8aa5;letter-spacing:1.6px;margin-top:3px}
 
-  .brand-main{margin-top:auto;margin-bottom:auto;padding:40px 0 30px;position:relative;z-index:1;max-width:460px}
-  .kicker{font-size:9.5px;letter-spacing:2.4px;color:#818cf8;font-weight:700;margin-bottom:16px}
-  .brand-main h1{font-size:38px;line-height:1.24;letter-spacing:-1.4px;margin:0 0 18px;color:#fff;font-weight:700}
+  .brand-main{margin-top:auto;margin-bottom:auto;padding:20px 0 16px;position:relative;z-index:1;max-width:460px}
+  .kicker{font-size:9.5px;letter-spacing:2.4px;color:#818cf8;font-weight:700;margin-bottom:12px}
+  .brand-main h1{font-size:31px;line-height:1.24;letter-spacing:-1.4px;margin:0 0 12px;color:#fff;font-weight:700}
   .brand-main h1 em{font-style:normal;color:#a5b4fc}
   .brand-main p{font-size:12.5px;line-height:1.9;color:#93a3bd;margin:0;max-width:400px}
 
-  .role-list{display:flex;flex-direction:column;gap:7px;position:relative;z-index:1;margin-bottom:22px}
+  .role-list{display:flex;flex-direction:column;gap:5px;position:relative;z-index:1;margin-bottom:14px}
+  /* 左侧完整分类导航：三块原型索引 */
+  .nav-map{position:relative;z-index:1;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.025);padding:12px 13px;margin-bottom:16px}
+  .nav-map-title{font-size:9px;letter-spacing:1px;color:#818cf8;font-weight:700;margin-bottom:10px}
+  .nav-map-sec{font-size:8px;color:#7c8aa5;letter-spacing:.6px;margin:8px 0 5px;padding-top:7px;border-top:1px solid rgba(255,255,255,.07)}
+  .nav-map-sec:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .nav-map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .nav-map-grid a{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);border-radius:7px;padding:7px 8px;color:#cbd5e1;transition:.16s}
+  .nav-map-grid a:hover{border-color:rgba(165,180,252,.4);background:rgba(91,91,247,.14)}
+  .nav-map-grid .ni{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:8px;font-weight:700;color:#fff;flex:none;background:#7568ff}
+  .nav-map-grid b{font-size:10px;font-weight:600;color:#e2e8f0;display:block;line-height:1.2}
+  .nav-map-grid small{font-size:8px;color:#7c8aa5;display:block;margin-top:2px}
+  .nav-map-grid .go{margin-left:auto;color:#4b5a74;font-size:10px}
+  .nav-map-docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
+  .nav-map-docs a{font-size:9px;color:#818cf8}
   .role-item{
     display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
     border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.028);
@@ -55,6 +69,12 @@
   .role-item.ops .dot{background:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.14)}
   .role-item.owner .dot{background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.14)}
   .role-item.member .dot{background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.12)}
+  .role-item.finance .dot{background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.14)}
+  .role-item.support .dot{background:#a5b4fc;box-shadow:0 0 0 3px rgba(165,180,252,.14)}
+  .role-item.audit .dot{background:#cbd5e1;box-shadow:0 0 0 3px rgba(203,213,225,.12)}
+  .role-item.tech .dot{background:#c4b5fd;box-shadow:0 0 0 3px rgba(196,181,253,.14)}
+  .brand-links{display:flex;gap:10px;margin-top:8px;position:relative;z-index:1}
+  .brand-links a{font-size:9px;color:#818cf8;border-bottom:1px dashed rgba(129,140,248,.35);padding-bottom:1px}
   .role-item b{font-size:11.5px;color:#e2e8f0;font-weight:600}
   .role-item span{font-size:9.5px;color:#7c8aa5;margin-left:auto;white-space:nowrap}
   .role-item .arrow{color:#4b5a74;font-size:12px}
@@ -174,9 +194,9 @@
     </div>
 
     <div class="brand-main">
-      <div class="kicker">ONE PLATFORM · TWO CONSOLES · FOUR ROLES</div>
-      <h1>一个平台，<br>两套后台，<br><em>四种身份</em>。</h1>
-      <p>平台方运营 SaaS：租户、套餐、订单、平台账号。团队方管理自己的项目：成员、项目、按项目配置的角色与权限。两边互不越权。</p>
+      <div class="kicker">ONE PLATFORM · TWO CONSOLES · EIGHT IDENTITIES</div>
+      <h1>一个平台，<br>两套后台，<br><em>八种身份</em>。</h1>
+      <p>平台方 6 类管理员（超管 / 运营 / 财务 / 客服 / 审计 / 运维）运营 SaaS；团队方 2 类入口（组长 / 成员）管理自己的项目。每个身份都有独立原型视角，两边互不越权。</p>
     </div>
 
     <div class="role-list">
@@ -186,6 +206,18 @@
       <button class="role-item ops" data-quick="ops">
         <span class="dot"></span><b>平台运营管理员</b><span>受限 · 租户运营</span><span class="arrow">→</span>
       </button>
+      <button class="role-item finance" data-quick="finance">
+        <span class="dot"></span><b>平台财务管理员</b><span>订单 / 退款 / 对账</span><span class="arrow">→</span>
+      </button>
+      <button class="role-item support" data-quick="support">
+        <span class="dot"></span><b>平台客服管理员</b><span>工单 / 租户支持</span><span class="arrow">→</span>
+      </button>
+      <button class="role-item audit" data-quick="audit">
+        <span class="dot"></span><b>平台审计管理员</b><span>只读 · 审计日志</span><span class="arrow">→</span>
+      </button>
+      <button class="role-item tech" data-quick="tech">
+        <span class="dot"></span><b>平台技术运维</b><span>菜单 / 集成 / 监控</span><span class="arrow">→</span>
+      </button>
       <button class="role-item owner" data-quick="owner">
         <span class="dot"></span><b>团队超级管理员（组长）</b><span>唯一 · 本团队</span><span class="arrow">→</span>
       </button>
@@ -194,6 +226,31 @@
       </button>
     </div>
 
+    <div class="nav-map">
+      <div class="nav-map-title">原型总索引 · 点击直达全部页面</div>
+      <div class="nav-map-sec">① 租户端（团队空间）</div>
+      <div class="nav-map-grid">
+        <a href="team-admin.html"><span class="ni" style="background:#7568ff">管</span><div><b>团队管理后台</b><small>成员 · 项目 RBAC</small></div><span class="go">↗</span></a>
+        <a href="pc.html"><span class="ni" style="background:#14b8a6">PC</span><div><b>PC 工作台</b><small>项目 · 任务 · 计划</small></div><span class="go">↗</span></a>
+        <a href="members.html"><span class="ni" style="background:#8b5cf6">例</span><div><b>成员实例台账</b><small>12 人权限算例</small></div><span class="go">↗</span></a>
+      </div>
+      <div class="nav-map-sec">② 管理端（平台侧）</div>
+      <div class="nav-map-grid">
+        <a href="admin.html"><span class="ni" style="background:#5b5bf7">陆</span><div><b>平台运营后台</b><small>六类管理员视角</small></div><span class="go">↗</span></a>
+        <a href="support.html"><span class="ni" style="background:#6366f1">顾</span><div><b>客服工单台</b><small>工单 · 授权</small></div><span class="go">↗</span></a>
+      </div>
+      <div class="nav-map-sec">③ 小程序端（独立原型）</div>
+      <div class="nav-map-grid">
+        <a href="mobile-index.html"><span class="ni" style="background:#f59e0b">微</span><div><b>小程序页面索引</b><small>15 页全量 · 分组直达</small></div><span class="go">↗</span></a>
+        <a href="mobile.html#home"><span class="ni" style="background:#14b8a6">台</span><div><b>工作台</b><small>手机端首页</small></div><span class="go">↗</span></a>
+      </div>
+      <div class="nav-map-sec">④ 账号与开通</div>
+      <div class="nav-map-grid">
+        <a href="login.html"><span class="ni" style="background:#0ea5e9">登</span><div><b>登录 / 注册</b><small>申请开通团队</small></div><span class="go">↗</span></a>
+        <a href="login.html#activate"><span class="ni" style="background:#94a3b8">邀</span><div><b>邀请激活</b><small>邀请码 · 7 天</small></div><span class="go">↗</span></a>
+      </div>
+      <div class="nav-map-docs"><a href="members.html">成员实例 ↗</a><a href="modules.html">模块分析 ↗</a><a href="rules.html">决策规则 ↗</a><a href="help.html">使用手册 ↗</a><a href="index.html">总导航 ↗</a></div>
+    </div>
     <div class="brand-foot">© 2026 TeamCollab · 高保真演示原型 · 示例数据，无后端</div>
   </aside>
 
@@ -239,7 +296,7 @@
         </div>
 
         <div class="note">
-          <b>演示账号：</b>admin 平台超管 · ops 平台运营 · owner 团队组长 · member 团队成员。密码任意。
+          <b>演示账号：</b>admin 超管 · ops 运营 · finance 财务 · support 客服 · audit 审计 · tech 运维 · owner 组长 · member 成员。密码任意。
         </div>
       </div>
 
@@ -285,7 +342,7 @@
       </div>
 
       <!-- ---------- 申请开通团队 ---------- -->
-      <div class="pane" data-pane="apply" hidden>
+      <div class="pane" data-pane="apply" id="activate" hidden>
         <div id="applyForm">
           <h2>申请开通团队</h2>
           <p class="sub">提交后由平台运营审核，通过后会给你发激活邀请。你将成为这个团队的组长（团队超管）。</p>
@@ -356,10 +413,14 @@
 <script>
   // ---------- 演示账号 → 角色与落地页 ----------
   var DEMO_ACCOUNTS = {
-    admin:  { role:'平台超级管理员', to:'admin.html?role=super' },
-    ops:    { role:'平台运营管理员', to:'admin.html?role=ops' },
-    owner:  { role:'团队超级管理员（组长）', to:'team-admin.html?role=owner' },
-    member: { role:'团队成员', to:'pc.html?role=member' }
+    admin:   { role:'平台超级管理员', to:'admin.html?role=super' },
+    ops:     { role:'平台运营管理员', to:'admin.html?role=ops' },
+    finance: { role:'平台财务管理员', to:'admin.html?role=finance' },
+    support: { role:'平台客服管理员', to:'support.html' },
+    audit:   { role:'平台审计管理员', to:'admin.html?role=audit' },
+    tech:    { role:'平台技术运维', to:'admin.html?role=tech' },
+    owner:   { role:'团队超级管理员（组长）', to:'team-admin.html?role=owner' },
+    member:  { role:'团队成员', to:'pc.html?role=member' }
   };
 
   var toastEl = document.createElement('div');
@@ -422,6 +483,10 @@
       var map = {
         super:  'admin.html?role=super',
         ops:    'admin.html?role=ops',
+        finance:'admin.html?role=finance',
+        support:'support.html',
+        audit:  'admin.html?role=audit',
+        tech:   'admin.html?role=tech',
         owner:  'team-admin.html?role=owner',
         member: 'pc.html?role=member'
       };
@@ -509,6 +574,15 @@
     if(tab){
       var btn = tabs.querySelector('[data-tab="' + tab + '"]');
       if(btn) btn.click();
+    }
+    var hash = (location.hash || '').replace('#','');
+    if(hash === 'apply' || hash === 'activate'){
+      var ab = tabs.querySelector('[data-tab="apply"]');
+      if(ab) ab.click();
+      if(hash === 'activate'){
+        var anchor = document.getElementById('activate');
+        if(anchor) setTimeout(function(){ anchor.scrollIntoView({block:'start'}); }, 80);
+      }
     }
   })();
 </script>

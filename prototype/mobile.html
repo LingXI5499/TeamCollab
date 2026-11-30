@@ -41,6 +41,9 @@
   .side-item.active .n{background:rgba(91,91,247,.3);color:#e0e7ff}
   .side-note{font-size:10px;line-height:1.7;color:#64748b;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
   .side-note b{color:#94a3b8}
+  .side-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .side-links a{font-size:9px;color:#a5b4fc;border:1px solid rgba(165,180,252,.2);padding:4px 7px;border-radius:6px}
+  .side-links a:hover{background:rgba(99,102,241,.15);color:#fff}
   .device{width:410px;height:864px;background:#05070d;border-radius:48px;padding:10px;box-shadow:0 50px 100px -35px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08);position:relative;flex:0 0 auto}
   .device:before{content:"";position:absolute;left:-3px;top:170px;width:3px;height:70px;border-radius:3px;background:#1e293b}
   .device:after{content:"";position:absolute;right:-3px;top:190px;width:3px;height:52px;border-radius:3px;background:#1e293b}
@@ -652,6 +655,7 @@
       <button class="side-item" data-go="profile"><span class="n">15</span>我的</button>
     </div>
     <div class="side-note"><b>演示说明：</b>点击页面内任意项目卡、任务卡、底部 Tab 浏览；右上角胶囊与微信授权为视觉占位。示例数据，无后端。</div>
+    <div class="side-links"><a href="index.html">原型总导航 ↗</a><a href="support.html">客服助手 ↗</a><a href="rules.html">业务决策权 ↗</a><a href="help.html">使用手册 ↗</a><a href="mobile-index.html">页面索引 ↗</a><a href="pc.html">PC 端 ↗</a></div>
   </aside>
 
   <div class="device">
@@ -894,7 +898,9 @@
               <div class="menu-row" data-toast="演示版：角色与权限在 PC 端配置，小程序只读"><div class="menu-icon teal"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-shield"></use></svg></div><div><b>角色与权限</b><span>所有者 · 可配置 RBAC</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-toast="演示版：审计日志在小程序只读，完整查询在 PC 端"><div class="menu-icon amber"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chart"></use></svg></div><div><b>审计日志</b><span>近 7 天 · 128 条</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-toast="演示版：通知偏好包含指派、逾期、@ 与周报"><div class="menu-icon slate"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-bell"></use></svg></div><div><b>通知设置</b><span>任务指派、逾期、@ 我</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
-              <div class="menu-row" data-toast="演示版：帮助中心包含操作指引与快捷键"><div class="menu-icon"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-help"></use></svg></div><div><b>帮助与反馈</b><span>操作指引 · 问题反馈</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
+              <a class="menu-row" href="support.html"><div class="menu-icon teal"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-chat"></use></svg></div><div><b>客服助手</b><span>在线客服 · 工单 · 激活重发 · 业务授权</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></a>
+              <a class="menu-row" href="help.html"><div class="menu-icon"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-help"></use></svg></div><div><b>使用手册与帮助</b><span>六步上手 · 分角色手册 · FAQ</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></a>
+              <a class="menu-row" href="index.html"><div class="menu-icon slate"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-grid"></use></svg></div><div><b>原型总导航</b><span>查看全部角色原型</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></a>
             </div>
             <button class="profile-logout" data-go="login"><svg class="i i-sm" style="vertical-align:middle;margin-right:4px" viewBox="0 0 24 24"><use href="#i-logout"></use></svg>退出当前账号</button>
           </div>

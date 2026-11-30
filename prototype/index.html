@@ -3,387 +3,322 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TeamCollab · 高保真原型</title>
+<title>TeamCollab · 原型介绍站</title>
 <style>
-  :root{
-    --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f6f8fc;
-    --indigo:#5b5bf7;--indigo-2:#7c6cff;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e;
-  }
+  :root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
   *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%}
-  body{
-    font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-    color:var(--ink);background:
-      radial-gradient(900px 500px at 10% -5%,rgba(91,91,247,.18),transparent 60%),
-      radial-gradient(900px 500px at 95% 0%,rgba(20,184,166,.12),transparent 55%),
-      #0b1020;
-    min-height:100vh;
-  }
+  html,body{margin:0;min-height:100%;background:#0b1020}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#e2e8f0;font-size:13px}
   a{text-decoration:none;color:inherit}
-  .wrap{max-width:1220px;margin:0 auto;padding:28px 28px 48px}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:6px 0 30px}
-  .brand{display:flex;align-items:center;gap:12px;color:#fff}
-  .brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6d6dff,#9b8cff);display:grid;place-items:center;box-shadow:0 10px 30px rgba(91,91,247,.35)}
-  .brand-mark svg{width:22px;height:22px}
-  .brand b{font-size:16px;letter-spacing:.2px}
-  .brand span{display:block;font-size:11px;color:#94a3b8;margin-top:2px;letter-spacing:.8px}
-  .top-link{font-size:13px;color:#cbd5e1;border:1px solid rgba(255,255,255,.14);padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.04);transition:.2s}
-  .top-link:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
-  .hero{color:#fff;padding:26px 0 38px;max-width:760px}
-  .eyebrow{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#a5b4fc;margin-bottom:16px}
-  .hero h1{font-size:clamp(34px,4.8vw,60px);line-height:1.08;letter-spacing:-2px;margin:0 0 18px;font-weight:700}
-  .hero h1 em{font-style:normal;background:linear-gradient(90deg,#a5b4fc,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{font-size:16px;line-height:1.8;color:#b6c2d9;margin:0;max-width:620px}
-  .hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}
-  .hero-chips span{font-size:12px;color:#dbeafe;border:1px solid rgba(165,180,252,.24);background:rgba(99,102,241,.12);padding:8px 12px;border-radius:99px}
-  .cards{display:grid;grid-template-columns:1.22fr 1fr;gap:22px;margin-top:30px}
-  .card{
-    border-radius:24px;padding:26px;position:relative;overflow:hidden;
-    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.045));
-    border:1px solid rgba(255,255,255,.14);
-    box-shadow:0 30px 60px -30px rgba(0,0,0,.65);
-  }
-  .card:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(500px 200px at 80% -20%,rgba(124,108,255,.25),transparent 70%)}
-  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;position:relative;z-index:1}
-  .card-kicker{font-size:11px;letter-spacing:1.6px;color:#94a3b8;text-transform:uppercase}
-  .card h2{font-size:23px;margin:8px 0 8px;color:#fff;letter-spacing:-.4px}
-  .card p{font-size:13px;line-height:1.75;color:#aebbd3;margin:0;max-width:460px}
-  .tag{font-size:11px;color:#c7d2fe;border:1px solid rgba(165,180,252,.26);background:rgba(99,102,241,.12);padding:6px 10px;border-radius:99px;white-space:nowrap}
-  .preview{margin-top:24px;height:240px;border-radius:18px;position:relative;overflow:hidden;background:#0f172a;border:1px solid rgba(255,255,255,.12);z-index:1}
-  .pc-shot{display:grid;grid-template-columns:38px 1fr;height:100%}
-  .pc-side{background:#0b1225;border-right:1px solid rgba(255,255,255,.06);padding:10px 6px;display:flex;flex-direction:column;gap:8px}
-  .pc-side i{display:block;height:18px;border-radius:6px;background:rgba(255,255,255,.08)}
-  .pc-side i.on{background:linear-gradient(90deg,#5b5bf7,#8b7cff)}
-  .pc-main{padding:12px 14px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(180deg,#f8fafc,#eef2f8)}
-  .pc-top{display:flex;justify-content:space-between;align-items:center}
-  .pc-top b{font-size:10px;color:#0f172a}
-  .pc-top i{width:38px;height:8px;border-radius:9px;background:#e2e8f0}
-  .pc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .pc-stat{background:#fff;border:1px solid #e6ebf3;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px}
-  .pc-stat b{font-size:13px;color:#0f172a}
-  .pc-stat span{font-size:7px;color:#94a3b8}
-  .pc-row{display:grid;grid-template-columns:1.25fr .75fr;gap:6px;flex:1;min-height:0}
-  .pc-panel{background:#fff;border:1px solid #e6ebf3;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
-  .pc-panel b{font-size:8px;color:#334155}
-  .pc-line{height:6px;border-radius:4px;background:#eef2f8}
-  .pc-line.w1{width:78%}.pc-line.w2{width:60%}.pc-line.w3{width:88%}.pc-line.w4{width:46%}
-  .pc-line.acc{background:linear-gradient(90deg,#5b5bf7,#a78bfa)}
-  .pc-bars{display:flex;align-items:flex-end;gap:4px;flex:1;padding-top:4px}
-  .pc-bars i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#8b7cff,#5b5bf7)}
-  .phone-wrap{display:flex;justify-content:center;align-items:center;height:240px}
-  .phone{width:126px;height:232px;border-radius:22px;background:#0f172a;padding:5px;box-shadow:0 20px 40px rgba(0,0,0,.5);position:relative}
-  .phone-screen{height:100%;border-radius:18px;overflow:hidden;background:#f6f8fc;display:flex;flex-direction:column}
-  .m-status{height:15px;background:linear-gradient(135deg,#5b5bf7,#7c6cff);color:#fff;font-size:6px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
-  .m-hero{background:linear-gradient(135deg,#5b5bf7,#7c6cff);color:#fff;padding:8px 9px 12px;border-radius:0 0 12px 12px}
-  .m-hero small{font-size:5px;opacity:.8}.m-hero b{display:block;font-size:9px;margin-top:3px}
-  .m-body{flex:1;padding:7px;display:flex;flex-direction:column;gap:5px}
-  .m-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:-8px}
-  .m-stat div{background:#fff;border-radius:6px;padding:5px;text-align:center;box-shadow:0 3px 10px rgba(15,23,42,.08)}
-  .m-stat b{display:block;font-size:8px}.m-stat span{font-size:4px;color:#94a3b8}
-  .m-card{background:#fff;border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:4px}
-  .m-card b{font-size:6px;color:#334155}.m-line{height:4px;border-radius:3px;background:#eef2f8}.m-line.a{background:#5b5bf7;width:62%}
-  .m-tab{height:18px;border-top:1px solid #e6ebf3;display:flex;justify-content:space-around;align-items:center;background:#fff;font-size:5px;color:#94a3b8}
-  .m-tab span{display:flex;flex-direction:column;align-items:center;gap:2px}.m-tab i{width:7px;height:7px;border-radius:2px;background:#cbd5e1}.m-tab span.on i{background:#5b5bf7}.m-tab span.on{color:#5b5bf7}
-  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;position:relative;z-index:1}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips span{font-size:10px;color:#c7d2fe;background:rgba(99,102,241,.12);border:1px solid rgba(165,180,252,.2);padding:5px 8px;border-radius:7px}
-  .open{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(135deg,#5b5bf7,#7c6cff);padding:10px 16px;border-radius:10px;box-shadow:0 8px 20px rgba(91,91,247,.25);transition:.2s;white-space:nowrap}
-  .open:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(91,91,247,.38)}
-  .open svg{width:15px;height:15px}
-  .meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);color:#94a3b8;font-size:12px}
-  .meta span{display:flex;align-items:center;gap:6px}
-  .meta i{width:5px;height:5px;border-radius:50%;background:#5eead4}
-  .admin-card{grid-column:1/-1;background:linear-gradient(135deg,rgba(20,184,166,.14),rgba(91,91,247,.1));border-color:rgba(94,234,212,.22)}
-  .admin-card:after{background:radial-gradient(600px 240px at 88% -20%,rgba(20,184,166,.22),transparent 70%)}
-  .team-card{grid-column:1/-1;background:linear-gradient(135deg,rgba(91,91,247,.16),rgba(244,63,94,.07));border-color:rgba(165,180,252,.26)}
-  .team-card:after{background:radial-gradient(600px 240px at 88% -20%,rgba(124,108,255,.26),transparent 70%)}
-  .admin-preview{background:#0b1220;border-color:rgba(255,255,255,.1);height:230px}
-  .admin-shot{display:grid;grid-template-columns:110px 1fr;height:100%;font-size:8px}
-  .admin-side{background:#0d1628;border-right:1px solid rgba(255,255,255,.06);padding:9px 7px;display:flex;flex-direction:column;gap:5px;color:#94a3b8}
-  .admin-side b{font-size:8px;color:#fff;letter-spacing:.4px;margin-bottom:4px}
-  .admin-side i{height:16px;border-radius:5px;background:rgba(255,255,255,.06);display:flex;align-items:center;padding-left:5px;font-size:6px;font-style:normal}
-  .admin-side i.on{background:linear-gradient(90deg,rgba(20,184,166,.35),rgba(91,91,247,.3));color:#e2e8f0}
-  .admin-main{padding:9px 11px;display:flex;flex-direction:column;gap:7px;background:#f4f7fb;overflow:hidden}
-  .admin-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .admin-top b{font-size:9px;color:#0f172a}.admin-top span{font-size:6px;color:#64748b}
-  .admin-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-  .admin-kpi{background:#fff;border:1px solid #e6ebf3;border-radius:6px;padding:5px 6px}
-  .admin-kpi b{display:block;font-size:9px;color:#0f172a}.admin-kpi span{font-size:5px;color:#94a3b8}
-  .admin-graphs{display:grid;grid-template-columns:1.5fr 1fr;gap:6px;flex:1;min-height:0}
-  .admin-graph{background:#fff;border:1px solid #e6ebf3;border-radius:7px;padding:5px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-  .admin-graph b{font-size:6px;color:#334155}
-  .admin-bars{display:flex;align-items:flex-end;gap:3px;flex:1;border-bottom:1px solid #eef2f8;padding-top:3px}
-  .admin-bars i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#5eead4,#14b8a6)}
-  .admin-donut{width:52px;height:52px;border-radius:50%;margin:3px auto;background:conic-gradient(#5b5bf7 0 42%,#14b8a6 42% 66%,#f59e0b 66% 84%,#f43f5e 84% 100%);position:relative}
-  .admin-donut:after{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff}
-  .admin-legend{display:flex;flex-wrap:wrap;gap:3px 6px;font-size:5px;color:#64748b}
-  .admin-legend span:before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#5b5bf7;margin-right:2px}
-  .admin-legend span:nth-child(2):before{background:#14b8a6}.admin-legend span:nth-child(3):before{background:#f59e0b}.admin-legend span:nth-child(4):before{background:#f43f5e}
-  .foot{margin-top:18px;color:#64748b;font-size:11px;letter-spacing:.2px}
-  @media(max-width:900px){
-    .cards{grid-template-columns:1fr}
-    .hero{padding-top:6px}
-    .wrap{padding:22px 18px 36px}
-    .top{padding-bottom:20px}
-    .preview{height:220px}
-  }
-  @media(max-width:520px){
-    .hero h1{letter-spacing:-1px}
-    .hero p{font-size:14px}
-    .card{padding:18px;border-radius:18px}
-    .card-foot{flex-direction:column;align-items:flex-start}
-    .open{width:100%;justify-content:center}
-    .top-link{display:none}
-  }
+  .shell{display:grid;grid-template-columns:274px 1fr;min-height:100vh}
+
+  /* ---------- 左：分类导航 ---------- */
+  .side{position:sticky;top:0;height:100vh;overflow:auto;background:linear-gradient(180deg,#0d1426,#0a1020);border-right:1px solid rgba(255,255,255,.09);padding:20px 14px 40px}
+  .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 18px}
+  .brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6d6dff,#9b8cff);display:grid;place-items:center;flex:none}
+  .brand b{font-size:14px;color:#fff;display:block}.brand span{font-size:9px;color:#7c8aa5;letter-spacing:1px;display:block;margin-top:2px}
+  .search{position:relative;margin-bottom:12px}
+  .search input{width:100%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:9px;padding:9px 11px 9px 30px;color:#e2e8f0;font-size:11px;outline:0}
+  .search input:focus{border-color:rgba(165,180,252,.45)}
+  .search svg{position:absolute;left:9px;top:9px;width:14px;height:14px;stroke:#7c8aa5;fill:none;stroke-width:2}
+  .grp{margin-bottom:12px}
+  .grp-h{display:flex;align-items:center;gap:8px;padding:8px 8px 6px;cursor:pointer;user-select:none}
+  .grp-h .dot{width:7px;height:7px;border-radius:2px;flex:none}
+  .grp-h b{font-size:10px;color:#cbd5e1;letter-spacing:.3px}
+  .grp-h .num{margin-left:auto;font-size:9px;color:#64748b}
+  .grp-h .chev{font-size:9px;color:#64748b;transition:.2s}
+  .grp.closed .chev{transform:rotate(-90deg)}
+  .grp.closed .nav-i{display:none}
+  .nav-i{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:#94a3b8;border-radius:8px;padding:7px 8px 7px 17px;font-size:10.5px;cursor:pointer;margin-bottom:1px}
+  .nav-i:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+  .nav-i.on{background:rgba(91,91,247,.2);color:#fff;font-weight:600;box-shadow:inset 2px 0 0 #7c6cff}
+  .nav-i .n{font-size:8px;color:#64748b;font-family:ui-monospace,Consolas,monospace;flex:none;width:18px}
+  .side-foot{font-size:9px;color:#4b5a74;line-height:1.7;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.07);margin-top:10px}
+  .side-foot a{color:#818cf8}
+
+  /* ---------- 右：业务介绍 ---------- */
+  .main{min-width:0;padding:24px 34px 70px;background:
+    radial-gradient(760px 420px at 92% -6%,rgba(91,91,247,.14),transparent 60%),
+    radial-gradient(700px 380px at 2% -8%,rgba(20,184,166,.1),transparent 55%),#0b1020}
+  .crumb{font-size:10px;color:#7c8aa5;margin-bottom:14px}
+  .crumb b{color:#a5b4fc;font-weight:600}
+  .d-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .d-head .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;flex:none}
+  .d-head h1{font-size:26px;margin:0 0 7px;letter-spacing:-.6px;color:#fff}
+  .d-head p{font-size:12px;color:#aebbd3;line-height:1.75;margin:0;max-width:760px}
+  .d-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#e2e8f0;border-radius:9px;padding:9px 13px;font-size:11px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:rgba(165,180,252,.45);color:#fff}
+  .btn.primary{background:linear-gradient(135deg,#5b5bf7,#7c6cff);border-color:transparent;color:#fff;font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px}
+  .tags span{font-size:9.5px;color:#c7d2fe;border:1px solid rgba(165,180,252,.22);background:rgba(99,102,241,.11);padding:5px 9px;border-radius:7px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .blk{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:13px;padding:16px 18px;margin-bottom:14px}
+  .blk h3{font-size:13px;color:#fff;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .blk h3 i{width:6px;height:6px;border-radius:2px;flex:none}
+  .blk h3 small{font-size:9px;color:#7c8aa5;font-weight:400;margin-left:auto}
+  .blk ul{list-style:none;margin:0;padding:0}
+  .blk li{font-size:11px;color:#b6c2d9;line-height:1.7;padding:5px 0 5px 15px;position:relative;border-bottom:1px solid rgba(255,255,255,.05)}
+  .blk li:last-child{border-bottom:0}
+  .blk li:before{content:"";position:absolute;left:2px;top:12px;width:4px;height:4px;border-radius:50%;background:#5eead4}
+  .blk li b{color:#fff;font-weight:600}
+  .step{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .step .s{font-size:10px;color:#dbeafe;background:rgba(99,102,241,.12);border:1px solid rgba(165,180,252,.2);border-radius:8px;padding:7px 10px}
+  .step .s b{color:#a5b4fc;margin-right:5px}
+  .step .a{color:#64748b;font-size:11px}
+  .tbl-wrap{overflow:auto;border:1px solid rgba(255,255,255,.09);border-radius:11px}
+  table{width:100%;border-collapse:collapse;font-size:10.5px;background:rgba(11,16,32,.5)}
+  th{text-align:left;color:#7c8aa5;font-weight:500;padding:10px 11px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.09);white-space:nowrap}
+  td{padding:10px 11px;border-bottom:1px solid rgba(255,255,255,.055);line-height:1.6;color:#b6c2d9;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.obj{color:#fff;font-weight:600;white-space:nowrap}
+  .yes{color:#5eead4}.part{color:#fbbf24}.no{color:#64748b}
+  .note{font-size:10px;color:#7c8aa5;margin-top:9px;line-height:1.7}
+  .note b{color:#a5b4fc}
+  .foot{font-size:10px;color:#4b5a74;margin-top:22px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
+  @media(max-width:960px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.09)}.grp.closed .nav-i{display:flex}.nav-i{display:inline-flex;width:auto;margin-right:4px}.main{padding:20px 18px 50px}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v5H4z"/><path d="M4 14h9v5H4z"/><path d="M17 14h3v5h-3z"/></svg>
-      </div>
-      <div><b>TeamCollab</b><span>PROTOTYPE · 2026</span></div>
-    </div>
-    <a class="top-link" href="../docs/TeamCollab-开发规划-V1.1.html">回到开发规划 V1.1 ↗</a>
-  </header>
-
-  <section class="hero">
-    <div class="eyebrow">Multi-tenant Team Collaboration</div>
-    <h1>三个端，<br /><em>协作与运营闭环。</em></h1>
-    <p>PC 端负责规划、管理与审计；微信小程序负责成员随时查看任务、排计划、提交日报；独立平台运营后台负责租户开通、团队初始化、套餐订单、优惠券与平台 RBAC。同一套团队、项目、阶段、任务与计划数据。</p>
-    <div class="hero-chips"><span>多租户隔离</span><span>可配置 RBAC</span><span>行业项目模板</span><span>任务完成条件</span><span>周计划 / 日计划</span><span>套餐计费</span><span>平台开通租户</span><span>团队初始化</span><span>平台运营后台</span><span>审计追踪</span></div>
-  </section>
-
-  <!-- 统一登录：四种身份从这里进入 -->
-  <section class="cards" style="margin-top:22px">
-    <article class="card team-card" style="grid-column:1/-1">
-      <div class="card-head">
-        <div>
-          <div class="card-kicker">START HERE · AUTH & ONBOARDING</div>
-          <h2>统一登录 · 四种身份</h2>
-          <p>平台超级管理员、平台运营管理员、团队超级管理员（组长）、团队成员，四个角色从同一个入口登录，各自落到自己的界面。含注册、申请开通团队、激活邀请与团队成立流程。</p>
-        </div>
-        <span class="tag">4 个角色 · 1 个入口</span>
-      </div>
-      <div class="preview admin-preview">
-        <div class="admin-shot">
-          <div class="admin-side">
-            <b>TeamCollab Auth</b>
-            <i class="on">登录</i><i>注册</i><i>申请开通团队</i><i>激活邀请</i><i>团队初始化</i><i>首个项目</i>
-          </div>
-          <div class="admin-main">
-            <div class="admin-top"><b>登录工作台</b><span>按账号自动识别身份</span></div>
-            <div class="admin-kpis">
-              <div class="admin-kpi"><b>1</b><span>平台超管</span></div>
-              <div class="admin-kpi"><b>2</b><span>平台运营</span></div>
-              <div class="admin-kpi"><b>18</b><span>团队组长</span></div>
-              <div class="admin-kpi"><b>164</b><span>团队成员</span></div>
-            </div>
-            <div class="admin-graphs">
-              <div class="admin-graph"><b>身份与落地页</b><div style="font-size:9px;line-height:2;color:#94a3b8;padding-top:4px">超管 → 平台后台（全量）<br>运营 → 平台后台（受限）<br>组长 → 团队后台<br>成员 → 工作台</div></div>
-              <div class="admin-graph"><b>成立流程</b><div style="font-size:9px;line-height:2;color:#94a3b8;padding-top:4px">申请 → 审核<br>→ 开通 → 激活<br>→ 初始化 → 首个项目</div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card-foot">
-        <div class="chips"><span>登录</span><span>注册</span><span>申请开通团队</span><span>激活邀请</span><span>团队初始化</span><span>角色识别</span></div>
-        <a class="open" href="./login.html">打开登录页
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
-    </article>
-  </section>
-
-  <section class="cards">
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-kicker">B/S 管理台</div>
-          <h2>PC 端 · 项目指挥台</h2>
-          <p>团队、角色、项目、阶段、任务、周/日计划、通知、审计，加上套餐账单与平台控制台（含开通租户、初始化进度），14 个页面串成完整业务闭环。</p>
-        </div>
-        <span class="tag">14 页</span>
-      </div>
-
-      <div class="preview">
-        <div class="pc-shot">
-          <div class="pc-side">
-            <i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="pc-main">
-            <div class="pc-top"><b>工作台</b><i></i></div>
-            <div class="pc-stats">
-              <div class="pc-stat"><b>7</b><span>我的任务</span></div>
-              <div class="pc-stat"><b>4</b><span>今日待办</span></div>
-              <div class="pc-stat"><b>31.5h</b><span>本周工时</span></div>
-            </div>
-            <div class="pc-row">
-              <div class="pc-panel">
-                <b>今日任务</b>
-                <div class="pc-line acc"></div><div class="pc-line w1"></div>
-                <div class="pc-line w2"></div><div class="pc-line w3"></div>
-                <div class="pc-line w4"></div>
-              </div>
-              <div class="pc-panel">
-                <b>本周节奏</b>
-                <div class="pc-bars"><i style="height:36%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:78%"></i><i style="height:55%"></i><i style="height:86%"></i><i style="height:40%"></i></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-foot">
-        <div class="chips"><span>工作台</span><span>项目向导</span><span>任务看板</span><span>计划</span><span>团队初始化</span><span>套餐账单</span><span>审计</span><span>平台控制台</span></div>
-        <a class="open" href="./pc.html">打开 PC 原型
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
-    </article>
-
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-kicker">WeChat Mini Program</div>
-          <h2>微信小程序 · 随身协作</h2>
-          <p>登录、工作台、项目、任务、新建任务、计划、通知、团队、我的、套餐与支付。手机端把“今天做什么”放到第一屏。</p>
-        </div>
-        <span class="tag">13 页</span>
-      </div>
-
-      <div class="preview">
-        <div class="phone-wrap">
-          <div class="phone">
-            <div class="phone-screen">
-              <div class="m-status"><span>9:41</span><span>●●● ▮</span></div>
-              <div class="m-hero">
-                <small>星舟科技 · 产品研发团队</small>
-                <b>早上好，林知远</b>
-              </div>
-              <div class="m-body">
-                <div class="m-stat">
-                  <div><b>7</b><span>我的任务</span></div>
-                  <div><b>4</b><span>今日待办</span></div>
-                  <div><b>31.5h</b><span>本周</span></div>
-                </div>
-                <div class="m-card">
-                  <b>今日任务 · 4</b>
-                  <div class="m-line a"></div><div class="m-line"></div><div class="m-line"></div>
-                </div>
-                <div class="m-card">
-                  <b>项目进展</b>
-                  <div class="m-line a" style="width:68%"></div>
-                  <div class="m-line" style="width:42%"></div>
-                </div>
-              </div>
-              <div class="m-tab">
-                <span class="on"><i></i>工作台</span><span><i></i>项目</span><span><i></i>计划</span><span><i></i>我的</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-foot">
-        <div class="chips"><span>微信登录</span><span>今日任务</span><span>项目详情</span><span>新建任务</span><span>周/日计划</span><span>套餐账单</span><span>确认支付</span></div>
-        <a class="open" href="./mobile.html">打开小程序原型
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
-    </article>
-  </section>
-
-  <section class="cards" style="margin-top:14px">
-    <article class="card admin-card">
-      <div class="card-head">
-        <div>
-          <div class="card-kicker">Platform Operations Console</div>
-          <h2>平台运营后台 · 独立控制台</h2>
-          <p>不跟团队工作台混在一起：运营看板、租户与初始化、套餐与优惠券、订单财务、管理员权限、菜单与角色、平台审计。可直接从入口打开。</p>
-        </div>
-        <span class="tag">8 个运营模块</span>
-      </div>
-      <div class="preview admin-preview">
-        <div class="admin-shot">
-          <div class="admin-side">
-            <b>TeamCollab Platform</b>
-            <i class="on">运营看板</i><i>租户管理</i><i>开通与初始化</i><i>套餐与优惠券</i><i>订单与财务</i><i>管理员与权限</i><i>菜单与角色</i><i>平台审计</i>
-          </div>
-          <div class="admin-main">
-            <div class="admin-top"><b>运营看板</b><span>陆沉 · 超级管理员</span></div>
-            <div class="admin-kpis">
-              <div class="admin-kpi"><b>18</b><span>租户总数</span></div>
-              <div class="admin-kpi"><b>¥28,640</b><span>MRR</span></div>
-              <div class="admin-kpi"><b>3</b><span>待处理订单</span></div>
-              <div class="admin-kpi"><b>41%</b><span>试用转化</span></div>
-            </div>
-            <div class="admin-graphs">
-              <div class="admin-graph"><b>MRR 趋势</b><div class="admin-bars"><i style="height:38%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:64%"></i><i style="height:58%"></i><i style="height:78%"></i><i style="height:90%"></i></div></div>
-              <div class="admin-graph"><b>套餐分布</b><div class="admin-donut"></div><div class="admin-legend"><span>Business</span><span>Team</span><span>Starter</span><span>Enterprise</span></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card-foot">
-        <div class="chips"><span>统计看板</span><span>开通租户</span><span>初始化审批</span><span>套餐</span><span>优惠券</span><span>订单退款</span><span>RBAC</span><span>菜单</span><span>审计</span></div>
-        <a class="open" href="./admin.html">打开平台运营后台
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
-    </article>
-  </section>
-
-  <!-- 团队管理后台：与平台后台构成双重后台，各管一域 -->
-  <section class="cards" style="margin-top:14px">
-    <article class="card team-card">
-      <div class="card-head">
-        <div>
-          <div class="card-kicker">Team Governance Console</div>
-          <h2>团队管理后台 · 组长自己的控制台</h2>
-          <p>一个团队一个租户，也有一套自己的后台。组长可管理成员与席位、分配角色、裁剪权限、调整菜单可见性、查看账单与审计；团队角色只在租户内生效，无法触碰平台角色与其他租户。</p>
-        </div>
-        <span class="tag">8 个团队治理模块</span>
-      </div>
-      <div class="preview admin-preview">
-        <div class="admin-shot">
-          <div class="admin-side">
-            <b>TeamCollab Team</b>
-            <i class="on">团队概览</i><i>成员与席位</i><i>角色管理</i><i>权限管理</i><i>菜单管理</i><i>团队设置</i><i>套餐与账单</i><i>审计日志</i>
-          </div>
-          <div class="admin-main">
-            <div class="admin-top"><b>团队概览</b><span>林知远 · 组长 OWNER</span></div>
-            <div class="admin-kpis">
-              <div class="admin-kpi"><b>18</b><span>团队成员</span></div>
-              <div class="admin-kpi"><b>18 / 20</b><span>席位使用</span></div>
-              <div class="admin-kpi"><b>5</b><span>团队角色</span></div>
-              <div class="admin-kpi"><b>4</b><span>进行中项目</span></div>
-            </div>
-            <div class="admin-graphs">
-              <div class="admin-graph"><b>席位增长</b><div class="admin-bars"><i style="height:30%"></i><i style="height:44%"></i><i style="height:52%"></i><i style="height:61%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:90%"></i></div></div>
-              <div class="admin-graph"><b>角色分布</b><div class="admin-donut"></div><div class="admin-legend"><span>组长</span><span>管理员</span><span>成员</span><span>观察员</span></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card-foot">
-        <div class="chips"><span>团队概览</span><span>成员席位</span><span>角色分配</span><span>权限裁剪</span><span>菜单可见性</span><span>套餐账单</span><span>审计日志</span><span>所有权转让</span></div>
-        <a class="open" href="./team-admin.html">打开团队管理后台
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-        </a>
-      </div>
-    </article>
-  </section>
-
-  <div class="meta">
-    <span><i></i>纯 HTML / CSS / JS</span>
-    <span><i></i>示例数据，无后端</span>
-    <span><i></i>支持点击走通核心流程</span>
-    <span><i></i>1440px 桌面 / 390px 手机</span>
-  </div>
-  <div class="foot">TeamCollab · 多租户团队协作任务管理 Demo · 高保真原型</div>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><div><b>TeamCollab</b><span>PROTOTYPE GUIDE</span></div></div>
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="搜索页面 / 功能 / 操作…" /></div>
+    <nav id="tree"></nav>
+    <div class="side-foot">共 <b id="cnt">0</b> 个介绍条目 · 全部可点击进入原型<br/><a href="login.html">登录注册 ↗</a> · <a href="help.html">使用手册 ↗</a></div>
+  </aside>
+  <main class="main">
+    <div class="crumb">原型介绍 / <b id="crumb">—</b></div>
+    <div id="detail"></div>
+    <div class="foot">TeamCollab 高保真原型介绍站 · 所有数据为演示数据，无后端 · 每个条目的操作权限以 <a href="rules.html" style="color:#818cf8">决策规则 ↗</a> 为准</div>
+  </main>
 </div>
+
+<script>
+var CATS=[
+ {id:'auth',name:'登录 · 注册 · 开通',color:'#14b8a6',items:[
+  {n:'登录与注册',f:'login.html',ic:'登',intro:'统一入口，按账号自动识别平台方/团队方身份；同时提供个人账号注册。',tags:['登录','注册','身份识别','邀请码'],
+   data:['账号列表（平台账号 / 团队账号）、身份归属、角色标签','登录态、邀请码状态（7 天有效）、账号归属租户','左侧「原型总索引」导航到全部原型'],
+   ux:['切换「登录 / 注册 / 申请开通」三个 Tab','输入账号登录，按账号跳转对应后台','点击左侧身份快捷按钮进入指定视角'],
+   flow:['打开登录页','输入演示账号','系统识别身份','进入对应后台'],
+   crud:[['账号','个人注册新建','—','—','按账号查询身份','停用账号=超管/管理员']],
+   note:'登录页本身不做业务数据增删改，只做身份识别与分流；账号的启用/停用由平台超管或团队管理员在各自后台操作。'},
+  {n:'申请开通团队',f:'login.html#apply',ic:'开',intro:'六步向导：团队资料 → 默认角色 → 成员邀请 → 项目模板 → 计划规则 → 确认快照。',tags:['开通向导','租户初始化','快照'],
+   data:['团队名称、行业、规模、套餐','默认角色与权限模板','邀请成员名单、项目模板、计划规则'],
+   ux:['分步表单填写，每步校验','选择模板与规则','提交生成初始化快照'],
+   flow:['填团队资料','配默认角色','邀请成员','选项目模板','定计划规则','确认快照'],
+   crud:[['团队 Tenant','申请开通生成','—','开通后组长改资料','运营/超管可查','超管可停用租户']],
+   note:'开通由平台运营审核，团队创建后写入 tenant_id，成员、项目、任务、计划、审计全部按租户隔离。'},
+  {n:'邀请激活',f:'login.html#activate',ic:'邀',intro:'组长发邀请，成员凭邀请码激活加入；过期可重发，7 天有效。',tags:['邀请码','激活','重发','7 天有效'],
+   data:['邀请记录：邮箱/手机号、角色、过期时间、状态','成员接受状态、席位占用'],
+   ux:['通过邀请邮件进入登录页','输入邀请码激活','过期申请重发'],
+   flow:['组长发邀请','成员收邮件','输入邀请码','激活入团队','计入席位'],
+   crud:[['邀请','组长/管理员发送','过期清理','重发邀请','成员查自己的邀请','接受后计入席位']],
+   note:'接受邀请前成员不能查看团队业务数据；邀请、接受、过期、移除全部写审计。'}
+ ]},
+ {id:'team',name:'租户端 · 团队管理后台',color:'#7568ff',items:[
+  {n:'成员与席位',f:'team-admin.html#members',ic:'成',intro:'组长/管理员管理成员名册、团队角色、席位占用与邀请。',tags:['OWNER','ADMIN','MEMBER','VIEWER','席位'],
+   data:['12 位具名成员：姓名、账号、团队角色、状态、最后活跃','席位用量 12/20、套餐上限','待接受邀请、角色分布'],
+   ux:['邀请成员（链接/邮箱/批量）','修改角色与席位','移除成员、重发邀请','按角色/状态筛选'],
+   flow:['进入成员页','邀请/选择成员','设置团队角色','确认席位','写审计'],
+   crud:[['成员席位','组长/管理员邀请','组长/管理员移除（不可移除自己/OWNER）','改角色/席位','全体成员可见','接受邀请后启用']],
+   note:'团队级身份只有 OWNER / ADMIN / MEMBER / VIEWER；真正的数据权限还在项目级角色，两层都过才允许。'},
+  {n:'团队角色与权限',f:'team-admin.html#roles',ic:'角',intro:'团队自定义角色、功能权限与菜单；与平台 RBAC 完全隔离。',tags:['RBAC','菜单','权限点','审计'],
+   data:['默认角色与自定义角色列表','功能权限点、菜单绑定','角色下成员数、变更记录'],
+   ux:['新建角色、继承默认角色','勾选权限点与菜单','保存后刷新权限缓存'],
+   flow:['新建/选角色','勾权限与菜单','绑定成员','保存写审计'],
+   crud:[['团队角色','组长/管理员新建','内置不可删','改权限/菜单','组长/管理员/项目负责人','改后刷新缓存']],
+   note:'前端隐藏按钮不作为授权依据；每次变更写审计并刷新 Redis 权限缓存。'},
+  {n:'项目与模板',f:'team-admin.html#projects',ic:'项',intro:'项目台账、行业模板、阶段结构与项目快照。',tags:['项目','模板','阶段','快照'],
+   data:['项目列表：名称、模板、阶段、负责人、成员、状态','模板库与默认阶段','项目创建快照（模板 JSON 冻结）'],
+   ux:['组长/管理员直接新建项目','成员发起项目申请','按模板裁剪阶段','编辑/结项归档'],
+   flow:['选模板','填目标与阶段','招募成员','确认快照','生成项目'],
+   crud:[['项目 Project','组长/管理员直建；成员发起申请','组长/管理员结项归档','组长/管理员/本项目负责人','被授权项目成员','结项=归档非删除']],
+   note:'审批人≠申请人；审批通过由服务端创建项目，申请人自动成为项目负责人。'},
+  {n:'项目级 RBAC',f:'team-admin.html#project-roles',ic:'权',intro:'每个项目独立一套角色/权限/菜单，按项目授权互不叠加。',tags:['PROJECT_LEAD','MEMBER','VIEWER','对象指派'],
+   data:['项目角色：负责人、成员、观察员、自定义','权限点：task:create / task:verify 等','成员在各项目的角色映射'],
+   ux:['在项目内自定义角色','给成员指派项目角色','配置本项目可见菜单'],
+   flow:['进入项目设置','新建/改项目角色','指派成员','保存生效'],
+   crud:[['项目角色/权限','组长/管理员新建','内置不可删','负责人本项目内裁剪','组长/管理员/项目负责人','观察员不可获指派/支付权']],
+   note:'写权限 = 功能权限 × 数据范围 × 对象指派三层同时决定，任一层失败即拒绝并写审计。'},
+  {n:'套餐与账单',f:'team-admin.html#billing',ic:'账',intro:'订阅套餐、席位用量、续费、支付与发票。',tags:['套餐','席位','订单','发票','支付'],
+   data:['当前套餐 Business ¥499/月、20 席位、12/20 用量','订单与支付记录、续费日','发票与开票信息'],
+   ux:['升降级套餐、选择支付方式','确认支付、查看支付成功','申请开票、导出用量'],
+   flow:['选套餐','确认订单','选择支付方式','支付验签','权益刷新'],
+   crud:[['订阅订单','组长/管理员下单','无（超时自动关）','状态机驱动不可直接改','财务/超管/组长看自己','前端状态不作权益依据']],
+   note:'支付回调验签且幂等；金额服务端重算，改价与退款由平台侧操作并写审计。'},
+  {n:'团队审计',f:'team-admin.html#audit',ic:'审',intro:'团队空间内的治理与协作动作日志，只追加不可改。',tags:['审计','只追加','不可删改'],
+   data:['审计条目：时间、操作人、动作、对象、结果、IP、详情','按动作类型/时间筛选'],
+   ux:['查询/筛选审计','导出审计记录'],
+   flow:['进入审计页','按条件筛选','查看/导出'],
+   crud:[['团队审计日志','系统自动记录','无','无','组长/管理员本团队','任何角色不可删改']],
+   note:'平台侧审计由超管/审计管理员查看；两套数据域隔离，平台不能读租户业务正文。'}
+ ]},
+ {id:'pc',name:'租户端 · PC 工作台',color:'#5b5bf7',items:[
+  {n:'工作台首页',f:'pc.html#workbench',ic:'台',intro:'今日待办、项目进展、待验收、本周节奏，一屏掌握。',tags:['今日任务','待验收','负载'],
+   data:['今日待办 4 项、1 项逾期','本周计划完成 68%、待验收 2','项目进展与最近动态'],
+   ux:['勾选今日任务同步日计划','点击待办深跳任务','进入周/日计划'],
+   flow:['看今日待办','处理逾期','查待验收','排本周计划'],
+   crud:[['今日任务勾选','—','—','标记完成同步日计划','本人+项目负责人','提交完成需验收']],
+   note:'执行者不能自验；提交完成只进入待确认，由项目负责人/阶段负责人/管理员验收。'},
+  {n:'项目与任务看板',f:'pc.html#tasks',ic:'板',intro:'任务按阶段/状态看板流转，必须挂阶段、唯一负责人。',tags:['看板','阶段','唯一负责人','完成条件'],
+   data:['任务卡：编号、标题、项目、阶段、负责人、优先级、截止、状态','列：待开始→进行中→待确认→已完成','至少 1 条必选完成条件'],
+   ux:['新建任务、指派负责人','拖动/切换状态','勾选完成条件、提交完成','验收通过或退回填原因'],
+   flow:['建任务挂阶段','指派唯一负责人','填完成条件','执行并提交','验收或退回'],
+   crud:[['任务 Task','组长/管理员/项目负责人；成员仅认领自己','项目负责人/管理员软删','负责人/协作者改内容；指派=负责人以上','按项目角色+数据范围','提交≠完成；不可自验']],
+   note:'创建人不能当验收人；退回必须填原因，重开任务重置全部完成条件。'},
+  {n:'任务详情与完成条件',f:'pc.html#task',ic:'务',intro:'单任务全景：说明、完成条件、附件、事件历史、提交与验收。',tags:['完成条件','事件历史','申请延期','验收'],
+   data:['任务说明与验收口径','必选完成条件 3/4 勾选状态','事件历史（只追加）、附件、截止时间'],
+   ux:['逐条勾选完成条件','提交完成（条件全满足才可）','申请延期（原因必填、不可自批）','项目负责人验收/退回'],
+   flow:['勾完成条件','提交待确认','验收人确认','完成或退回'],
+   crud:[['完成条件','创建者/负责人新增','负责人删（至少留 1 条）','负责人改','项目成员','未满足不可提交'],
+         ['延期申请','负责人申请；负责人以上可代申请','无（未审批可撤回）','项目负责人审批','申请人/审批人/管理员','不可自批；单次≤7天、累计≤2次']],
+   note:'延期不改完成条件、不自动完成；逾期 14 天无更新系统自动关闭，重开重置条件。'},
+  {n:'周 / 日计划',f:'pc.html#week',ic:'划',intro:'周计划排任务与工时，日计划挑今天做的，日报提交后锁定。',tags:['周计划','日计划','日报','负载校准'],
+   data:['周计划：19 任务、86h 计划、96h 容量、2 处冲突','日计划：今日 4 项、7.5h 计划、5h 已登记','日报草稿与提交状态'],
+   ux:['从任务排进周计划、指定执行人与工时','发布周计划同步成员日计划','登记实际工时、提交日报'],
+   flow:['负责人排周计划','发布同步','成员填日计划','下班提交日报','回写本周计划'],
+   crud:[['周计划','项目负责人排本项目；管理员/组长排团队级','未发布前可删','发布后变更需通知','项目成员+管理员','一个任务只在一个周计划'],
+         ['日计划/日报','成员本人建自己','未提交前本人删','提交后锁定只追加评论','本人+项目负责人','负责人只看不代填']],
+   note:'计划工时超容量标红提示冲突；补填已锁日报需管理员解锁并写审计。'},
+  {n:'通知中心',f:'pc.html#notifications',ic:'知',intro:'指派、验收、逾期、@ 与阶段验收统一收口。',tags:['通知','逾期提醒','已读','偏好'],
+   data:['通知列表：类型、摘要、未读标记、时间','偏好开关：逾期提醒、周报摘要等','逾期提醒同一任务 24h 只发一次'],
+   ux:['逐条/全部已读、清空','点击通知深跳业务对象','配置通知偏好'],
+   flow:['收到通知','点开看摘要','跳到业务对象','处理并已读'],
+   crud:[['通知','系统/他人操作触发','本人清空','本人标已读','仅本人','通知只给摘要，正文需授权']],
+   note:'通知由异步队列投递，目标 ≤3 秒；业务正文不随通知下发。'},
+  {n:'角色与权限矩阵',f:'pc.html#roles',ic:'矩',intro:'默认角色能力矩阵，自定义角色按菜单/按钮权限生效。',tags:['OWNER','ADMIN','MEMBER','VIEWER','两层校验'],
+   data:['四类默认角色 + 自定义「测试负责人」','13 项能力 × 5 列权限矩阵（✓/○/—）','权限变更记录'],
+   ux:['查看能力与角色对应','新建/编辑自定义角色','查看变更记录'],
+   flow:['看矩阵','判断功能权限','再看数据范围','最后看对象指派'],
+   crud:[['角色','组长/管理员新建','自定义可删','改权限写缓存','组长/管理员','内置角色不可删']],
+   note:'○ 表示需对象指派：例如成员可建任务，但只能指派给自己；验收权不给普通成员。'}
+ ]},
+ {id:'mini',name:'小程序端 · 独立原型',color:'#f59e0b',items:[
+  {n:'小程序 · 15 页索引',f:'mobile-index.html',ic:'微',intro:'独立原型体系（与 PC 是两套），手机端 390px，15 页按业务链路全量列出。',tags:['独立原型','390px','hash 深链','15 页'],
+   data:['入口与工作台 3 页：登录/工作台/项目列表','项目与任务 4 页：项目详情/任务详情/周计划/新建任务','通知与协作 3 页：通知/会话/工作群聊','团队与个人 3 页：团队/新建项目/我的','套餐支付 2 页：账单/确认支付'],
+   ux:['点索引卡片直达 mobile.html#页面标识','底部 5 个 Tab 切换主页面','左侧页面索引切换任意页','消息发送、@、完成条件勾选、支付'],
+   flow:['微信登录','进工作台','看项目/任务','排计划','收通知/进群聊','管团队','买套餐支付'],
+   crud:[['任务/计划（手机端）','新建任务/排计划','未见支持的删除','勾完成条件/提交日报','按项目授权','提交需验收']],
+   note:'取舍原则：手机端保留执行与协作闭环，砍掉角色配置、审计、平台后台等治理页——那些在 team-admin/admin 里。'}
+ ]},
+ {id:'plat',name:'管理端 · 平台运营后台',color:'#8b5cf6',items:[
+  {n:'运营看板与租户管理',f:'admin.html?role=ops',ic:'运',intro:'平台方运营台：租户列表、开通审批、状态与套餐调整。',tags:['租户','开通','停用','套餐'],
+   data:['租户列表：名称、套餐、席位、状态、开通时间','开通/初始化进度、席位用量','平台运营指标'],
+   ux:['三步开通向导、审批租户初始化','调整套餐、延期试用','停用租户（二次确认）'],
+   flow:['查看租户','开通新租户','审批初始化','调套餐/延期','停用（保留数据30天）'],
+   crud:[['租户 Tenant','运营/超管开通','超管停用（软删）','运营改套餐；超管改状态','超管/运营/财务/客服/审计','停用保留 30 天']],
+   note:'平台只读订阅元数据，不读租户任务正文；延期试用期写平台审计。'},
+  {n:'平台账号与六视角',f:'admin.html',ic:'账',intro:'一个后台六类管理员，职责决定可见导航与操作。',tags:['超管','运营','财务','客服','审计','运维'],
+   data:['六类管理员：陆沉/沈聿/周砚/顾棠/谢临/韩川','账号状态、角色、最后登录','顶栏下拉切换视角'],
+   ux:['顶栏下拉切六视角','任命/停用平台账号','按视角查看可用菜单'],
+   flow:['选视角','看职责范围','执行对应操作','写审计'],
+   crud:[['平台管理员','超管任命','超管停用','超管改角色/状态','超管/审计','超管唯一不可新增第二个']],
+   note:'平台角色不能授予租户成员；两套 RBAC 完全隔离。'},
+  {n:'平台角色 / 权限 / 菜单',f:'admin.html#rbac',ic:'RB',intro:'平台侧 RBAC：角色、权限点、菜单绑定与发布。',tags:['RBAC','菜单发布','缓存'],
+   data:['平台角色列表、权限点树、菜单树','角色-权限-菜单绑定关系','发布状态'],
+   ux:['新建角色、勾权限与菜单','发布菜单、刷新缓存'],
+   flow:['建角色','勾权限菜单','发布','刷新缓存'],
+   crud:[['平台角色/权限/菜单','超管新建','已分配不可删','超管改','超管/审计','运营/财务/客服/运维不可见']],
+   note:'菜单发布影响所有平台账号，需技术运维配合验证。'},
+  {n:'套餐与优惠券',f:'admin.html#plans',ic:'套',intro:'套餐定价、内容与优惠券管理。',tags:['套餐','改价','优惠券','上下架'],
+   data:['套餐：Starter/Team/Business 的价格、席位、项目上限','优惠券与发放记录','历史订单不受改价影响'],
+   ux:['新建套餐、改价、改内容','发放优惠券、上下架'],
+   flow:['新建/选套餐','改价/改内容','上下架','写审计'],
+   crud:[['套餐 PackagePlan','超管新建','无在订阅才能下架','超管改价；运营改内容不改价','全员可见','改价留审计']],
+   note:'改价只影响新订单，历史订单金额锁定。'},
+  {n:'订单财务与退款',f:'admin.html?role=finance',ic:'财',intro:'订单、对账、发票、退款全链路双人闭环。',tags:['订单','退款','发票','对账','双人'],
+   data:['订单列表与支付状态','退款单：申请人、初审、复核、金额、折算','发票与对账三方一致'],
+   ux:['客服初审、财务复核（不同人）','已开票先红冲再退款','核对订单/支付/发票三方'],
+   flow:['组长申请退款','客服初审','财务复核','红冲发票','退款成功'],
+   crud:[['退款单','组长申请；客服可代申请','无删除','客服初审/财务复核（不同人）','超管/财务/客服','金额服务端重算'],
+         ['发票 Invoice','财务开具','无','财务红冲','财务/超管/组长看自己','对账一致才关账']],
+   note:'申请人≠审批人；前端状态不作权益依据，退款成功以支付回调为准。'},
+  {n:'平台审计与技术运维',f:'admin.html?role=audit',ic:'审',intro:'平台审计日志只读，集成配置与系统监控。',tags:['审计','只读','集成','监控'],
+   data:['平台审计条目、登录日志','集成配置与接口健康','系统监控指标'],
+   ux:['审计查询/导出、技术运维查看监控','配置集成、发布菜单'],
+   flow:['选审计/运维视角','查日志或监控','必要时发布配置'],
+   crud:[['平台审计','系统自动记录','无','无','超管/审计','不可删改']],
+   note:'审计只追加；客服工单台的授权日记入业务审计，平台侧只看元数据。'}
+ ]},
+ {id:'support',name:'管理端 · 客服工单台',color:'#6366f1',items:[
+  {n:'客服工单台与租户协助',f:'support.html',ic:'客',intro:'工单队列、激活重发、业务只读授权（≤24h）、公告触达。',tags:['工单','授权','重发','公告'],
+   data:['工单队列：编号、租户、类型、状态、处理人','租户授权状态与到期时间','公告与知识库'],
+   ux:['接单/处理/转派、重发激活邀请','申请业务只读授权（组长确认）','发布公告、查知识库'],
+   flow:['租户提交工单','客服接单','必要时申请授权','处理并回复','关闭工单'],
+   crud:[['工单 Ticket','租户成员/组长提交','无删除','客服处理/授权','客服/超管/提交人','业务正文默认不可见']],
+   note:'客服看不到租户任务正文；排障需组长主动授权只读、≤24h 自动失效、全程写审计。'}
+ ]},
+ {id:'analysis',name:'业务分析页',color:'#f43f5e',items:[
+  {n:'租户成员实例台账',f:'members.html',ic:'员',intro:'星舟科技 12 位具名成员，用具体的人讲清权限三层。',tags:['具名成员','权限三层','项目角色'],
+   data:['每人：工号/账号、团队身份、项目级角色、负责项目与任务','周/日计划、权限三层、能做什么/不能做什么','赵明权限算例：4 个允许/拒绝案例'],
+   ux:['按成员查看权限算例','切团队身份×项目角色矩阵','深跳各原型页面'],
+   flow:['选成员','看团队身份','看项目角色','算权限三层','跳原型验证'],
+   crud:[['（分析页）','—','—','—','全员可查','只读，不改业务数据']],
+   note:'所有数据沿用 PC、团队后台、小程序既有演示数据。'},
+  {n:'业务模块逐个分析',f:'modules.html',ic:'M',intro:'M01–M16 每模块七项分析：问题、使用者、规则、页面、表、权限、例子。',tags:['M01–M16','四域','30 张表'],
+   data:['16 个业务模块按四域分组','每模块对应原型页面与数据表','模块地图与 30 张表清单'],
+   ux:['按域/模块切换','查看规则与具体例子','深跳原型页面'],
+   flow:['选模块','看解决什么问题','看谁在用与规则','看表与权限','看例子'],
+   crud:[['（分析页）','—','—','—','全员可查','只读，不改业务数据']],
+   note:'把业务规则落到星舟科技真实人物与任务上。'},
+  {n:'业务决策权与 CRUD',f:'rules.html',ic:'权',intro:'五条决策链 + 24 类对象增删改查矩阵，唯一口径。',tags:['五条决策','R1–R16','24 类对象'],
+   data:['项目/任务/计划/完成/延期五条决策链','24 类业务对象 R/C/U/D 与特殊动作','硬约束 R1–R16'],
+   ux:['左侧切决策项','看谁可以/不可以与硬约束','面板间互相跳转'],
+   flow:['选决策','看决策链','看硬约束','看具体例子'],
+   crud:[['（规则页）','—','—','—','全员可查','只读，作为开发口径']],
+   note:'任务完成由验收人决定；组长/管理员直建项目、成员走申请；延期不可自批。'},
+  {n:'培训与使用手册',f:'help.html',ic:'助',intro:'六步上手 + 分角色手册 + 权限三层模型 + FAQ。',tags:['六步上手','角色手册','FAQ'],
+   data:['六步上手向导','平台六类/团队五类角色职责','权限三层计算、退款折算、FAQ'],
+   ux:['按步骤/角色阅读','查 FAQ','跳客服工单'],
+   flow:['六步上手','看自己角色手册','遇问题查 FAQ','仍解决不了提工单'],
+   crud:[['（手册页）','—','—','—','全员可查','只读']],
+   note:'新租户培训与客服知识库共用这套内容。'}
+ ]}
+];
+
+var tree=document.getElementById('tree'),detail=document.getElementById('detail'),crumb=document.getElementById('crumb'),q=document.getElementById('q');
+var flat=[];CATS.forEach(function(c){c.items.forEach(function(it){flat.push({c:c,it:it});});});
+document.getElementById('cnt').textContent=flat.length;
+
+function row(label,cls,txt){return '<tr><td class="obj">'+label+'</td><td class="'+(cls[0]||'')+'">'+txt[0]+'</td><td class="'+(cls[1]||'')+'">'+txt[1]+'</td><td class="'+(cls[2]||'')+'">'+txt[2]+'</td><td class="'+(cls[3]||'')+'">'+txt[3]+'</td><td>'+txt[4]+'</td></tr>';}
+function clsOf(t){return t.indexOf('无')===0?'no':(t.indexOf('系统')===0||t.indexOf('无 ')===0)?'no':(t.indexOf('不可')>=0||t.indexOf('需')>=0||t.indexOf('≤')>=0)?'part':'yes';}
+
+function renderTree(filter){
+  var kw=(filter||'').trim().toLowerCase();
+  tree.innerHTML=CATS.map(function(c){
+    var items=c.items.filter(function(it){return !kw||(it.n+it.intro+(it.tags||[]).join('')).toLowerCase().indexOf(kw)>=0;});
+    if(!items.length) return '';
+    return '<div class="grp" data-cat="'+c.id+'"><div class="grp-h"><i class="dot" style="background:'+c.color+'"></i><b>'+c.name+'</b><span class="num">'+items.length+'</span><span class="chev">▾</span></div>'+
+      items.map(function(it){var i=flat.findIndex(function(x){return x.it===it;});return '<button class="nav-i" data-idx="'+i+'"><span class="n">'+String(i+1).padStart(2,'0')+'</span>'+it.n+'</button>';}).join('')+'</div>';
+  }).join('');
+  tree.querySelectorAll('.grp-h').forEach(function(h){h.addEventListener('click',function(){h.parentNode.classList.toggle('closed');});});
+  tree.querySelectorAll('.nav-i').forEach(function(b){b.addEventListener('click',function(){show(+b.dataset.idx);});});
+}
+
+function show(idx){
+  var item=flat[idx];if(!item)return;
+  var c=item.c,it=item.it;
+  tree.querySelectorAll('.nav-i').forEach(function(x){x.classList.toggle('on',+x.dataset.idx===idx);});
+  crumb.textContent=c.name+' / '+it.n;
+  var h='<div class="d-head"><div class="ic" style="background:'+c.color+'">'+it.ic+'</div><div><h1>'+it.n+'</h1><p>'+it.intro+'</p></div>'+
+    '<div class="d-actions"><a class="btn primary" href="'+it.f+'">打开原型 ↗</a><a class="btn" href="rules.html">权限规则 ↗</a></div></div>'+
+    '<div class="tags">'+(it.tags||[]).map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>'+
+    '<div class="grid2">'+
+      '<div class="blk"><h3><i style="background:#5eead4"></i>展示什么数据<small>DATA</small></h3><ul>'+it.data.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+      '<div class="blk"><h3><i style="background:#a5b4fc"></i>有哪些交互<small>INTERACTION</small></h3><ul>'+it.ux.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+    '</div>'+
+    '<div class="blk"><h3><i style="background:#fbbf24"></i>怎么操作<small>HOW TO</small></h3><div class="step">'+it.flow.map(function(s,i){return '<span class="s"><b>'+(i+1)+'</b>'+s+'</span>'+(i<it.flow.length-1?'<span class="a">→</span>':'');}).join('')+'</div></div>'+
+    '<div class="blk"><h3><i style="background:#f43f5e"></i>落地到增删改查 / 启停<small>CRUD & STATUS</small></h3><div class="tbl-wrap"><table><thead><tr><th>业务对象</th><th>新增 C</th><th>删除 D</th><th>编辑 U</th><th>查询 R</th><th>启停 / 特殊动作</th></tr></thead><tbody>'+
+      it.crud.map(function(r){return row(r[0],[clsOf(r[1]),clsOf(r[2]),clsOf(r[3]),clsOf(r[4])],r.slice(1));}).join('')+
+      '</tbody></table></div><div class="note"><b>说明：</b>'+it.note+'</div></div>';
+  detail.innerHTML=h;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+q.addEventListener('input',function(){renderTree(q.value);});
+renderTree('');
+show(0);
+</script>
 </body>
 </html>

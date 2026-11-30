@@ -126,6 +126,10 @@ CREATE TABLE subscription_order (
     channel       varchar(32)              DEFAULT NULL COMMENT 'WECHAT / ALIPAY / BANK / FREE',
     trade_no      varchar(96)              DEFAULT NULL COMMENT '渠道流水号',
     status        varchar(24)     NOT NULL DEFAULT 'CREATED' COMMENT 'CREATED/PENDING/PAID/EFFECTIVE/REFUNDING/REFUNDED/CLOSED',
+    subtotal      decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '小计：原价×数量',
+    discount      decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '套餐/年付折扣，退款需扣回',
+    coupon_amount decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '优惠券抵扣，退款不退',
+    payable_amount decimal(12, 2) NOT NULL DEFAULT 0.00 COMMENT '应付=小计-折扣-券抵扣，服务端重算',
     paid_time     datetime                 DEFAULT NULL COMMENT '支付时间',
     period_start  date                     DEFAULT NULL COMMENT '服务期开始',
     period_end    date                     DEFAULT NULL COMMENT '服务期结束',
@@ -150,6 +154,54 @@ CREATE TABLE payment_notify (
     PRIMARY KEY (id),
     UNIQUE KEY uk_channel_trade (channel, trade_no)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='支付回调流水';
+
+-- 退款单：状态机 APPLIED/REVIEWING/APPROVED/REFUNDING/REFUNDED/REJECTED/FAILED
+-- 客服初审与财务复核必须是两个不同账号，申请人与审批人不能相同
+CREATE TABLE refund_order (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    refund_no     varchar(64)     NOT NULL COMMENT '退款单号',
+    order_no      varchar(64)     NOT NULL COMMENT '关联订阅订单',
+    tenant_id     bigint          NOT NULL COMMENT '租户',
+    amount        decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '申请退款金额',
+    refund_amount decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '折算后应退金额，服务端重算',
+    used_amount   decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '已使用周期折算扣减',
+    discount_back decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '年付折扣扣回',
+    coupon_amount decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '券抵扣，不退还',
+    fee           decimal(12, 2)  NOT NULL DEFAULT 0.00 COMMENT '渠道手续费',
+    reason        varchar(255)    NOT NULL COMMENT '退款原因',
+    note          varchar(512)             DEFAULT NULL COMMENT '说明与凭证',
+    way           varchar(32)     NOT NULL COMMENT 'ORIGINAL 原路退回 / BANK 对公',
+    status        varchar(24)     NOT NULL DEFAULT 'APPLIED' COMMENT 'APPLIED/REVIEWING/APPROVED/REFUNDING/REFUNDED/REJECTED/FAILED',
+    applicant_id  bigint unsigned          DEFAULT NULL COMMENT '申请人（租户组长或客服）',
+    reviewer_id   bigint unsigned          DEFAULT NULL COMMENT '初审人',
+    approver_id   bigint unsigned          DEFAULT NULL COMMENT '财务复核人',
+    refund_trade_no varchar(96)            DEFAULT NULL COMMENT '渠道退款流水号',
+    applied_time  datetime                 DEFAULT NULL COMMENT '申请时间',
+    reviewed_time datetime                 DEFAULT NULL COMMENT '初审时间',
+    approved_time datetime                 DEFAULT NULL COMMENT '复核时间',
+    refunded_time datetime                 DEFAULT NULL COMMENT '渠道退款成功时间',
+    reject_reason varchar(255)             DEFAULT NULL COMMENT '驳回/失败原因',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_refund_no (refund_no),
+    KEY idx_order (order_no),
+    KEY idx_status (status),
+    CONSTRAINT chk_refund_separation CHECK (applicant_id IS NULL OR reviewer_id IS NULL OR applicant_id <> reviewer_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='退款单';
+
+-- 退款回调流水：按 (channel, refund_trade_no) 唯一键做幂等
+CREATE TABLE refund_notify (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    refund_no   varchar(64)     NOT NULL COMMENT '退款单号',
+    channel     varchar(32)     NOT NULL COMMENT '支付渠道',
+    refund_trade_no varchar(96) NOT NULL COMMENT '渠道退款流水号，幂等键',
+    raw_body    text                     COMMENT '原始报文',
+    verify_pass tinyint         NOT NULL DEFAULT 0 COMMENT '1 验签通过',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_channel_refund_trade (channel, refund_trade_no)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='退款回调流水';
 
 -- 发票
 CREATE TABLE invoice (

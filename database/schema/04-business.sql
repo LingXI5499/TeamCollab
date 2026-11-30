@@ -29,11 +29,14 @@ CREATE TABLE task (
     phase_id      bigint unsigned          DEFAULT NULL COMMENT '阶段',
     task_title    varchar(200)    NOT NULL COMMENT '任务标题',
     task_desc     text                     COMMENT '描述',
-    assignee_id   bigint unsigned NOT NULL COMMENT '唯一负责人',
+    assignee_id   bigint unsigned NOT NULL COMMENT '唯一负责人，对象指派第三层',
+    creator_id    bigint unsigned NOT NULL COMMENT '创建人，验收时用于职责分离',
+    verifier_id   bigint unsigned          DEFAULT NULL COMMENT '验收人：项目负责人或阶段负责人',
     priority      varchar(16)     NOT NULL DEFAULT 'NORMAL' COMMENT 'LOW / NORMAL / HIGH / URGENT',
     status        varchar(24)     NOT NULL DEFAULT 'TODO' COMMENT 'TODO / DOING / SUBMITTED / DONE / REJECTED / REOPENED',
     due_date      date                     DEFAULT NULL COMMENT '截止日期',
     submitted_at  datetime                 DEFAULT NULL COMMENT '提交时间',
+    verified_at   datetime                 DEFAULT NULL COMMENT '验收时间',
     reject_reason varchar(255)             DEFAULT NULL COMMENT '退回原因',
     version       int             NOT NULL DEFAULT 0 COMMENT '乐观锁',
     create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -43,6 +46,18 @@ CREATE TABLE task (
     KEY idx_project_status (project_id, status),
     KEY idx_assignee (assignee_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务';
+
+-- 任务协作者：对象指派第三层，协作者可参与但职责分离仍以负责人为准
+CREATE TABLE task_collaborator (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id   bigint          NOT NULL COMMENT '租户',
+    task_id     bigint unsigned NOT NULL COMMENT '任务',
+    member_id   bigint unsigned NOT NULL COMMENT '协作者',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_task_collaborator (task_id, member_id),
+    KEY idx_member (member_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务协作者';
 
 -- 完成条件：至少 1 条必选，未满足不能提交
 CREATE TABLE task_condition (

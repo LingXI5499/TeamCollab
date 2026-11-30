@@ -22,6 +22,31 @@ CREATE TABLE project (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目';
 
+-- 项目申请：成员用 project:apply 发起，组长/管理员审批，审批通过才建项目
+-- 申请人与审批人不能相同；审批通过后服务端建项目并把申请人设为项目负责人
+CREATE TABLE project_apply (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id     bigint          NOT NULL COMMENT '租户',
+    apply_no      varchar(64)     NOT NULL COMMENT '申请单号',
+    project_name  varchar(128)    NOT NULL COMMENT '拟建项目名称',
+    goal          varchar(512)    NOT NULL COMMENT '项目目标，必填',
+    template_id   bigint unsigned          DEFAULT NULL COMMENT '选用模板',
+    member_ids    varchar(512)             DEFAULT NULL COMMENT '预招募成员ID列表，逗号分隔',
+    applicant_id  bigint unsigned NOT NULL COMMENT '申请人（成员/负责人）',
+    approver_id   bigint unsigned          DEFAULT NULL COMMENT '审批人（组长/管理员）',
+    status        varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED',
+    reject_reason varchar(255)             DEFAULT NULL COMMENT '驳回原因',
+    project_id    bigint unsigned          DEFAULT NULL COMMENT '审批通过后生成的项目',
+    apply_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '申请时间',
+    approve_time  datetime                 DEFAULT NULL COMMENT '审批时间',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_apply_no (apply_no),
+    KEY idx_tenant_status (tenant_id, status),
+    CONSTRAINT chk_apply_separation CHECK (approver_id IS NULL OR approver_id <> applicant_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目申请单';
+
 -- 项目模板（平台级，只读下发）
 CREATE TABLE project_template (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',

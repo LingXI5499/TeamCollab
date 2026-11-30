@@ -159,13 +159,19 @@
   .nav-link.active .i{color:#a5b4fc}
   .nav-link.active:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#7c6cff,#5eead4)}
   .nav-count{min-width:19px;height:18px;border-radius:6px;background:rgba(244,63,94,.16);color:#fda4af;font-size:9px;display:grid;place-items:center;padding:0 4px}
-  .side-foot{margin-top:auto;padding-top:14px}
+  .side-foot{margin-top:auto;padding-top:14px;position:relative}
   .help-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);border-radius:9px;color:#94a3b8;font-size:11px}
   .help-btn:hover{color:#e2e8f0;background:rgba(255,255,255,.07)}
-  .side-user{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 6px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .side-user{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 6px 0;border:0;border-top:1px solid rgba(255,255,255,.07);background:transparent;width:100%;text-align:left;font-family:inherit;cursor:pointer}
   .side-user .avatar{width:30px;height:30px;border:0}
   .side-user b{display:block;font-size:11px;color:#e2e8f0}
   .side-user span{display:block;font-size:9px;color:#64748b;margin-top:2px}
+  .user-menu{position:absolute;left:4px;right:4px;bottom:61px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:5px;box-shadow:0 20px 44px rgba(2,6,23,.28);z-index:40;animation:pageIn .18s ease both}
+  .user-menu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;padding:9px 10px;border-radius:8px;font:600 11px Inter,"PingFang SC",sans-serif;color:#475569;text-align:left;cursor:pointer}
+  .user-menu button:hover{background:#f8fafc;color:#0f172a}
+  .user-menu button.danger{color:#be123c}
+  .user-menu button.danger:hover{background:#fff1f2;color:#9f1239}
+  .user-menu .i{width:14px;height:14px}
   .main{flex:1;min-width:0;display:flex;flex-direction:column}
   .topbar{position:sticky;top:0;z-index:15;height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 30px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
   .crumb{display:flex;align-items:center;gap:7px;font-size:12px;color:#94a3b8;min-width:140px}
@@ -640,6 +646,7 @@
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .form-grid .full{grid-column:1/-1}
   .template-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:6px}
+  .tn-plan-grid{grid-template-columns:repeat(2,1fr)}
   .template-pick{border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 10px;text-align:left;transition:.16s}
   .template-pick:hover{border-color:#c7d2fe;background:#fbfcff}
   .template-pick.active{border-color:#a5b4fc;background:#f4f6ff;box-shadow:0 0 0 2px rgba(91,91,247,.08)}
@@ -971,8 +978,13 @@
       </div>
     </nav>
     <div class="side-foot">
+      <div class="user-menu" id="userMenu" hidden>
+        <button data-toast="演示版：个人资料页在「我的」中查看"><svg class="i" viewBox="0 0 24 24"><use href="#i-user"></use></svg>个人资料</button>
+        <button data-toast="演示版：账号设置包含密码、二次验证与登录设备"><svg class="i" viewBox="0 0 24 24"><use href="#i-settings"></use></svg>账号设置</button>
+        <button class="danger" data-logout><svg class="i" viewBox="0 0 24 24"><use href="#i-logout"></use></svg>退出登录</button>
+      </div>
       <button class="help-btn" data-toast="演示版：帮助中心与快捷键说明"><svg class="i" viewBox="0 0 24 24"><use href="#i-help"></use></svg><span>帮助中心</span></button>
-      <div class="side-user"><span class="avatar av-1" id="sideUserAvatar">林</span><div><b id="sideUserName">林知远</b><span id="sideUserRole">团队所有者</span></div><svg class="i" viewBox="0 0 24 24" style="margin-left:auto;width:14px;color:#64748b"><use href="#i-more"></use></svg></div>
+      <div class="side-user" id="userMenuBtn" role="button" aria-haspopup="true" aria-expanded="false"><span class="avatar av-1" id="sideUserAvatar">林</span><div><b id="sideUserName">林知远</b><span id="sideUserRole">团队所有者</span></div><svg class="i" viewBox="0 0 24 24" style="margin-left:auto;width:14px;color:#64748b"><use href="#i-more"></use></svg></div>
     </div>
   </aside>
 
@@ -1064,7 +1076,7 @@
       <section class="page" data-page="team" hidden>
         <div class="page-head">
           <div><div class="eyebrow">TEAM & MEMBERS</div><h1>团队与成员</h1><p>一个团队就是一个租户。席位、角色、成员与项目参与情况都在这里管理。</p></div>
-          <div class="head-actions"><button class="btn ghost" data-toast="演示版：团队设置包含名称、简介、默认角色与转让">团队设置</button><button class="btn primary" data-open="modal-invite"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>邀请成员</button></div>
+          <div class="head-actions"><button class="btn ghost" data-open="modal-team-init">团队设置 / 初始化</button><button class="btn primary" data-open="modal-invite"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>邀请成员</button></div>
         </div>
         <div class="team-hero">
           <div class="team-logo">星</div>
@@ -1605,7 +1617,7 @@
       <section class="page" data-page="platform" hidden>
         <div class="page-head">
           <div><div class="eyebrow">PLATFORM CONSOLE</div><h1>平台控制台 <span class="badge rose" style="vertical-align:middle">SUPER ADMIN</span></h1><p>平台侧管租户、套餐、订单、管理员与模板；业务内容默认不可见，所有操作写入独立平台审计。</p></div>
-          <div class="head-actions"><button class="btn ghost" data-toast="演示版：平台审计导出需二次确认">导出平台审计</button><button class="btn primary" data-open="modal-admin"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
+          <div class="head-actions"><button class="btn ghost" data-toast="演示版：平台审计导出需二次确认">导出平台审计</button><button class="btn soft" data-open="modal-tenant"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>开通租户</button><button class="btn primary" data-open="modal-admin"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
         </div>
         <div class="platform-banner"><svg class="i" viewBox="0 0 24 24"><use href="#i-crown"></use></svg><span><b>超级管理员唯一：</b>当前演示身份为 <b>PLATFORM_SUPER_ADMIN</b>。平台只有 1 名超级管理员，可任命 / 撤销其他管理员；管理员分为运营、财务、客服、审计、技术运维等类型。</span></div>
         <div class="console-tabs" id="consoleTabs">
@@ -1618,7 +1630,7 @@
 
         <div class="console-panel" data-console-panel="overview">
           <div class="stat-grid">
-            <div class="stat"><div class="stat-top"><div class="stat-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg></div><span class="stat-trend up">+3 本月</span></div><div class="stat-value">18</div><div class="stat-label">租户总数 · 14 个活跃</div></div>
+            <div class="stat"><div class="stat-top"><div class="stat-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg></div><span class="stat-trend up">+3 本月</span></div><div class="stat-value" id="platformTenantCount">18</div><div class="stat-label">租户总数 · 14 个活跃</div></div>
             <div class="stat"><div class="stat-top"><div class="stat-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-card"></use></svg></div><span class="stat-trend up">+18.6%</span></div><div class="mrr-line"><b>¥28,640</b><small>MRR</small></div><div class="stat-label">月度经常性收入</div></div>
             <div class="stat"><div class="stat-top"><div class="stat-icon amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-crown"></use></svg></div><span class="stat-trend">12 / 18</span></div><div class="stat-value">12</div><div class="stat-label">付费租户 · 6 个试用</div></div>
             <div class="stat"><div class="stat-top"><div class="stat-icon rose"><svg class="i" viewBox="0 0 24 24"><use href="#i-alert"></use></svg></div><span class="stat-trend">需处理</span></div><div class="stat-value">3</div><div class="stat-label">待支付 / 退款订单</div></div>
@@ -1647,7 +1659,7 @@
 
         <div class="console-panel" data-console-panel="tenants" hidden>
           <div class="card flush">
-            <div class="card-head" style="padding:16px 18px 10px"><div><h3>租户与席位</h3><p>18 个租户 · 186 / 320 席位 · 按最近活跃排序</p></div><div style="display:flex;gap:8px"><div class="search" style="width:210px"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input class="input" placeholder="搜索租户 / 所有者…" /></div><button class="btn ghost sm" data-toast="演示版：按套餐、状态、席位筛选">筛选</button></div></div>
+            <div class="card-head" style="padding:16px 18px 10px"><div><h3>租户与席位</h3><p id="tenantListMeta">18 个租户 · 186 / 320 席位 · 按最近活跃排序</p></div><div style="display:flex;gap:8px"><div class="search" style="width:210px"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input class="input" placeholder="搜索租户 / 所有者…" /></div><button class="btn ghost sm" data-toast="演示版：按套餐、状态、席位筛选">筛选</button><button class="btn primary sm" data-open="modal-tenant"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>开通租户</button></div></div>
             <div class="table-wrap"><table class="tenant-table"><thead><tr><th>租户</th><th>套餐</th><th>席位</th><th>MRR</th><th>所有者</th><th>状态</th><th>最近活跃</th><th style="text-align:right">操作</th></tr></thead><tbody>
               <tr><td><div class="member-cell"><span class="avatar av-1 sm">星</span><div><b>星舟科技</b><span class="mono">TENANT-001</span></div></div></td><td><span class="badge indigo">Business</span></td><td><div class="seat-mini"><div class="progress"><i style="width:60%"></i></div><span>12 / 20</span></div></td><td><b>¥499</b></td><td>林知远</td><td><span class="badge green">正常</span></td><td>3 分钟前</td><td style="text-align:right"><button class="btn xs ghost" data-tenant="星舟科技">管理</button></td></tr>
               <tr><td><div class="member-cell"><span class="avatar av-2 sm">云</span><div><b>云图设计</b><span class="mono">TENANT-002</span></div></div></td><td><span class="badge teal">Team</span></td><td><div class="seat-mini"><div class="progress"><i style="width:90%"></i></div><span>9 / 10</span></div></td><td><b>¥199</b></td><td>沈云</td><td><span class="badge green">正常</span></td><td>22 分钟前</td><td style="text-align:right"><button class="btn xs ghost" data-tenant="云图设计">管理</button></td></tr>
@@ -1945,14 +1957,164 @@
   </div>
 </div>
 
+<div class="overlay" id="modal-tenant" hidden>
+  <div class="modal wide">
+    <div class="modal-head"><div><h2>开通新租户</h2><p>平台只负责创建数据空间、开通套餐与发出所有者激活邀请；团队资料和成员由所有者首次登录后初始化。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+    <div class="stepbar" id="tnStepbar">
+      <div class="step-item active" data-tn-indicator="1"><b>1</b><span>团队信息</span></div>
+      <div class="step-item" data-tn-indicator="2"><b>2</b><span>套餐与席位</span></div>
+      <div class="step-item" data-tn-indicator="3"><b>3</b><span>初始化与确认</span></div>
+    </div>
+    <div class="modal-body">
+      <div class="np-step" data-tn-step="1">
+        <h3>先确认这是谁的团队</h3>
+        <p class="step-desc">租户是数据隔离单位；所有者是团队的第一个 OWNER，后续可转让，但每个租户只有一个 OWNER 主账号。</p>
+        <div class="form-grid">
+          <div class="field"><label>团队名称</label><input class="input" id="tnName" value="北辰实验室" maxlength="60" /></div>
+          <div class="field"><label>租户编号 <span>系统生成</span></label><input class="input" id="tnCode" value="TENANT-019" disabled /></div>
+          <div class="field"><label>行业</label><select class="select" id="tnIndustry"><option>软件与互联网</option><option>工程与建筑</option><option>法律与咨询</option><option>经济与研究</option><option>教育与培训</option><option>制造与供应链</option></select></div>
+          <div class="field"><label>数据区域</label><select class="select" id="tnRegion"><option>上海 · 华东</option><option>北京 · 华北</option><option>深圳 · 华南</option></select></div>
+          <div class="field"><label>所有者姓名</label><input class="input" id="tnOwner" value="顾北辰" /></div>
+          <div class="field"><label>所有者邮箱</label><input class="input" id="tnEmail" value="gu.beichen@beichen.dev" /></div>
+          <div class="field"><label>所有者手机</label><input class="input" id="tnPhone" value="138 0013 8000" /></div>
+          <div class="field"><label>来源 / 销售归属</label><select class="select"><option>官网自助注册</option><option>销售录入 · 沈聿</option><option>渠道合作伙伴</option><option>试用转付费</option></select></div>
+        </div>
+        <div class="invite-note"><b>初始化边界：</b>开通时只创建租户元数据、默认角色和订阅；不会替团队创建项目、任务或成员。所有者接受邀请后，才会进入「团队初始化」。</div>
+      </div>
+
+      <div class="np-step" data-tn-step="2" hidden>
+        <h3>套餐、席位与账期</h3>
+        <p class="step-desc">席位是硬上限；开通后可在租户详情中扩容。试用租户不生成支付订单，但到期前会进入运营待办。</p>
+        <div class="template-choice tn-plan-grid" id="tnPlanChoice">
+          <button class="template-pick" data-tn-plan="Starter"><svg class="i" viewBox="0 0 24 24"><use href="#i-spark"></use></svg><b>Starter</b><span>3 席 · ¥0 / 月 · 试用 7 天</span></button>
+          <button class="template-pick" data-tn-plan="Team"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg><b>Team</b><span>10 席 · ¥199 / 月 · 90 天审计</span></button>
+          <button class="template-pick active" data-tn-plan="Business"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg><b>Business</b><span>20 席 · ¥499 / 月 · API / Webhook</span></button>
+          <button class="template-pick" data-tn-plan="Enterprise"><svg class="i" viewBox="0 0 24 24"><use href="#i-crown"></use></svg><b>Enterprise</b><span>20+ 席 · 定制 · SLA / 对公</span></button>
+        </div>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="field"><label>开通席位数</label><input class="input" id="tnSeats" type="number" min="3" max="50" value="20" /></div>
+          <div class="field"><label>账期</label><div class="filters" id="tnCycles"><button class="chip" data-tn-cycle="month">月付</button><button class="chip active" data-tn-cycle="year">年付 · 8 折</button></div></div>
+          <div class="field"><label>试用设置</label><select class="select" id="tnTrial"><option>不试用，立即开通</option><option>7 天试用</option><option>14 天试用</option><option>30 天试用</option></select></div>
+          <div class="field"><label>合同 / 订单备注</label><input class="input" id="tnContract" placeholder="选填：合同编号、PO 号或付款方式" /></div>
+        </div>
+        <div class="invite-note" id="tnQuote" style="background:#f8faff;border-color:#c7d2fe;color:#3730a3"><b>费用预估：</b>Business · 20 席位 · 年付 8 折 → 预计 ¥4,790 / 年；开通后生成订阅订单，支付回调验签后生效。</div>
+        <div class="invite-note"><b>计费口径：</b>席位按月计费，年付按 8 折预付；试用期内不扣款。支付回调验签并幂等落库后，订阅权益才生效。</div>
+      </div>
+
+      <div class="np-step" data-tn-step="3" hidden>
+        <h3>初始化配置与开通确认</h3>
+        <p class="step-desc">这里只生成“默认配置”；所有者首次登录后可在团队设置中调整，不影响已创建的数据。</p>
+        <div class="form-grid">
+          <div class="field"><label>默认项目模板</label><select class="select" id="tnTemplate"><option>软件项目</option><option>工程项目</option><option>法律项目</option><option>经济项目</option><option>期末设计项目</option><option>自定义</option></select></div>
+          <div class="field"><label>审计保留</label><select class="select" id="tnAudit"><option>180 天（Business 默认）</option><option>90 天</option><option>365 天</option><option>永久（Enterprise）</option></select></div>
+          <div class="field"><label>邀请成员默认角色</label><select class="select" id="tnDefaultRole"><option>成员 MEMBER</option><option>观察员 VIEWER</option><option>管理员 ADMIN</option></select></div>
+          <div class="field"><label>所有者登录方式</label><select class="select" id="tnLogin"><option>邮箱 + 二次验证</option><option>企业微信 / SSO</option><option>手机验证码</option></select></div>
+          <div class="field full"><label>初始成员邮箱 <span>选填，逗号分隔；接受邀请后才占席位</span></label><textarea class="textarea" id="tnMembers" rows="2" placeholder="yue@beichen.dev, chen@beichen.dev"></textarea></div>
+        </div>
+        <div class="task-toggle-row">
+          <label class="tiny" style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="tnDemoProject" checked /> 创建示例项目「团队协作入门」</label>
+          <label class="tiny" style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="tnApi" checked /> 开启 API / Webhook（Business 及以上）</label>
+          <label class="tiny" style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="tn2fa" checked /> 强制所有者开启二次验证</label>
+        </div>
+        <div class="review-box" id="tnReview" style="margin-top:16px"></div>
+        <label class="tiny" style="display:flex;gap:7px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="tnConfirm" /> 我确认租户信息、套餐席位与初始化配置；开通后会向所有者发送激活邀请。</label>
+      </div>
+
+      <div class="np-success" data-tn-step="4" hidden>
+        <div class="success-box"><div class="success-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></div><h3>租户已开通</h3><p id="tnSuccessMeta">北辰实验室 · TENANT-019</p><div class="success-meta" id="tnSuccessDetail">Business · 20 席位 · 待所有者激活</div></div>
+        <div class="invite-note" id="tnSuccessNote" style="margin:0 8px 10px">初始化清单：数据空间、默认角色、默认项目模板、审计策略已生成；所有者激活邮件与初始成员邀请已排队发送。</div>
+        <div class="invite-note" style="margin:0 8px 6px;background:#f8faff;border-color:#c7d2fe;color:#3730a3"><b>下一步：</b>所有者点击激活链接 → 设置密码与 2FA → 进入「团队初始化」确认团队资料、邀请成员、创建第一个项目。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-modal-close id="tnCancel">取消</button>
+      <button class="btn ghost" id="tnPrev" hidden>上一步</button>
+      <button class="btn primary" id="tnNext">下一步</button>
+      <button class="btn primary" id="tnCreate" hidden>开通租户</button>
+      <button class="btn primary" id="tnViewTenant" hidden>查看租户</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-team-init" hidden>
+  <div class="modal wide">
+    <div class="modal-head"><div><h2>团队设置 / 初始化</h2><p>新租户所有者首次进入时走同一套向导：团队资料 → 邀请成员与角色 → 默认项目规则。完成后再进入工作台。</p></div><button class="icon-btn" data-modal-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
+    <div class="stepbar" id="tiStepbar">
+      <div class="step-item active" data-ti-indicator="1"><b>1</b><span>团队资料</span></div>
+      <div class="step-item" data-ti-indicator="2"><b>2</b><span>成员与角色</span></div>
+      <div class="step-item" data-ti-indicator="3"><b>3</b><span>项目规则</span></div>
+    </div>
+    <div class="modal-body">
+      <div class="np-step" data-ti-step="1">
+        <h3>团队是谁，数据放在哪</h3>
+        <p class="step-desc">团队即租户；这里的名称和标识会出现在工作台、邀请链接与审计日志中。</p>
+        <div class="form-grid">
+          <div class="field"><label>团队名称</label><input class="input" id="tiName" value="星舟科技" /></div>
+          <div class="field"><label>团队标识 <span>用于邀请链接</span></label><input class="input" id="tiSlug" value="xingzhou" /></div>
+          <div class="field"><label>所属行业</label><select class="select" id="tiIndustry"><option>软件与互联网</option><option>工程与建筑</option><option>法律与咨询</option><option>经济与研究</option><option>教育与培训</option></select></div>
+          <div class="field"><label>数据区域 <span>由平台开通时锁定</span></label><select class="select" id="tiRegion" disabled><option>上海 · 华东</option></select></div>
+          <div class="field"><label>时区</label><select class="select" id="tiTimezone"><option>Asia/Shanghai（UTC+8）</option><option>Asia/Tokyo（UTC+9）</option><option>UTC</option></select></div>
+          <div class="field"><label>每周起始日</label><select class="select" id="tiWeekStart"><option>周一</option><option>周日</option></select></div>
+          <div class="field full"><label>团队简介 <span>可选</span></label><textarea class="textarea" id="tiDesc" rows="2">产品研发团队，负责校园交易、道路巡检与知识图谱项目。</textarea></div>
+        </div>
+        <div class="invite-note"><b>数据隔离：</b>团队创建后写入 tenant_id；成员、项目、任务、计划、审计全部按租户隔离。平台不能读取业务正文。</div>
+      </div>
+
+      <div class="np-step" data-ti-step="2" hidden>
+        <h3>先把第一批人拉进来</h3>
+        <p class="step-desc">邀请接受前不占席位；默认角色只决定初始权限，项目负责人 / 阶段负责人仍按项目指派。</p>
+        <div class="form-grid">
+          <div class="field full"><label>邀请成员邮箱 <span>逗号分隔；接受后占席位</span></label><textarea class="textarea" id="tiInvites" rows="2" placeholder="zhou@xingzhou.dev, chen@xingzhou.dev"></textarea></div>
+          <div class="field"><label>邀请默认角色</label><select class="select" id="tiRole"><option>成员 MEMBER</option><option>观察员 VIEWER</option><option>管理员 ADMIN</option></select></div>
+          <div class="field"><label>默认岗位标签</label><select class="select" id="tiJob"><option>不设置</option><option>产品 / 项目负责人</option><option>前端开发</option><option>后端开发</option><option>测试 / 质量</option><option>文档 / 原型</option><option>运维 / 部署</option></select></div>
+          <div class="field full"><label>角色说明</label><div class="member-picks" style="margin-top:4px"><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>OWNER 所有者</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>ADMIN 管理员</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>MEMBER 成员</label><label class="member-pick active"><span class="tick"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>VIEWER 观察员</label></div></div>
+        </div>
+        <div class="invite-note"><b>席位提示：</b>当前团队 Business 20 席，已用 12 席；邀请 8 人后满席，后续邀请会被 409 拒绝，需先扩容或移除成员。</div>
+      </div>
+
+      <div class="np-step" data-ti-step="3" hidden>
+        <h3>决定团队默认怎么干活</h3>
+        <p class="step-desc">这些规则只作为新项目默认值；项目创建时仍可选择其他模板。</p>
+        <div class="form-grid">
+          <div class="field"><label>默认项目模板</label><select class="select" id="tiTemplate"><option>软件项目</option><option>工程项目</option><option>法律项目</option><option>经济项目</option><option>期末设计项目</option><option>自定义</option></select></div>
+          <div class="field"><label>默认审计保留</label><select class="select" id="tiAudit"><option>180 天</option><option>90 天</option><option>365 天</option></select></div>
+          <div class="field"><label>默认可见范围</label><select class="select" id="tiVisibility"><option>团队内全部成员</option><option>仅项目组成员</option><option>仅负责人与管理员</option></select></div>
+          <div class="field"><label>成员邀请方式</label><select class="select" id="tiInviteMode"><option>邮箱邀请</option><option>邀请链接</option><option>手机号邀请</option></select></div>
+        </div>
+        <div class="task-toggle-row">
+          <label class="tiny" style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="tiDemoProject" checked /> 初始化完成后创建示例项目「团队协作入门」</label>
+          <label class="tiny" style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="tiGate" checked /> 默认启用阶段门禁</label>
+          <label class="tiny" style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="tiConfirmRule" checked /> 新建任务至少 1 条必选完成条件</label>
+        </div>
+        <div class="review-box" id="tiReview" style="margin-top:16px"></div>
+        <label class="tiny" style="display:flex;gap:7px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="tiConfirm" checked /> 我确认团队资料、成员邀请与默认规则；保存后立即生效。</label>
+      </div>
+
+      <div class="np-success" data-ti-step="4" hidden>
+        <div class="success-box"><div class="success-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></div><h3>团队初始化完成</h3><p id="tiSuccessMeta">星舟科技 · 12 / 20 席位</p><div class="success-meta" id="tiSuccessDetail">4 个默认角色 · 软件项目模板 · 180 天审计</div></div>
+        <div class="invite-note" id="tiSuccessNote" style="margin:0 8px 6px">已完成：团队资料、默认角色、成员邀请、项目模板与计划规则。成员接受邀请后会出现在团队列表，并可开始接收任务。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-modal-close id="tiCancel">取消</button>
+      <button class="btn ghost" id="tiPrev" hidden>上一步</button>
+      <button class="btn primary" id="tiNext">下一步</button>
+      <button class="btn primary" id="tiSave" hidden>保存并完成</button>
+      <button class="btn primary" id="tiEnter" hidden>进入工作台</button>
+    </div>
+  </div>
+</div>
+
 <div class="drawer-overlay" id="tenantDrawer" hidden>
   <div class="drawer">
     <div class="drawer-head"><div><h2 id="tenantTitle">星舟科技</h2><p id="tenantSub">TENANT-001 · 创建于 2026-08-12</p></div><button class="icon-btn" data-drawer-close><svg class="i" viewBox="0 0 24 24"><use href="#i-x"></use></svg></button></div>
     <div class="drawer-body">
-      <div class="tenant-plan-box"><div class="plan-line"><b id="tenantPlan">Business · 20 席位</b><span class="badge green" id="tenantStatus">正常</span></div><div style="display:flex;justify-content:space-between;margin-top:9px"><span id="tenantPrice">¥499 / 月</span><span class="tiny">下次续费 2026-12-20</span></div></div>
+      <div class="tenant-plan-box"><div class="plan-line"><b id="tenantPlan">Business · 20 席位</b><span class="badge green" id="tenantStatus">正常</span></div><div style="display:flex;justify-content:space-between;margin-top:9px"><span id="tenantPrice">¥499 / 月</span><span class="tiny" id="tenantRenew">下次续费 2026-12-20</span></div></div>
       <div class="kv"><span>租户编号</span><b id="tenantCode">TENANT-001</b><span>所有者</span><b id="tenantOwner">林知远</b><span>席位</span><b id="tenantSeats">12 / 20</b><span>项目</span><b id="tenantProjects">4 个</b><span>创建时间</span><b id="tenantSince">2026-08-12</b><span>数据区域</span><b>上海 · 华东</b></div>
       <div class="tenant-actions"><button class="btn ghost sm" data-toast="演示版：调整套餐会生成变更单并影响下一个账期">调整套餐</button><button class="btn ghost sm" data-toast="演示版：延期 7 天会写平台审计">延期 7 天</button><button class="btn ghost sm" data-toast="演示版：停用租户需二次确认，数据保留 30 天">停用租户</button><button class="btn ghost sm" data-toast="演示版：导出该租户的订阅与席位用量">导出用量</button></div>
-      <div class="invite-note"><b>安全边界：</b>平台可看租户元数据与订阅，不可读任务标题、评论与附件。进入租户业务需租户在工单中授权，授权有效期最长 24 小时。</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px"><b style="font-size:12px;color:#334155">开通与初始化进度</b><span class="badge indigo" id="tenantLifecycleBadge">4 / 4</span></div>
+      <div id="tenantLifecycle"></div>
+      <div class="invite-note" style="margin-top:14px"><b>安全边界：</b>平台可看租户元数据与订阅，不可读任务标题、评论与附件。进入租户业务需租户在工单中授权，授权有效期最长 24 小时。</div>
     </div>
   </div>
 </div>
@@ -2734,30 +2896,283 @@
 
   // ===== 租户详情抽屉 =====
   var TENANT_DATA = {
-    '星舟科技':{code:'TENANT-001',plan:'Business · 20 席位',price:'¥499 / 月',owner:'林知远',seats:'12 / 20',projects:'4 个',since:'2026-08-12',status:'正常',statusClass:'green'},
-    '云图设计':{code:'TENANT-002',plan:'Team · 10 席位',price:'¥199 / 月',owner:'沈云',seats:'9 / 10',projects:'6 个',since:'2026-09-03',status:'正常',statusClass:'green'},
-    '筑衡工程':{code:'TENANT-003',plan:'Business · 20 席位',price:'¥499 / 月',owner:'周建国',seats:'16 / 20',projects:'8 个',since:'2026-07-18',status:'席位预警',statusClass:'amber'},
-    '衡正法务':{code:'TENANT-004',plan:'Team · 10 席位',price:'¥199 / 月',owner:'顾衡',seats:'6 / 10',projects:'5 个',since:'2026-10-11',status:'正常',statusClass:'green'},
-    '知行研习社':{code:'TENANT-005',plan:'Starter · 3 席位',price:'¥0 / 试用',owner:'许知行',seats:'3 / 3',projects:'2 个',since:'2026-11-26',status:'3 天到期',statusClass:'amber'},
-    '蓝湾制造':{code:'TENANT-018',plan:'Enterprise · 50 席位',price:'¥1,299 / 月',owner:'罗海',seats:'28 / 50',projects:'12 个',since:'2026-05-20',status:'正常',statusClass:'green'}
+    '星舟科技':{code:'TENANT-001',plan:'Business · 20 席位',price:'¥499 / 月',owner:'林知远',seats:'12 / 20',projects:'4 个',since:'2026-08-12',renew:'2026-12-20',status:'正常',statusClass:'green'},
+    '云图设计':{code:'TENANT-002',plan:'Team · 10 席位',price:'¥199 / 月',owner:'沈云',seats:'9 / 10',projects:'6 个',since:'2026-09-03',renew:'2026-12-03',status:'正常',statusClass:'green'},
+    '筑衡工程':{code:'TENANT-003',plan:'Business · 20 席位',price:'¥499 / 月',owner:'周建国',seats:'16 / 20',projects:'8 个',since:'2026-07-18',renew:'2027-01-18',status:'席位预警',statusClass:'amber'},
+    '衡正法务':{code:'TENANT-004',plan:'Team · 10 席位',price:'¥199 / 月',owner:'顾衡',seats:'6 / 10',projects:'5 个',since:'2026-10-11',renew:'2027-01-11',status:'正常',statusClass:'green'},
+    '知行研习社':{code:'TENANT-005',plan:'Starter · 3 席位',price:'¥0 / 试用',owner:'许知行',seats:'3 / 3',projects:'2 个',since:'2026-11-26',renew:'2026-12-03',status:'3 天到期',statusClass:'amber'},
+    '蓝湾制造':{code:'TENANT-018',plan:'Enterprise · 50 席位',price:'¥1,299 / 月',owner:'罗海',seats:'28 / 50',projects:'12 个',since:'2026-05-20',renew:'2027-05-20',status:'正常',statusClass:'green'}
   };
+  function renderTenantLifecycle(d){
+    var wrap = document.getElementById('tenantLifecycle');
+    if(!wrap) return;
+    var pending = d.status === '待激活';
+    if(pending){
+      document.getElementById('tenantLifecycleBadge').textContent = '1 / 4';
+      document.getElementById('tenantLifecycleBadge').className = 'badge amber';
+      wrap.innerHTML = '<div class="timeline">' +
+        '<div class="time-item"><span class="time-dot done"></span><div class="time-content"><div class="time-top"><b>租户已开通</b><span class="badge green">完成</span></div><div class="time-sub">2026-11-30 · 平台 · 陆沉</div></div></div>' +
+        '<div class="time-item"><span class="time-dot on"></span><div class="time-content"><div class="time-top"><b>所有者激活</b><span class="badge amber">待激活</span></div><div class="time-sub">' + d.owner + ' · 激活邮件已发送，7 天有效</div><div class="time-bottom"><span class="tiny">激活后设置密码与 2FA</span><button class="btn xs ghost" id="resendActivation">重发邀请</button></div></div></div>' +
+        '<div class="time-item"><span class="time-dot"></span><div class="time-content"><div class="time-top"><b>团队初始化</b><span class="badge slate">未开始</span></div><div class="time-sub">团队资料 · 默认角色 · 成员邀请 · 项目模板</div></div></div>' +
+        '<div class="time-item"><span class="time-dot"></span><div class="time-content"><div class="time-top"><b>首个项目</b><span class="badge slate">未开始</span></div><div class="time-sub">所有者进入工作台后创建，开始产生业务数据</div></div></div>' +
+        '</div>';
+      var resend = document.getElementById('resendActivation');
+      if(resend) resend.addEventListener('click', function(){ toast('激活邀请已重发至 ' + d.owner); });
+    } else {
+      document.getElementById('tenantLifecycleBadge').textContent = '4 / 4';
+      document.getElementById('tenantLifecycleBadge').className = 'badge green';
+      wrap.innerHTML = '<div class="timeline">' +
+        '<div class="time-item"><span class="time-dot done"></span><div class="time-content"><div class="time-top"><b>租户已开通</b><span class="badge green">完成</span></div><div class="time-sub">' + d.since + ' · 平台 · 陆沉</div></div></div>' +
+        '<div class="time-item"><span class="time-dot done"></span><div class="time-content"><div class="time-top"><b>所有者激活</b><span class="badge green">完成</span></div><div class="time-sub">' + d.owner + ' · 已设置密码与 2FA</div></div></div>' +
+        '<div class="time-item"><span class="time-dot done"></span><div class="time-content"><div class="time-top"><b>团队初始化</b><span class="badge green">完成</span></div><div class="time-sub">4 个默认角色 · 成员与模板已确认</div></div></div>' +
+        '<div class="time-item"><span class="time-dot done"></span><div class="time-content"><div class="time-top"><b>首个项目</b><span class="badge green">完成</span></div><div class="time-sub">当前 ' + d.projects + '项目，已有业务数据</div></div></div>' +
+        '</div>';
+    }
+  }
+  function openTenantDrawer(name){
+    var d = TENANT_DATA[name] || TENANT_DATA['星舟科技'];
+    document.getElementById('tenantTitle').textContent = name;
+    document.getElementById('tenantSub').textContent = d.code + ' · 创建于 ' + d.since;
+    document.getElementById('tenantCode').textContent = d.code;
+    document.getElementById('tenantPlan').textContent = d.plan;
+    document.getElementById('tenantPrice').textContent = d.price;
+    document.getElementById('tenantOwner').textContent = d.owner;
+    document.getElementById('tenantSeats').textContent = d.seats;
+    document.getElementById('tenantProjects').textContent = d.projects;
+    document.getElementById('tenantSince').textContent = d.since;
+    document.getElementById('tenantRenew').textContent = d.status === '待激活' ? '激活后生成续费日' : '下次续费 ' + (d.renew || '2026-12-20');
+    renderTenantLifecycle(d);
+    document.getElementById('tenantStatus').textContent = d.status;
+    document.getElementById('tenantStatus').className = 'badge ' + (d.statusClass || 'green');
+    document.getElementById('tenantDrawer').hidden = false;
+  }
   document.querySelectorAll('[data-tenant]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var name = btn.dataset.tenant;
-      var d = TENANT_DATA[name] || TENANT_DATA['星舟科技'];
-      document.getElementById('tenantTitle').textContent = name;
-      document.getElementById('tenantSub').textContent = d.code + ' · 创建于 ' + d.since;
-      document.getElementById('tenantCode').textContent = d.code;
-      document.getElementById('tenantPlan').textContent = d.plan;
-      document.getElementById('tenantPrice').textContent = d.price;
-      document.getElementById('tenantOwner').textContent = d.owner;
-      document.getElementById('tenantSeats').textContent = d.seats;
-      document.getElementById('tenantProjects').textContent = d.projects;
-      document.getElementById('tenantSince').textContent = d.since;
-      document.getElementById('tenantStatus').textContent = d.status;
-      document.getElementById('tenantStatus').className = 'badge ' + (d.statusClass || 'green');
-      document.getElementById('tenantDrawer').hidden = false;
+    btn.addEventListener('click', function(){ openTenantDrawer(btn.dataset.tenant); });
+  });
+
+  // ===== 租户开通向导 =====
+  var TN_PLAN = {Starter:{seats:3,price:0,badge:'slate'},Team:{seats:10,price:199,badge:'teal'},Business:{seats:20,price:499,badge:'indigo'},Enterprise:{seats:30,price:1299,badge:'rose'}};
+  var tnStep = 1;
+  var tnPlan = 'Business';
+  var tnCycle = 'year';
+  var tnTenantSeq = 18;
+  var tnCreatedName = '';
+  function tnSelectedPlan(){ return TN_PLAN[tnPlan] || TN_PLAN.Business; }
+  function tnCycleText(){ return tnCycle === 'year' ? '年付 · 8 折' : '月付'; }
+  function updateTnQuote(){
+    var el = document.getElementById('tnQuote');
+    if(!el) return;
+    var trial = document.getElementById('tnTrial').value;
+    var seats = document.getElementById('tnSeats').value;
+    if(trial !== '不试用，立即开通'){
+      el.innerHTML = '<b>费用预估：</b>' + tnPlan + ' · ' + seats + ' 席位 · ' + trial + '；试用期内暂不收款，到期转正式订阅。';
+      return;
+    }
+    if(tnPlan === 'Enterprise'){
+      el.innerHTML = '<b>费用预估：</b>Enterprise · ' + seats + ' 席位 → 定制报价，需财务确认合同与发票信息；不走自助支付。';
+      return;
+    }
+    var monthly = tnSelectedPlan().price;
+    var subtotal = tnCycle === 'year' ? monthly * 12 : monthly;
+    var discount = tnCycle === 'year' ? Math.round(monthly * 12 * 0.2) : 0;
+    var total = subtotal - discount;
+    el.innerHTML = '<b>费用预估：</b>' + tnPlan + ' · ' + seats + ' 席位 · ' + tnCycleText() + ' → 预计 <b>¥' + total.toLocaleString('en-US') + ' / ' + (tnCycle === 'year' ? '年' : '月') + '</b>' + (discount ? '（已减 ¥' + discount.toLocaleString('en-US') + '）' : '') + '；开通后生成订阅订单，支付回调验签后生效。';
+  }
+  function updateTnStep(){
+    document.querySelectorAll('[data-tn-step]').forEach(function(el){ el.hidden = Number(el.dataset.tnStep) !== tnStep; });
+    document.querySelectorAll('[data-tn-indicator]').forEach(function(el){
+      var n = Number(el.dataset.tnIndicator);
+      el.classList.toggle('active', n === tnStep);
+      el.classList.toggle('done', n < tnStep);
     });
+    var bar = document.getElementById('tnStepbar');
+    if(bar) bar.style.display = tnStep === 4 ? 'none' : '';
+    document.getElementById('tnPrev').hidden = tnStep === 1 || tnStep === 4;
+    document.getElementById('tnNext').hidden = tnStep >= 3;
+    document.getElementById('tnCreate').hidden = tnStep !== 3;
+    document.getElementById('tnViewTenant').hidden = tnStep !== 4;
+    document.getElementById('tnCancel').textContent = tnStep === 4 ? '关闭' : '取消';
+  }
+  function renderTnReview(){
+    var name = document.getElementById('tnName').value.trim();
+    var owner = document.getElementById('tnOwner').value.trim();
+    var email = document.getElementById('tnEmail').value.trim();
+    var seats = document.getElementById('tnSeats').value;
+    var template = document.getElementById('tnTemplate').value;
+    var members = document.getElementById('tnMembers').value.trim();
+    document.getElementById('tnReview').innerHTML =
+      '<div class="review-cell"><span>团队名称</span><b>' + name + '</b></div>' +
+      '<div class="review-cell"><span>租户编号</span><b>' + document.getElementById('tnCode').value + '</b></div>' +
+      '<div class="review-cell"><span>所有者</span><b>' + owner + ' · ' + email + '</b></div>' +
+      '<div class="review-cell"><span>行业 / 区域</span><b>' + document.getElementById('tnIndustry').value + ' · ' + document.getElementById('tnRegion').value + '</b></div>' +
+      '<div class="review-cell"><span>套餐</span><b>' + tnPlan + ' · ' + seats + ' 席位</b></div>' +
+      '<div class="review-cell"><span>账期</span><b>' + tnCycleText() + ' · ' + document.getElementById('tnTrial').value + '</b></div>' +
+      '<div class="review-cell"><span>默认模板</span><b>' + template + '</b></div>' +
+      '<div class="review-cell"><span>审计 / 默认角色</span><b>' + document.getElementById('tnAudit').value + ' · ' + document.getElementById('tnDefaultRole').value + '</b></div>' +
+      '<div class="review-cell full"><span>初始化成员</span><b>' + (members || '暂不邀请，所有者激活后再邀请') + '</b></div>';
+  }
+  function resetTenantWizard(){
+    tnStep = 1;
+    tnPlan = 'Business';
+    tnCycle = 'year';
+    document.getElementById('tnName').value = '北辰实验室';
+    document.getElementById('tnOwner').value = '顾北辰';
+    document.getElementById('tnEmail').value = 'gu.beichen@beichen.dev';
+    document.getElementById('tnPhone').value = '138 0013 8000';
+    document.getElementById('tnSeats').value = '20';
+    document.getElementById('tnTrial').value = '不试用，立即开通';
+    document.getElementById('tnMembers').value = '';
+    document.getElementById('tnConfirm').checked = false;
+    document.getElementById('tnCode').value = 'TENANT-' + String(tnTenantSeq + 1).padStart(3,'0');
+    document.querySelectorAll('[data-tn-plan]').forEach(function(b){ b.classList.toggle('active', b.dataset.tnPlan === 'Business'); });
+    document.querySelectorAll('[data-tn-cycle]').forEach(function(b){ b.classList.toggle('active', b.dataset.tnCycle === 'year'); });
+    updateTnQuote();
+    updateTnStep();
+  }
+  document.querySelectorAll('[data-tn-plan]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tnPlan = btn.dataset.tnPlan;
+      document.querySelectorAll('[data-tn-plan]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      document.getElementById('tnSeats').value = tnSelectedPlan().seats;
+      updateTnQuote();
+    });
+  });
+  document.querySelectorAll('[data-tn-cycle]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tnCycle = btn.dataset.tnCycle;
+      document.querySelectorAll('[data-tn-cycle]').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      updateTnQuote();
+    });
+  });
+  document.getElementById('tnTrial').addEventListener('change', updateTnQuote);
+  document.getElementById('tnSeats').addEventListener('input', updateTnQuote);
+  document.getElementById('tnNext').addEventListener('click', function(){
+    if(tnStep === 1){
+      var name = document.getElementById('tnName').value.trim();
+      var owner = document.getElementById('tnOwner').value.trim();
+      var email = document.getElementById('tnEmail').value.trim();
+      if(name.length < 2){ toast('团队名称至少 2 个字', true); return; }
+      if(owner.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('请填写所有者姓名与有效邮箱', true); return; }
+    }
+    if(tnStep === 2){
+      var seats = Number(document.getElementById('tnSeats').value);
+      if(!seats || seats < 3 || seats > 50){ toast('席位需在 3–50 之间', true); return; }
+      renderTnReview();
+    }
+    if(tnStep < 3) tnStep++;
+    updateTnStep();
+  });
+  document.getElementById('tnPrev').addEventListener('click', function(){
+    if(tnStep > 1){ tnStep--; updateTnStep(); }
+  });
+  document.getElementById('tnCreate').addEventListener('click', function(){
+    if(!document.getElementById('tnConfirm').checked){ toast('请先确认租户信息与初始化配置', true); return; }
+    var name = document.getElementById('tnName').value.trim();
+    if(TENANT_DATA[name]){ toast('租户名称已存在，请换一个名称', true); return; }
+    var code = 'TENANT-' + String(tnTenantSeq + 1).padStart(3,'0');
+    var plan = tnSelectedPlan();
+    var seats = Number(document.getElementById('tnSeats').value);
+    var owner = document.getElementById('tnOwner').value.trim();
+    var since = '2026-11-30';
+    TENANT_DATA[name] = {code:code, plan:tnPlan + ' · ' + seats + ' 席位', price:plan.price ? '¥' + plan.price + ' / 月' : '¥0 / 待激活', owner:owner, seats:'0 / ' + seats, projects:'0 个', since:since, status:'待激活', statusClass:'amber'};
+    var tbody = document.querySelector('.tenant-table tbody');
+    var row = document.createElement('tr');
+    row.dataset.newTenant = name;
+    row.innerHTML = '<td><div class="member-cell"><span class="avatar av-1 sm">' + name.charAt(0) + '</span><div><b>' + name + '</b><span class="mono">' + code + '</span></div></div></td><td><span class="badge ' + plan.badge + '">' + tnPlan + '</span></td><td><div class="seat-mini"><div class="progress"><i style="width:0%"></i></div><span>0 / ' + seats + '</span></div></td><td><b>¥0</b></td><td>' + owner + '</td><td><span class="badge amber">待激活</span></td><td>邀请已发送</td><td style="text-align:right"><button class="btn xs ghost" data-tenant="' + name + '">管理</button></td>';
+    if(tbody) tbody.insertBefore(row, tbody.firstChild);
+    var manage = row.querySelector('[data-tenant]');
+    if(manage) manage.addEventListener('click', function(){ openTenantDrawer(name); });
+    tnTenantSeq++;
+    var tenantCount = Number(document.getElementById('platformTenantCount').textContent) || 18;
+    document.getElementById('platformTenantCount').textContent = tenantCount + 1;
+    var meta = document.getElementById('tenantListMeta');
+    if(meta) meta.textContent = (tenantCount + 1) + ' 个租户 · ' + (186 + seats) + ' / ' + (320 + seats) + ' 席位 · 按最近活跃排序';
+    tnCreatedName = name;
+    document.getElementById('tnSuccessMeta').textContent = name + ' · ' + code;
+    document.getElementById('tnSuccessDetail').textContent = tnPlan + ' · ' + seats + ' 席位 · 待所有者激活';
+    document.getElementById('tnSuccessNote').innerHTML = '初始化清单：数据空间、默认角色（OWNER / ADMIN / MEMBER / VIEWER）、默认模板「' + document.getElementById('tnTemplate').value + '」与审计策略已生成；所有者激活邮件与初始成员邀请已排队发送。';
+    tnStep = 4;
+    updateTnStep();
+    toast('租户已开通：所有者激活邀请已发送');
+  });
+  document.getElementById('tnViewTenant').addEventListener('click', function(){
+    closeModals();
+    if(tnCreatedName) openTenantDrawer(tnCreatedName);
+  });
+  document.querySelectorAll('[data-open="modal-tenant"]').forEach(function(btn){
+    btn.addEventListener('click', resetTenantWizard);
+  });
+
+  // ===== 团队初始化 / 设置 =====
+  var tiStep = 1;
+  function updateTiStep(){
+    document.querySelectorAll('[data-ti-step]').forEach(function(el){ el.hidden = Number(el.dataset.tiStep) !== tiStep; });
+    document.querySelectorAll('[data-ti-indicator]').forEach(function(el){
+      var n = Number(el.dataset.tiIndicator);
+      el.classList.toggle('active', n === tiStep);
+      el.classList.toggle('done', n < tiStep);
+    });
+    var bar = document.getElementById('tiStepbar');
+    if(bar) bar.style.display = tiStep === 4 ? 'none' : '';
+    document.getElementById('tiPrev').hidden = tiStep === 1 || tiStep === 4;
+    document.getElementById('tiNext').hidden = tiStep >= 3;
+    document.getElementById('tiSave').hidden = tiStep !== 3;
+    document.getElementById('tiEnter').hidden = tiStep !== 4;
+    document.getElementById('tiCancel').textContent = tiStep === 4 ? '关闭' : '取消';
+  }
+  function renderTiReview(){
+    var name = document.getElementById('tiName').value.trim();
+    var invites = document.getElementById('tiInvites').value.trim();
+    document.getElementById('tiReview').innerHTML =
+      '<div class="review-cell"><span>团队名称</span><b>' + name + '</b></div>' +
+      '<div class="review-cell"><span>团队标识</span><b>' + document.getElementById('tiSlug').value + '</b></div>' +
+      '<div class="review-cell"><span>行业 / 时区</span><b>' + document.getElementById('tiIndustry').value + ' · ' + document.getElementById('tiTimezone').value + '</b></div>' +
+      '<div class="review-cell"><span>默认角色</span><b>' + document.getElementById('tiRole').value + '</b></div>' +
+      '<div class="review-cell"><span>默认模板</span><b>' + document.getElementById('tiTemplate').value + '</b></div>' +
+      '<div class="review-cell"><span>审计 / 可见范围</span><b>' + document.getElementById('tiAudit').value + ' · ' + document.getElementById('tiVisibility').value + '</b></div>' +
+      '<div class="review-cell full"><span>新增邀请</span><b>' + (invites || '暂不新增，保存后可在团队页继续邀请') + '</b></div>';
+  }
+  function resetTeamInit(){
+    tiStep = 1;
+    document.getElementById('tiName').value = '星舟科技';
+    document.getElementById('tiSlug').value = 'xingzhou';
+    document.getElementById('tiDesc').value = '产品研发团队，负责校园交易、道路巡检与知识图谱项目。';
+    document.getElementById('tiInvites').value = '';
+    document.getElementById('tiRole').value = '成员 MEMBER';
+    document.getElementById('tiJob').value = '不设置';
+    document.getElementById('tiConfirm').checked = true;
+    updateTiStep();
+  }
+  document.getElementById('tiNext').addEventListener('click', function(){
+    if(tiStep === 1){
+      var name = document.getElementById('tiName').value.trim();
+      var slug = document.getElementById('tiSlug').value.trim();
+      if(name.length < 2 || !/^[a-z0-9-]{3,}$/.test(slug)){ toast('请填写团队名称与 3 位以上英文标识', true); return; }
+    }
+    if(tiStep === 2) renderTiReview();
+    if(tiStep < 3) tiStep++;
+    updateTiStep();
+  });
+  document.getElementById('tiPrev').addEventListener('click', function(){
+    if(tiStep > 1){ tiStep--; updateTiStep(); }
+  });
+  document.getElementById('tiSave').addEventListener('click', function(){
+    if(!document.getElementById('tiConfirm').checked){ toast('请先确认团队初始化配置', true); return; }
+    var name = document.getElementById('tiName').value.trim();
+    var invites = document.getElementById('tiInvites').value.trim();
+    document.getElementById('tiSuccessMeta').textContent = name + ' · 12 / 20 席位';
+    document.getElementById('tiSuccessDetail').textContent = '4 个默认角色 · ' + document.getElementById('tiTemplate').value + ' · ' + document.getElementById('tiAudit').value + '审计';
+    document.getElementById('tiSuccessNote').innerHTML = '已完成：团队资料、默认角色、项目模板与计划规则。' + (invites ? '已向 ' + invites.split(',').length + ' 位成员发送邀请。' : '未新增成员，可在团队页继续邀请。') + '成员接受邀请后会出现在团队列表。';
+    tiStep = 4;
+    updateTiStep();
+    toast('团队初始化已完成');
+  });
+  document.getElementById('tiEnter').addEventListener('click', function(){
+    closeModals();
+    navigate('workbench');
+  });
+  document.querySelectorAll('[data-open="modal-team-init"]').forEach(function(btn){
+    btn.addEventListener('click', resetTeamInit);
   });
 
   // ===== 支付流程 =====
@@ -2910,6 +3325,27 @@
 
   // init
   syncTaskProjectPhases();
+  resetTenantWizard();
+  var userMenu = document.getElementById('userMenu');
+  var userMenuBtn = document.getElementById('userMenuBtn');
+  userMenuBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    userMenu.hidden = !userMenu.hidden;
+    userMenuBtn.setAttribute('aria-expanded', String(!userMenu.hidden));
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('#userMenu') && !e.target.closest('#userMenuBtn')){
+      userMenu.hidden = true;
+      userMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.querySelector('[data-logout]').addEventListener('click', function(){
+    userMenu.hidden = true;
+    userMenuBtn.setAttribute('aria-expanded', 'false');
+    location.hash = '#login';
+    route('login');
+    toast('已退出登录');
+  });
   var initial = location.hash.replace('#','') || 'login';
   route(initial);
   updateConditions();

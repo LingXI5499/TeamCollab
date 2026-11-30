@@ -76,6 +76,7 @@
   .tab .i{width:21px;height:21px;stroke-width:1.7}
   .tab.active{color:var(--indigo);font-weight:600}
   .tab.active:before{content:"";position:absolute;top:-4px;width:18px;height:2px;border-radius:99px;background:var(--indigo)}
+  .tab .tab-badge{position:absolute;top:0;right:13px;min-width:15px;height:15px;padding:0 4px;border-radius:99px;background:var(--rose);color:#fff;font-size:8px;font-weight:700;display:grid;place-items:center;border:1.5px solid #fff;line-height:1}
   .home-bar{height:18px;flex:0 0 18px;background:#fff;display:flex;align-items:center;justify-content:center}
   .home-bar:after{content:"";width:116px;height:4px;border-radius:99px;background:#111827;opacity:.82}
   .screen.tab-hidden .home-bar{background:var(--bg)}
@@ -361,6 +362,74 @@
   .notif-row time{font-size:8px;color:#cbd5e1;flex:0 0 auto;padding-top:2px}
   .notif-row .go{color:#5b5bf7;font-size:8px;font-weight:600;margin-top:4px;display:block}
 
+  /* messaging · 消息会话与工作群聊 */
+  .chat-page{padding-top:12px}
+  .chat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .chat-toolbar h1{font-size:22px;letter-spacing:-.6px;margin:0}
+  .chat-toolbar button{border:0;background:transparent;color:#64748b;font-size:9px}
+  .chat-tabs{display:flex;gap:13px;border-bottom:1px solid #edf1f8;padding-bottom:7px;margin-bottom:10px}
+  .ctab{border:0;background:transparent;padding:0 0 5px;font-size:10px;color:#94a3b8;position:relative}
+  .ctab.active{color:#334155;font-weight:600}
+  .ctab.active:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;border-radius:2px;background:#5b5bf7}
+  .chat-list{background:#fff;border:1px solid #edf1f8;border-radius:13px;overflow:hidden}
+  .chat-row{display:flex;gap:10px;align-items:center;padding:11px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer}
+  .chat-row:last-child{border-bottom:0}
+  .chat-avatar{position:relative;flex:0 0 auto}
+  .chat-avatar .avatar{width:38px;height:38px;font-size:13px}
+  .chat-avatar .chat-unread{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--rose);color:#fff;font-size:8px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;line-height:1}
+  .chat-main{flex:1;min-width:0}
+  .chat-row-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .chat-row-top b{font-size:11px;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-row-top .badge{font-size:7px;padding:2px 5px}
+  .chat-row-top time{font-size:8px;color:#cbd5e1;flex:0 0 auto;margin-left:auto}
+  .chat-row-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px}
+  .chat-row-bottom p{font-size:9px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;flex:1}
+  .chat-row-bottom .unread-num{font-size:8px;font-weight:700;color:var(--rose);flex:0 0 auto}
+  .member-stack{display:flex;margin-top:5px}
+  .member-stack .avatar{width:17px;height:17px;font-size:7px;border:2px solid #fff;margin-right:-6px}
+  .chat-row:active{background:#f8fafc}
+  .chat-hint{font-size:8px;color:#94a3b8;line-height:1.7;margin:10px 2px 0}
+  .chat-entry{margin-top:10px;padding:11px 12px;cursor:pointer}
+  .chat-entry-top{display:flex;align-items:center;gap:8px}
+  .chat-entry-top b{font-size:10px;color:#334155;flex:1}
+  .chat-entry-top span{font-size:8px;color:#94a3b8}
+  .chat-entry p{font-size:8px;color:#94a3b8;line-height:1.6;margin:6px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .screen-page[data-screen="chatroom"]{position:absolute;inset:0}
+  .room-page{height:100%;display:flex;flex-direction:column;padding:0;background:var(--bg)}
+  .room-notice{margin:10px 12px 0;background:#fff8e6;border:1px solid #fde9b8;color:#92400e;border-radius:9px;padding:7px 9px;font-size:8px;line-height:1.55}
+  .room-members{display:flex;align-items:center;gap:4px;padding:9px 12px 0;font-size:8px;color:#94a3b8;cursor:pointer}
+  .room-members .avatar{width:20px;height:20px;font-size:8px;border:2px solid #fff;margin-right:-5px}
+  .room-members span{margin-left:8px}
+  .chat-messages{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 14px;scrollbar-width:none}
+  .chat-messages::-webkit-scrollbar{display:none}
+  .chat-day{text-align:center;font-size:8px;color:#cbd5e1;margin:4px 0 12px}
+  .msg{display:flex;gap:8px;align-items:flex-start;margin-bottom:13px}
+  .msg.mine{flex-direction:row-reverse}
+  .msg>.avatar{width:30px;height:30px;font-size:10px;flex:0 0 auto}
+  .msg-body{max-width:78%;min-width:0}
+  .msg-name{font-size:8px;color:#94a3b8;margin:0 0 4px}
+  .msg.mine .msg-name{text-align:right}
+  .bubble{display:inline-block;background:#fff;border:1px solid #edf1f8;border-radius:3px 12px 12px 12px;padding:9px 11px;font-size:10px;color:#334155;line-height:1.6;word-break:break-word;box-shadow:0 6px 16px -16px rgba(15,23,42,.5)}
+  .msg.mine .bubble{background:linear-gradient(135deg,#5b5bf7,#7c6cff);border-color:transparent;color:#fff;border-radius:12px 3px 12px 12px}
+  .bubble .mention,.msg.mine .bubble .mention{color:#4338ca;font-weight:600}
+  .msg.mine .bubble .mention{color:#e0e7ff}
+  .bubble.file-card{display:block;min-width:170px}
+  .file-msg{display:flex;gap:8px;align-items:center}
+  .file-msg .file-ico{width:27px;height:27px;border-radius:7px;background:var(--rose-soft);color:#be123c;display:grid;place-items:center;flex:0 0 auto}
+  .file-msg b{display:block;font-size:9px;color:#334155}
+  .file-msg span{display:block;font-size:8px;color:#94a3b8;margin-top:2px}
+  .msg-sys{text-align:center;background:rgba(15,23,42,.05);color:#94a3b8;border-radius:99px;padding:4px 9px;font-size:8px;margin:2px auto 12px;display:table}
+  .chat-composer{flex:0 0 auto;background:#fff;border-top:1px solid #edf1f8;padding:7px 10px 9px}
+  .quick-phrases{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+  .quick-phrases::-webkit-scrollbar{display:none}
+  .quick-phrases button{white-space:nowrap;border:1px solid #e2e8f0;background:#f8fafc;color:#64748b;border-radius:99px;padding:5px 9px;font-size:8px}
+  .composer-row{display:flex;gap:7px;align-items:center}
+  .composer-row .icon-btn{flex:0 0 auto}
+  .composer-input{flex:1;min-width:0;border:1px solid var(--line);background:#fbfcff;border-radius:9px;padding:8px 10px;font-size:10px;outline:none;color:#334155;height:34px}
+  .composer-input:focus{border-color:#a5b4fc;background:#fff}
+  .composer-send{flex:0 0 auto;border:0;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#7c6cff);color:#fff;font-size:10px;font-weight:600;padding:0 12px;height:34px;display:flex;align-items:center;gap:4px}
+
   /* profile */
   .profile-hero{background:linear-gradient(135deg,#4f46e5,#6d5df6 62%,#8b7cff);margin:0 -16px;padding:20px 18px 38px;color:#fff;position:relative;overflow:hidden}
   .profile-hero:before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;right:-60px;top:-80px;background:radial-gradient(circle,rgba(94,234,212,.18),transparent 65%)}
@@ -573,12 +642,14 @@
       <button class="side-item" data-go="task"><span class="n">05</span>任务详情</button>
       <button class="side-item" data-go="plan"><span class="n">06</span>周 / 日计划</button>
       <button class="side-item" data-go="notifications"><span class="n">07</span>通知中心</button>
-      <button class="side-item" data-go="team"><span class="n">08</span>团队与成员</button>
-      <button class="side-item" data-go="create"><span class="n">09</span>新建项目</button>
-      <button class="side-item" data-go="newtask"><span class="n">10</span>新建任务</button>
-      <button class="side-item" data-go="billing"><span class="n">11</span>套餐与账单</button>
-      <button class="side-item" data-go="pay"><span class="n">12</span>确认支付</button>
-      <button class="side-item" data-go="profile"><span class="n">13</span>我的</button>
+      <button class="side-item" data-go="chats"><span class="n">08</span>消息会话</button>
+      <button class="side-item" data-chat="group-all"><span class="n">09</span>工作群聊</button>
+      <button class="side-item" data-go="team"><span class="n">10</span>团队与成员</button>
+      <button class="side-item" data-go="create"><span class="n">11</span>新建项目</button>
+      <button class="side-item" data-go="newtask"><span class="n">12</span>新建任务</button>
+      <button class="side-item" data-go="billing"><span class="n">13</span>套餐与账单</button>
+      <button class="side-item" data-go="pay"><span class="n">14</span>确认支付</button>
+      <button class="side-item" data-go="profile"><span class="n">15</span>我的</button>
     </div>
     <div class="side-note"><b>演示说明：</b>点击页面内任意项目卡、任务卡、底部 Tab 浏览；右上角胶囊与微信授权为视觉占位。示例数据，无后端。</div>
   </aside>
@@ -660,6 +731,11 @@
               <button class="quick" data-go="plan"><div class="qi"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg></div><span>排周计划</span></button>
               <button class="quick" data-go="plan"><div class="qi"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-file"></use></svg></div><span>提交日报</span></button>
               <button class="quick" data-go="team"><div class="qi"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><span>邀请成员</span></button>
+            </div>
+            <div class="sec-head"><h2>团队消息</h2><a href="#" data-go="chats">进入消息 <svg class="i i-xs" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></a></div>
+            <div class="card chat-entry" data-go="chats">
+              <div class="chat-entry-top"><span class="avatar av-2">周</span><b>星舟科技 · 全员群</b><span class="badge rose" id="homeChatBadge">6 条未读</span></div>
+              <p>周予安：三栏切换预览已经发群里，大家有空看下。</p>
             </div>
             <div class="sec-head"><h2>团队动态</h2><a href="#" data-toast="演示版：动态按项目、成员筛选">更多</a></div>
             <div class="card" style="padding:10px 12px">
@@ -762,10 +838,49 @@
             <div class="notif-row"><div class="notif-icon indigo"><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg></div><div><b><span class="unread"></span>周予安在评论中 @ 了你</b><p>「三栏切换在 iPhone 13 上会掉帧…」</p><a class="go" data-task="t1">查看评论 →</a></div><time>1 小时</time></div>
             <div class="notif-row"><div class="notif-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-check"></use></svg></div><div><b>阶段「需求与原型」验收通过</b><p>项目已推进到「前端开发」，负责人周予安。</p><a class="go" data-project="p1">进入项目 →</a></div><time>昨天</time></div>
             <div class="notif-row"><div class="notif-icon indigo"><svg class="i" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div><b>许棠接受了团队邀请</b><p>已加入星舟科技，角色为成员。</p><a class="go" data-go="team">查看成员 →</a></div><time>昨天</time></div>
+            <div class="notif-row" data-go="chats"><div class="notif-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg></div><div><b><span class="unread"></span>全员群有 3 条新消息</b><p>周予安、陈一诺在讨论三栏切换与接口联调。</p><a class="go">进入工作群 →</a></div><time>9:42</time></div>
           </div>
         </div>
 
-        <!-- ===== 08 PROFILE ===== -->
+        <!-- ===== 08 CHATS ===== -->
+        <div class="screen-page" data-screen="chats" hidden>
+          <div class="page chat-page">
+            <div class="chat-toolbar"><h1>消息</h1><button id="mChatAllRead">全部已读</button></div>
+            <div class="search-row"><div class="search"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input id="chatSearch" placeholder="搜索会话或消息…" /></div><button class="icon-btn" data-go="team" aria-label="发起聊天"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg></button></div>
+            <div class="chat-tabs" id="chatTabs">
+              <button class="ctab active" data-chat-tab="all">全部</button>
+              <button class="ctab" data-chat-tab="unread">未读</button>
+              <button class="ctab" data-chat-tab="group">群聊</button>
+              <button class="ctab" data-chat-tab="direct">私聊</button>
+            </div>
+            <div class="chat-list" id="chatList"></div>
+            <p class="chat-hint">演示说明：全员群由团队自动生成，项目群按项目成员自动入群；单聊只显示有协作关系的成员。消息与 PC 工作台、团队后台共用同一套演示数据。</p>
+          </div>
+        </div>
+
+        <!-- ===== 09 CHAT ROOM ===== -->
+        <div class="screen-page" data-screen="chatroom" hidden>
+          <div class="room-page">
+            <div class="room-notice" id="roomNotice"></div>
+            <div class="room-members" id="roomMembers"></div>
+            <div class="chat-messages" id="roomMessages"></div>
+            <div class="chat-composer">
+              <div class="quick-phrases">
+                <button type="button" data-phrase="收到，我马上处理">收到，我马上处理</button>
+                <button type="button" data-phrase="这个我来跟进，晚点同步进展">我来跟进</button>
+                <button type="button" data-phrase="我看下，稍后回复你">稍后回复</button>
+                <button type="button" data-phrase="已同步到任务评论">已同步任务</button>
+              </div>
+              <div class="composer-row">
+                <button class="icon-btn" id="chatMore" aria-label="更多" type="button"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg></button>
+                <input class="composer-input" id="chatInput" placeholder="输入消息，Enter 发送…" maxlength="200" />
+                <button class="composer-send" id="chatSend" type="button"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-send"></use></svg>发送</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 10 PROFILE ===== -->
         <div class="screen-page" data-screen="profile" hidden>
           <div class="profile-hero">
             <div class="profile-top"><span class="avatar av-1">林</span><div><b>林知远</b><span>星舟科技 · 团队所有者</span></div></div>
@@ -773,6 +888,7 @@
           </div>
           <div class="page" style="padding-top:0">
             <div class="profile-card">
+              <div class="menu-row" data-go="chats"><div class="menu-icon teal"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg></div><div><b>消息与工作群</b><span>全员群 · 项目群 · 成员私聊</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-go="team"><div class="menu-icon"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-users"></use></svg></div><div><b>团队与成员</b><span>12 人 · 2 个待接受邀请</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-go="billing"><div class="menu-icon amber"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-card"></use></svg></div><div><b>套餐与账单</b><span>Business · 20 席位 · 12/20</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
               <div class="menu-row" data-toast="演示版：角色与权限在 PC 端配置，小程序只读"><div class="menu-icon teal"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-shield"></use></svg></div><div><b>角色与权限</b><span>所有者 · 可配置 RBAC</span></div><svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></div>
@@ -788,6 +904,10 @@
         <div class="screen-page" data-screen="team" hidden>
           <div class="page team-page">
             <div class="team-card"><div class="team-card-top"><div class="team-logo">星</div><div><b>星舟科技</b><span>产品研发团队 · 所有者 林知远</span></div></div><div class="team-seat"><div class="team-seat-top"><span>席位使用</span><span>12 / 20</span></div><div class="progress"><i style="width:60%"></i></div></div></div>
+            <div class="card chat-entry" data-go="chats">
+              <div class="chat-entry-top"><span class="avatar av-1">星</span><b>团队工作群</b><span class="badge indigo">全员群 + 3 个项目群</span></div>
+              <p>群消息与任务、项目联动；项目群按项目成员自动入群。</p>
+            </div>
             <div class="sec-head"><h2>团队成员 <span>12 人</span></h2><a href="#" data-toast="演示版：邀请链接 7 天内有效">邀请</a></div>
             <div class="member-list-m">
               <div class="member-row-m"><span class="avatar av-1">林</span><div><b>林知远</b><span>产品 · 项目负责人</span></div><span class="badge indigo">所有者</span></div>
@@ -891,6 +1011,7 @@
       <div class="tabbar" id="tabbar">
         <button class="tab active" data-go="home"><svg class="i" viewBox="0 0 24 24"><use href="#i-grid"></use></svg><span>工作台</span></button>
         <button class="tab" data-go="projects"><svg class="i" viewBox="0 0 24 24"><use href="#i-folder"></use></svg><span>项目</span></button>
+        <button class="tab" data-go="chats"><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg><span>消息</span><span class="tab-badge" id="chatTabBadge">6</span></button>
         <button class="tab" data-go="plan"><svg class="i" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>计划</span></button>
         <button class="tab" data-go="profile"><svg class="i" viewBox="0 0 24 24"><use href="#i-user"></use></svg><span>我的</span></button>
       </div>
@@ -911,9 +1032,9 @@
   var stack = [];
   var current = 'login';
 
-  var TITLES = {login:'',home:'工作台',projects:'项目',project:'项目详情',task:'任务详情',plan:'计划',notifications:'通知',profile:'我的',team:'团队与成员',create:'新建项目',newtask:'新建任务',billing:'套餐与账单',pay:'确认订单'};
-  var ROOT = ['home','projects','plan','profile'];
-  var TABS = {home:'home',projects:'projects',plan:'plan',profile:'profile'};
+  var TITLES = {login:'',home:'工作台',projects:'项目',project:'项目详情',task:'任务详情',plan:'计划',notifications:'通知',chats:'消息',chatroom:'工作群聊',profile:'我的',team:'团队与成员',create:'新建项目',newtask:'新建任务',billing:'套餐与账单',pay:'确认订单'};
+  var ROOT = ['home','projects','plan','chats','profile'];
+  var TABS = {home:'home',projects:'projects',plan:'plan',chats:'chats',profile:'profile'};
 
   function toast(text, warn){
     var t = document.getElementById('toast');
@@ -938,7 +1059,7 @@
     document.querySelectorAll('.screen-page').forEach(function(p){ p.hidden = p.dataset.screen !== name; });
     navTitle.textContent = TITLES[name] || '';
     document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', TABS[name] === t.dataset.go); });
-    document.querySelectorAll('.side-item').forEach(function(s){ s.classList.toggle('active', s.dataset.go === name); });
+    document.querySelectorAll('.side-item').forEach(function(s){ s.classList.toggle('active', s.dataset.go === name || (name === 'chatroom' && !!s.dataset.chat)); });
     body.scrollTop = 0;
     if(history.replaceState){ try{ history.replaceState(null, '', '#' + name); }catch(err){} }
   }
@@ -955,6 +1076,24 @@
     if(goEl){
       e.preventDefault();
       go(goEl.dataset.go);
+      return;
+    }
+    var chatTabEl = e.target.closest('[data-chat-tab]');
+    if(chatTabEl){
+      chatFilter = chatTabEl.dataset.chatTab;
+      document.querySelectorAll('[data-chat-tab]').forEach(function(b){ b.classList.toggle('active', b === chatTabEl); });
+      renderChatList();
+      return;
+    }
+    var chatEl = e.target.closest('[data-chat]');
+    if(chatEl){
+      openChat(chatEl.dataset.chat);
+      return;
+    }
+    var phraseEl = e.target.closest('[data-phrase]');
+    if(phraseEl){
+      document.getElementById('chatInput').value = phraseEl.dataset.phrase;
+      sendChat();
       return;
     }
     var projectEl = e.target.closest('[data-project]');
@@ -1155,8 +1294,176 @@
   // notifications
   document.getElementById('mMarkRead').addEventListener('click', function(){
     document.querySelectorAll('.notif-row .unread').forEach(function(n){ n.remove(); });
-    toast('5 条通知已标为已读');
+    toast('6 条通知已标为已读');
   });
+
+  // ===== 消息与工作群聊 =====
+  // 全员群由团队自动生成，项目群按项目成员入群，单聊只展示有协作关系的成员
+  var CHATS = {
+    'group-all':{
+      name:'星舟科技 · 全员群', avatar:'星', av:'av-1', type:'group', unread:3, time:'9:42',
+      last:'许棠：空状态插画已放到任务评论里', replyFrom:'周予安', replyAv:'av-2', reply:'收到，我下午看预览',
+      notice:'周五 18:00 前提交周日报；周计划发布后同步到全员群。', memberText:'12 位成员 · 5 人在线',
+      members:[['林','av-1'],['周','av-2'],['陈','av-3'],['赵','av-4'],['李','av-6']],
+      messages:[
+        {sys:'林知远 创建了全员群，团队成员自动加入'},
+        {from:'周予安', av:'av-2', text:'三栏切换的预览已经发群里了，iPhone 13 上跑得很顺，大家有空看下。', time:'09:38'},
+        {from:'陈一诺', av:'av-3', text:'收到，我下午把下单接口的返回结构补一版说明，方便前端联调。', time:'09:39'},
+        {from:'我', mine:true, text:'接口说明直接贴到「商品详情页联调」的评论里，联调时对照方便。', time:'09:40'},
+        {from:'许棠', av:'av-8', text:'@林知远 空状态插画已经放到任务评论里，麻烦有空确认一下。', time:'09:42'}
+      ]
+    },
+    'group-p1':{
+      name:'校园二手交易平台 · 项目群', avatar:'校', av:'av-2', type:'group', unread:2, time:'9:35',
+      last:'李可：订单主链路回归用例已补齐', replyFrom:'陈一诺', replyAv:'av-3', reply:'库存并发那两组我也补上了',
+      notice:'项目群只讨论本项目：阶段验收、接口联调与测试缺陷请在群内同步。', memberText:'9 位成员 · 3 人在线',
+      members:[['林','av-1'],['周','av-2'],['陈','av-3'],['李','av-6'],['许','av-8']],
+      messages:[
+        {sys:'项目群按「校园二手交易平台」成员自动生成'},
+        {from:'赵明', av:'av-4', text:'搜索接口的 ES 索引还没建，今天下班前能好，联调先按 mock 走。', time:'09:20'},
+        {from:'李可', av:'av-6', file:'下单主链路回归用例_v2.xlsx', fileMeta:'Excel · 86 KB · 李可上传', time:'09:35'},
+        {from:'我', mine:true, text:'用例收到，并发下单和重复支付两组重点跑一下。', time:'09:36'}
+      ]
+    },
+    'group-p2':{
+      name:'市政道路巡检 · 项目群', avatar:'市', av:'av-7', type:'group', unread:0, time:'昨天',
+      last:'孙浩：养护班组培训定在周四下午', replyFrom:'顾言', replyAv:'av-5', reply:'我把巡检路线表更新到附件了',
+      notice:'现场问题先发图片与位置，再由负责人统一登记为隐患任务。', memberText:'8 位成员 · 2 人在线',
+      members:[['陈','av-3'],['孙','av-7'],['顾','av-5']],
+      messages:[
+        {from:'顾言', av:'av-5', text:'一期三条主干道的巡检点已经标完，共 46 个。', time:'17:10'},
+        {from:'孙浩', av:'av-7', text:'养护班组培训定在周四下午，群里同步一下签到表。', time:'17:32'}
+      ]
+    },
+    'dm-zhou':{
+      name:'周予安', avatar:'周', av:'av-2', type:'direct', unread:1, time:'9:28',
+      last:'周予安：预览链接发你了，看下三栏切换', replyFrom:'周予安', replyAv:'av-2', reply:'好，我改完再发你',
+      notice:'', memberText:'单聊 · 前端开发 / 技术负责人', members:[],
+      messages:[
+        {from:'我', mine:true, text:'三栏切换的动画上次说有掉帧，现在处理好了吗？', time:'09:12'},
+        {from:'周予安', av:'av-2', text:'预览链接发你了，看下三栏切换，现在走 transform 不做重排。', time:'09:28'}
+      ]
+    },
+    'dm-chen':{
+      name:'陈一诺', avatar:'陈', av:'av-3', type:'direct', unread:0, time:'昨天',
+      last:'我：订单状态机评审材料准备一下', replyFrom:'陈一诺', replyAv:'av-3', reply:'评审材料我今晚发出来',
+      notice:'', memberText:'单聊 · 后端开发 / 订单域', members:[],
+      messages:[
+        {from:'我', mine:true, text:'订单状态机评审材料准备一下，周三过一遍。', time:'18:20'},
+        {from:'陈一诺', av:'av-3', text:'好，退款和超时关闭两条链路我会画成流程图。', time:'18:24'}
+      ]
+    }
+  };
+  var chatFilter = 'all';
+  var chatKeyword = '';
+  var activeChat = 'group-all';
+  var replyTimer = null;
+
+  function escapeChatText(text){
+    var map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+    return String(text).replace(/[&<>"']/g, function(c){ return map[c]; });
+  }
+  function chatUnreadTotal(){
+    var total = 0;
+    Object.keys(CHATS).forEach(function(k){ total += CHATS[k].unread; });
+    return total;
+  }
+  function updateChatBadge(){
+    var total = chatUnreadTotal();
+    var badge = document.getElementById('chatTabBadge');
+    badge.textContent = total > 99 ? '99+' : String(total);
+    badge.hidden = total === 0;
+    var homeBadge = document.getElementById('homeChatBadge');
+    if(homeBadge){
+      homeBadge.textContent = total + ' 条未读';
+      homeBadge.hidden = total === 0;
+    }
+  }
+  function renderChatList(){
+    var box = document.getElementById('chatList');
+    var keyword = chatKeyword.trim().toLowerCase();
+    var rows = Object.keys(CHATS).filter(function(key){
+      var c = CHATS[key];
+      if(chatFilter === 'unread' && !c.unread) return false;
+      if(chatFilter === 'group' && c.type !== 'group') return false;
+      if(chatFilter === 'direct' && c.type !== 'direct') return false;
+      if(keyword && (c.name + ' ' + c.last).toLowerCase().indexOf(keyword) < 0) return false;
+      return true;
+    });
+    box.innerHTML = rows.length ? rows.map(function(key){
+      var c = CHATS[key];
+      var stack = c.members.length ? '<div class="member-stack">' + c.members.slice(0,4).map(function(m){ return '<span class="avatar ' + m[1] + '">' + m[0] + '</span>'; }).join('') + '</div>' : '';
+      return '<div class="chat-row" data-chat="' + key + '"><div class="chat-avatar"><span class="avatar ' + c.av + '">' + c.avatar + '</span>' + (c.unread ? '<span class="chat-unread">' + (c.unread > 9 ? '9+' : c.unread) + '</span>' : '') + '</div><div class="chat-main"><div class="chat-row-top"><b>' + escapeChatText(c.name) + '</b>' + (c.type === 'group' ? '<span class="badge indigo">群</span>' : '') + '<time>' + c.time + '</time></div><div class="chat-row-bottom"><p>' + escapeChatText(c.last) + '</p>' + (c.unread ? '<span class="unread-num">' + c.unread + ' 条未读</span>' : '') + '</div>' + stack + '</div></div>';
+    }).join('') : '<div class="empty">没有符合条件的会话</div>';
+    updateChatBadge();
+  }
+  function scrollRoomBottom(){
+    var box = document.getElementById('roomMessages');
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderRoom(){
+    var c = CHATS[activeChat];
+    document.getElementById('roomNotice').textContent = c.notice ? '群公告：' + c.notice : c.memberText;
+    document.getElementById('roomMembers').innerHTML = c.members.slice(0,5).map(function(m){ return '<span class="avatar ' + m[1] + '">' + m[0] + '</span>'; }).join('') + '<span>' + c.memberText + ' · 点击查看成员</span>';
+    document.getElementById('roomMessages').innerHTML = '<div class="chat-day">今天 ' + c.time + '</div>' + c.messages.map(function(m){
+      if(m.sys) return '<div class="msg-sys">' + escapeChatText(m.sys) + '</div>';
+      var content = m.file
+        ? '<div class="bubble file-card"><div class="file-msg"><span class="file-ico"><svg class="i i-sm" viewBox="0 0 24 24"><use href="#i-file"></use></svg></span><div><b>' + escapeChatText(m.file) + '</b><span>' + escapeChatText(m.fileMeta || '') + '</span></div></div></div>'
+        : '<div class="bubble">' + escapeChatText(m.text).replace(/@([^\s<]+)/g, '<span class="mention">@$1</span>') + '</div>';
+      return '<div class="msg' + (m.mine ? ' mine' : '') + '"><span class="avatar ' + (m.mine ? 'av-1' : (m.av || 'av-2')) + '">' + (m.mine ? '林' : (m.from || c.avatar).charAt(0)) + '</span><div class="msg-body">' + (m.mine ? '' : '<div class="msg-name">' + escapeChatText(m.from || '') + ' · ' + m.time + '</div>') + content + (m.mine ? '<div class="msg-name">' + m.time + '</div>' : '') + '</div></div>';
+    }).join('');
+    scrollRoomBottom();
+  }
+  function openChat(key){
+    if(!CHATS[key]) key = 'group-all';
+    activeChat = key;
+    CHATS[key].unread = 0;
+    renderChatList();
+    renderRoom();
+    go('chatroom');
+    navTitle.textContent = CHATS[key].name;
+    document.getElementById('chatInput').value = '';
+  }
+  function appendChatMessage(text, mine){
+    var c = CHATS[activeChat];
+    var now = new Date();
+    var time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    var from = mine ? '我' : (c.replyFrom || '成员');
+    c.messages.push({from:from, av:mine ? 'av-1' : (c.replyAv || 'av-2'), mine:!!mine, text:text, time:time});
+    c.last = from + '：' + text;
+    c.time = time;
+    renderChatList();
+    renderRoom();
+  }
+  function sendChat(){
+    var input = document.getElementById('chatInput');
+    var text = input.value.trim();
+    if(!text){ toast('请输入消息内容', true); return; }
+    input.value = '';
+    appendChatMessage(text, true);
+    toast('消息已发送 · ' + CHATS[activeChat].name);
+    clearTimeout(replyTimer);
+    replyTimer = setTimeout(function(){
+      if(current !== 'chatroom') return;
+      var c = CHATS[activeChat];
+      appendChatMessage(c.reply || '收到，我看下', false);
+      toast(c.replyFrom + ' 回复了一条消息');
+    }, 1000);
+  }
+
+  document.getElementById('chatSend').addEventListener('click', sendChat);
+  document.getElementById('chatInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); sendChat(); }
+  });
+  document.getElementById('chatSearch').addEventListener('input', function(e){ chatKeyword = e.target.value; renderChatList(); });
+  document.getElementById('mChatAllRead').addEventListener('click', function(){
+    Object.keys(CHATS).forEach(function(k){ CHATS[k].unread = 0; });
+    renderChatList();
+    toast('6 条消息已标为已读');
+  });
+  document.getElementById('chatMore').addEventListener('click', function(){ toast('演示版：支持图片、文件、任务卡片与 @ 成员'); });
+  document.getElementById('roomMembers').addEventListener('click', function(){ toast(CHATS[activeChat].memberText + ' · 项目群成员随项目成员自动同步'); });
+  renderChatList();
 
   // create project
   var M_TEMPLATE_PHASES = {
@@ -1389,6 +1696,8 @@
   }else if(initial === 'pay'){
     prepareMobilePay('Business');
     go('pay');
+  }else if(initial === 'chatroom'){
+    openChat('group-all');
   }else{
     go(initial && TITLES[initial] ? initial : 'login', false);
   }

@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: teamcollab
+  # 数据库：共享库 + tenant_id 行级隔离
+  datasource:
+    url: jdbc:mysql://localhost:3306/teamcollab?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: 0
+  rabbitmq:
+    host: ${MQ_HOST:localhost}
+    port: ${MQ_PORT:5672}
+    username: ${MQ_USERNAME:guest}
+    password: ${MQ_PASSWORD:guest}
+
+mybatis-plus:
+  # XML 按业务模块分目录存放
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      # 逻辑删除字段与数据库 is_deleted 对应
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+teamcollab:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production}
+    access-token-minutes: 120
+    refresh-token-days: 30
+  tenant:
+    # 平台级元数据表不参与租户隔离
+    ignore-tables:
+      - platform_admin
+      - platform_role
+      - platform_menu
+      - package_plan
+      - subscription_order
+      - invoice
+      - platform_audit_log
+      - project_template

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 业务模块逐个分析</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .i-sm{width:14px;height:14px}.i-xs{width:12px;height:12px}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);display:grid;place-items:center}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1240px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:30px;margin:0 0 12px;letter-spacing:-1px}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:820px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 26px 60px}
+  .layout{display:grid;grid-template-columns:226px 1fr;gap:22px}
+  .side{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 96px);overflow:auto}
+  .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:12px}
+  .side-title{font-size:9px;color:#94a3b8;letter-spacing:1px;padding:6px 8px 8px}
+  .side-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;border-radius:8px;font-size:10px;color:#64748b;margin-bottom:2px}
+  .side-item:hover{background:#f6f7ff;color:#4338ca}.side-item.active{background:#eef2ff;color:#4338ca;font-weight:600}
+  .side-item .num{font-family:ui-monospace,Consolas,monospace;font-size:8px;color:#94a3b8;min-width:24px}
+  .side-item.active .num{color:#4338ca}
+  .side-item small{margin-left:auto;font-size:8px;color:#94a3b8}
+  .side-links a{display:flex;justify-content:space-between;font-size:10px;color:#64748b;padding:7px 9px;border-radius:7px}
+  .side-links a:hover{background:#f6f7ff;color:#4338ca}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;min-height:560px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:20px}
+  .panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px}
+  .panel-head p{font-size:10px;color:var(--muted);line-height:1.75;margin:0;max-width:700px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap;font-weight:500}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}.badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}
+  .card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
+  .card h3{font-size:12px;margin:0 0 8px;color:#1e293b}
+  .card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 8px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}.stat h3{font-size:20px;margin:0 0 3px}.stat p{font-size:9px;color:var(--muted);margin:0}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px}
+  .kv>div{display:flex;flex-direction:column;gap:3px}.kv span{font-size:9px;color:var(--muted)}.kv b{font-size:10px;color:#334155}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 5px;border-radius:4px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.8;margin:14px 0}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .callout.rose{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239}
+  .sec-h{font-size:11px;font-weight:600;color:#334155;margin:18px 0 9px;padding-left:9px;border-left:3px solid var(--indigo)}
+  ul.tight{margin:0;padding-left:16px}ul.tight li{font-size:10px;color:#475569;line-height:1.9}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+  .flow .n{font-size:9px;color:#475569;background:#f8fafc;border:1px solid var(--line);padding:6px 9px;border-radius:7px}
+  .flow .n b{color:#4338ca}.flow .arr{color:#94a3b8;font-size:10px}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  th{font-size:9px;color:#94a3b8;text-align:left;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+  td{font-size:10px;color:#475569;padding:10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}
+  .pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .pill{font-size:9px;color:#475569;background:#f8fafc;border:1px solid var(--line);padding:5px 8px;border-radius:6px}
+  .deep-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .deep-links a{display:inline-flex;align-items:center;gap:5px;font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:6px 9px;border-radius:7px}
+  .deep-links a:hover{background:#eef2ff}
+  .module-tag{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);color:#fff;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:700;flex:none}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none}.grid-2,.grid-3,.stat-grid{grid-template-columns:1fr}.hero h1{font-size:24px}.wrap{padding:18px 16px 40px}.topbar{padding:0 16px;flex-wrap:wrap;height:auto;min-height:60px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6m2 9c0-2-1-3-3-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2z"/><path d="M8 7h7M8 11h7M8 15h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+</defs></svg>
+
+<header class="topbar">
+  <div class="brand"><div class="brand-mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><use href="#i-grid"/></svg></div><div><b>TeamCollab</b><span>MODULE ANALYSIS · 业务模块</span></div></div>
+  <span class="top-tag">M01–M16 · 四域 · 30 张表</span>
+  <div class="top-actions">
+    <a class="btn" href="members.html"><svg class="i i-sm"><use href="#i-users"/></svg>租户成员实例</a><a class="btn" href="rules.html">决策规则</a>
+    <a class="btn" href="index.html"><svg class="i i-sm"><use href="#i-grid"/></svg>返回总导航</a>
+  </div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="eyebrow">BUSINESS MODULES · V1.2</div>
+  <h1>16 个业务模块，一个一个讲清楚。</h1>
+  <p>按开发规划 V1.2 的 M01–M16，逐模块给出：解决什么问题、谁在用、核心业务规则、涉及的原型页面、对应的数据表、权限边界，以及一个落到星舟科技真实人物和任务上的具体例子。所有页面都能点开对照。</p>
+  <div class="hero-chips"><span>16 个模块</span><span>账号权限域 4</span><span>项目规划域 5</span><span>协作域 3</span><span>平台与商业域 4</span><span>具名例子</span><span>深链到原型</span></div>
+</div></section>
+
+<div class="wrap"><div class="layout">
+  <aside class="side">
+    <div class="side-card"><div class="side-title">总览</div>
+      <button class="side-item active" data-mod="overview"><span class="num">00</span>模块地图</button>
+      <button class="side-item" data-mod="map"><span class="num">域</span>四域与数据表</button>
+    </div>
+    <div class="side-card"><div class="side-title">账号权限域 · 开发 A</div>
+      <button class="side-item" data-mod="m01"><span class="num">M01</span>认证与账号</button>
+      <button class="side-item" data-mod="m02"><span class="num">M02</span>RBAC 与菜单</button>
+      <button class="side-item" data-mod="m03"><span class="num">M03</span>字典与配置</button>
+      <button class="side-item" data-mod="m04"><span class="num">M04</span>审计与日志</button>
+    </div>
+    <div class="side-card"><div class="side-title">项目规划域 · 开发 B</div>
+      <button class="side-item" data-mod="m05"><span class="num">M05</span>团队与席位</button>
+      <button class="side-item" data-mod="m06"><span class="num">M06</span>项目与模板</button>
+      <button class="side-item" data-mod="m07"><span class="num">M07</span>阶段与门禁</button>
+      <button class="side-item" data-mod="m08"><span class="num">M08</span>任务与完成条件</button>
+      <button class="side-item" data-mod="m09"><span class="num">M09</span>周计划与日计划</button>
+    </div>
+    <div class="side-card"><div class="side-title">协作域</div>
+      <button class="side-item" data-mod="m10"><span class="num">M10</span>协作评论</button>
+      <button class="side-item" data-mod="m11"><span class="num">M11</span>通知中心</button>
+      <button class="side-item" data-mod="m12"><span class="num">M12</span>统计与工作台</button>
+    </div>
+    <div class="side-card"><div class="side-title">平台与商业域 · 开发 C / B</div>
+      <button class="side-item" data-mod="m13"><span class="num">M13</span>平台后台</button>
+      <button class="side-item" data-mod="m14"><span class="num">M14</span>团队群聊通信</button>
+      <button class="side-item" data-mod="m15"><span class="num">M15</span>订阅计费与优惠券</button>
+      <button class="side-item" data-mod="m16"><span class="num">M16</span>微信小程序端</button>
+    </div>
+    <div class="side-card"><div class="side-links"><a href="rules.html">业务决策权 ↗</a><a href="members.html">成员实例台账 ↗</a><a href="help.html">使用手册 ↗</a><a href="login.html">登录原型 ↗</a></div></div>
+  </aside>
+
+  <main class="panel" id="panel"></main>
+</div></div>
+
+<script>
+var MODULES={
+  m01:{code:'M01',name:'认证与账号',domain:'账号权限域',prio:'P0 · 开发 A',tag:'indigo',
+    goal:'统一入口识别身份：同一登录页按账号落到平台后台、团队后台或执行端；注册个人账号、申请开通团队、激活邀请都在这里完成。',
+    users:'平台 6 类管理员（陆沉/沈聿/周砚/顾棠/谢临/韩川）、团队组长林知远、成员周予安等。',
+    rules:['登录按账号识别身份并落到对应原型，密码任意（演示）','注册个人账号 → 申请开通团队六步 → 激活邀请（7 天有效，可重发）','JWT 登录态 / 刷新令牌存 Redis；白名单集中在 service/config','退出登录：PC 左下账号菜单、小程序「我的」页均回登录页'],
+    pages:['login.html','index.html','help.html#start'],
+    tables:['platform_admin','tenant_member（账号归属）'],
+    perm:'平台账号与租户账号互不串域：平台角色不能授予租户成员，租户身份不能进平台后台。',
+    example:'运营沈聿在平台后台开通「星舟科技」，生成唯一组长林知远并发送激活邮件；林知远从 login.html 用邀请码激活，落地 team-admin.html。'},
+  m02:{code:'M02',name:'RBAC 与菜单',domain:'账号权限域',prio:'P0 · 开发 A',tag:'indigo',
+    goal:'双层 RBAC + 项目级授权：平台域 6 类角色、团队域只有组长/管理员两个身份，角色权限菜单按项目独立一套，从模板继承后可裁剪。',
+    users:'平台超管陆沉管平台 RBAC；团队组长林知远管项目级角色；成员赵明在不同项目拿不同角色。',
+    rules:['平台 31 权限点 / 9 菜单；租户模板 27 权限 / 8 菜单；团队后台 18 权限 / 8 菜单','权限三层：功能权限码 × 数据范围（ALL/PROJECT/SELF）× 对象指派，同时通过才放行','一人多角色，权限与菜单取并集；项目角色不跨项目、不跨租户','成员不能直接建项目，用 project:apply 申请；审批人与申请人不能相同'],
+    pages:['admin.html?role=super#roles','team-admin.html#roles','team-admin.html#permissions','team-admin.html#menus','members.html'],
+    tables:['platform_role','platform_permission','platform_menu','platform_admin_role','platform_role_permission','platform_role_menu','template_role','project_role','project_permission','project_menu','project_role_permission','project_role_menu','project_member_role'],
+    perm:'前端隐藏按钮不算授权，服务端必须按三层重算；观察员不能获得 team:member:remove 或 billing:pay。',
+    example:'赵明在「校园二手交易平台」是项目成员（无 task:verify），在「供应商合同审查」是项目负责人（有 task:verify）；看两个项目时角色不叠加。'},
+  m03:{code:'M03',name:'字典与配置',domain:'账号权限域',prio:'P0 · 开发 A',tag:'indigo',
+    goal:'维护全局枚举与配置：项目模板类型、任务状态、套餐档位、消息类型、通知偏好等，保证前后端口径一致。',
+    users:'技术运维韩川维护平台配置；组长林知远在项目内裁剪模板给的权限与菜单。',
+    rules:['模板六类：软件/工程/法律/经济/期末设计/自定义','项目内只能裁剪模板已开放的权限与菜单，不能新增模板未开放的点','模板升级不强制覆盖已自定义项目，只提示差异','数据字典修改需写审计'],
+    pages:['admin.html?role=tech#menus','team-admin.html#projects'],
+    tables:['project_template','template_role'],
+    perm:'平台配置由平台方维护；租户只能在平台开放的范围内裁剪，不能自我提权。',
+    example:'「星图 App」用软件项目模板 v2（18 权限 / 8 菜单），组长在模板范围内裁剪到 5 角色 / 18 权限 / 8 菜单；「增长实验」用经济模板 v1 已自定义。'},
+  m04:{code:'M04',name:'审计与日志',domain:'账号权限域',prio:'P0 · 开发 A',tag:'indigo',
+    goal:'记录平台与租户的关键操作，支持越权追踪、退款双人复核留痕、登录日志查询。',
+    users:'平台审计管理员谢临只读平台审计；组长林知远看团队审计；客服顾棠看服务审计。',
+    rules:['@AuditLog 切面记录操作人、时间、对象与结果；敏感数据脱敏','403 拒绝也写审计（谁在什么时候试图越权）','审计保留期按套餐：Starter 7 天 / Team 90 天 / Business 180 天 / Enterprise 365 天或永久','审计只读，任何角色都不能删除或修改'],
+    pages:['admin.html?role=audit#audit','team-admin.html#audit','support.html#audit','pc.html#audit'],
+    tables:['tenant_audit_log','platform_admin（操作人）'],
+    perm:'审计管理员只读；租户只能看本租户审计（tenant_id 行级隔离）；平台不能读租户任务正文。',
+    example:'退款单 RF-20261130-007 的时间线记录客服顾棠初审、财务周砚复核每一步；谢临在 admin.html?role=audit 只读查看登录与操作日志。'},
+  m05:{code:'M05',name:'团队与席位',domain:'项目规划域',prio:'P0 · 开发 B',tag:'teal',
+    goal:'一个团队 = 一个租户，席位 3–20；管成员邀请、移除、角色分配与席位用量。',
+    users:'组长林知远（唯一 OWNER）、团队管理员周予安与苏晚、12 位具名成员。',
+    rules:['共享库 + tenant_id 行级隔离，MyBatis-Plus 租户拦截器统一注入','邀请四种方式：链接（有效期/次数）、邮箱、批量导入、邀请记录','团队级身份只有 OWNER / ADMIN；其余身份都挂在项目下','席位用量按套餐上限：Business 20 席'],
+    pages:['team-admin.html#members','team-admin.html#overview','members.html','mobile.html#team'],
+    tables:['tenant','tenant_member'],
+    perm:'移除成员、改席位仅 OWNER / ADMIN；成员不能看账单与席位费用。',
+    example:'星舟科技 TENANT-001，Business 套餐，已用 12/20 席；林知远邀请江宁为只读观察员，状态「待接受邀请」，接受前无项目数据访问权。'},
+  m06:{code:'M06',name:'项目与模板',domain:'项目规划域',prio:'P0 · 开发 B',tag:'teal',
+    goal:'项目 = 目标；按行业模板创建，模板预置角色、权限、菜单、阶段与任务类型骨架。',
+    users:'组长/管理员直接建项目；成员用申请；项目负责人陈放管自己项目的配置。',
+    rules:['新建项目 3 步向导：基本信息 → 阶段与成员 → 确认快照 → 成功态 → 动态插入项目卡','成员申请项目：目标 + 模板 + 预招募成员，审批通过由服务端建项目，申请人自动成为负责人','模板六类可选；项目内可裁剪，模板升级不强制覆盖','结项归档后项目只读'],
+    pages:['pc.html#projects','team-admin.html#projects','mobile.html#create','help.html#project'],
+    tables:['project','project_apply','project_template'],
+    perm:'project:create 只有 OWNER / ADMIN；成员用 project:apply；审批人与申请人不能相同。',
+    example:'林知远用软件模板建「校园二手交易平台」（PRJ-2026-011，目标：3 周内完成 MVP），带出需求与原型→前端开发→后端与联调→测试与发布→结项归档五个阶段。'},
+  m07:{code:'M07',name:'阶段与门禁',domain:'项目规划域',prio:'P0 · 开发 B',tag:'teal',
+    goal:'把项目拆成阶段，上一阶段的任务满足完成条件才能进入下一阶段，形成门禁。',
+    users:'项目负责人陈放拆阶段；成员在阶段内领任务；组长林知远验收阶段材料。',
+    rules:['阶段来源：模板预置 / 手工划分 / 默认阶段','阶段负责人唯一；阶段状态由任务完成度驱动，不手工跳状态','进入下一阶段前，本阶段所有必选完成条件必须通过','门禁拦截写审计，不能靠前端绕过'],
+    pages:['pc.html#project','team-admin.html#board','mobile.html#project'],
+    tables:['project_phase'],
+    perm:'拆阶段、设负责人是 PROJECT_LEAD 及以上；成员只读阶段结构，不能改门禁配置。',
+    example:'陈放在「星图 App」拆出接口网关阶段；林知远的 TSK-012「整理需求与原型阶段验收材料」完成后，「需求与原型」阶段才允许关闭进入前端开发。'},
+  m08:{code:'M08',name:'任务与完成条件',domain:'项目规划域',prio:'P0 · 开发 B',tag:'teal',
+    goal:'任务挂在阶段上，唯一负责人，至少 1 条必选完成条件；未满足不能提交，形成状态机闭环。',
+    users:'周予安、赵明、陈一诺等执行；项目负责人与管理员验收；组长林知远看全量看板。',
+    rules:['新建任务宽表单 + 右侧实时预览；完成条件可增删，最多 8 条、至少 1 条必选','提交 → 待确认 → 验收通过；退回必须填原因；重开重置完成条件','状态只能按箭头流转，跨状态跳跃由服务端拒绝','任务必须有负责人和所属阶段'],
+    pages:['pc.html#tasks','pc.html#task','team-admin.html#board','mobile.html#newtask'],
+    tables:['task','task_condition','task_collaborator'],
+    perm:'task:create 需项目角色授权；task:verify 只允许项目负责人/管理员，且不能验收自己创建或提交的任务。',
+    example:'TSK-024「首页信息流改版」负责人周予安，4 条必选完成条件已过 3 条（还差埋点与 LCP ≤ 2.5s），未满足前不能提交；提交后由林知远验收。'},
+  m09:{code:'M09',name:'周计划与日计划',domain:'项目规划域',prio:'P0 · 开发 B',tag:'teal',
+    goal:'周计划（项目/阶段维度）→ 日计划（成员维度）→ 日报；项目线与计划线互相回写。',
+    users:'全体成员填计划；周予安周三排了 11h 触发冲突；组长林知远做负载校准。',
+    rules:['周计划显示计划工时 / 团队容量 / 已排任务 / 工时冲突','同一人同一天任务工时超出容量标红并给出顺延建议','日计划时间线 + 日报草稿；日报提交后锁定','计划与任务双向回写：任务排进计划后显示计划日期'],
+    pages:['pc.html#week','team-admin.html#weekly','mobile.html#plan','help.html#task'],
+    tables:['week_plan','daily_plan'],
+    perm:'成员只能填自己的周/日计划；项目负责人可看本项目全员计划用于负载校准；观察员只读。',
+    example:'第 49 周 86h 计划 / 96h 容量 / 19 任务 / 2 冲突：周予安周三「首页联调+图片上传」合计 11h，系统建议把图片上传顺延到周四或拆给许棠。'},
+  m10:{code:'M10',name:'协作评论',domain:'协作域',prio:'P0 · 开发 A',tag:'amber',
+    goal:'在任务、项目、阶段上评论、@ 成员、传附件，沉淀讨论上下文。',
+    users:'陈一诺@周予安联调；李可在测试任务留回归结果；顾言只读不能评论。',
+    rules:['评论挂在业务对象上，带对象 ID + 租户 ID','@ 提及触发通知，可在通知中心筛选「提及我」','附件与图片走文件存储，下载鉴权','观察员只读，不能评论、改状态或导出'],
+    pages:['pc.html#task','mobile.html#task','team-admin.html#chat'],
+    tables:['task_comment'],
+    perm:'评论权限跟项目角色走：项目成员及以上可评论；观察员无评论权。',
+    example:'赵明在 TSK-018 搜索筛选接口下 @ 周予安「索引还没建，联调可能延后」，周予安在通知中心「提及我」里看到。'},
+  m11:{code:'M11',name:'通知中心',domain:'协作域',prio:'P0 · 开发 C',tag:'amber',
+    goal:'聚合指派、逾期、@ 提及、验收结果、周报提醒，支持逐条/全部已读与分类筛选。',
+    users:'林知远有 7 条待办；周予安被 @；客服顾棠发公告触达。',
+    rules:['通知按来源分类：任务/计划/评论/系统/公告','未读状态同步侧栏与顶栏角标；逐条已读与全部已读','通知由 RabbitMQ 异步生成，生产端 outbox 保证一致性','通知只给摘要，业务正文需授权后跳转到原对象'],
+    pages:['team-admin.html#notifications','pc.html#notifications','mobile.html#notifications'],
+    tables:['notification'],
+    perm:'成员只看与自己相关的通知；平台公告由运营/客服发，租户不可伪造。',
+    example:'林知远收到「待我验收 3 项」与「周报待提交」；点击通知跳到 team-admin.html#workbench，逐条已读后侧栏角标同步清零。'},
+  m12:{code:'M12',name:'统计与工作台',domain:'协作域',prio:'P1 · 开发 C',tag:'amber',
+    goal:'把项目进度、任务分布、成员负载、周计划冲突汇总成工作台，让组长和成员一眼看到重点。',
+    users:'组长林知远看团队负载；成员周予安看「我的工作台」。',
+    rules:['统计口径统一：任务完成率、逾期数、计划工时/容量、席位用量','平台统计只读元数据与订阅，不读租户任务正文','统计可下钻到项目/成员/任务','不做甘特图'],
+    pages:['team-admin.html#workbench','pc.html#workbench','admin.html#dashboard'],
+    tables:['task','week_plan','tenant'],
+    perm:'租户统计限本租户（tenant_id 隔离）；平台运营看板只看租户数与 MRR，不看任务正文。',
+    example:'林知远的「我的工作台」显示我的任务 7、待我验收 3、本周计划、今日安排与我参与的项目；点待验收直达 TSK-103 登录页改版。'},
+  m13:{code:'M13',name:'平台后台',domain:'平台与商业域',prio:'P0+P1 · 开发 C',tag:'rose',
+    goal:'平台方自己的运营台，与团队后台是两套：管租户、套餐、订单、平台账号、平台角色权限菜单、审计。',
+    users:'6 类平台管理员各有独立视角：陆沉超管、沈聿运营、周砚财务、顾棠客服、谢临审计、韩川运维。',
+    rules:['顶栏视角下拉按职责决定可见导航与操作，每个视角独立深链 ?role=','平台开通租户 3 步向导 → 成功态 → 新租户写入列表与平台统计','租户详情抽屉展示「已开通→激活→初始化→首个项目」生命周期','平台只读元数据与订阅，不读任务正文；超管唯一不可新增'],
+    pages:['admin.html?role=super','admin.html?role=ops','admin.html?role=finance','admin.html?role=audit','admin.html?role=tech','support.html'],
+    tables:['platform_admin','platform_role','platform_permission','platform_menu','tenant','package_plan'],
+    perm:'运营不能退款/改价/管账号；财务只看订单与审计；审计只读；运维看菜单与集成不看金额；客服业务正文默认不可见。',
+    example:'财务周砚在 admin.html?role=finance 只见运营看板/订单财务/审计，可审退款单 RF-20261130-007；运营沈聿的同页导航里没有这些入口。'},
+  m14:{code:'M14',name:'团队群聊通信',domain:'平台与商业域',prio:'P1 · 开发 C',tag:'rose',
+    goal:'全员总群 + 项目群 + 私聊，消息气泡、文件卡片、@ 提及、群公告、快捷短语、未读角标。',
+    users:'团队 12 人全员总群；项目群按项目；成员之间私聊。',
+    rules:['消息按租户隔离，群成员从项目成员派生','@ 提及联动通知中心；Enter 发送；表情与快捷短语','群公告置顶；文件卡片下载需鉴权','未读数同步会话列表与底部 Tab'],
+    pages:['team-admin.html#chat','mobile.html#chats','mobile.html#chatroom'],
+    tables:['（待建：群聊消息 / 会话 / 未读）'],
+    perm:'只能进入自己所在项目的群；观察员在群里只读不能发言（按项目角色判定）。',
+    example:'林知远在 team-admin.html#chat 的「星图 App 项目群」@ 陈放催接口网关；陈放在 mobile.html#chats 看到未读角标 6，进群后回复。'},
+  m15:{code:'M15',name:'订阅计费与优惠券',domain:'平台与商业域',prio:'P1 · 开发 C',tag:'rose',
+    goal:'四档套餐、订单与支付回调、开票对账、退款双人复核、优惠券，权益生效与回收闭环。',
+    users:'运营沈聿开通租户/改套餐；财务周砚复核退款；超管陆沉退款与改价；组长林知远看团队账单。',
+    rules:['8 环节：套餐配置→创建订单→发起支付→渠道回调→验签幂等→权益生效→账单变更→开票对账','订单状态机 7 态；退款子状态 APPLIED→REVIEWING→APPROVED→REFUNDING→REFUNDED','客服初审 + 财务复核双人闭环，申请人与审批人不能相同','退款按未用月份折算，年付扣回折扣，券额不退；已开票先红冲'],
+    pages:['admin.html?role=finance#orders','admin.html?role=super#plans','team-admin.html#billing','mobile.html#billing','mobile.html#pay'],
+    tables:['package_plan','subscription_order','payment_notify','refund_order','refund_notify','invoice'],
+    perm:'退款只有超管与财务可审；运营可改套餐内容不能改价；任何人不能单人闭环退款。',
+    example:'RF-20261130-007：星舟科技重复购买 Business 月付 ¥499，用 5 天按原价折算不退 ¥83.17，应退 ¥415.83；客服顾棠初审、财务周砚复核后原路退回并回收权益。'},
+  m16:{code:'M16',name:'微信小程序端',domain:'平台与商业域',prio:'P1 · 开发 B',tag:'rose',
+    goal:'把「今天做什么」放第一屏：工作台、项目、任务、计划、通知、消息会话、工作群聊、我的。',
+    users:'成员唐棠在手机上领任务、写日报；组长林知远查通知与审批。',
+    rules:['底部 Tab：工作台 / 项目 / 消息 / 计划 / 我的，共 15 页','任务条件勾选后才能提交，未完成给出明确提示','消息会话支持全员群/项目群/私聊、未读角标、筛选与搜索','工作群聊支持气泡、公告、文件卡片、@、快捷短语、Enter 发送'],
+    pages:['mobile.html','help.html','index.html'],
+    tables:['（复用 M05–M14 各业务表，通过 tenant_id 隔离）'],
+    perm:'小程序沿用同一套项目级 RBAC；角色与权限配置在 PC/团队后台，小程序只读。',
+    example:'唐棠打开 mobile.html 工作台看到「首页信息流改版 今天 18:00 截止」，勾选完成条件后提交；任务进入待确认，林知远在团队后台验收。'}
+};
+
+var panel=document.getElementById('panel');
+function links(a){return '<div class="deep-links">'+a.map(function(x){return '<a href="'+x+'">'+x.replace('./','')+' ↗</a>';}).join('')+'</div>';}
+function renderOverview(){
+  var groups=[['账号权限域 · 开发 A','m01 m02 m03 m04','indigo'],['项目规划域 · 开发 B','m05 m06 m07 m08 m09','teal'],['协作域 · 开发 A/C','m10 m11 m12','amber'],['平台与商业域 · 开发 C/B','m13 m14 m15 m16','rose']];
+  var cards=groups.map(function(g){var items=g[1].split(' ').map(function(k){var m=MODULES[k];return '<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f1f5f9"><span class="module-tag" style="width:28px;height:28px;font-size:9px">'+m.code+'</span><div style="flex:1"><b style="font-size:10px">'+m.name+'</b><div style="font-size:8px;color:#94a3b8;margin-top:2px">'+m.prio+'</div></div><button class="link-btn" data-mod="'+k+'" style="border:0;background:none;color:#4338ca;font-size:9px">查看</button></div>';}).join('');
+    return '<div class="card"><h3>'+g[0]+'</h3>'+items+'</div>';}).join('');
+  panel.innerHTML='<div class="panel-head"><div><h2>模块地图 · M01–M16</h2><p>四域分层：账号权限域是底座，项目规划域是主线，协作域把它串起来，平台与商业域负责 SaaS 运营与商业化依赖方向单向，业务模块之间不互相依赖。</p></div><span class="badge indigo">16 个模块</span></div>'+
+    '<div class="stat-grid"><div class="stat"><h3>16</h3><p>业务模块</p></div><div class="stat"><h3>4</h3><p>业务域</p></div><div class="stat"><h3>30</h3><p>已建数据表</p></div><div class="stat"><h3>14</h3><p>类待建实体</p></div></div>'+
+    '<div class="grid-2">'+cards+'</div>'+
+    '<div class="callout info"><b>怎么读这套分析：</b>每个模块都按「解决什么问题 → 谁在用 → 核心规则 → 原型页面 → 数据表 → 权限边界 → 具体例子」七项展开。例子统一落在租户星舟科技与 12 位具名成员身上，可配合 <a href="members.html" style="color:#4338ca">成员实例台账</a> 对照看。</div>'+
+    '<div class="callout warn"><b>技术边界：</b>模块化单体 + 三 Maven 模块（common / pojo / service）；业务模块必须在 service 下按模块分包，Service 接口 + impl，业务任务模块命名 taskmodule 避免与横切包 task 重名。</div>';
+}
+function renderMap(){
+  var domainTables={
+    '平台域 · 11 张':['platform_admin','platform_role','platform_permission','platform_menu','platform_admin_role','platform_role_permission','platform_role_menu','package_plan','subscription_order','payment_notify','refund_order','refund_notify','invoice'],
+    '租户域 · 2 张':['tenant','tenant_member'],
+    '项目与 RBAC · 9 张':['project','project_apply','project_template','template_role','project_role','project_permission','project_menu','project_role_permission','project_role_menu','project_member_role'],
+    '业务域 · 8 张':['project_phase','task','task_collaborator','task_condition','week_plan','daily_plan','task_comment','notification','tenant_audit_log']
+  };
+  var html=Object.keys(domainTables).map(function(k){return '<div class="card"><h3>'+k+'</h3><div class="pill-row">'+domainTables[k].map(function(t){return '<span class="pill">'+t+'</span>';}).join('')+'</div></div>';}).join('');
+  panel.innerHTML='<div class="panel-head"><div><h2>四域与数据表</h2><p>共享库 + tenant_id 行级隔离；业务表必备 id、tenant_id、create_time、update_time、is_deleted。租户隔离统一由 common 的租户拦截器处理，不在每个 SQL 手写。</p></div><span class="badge teal">30 张表</span></div>'+html+
+    '<div class="callout info"><b>14 类待建实体：</b>优惠券、群聊消息与会话、邀请、订阅权益、发票明细、工时冲突、阶段门禁记录、退款红字凭证等，按 M14/M15 的落地节奏补建。</div>'+
+    '<div class="callout warn"><b>口径提示：</b>Enterprise 席位在套餐卡写 50、开通向导写 50，但 PT_SEATS 常量写 30；权限点平台模板写 27、团队后台写 18。开发前需先统一口径，避免演示与实现不一致。</div>';
+}
+function renderModule(k){
+  var m=MODULES[k];if(!m)return renderOverview();
+  panel.innerHTML='<div class="panel-head"><div style="display:flex;align-items:center;gap:12px"><span class="module-tag">'+m.code+'</span><div><h2>'+m.name+'</h2><p>'+m.goal+'</p></div></div><span class="badge '+m.tag+'">'+m.prio+'</span></div>'+
+    '<div class="kv" style="margin-bottom:6px"><div><span>所属业务域</span><b>'+m.domain+'</b></div><div><span>主要使用者</span><b>'+m.users+'</b></div></div>'+
+    '<div class="sec-h">核心业务规则</div><ul class="tight">'+m.rules.map(function(r){return '<li>'+r+'</li>';}).join('')+'</ul>'+
+    '<div class="sec-h">涉及的原型页面</div>'+links(m.pages)+
+    '<div class="sec-h">对应数据表</div><div class="pill-row">'+m.tables.map(function(t){return '<span class="pill">'+t+'</span>';}).join('')+'</div>'+
+    '<div class="sec-h">权限边界</div><div class="callout rose">'+m.perm+'</div>'+
+    '<div class="sec-h">具体例子 · 星舟科技</div><div class="callout teal">'+m.example+'</div>'+
+    '<div class="deep-links"><a href="members.html">看 12 位成员实例 ↗</a><a href="index.html">返回原型总导航 ↗</a></div>';
+}
+function show(k){
+  document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',b.dataset.mod===k);});
+  if(k==='overview')renderOverview();else if(k==='map')renderMap();else renderModule(k);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mod]');if(b){show(b.dataset.mod);}});
+var h=(location.hash||'').replace('#','');
+if(h&&MODULES[h])show(h);else show('overview');
+</script>
+</body>
+</html>

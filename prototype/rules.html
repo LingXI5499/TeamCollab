@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 业务决策权与增删改查矩阵</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .i-sm{width:14px;height:14px}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);display:grid;place-items:center}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1400px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:30px;margin:0 0 12px;letter-spacing:-1px}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:860px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1400px;margin:0 auto;padding:24px 26px 60px}
+  .layout{display:grid;grid-template-columns:220px 1fr;gap:22px}
+  .side{position:sticky;top:80px;align-self:start}
+  .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:12px}
+  .side-title{font-size:9px;color:#94a3b8;letter-spacing:1px;padding:6px 8px 8px}
+  .side-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;font-size:10px;color:#64748b;margin-bottom:2px}
+  .side-item:hover{background:#f6f7ff;color:#4338ca}.side-item.active{background:#eef2ff;color:#4338ca;font-weight:600}
+  .side-links a{display:flex;justify-content:space-between;font-size:10px;color:#64748b;padding:7px 9px;border-radius:7px}
+  .side-links a:hover{background:#f6f7ff;color:#4338ca}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;min-height:560px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:20px}
+  .panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px}
+  .panel-head p{font-size:10px;color:var(--muted);line-height:1.75;margin:0;max-width:720px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}.badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}
+  .card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
+  .card h3{font-size:12px;margin:0 0 8px;color:#1e293b}
+  .card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 8px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.8;margin:14px 0}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .callout.rose{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+  .flow .n{font-size:9px;color:#475569;background:#f8fafc;border:1px solid var(--line);padding:7px 10px;border-radius:8px}
+  .flow .n b{color:#4338ca}.flow .n.act{background:#eef2ff;border-color:#c7d2fe}
+  .flow .arr{color:#94a3b8;font-size:11px}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:10px}
+  th{color:#94a3b8;text-align:left;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap;position:sticky;top:60px}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;line-height:1.6}
+  tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}
+  .obj{font-weight:600;color:#334155}.obj small{display:block;color:#94a3b8;font-weight:400;font-size:8px;margin-top:2px}
+  .who{color:#4338ca;font-weight:600}
+  .no{color:#cbd5e1}.yes{color:#047857}.part{color:#b45309}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:9px;color:#94a3b8;margin:8px 0 14px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 5px;border-radius:4px}
+  .rule-id{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:8px;color:#fff;background:#4338ca;padding:2px 6px;border-radius:4px;margin-right:6px}
+  .decision{display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+  .decision .l{background:#f8fafc;padding:11px 12px;font-size:10px;font-weight:600;color:#334155;border-right:1px solid var(--line)}
+  .decision .r{padding:11px 12px;font-size:10px;color:#475569;line-height:1.8}
+  .deep-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .deep-links a{font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:6px 9px;border-radius:7px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static}.grid-2{grid-template-columns:1fr}.wrap{padding:18px 16px 40px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2z"/><path d="M8 7h7M8 11h7M8 15h4"/></symbol>
+</defs></svg>
+
+<header class="topbar">
+  <div class="brand"><div class="brand-mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><use href="#i-shield"/></svg></div><div><b>TeamCollab</b><span>DECISION RIGHTS · 业务规则</span></div></div>
+  <span class="top-tag">项目/任务/计划谁能建 · 完成判定 · 延期处理 · 超管边界 · 增删改查权限</span>
+  <div class="top-actions"><a class="btn" href="members.html">成员实例</a><a class="btn" href="modules.html">模块分析</a><a class="btn" href="index.html">返回总导航</a></div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="eyebrow">DECISION RIGHTS · V1.2 BASELINE</div>
+  <h1>谁建项目、谁建任务、谁管计划、谁判完成、谁批延期、谁管管理员。</h1>
+  <p>这份页面把六条最容易扯皮的业务决策——<b>项目创建、任务创建、计划管理、完成判定、延期处理、超管权限边界</b>——一次讲清楚，并逐条给出「谁可以 / 谁不可以 / 硬约束 / 具体人物例子」；随后是 24 类业务对象的增删改查矩阵。作为原型与后续开发的唯一口径，所有例子沿用星舟科技与 12 位具名成员。查询类权限默认开放给有数据范围的只读角色，重点在写操作。</p>
+  <div class="hero-chips"><span>6 条决策链</span><span>项目：直建 + 申请制</span><span>任务：创建 ≠ 验收</span><span>计划：谁的事谁排</span><span>延期：申请 ≠ 自批</span><span>超管：全平台权限并集</span><span>24 类对象 CRUD</span><span>客服助手</span></div>
+</div></section>
+
+<div class="wrap"><div class="layout">
+  <aside class="side">
+    <div class="side-card"><div class="side-title">六条核心决策</div>
+      <button class="side-item" data-rule="project">① 项目由谁创建</button>
+      <button class="side-item" data-rule="task-create">② 任务由谁创建</button>
+      <button class="side-item" data-rule="plan">③ 计划由谁管理</button>
+      <button class="side-item active" data-rule="task">④ 完成怎么判定</button>
+      <button class="side-item" data-rule="delay">⑤ 延期怎么处理</button>
+      <button class="side-item" data-rule="super">⑥ 超级管理员权限边界</button>
+      <button class="side-item" data-rule="support">客服助手与授权</button>
+    </div>
+    <div class="side-card"><div class="side-title">增删改查矩阵</div>
+      <button class="side-item" data-rule="crud-all">全部对象总表</button>
+      <button class="side-item" data-rule="crud-platform">平台域对象</button>
+      <button class="side-item" data-rule="crud-team">团队与项目对象</button>
+      <button class="side-item" data-rule="crud-work">任务与协作对象</button>
+      <button class="side-item" data-rule="crud-billing">订单财务对象</button>
+    </div>
+    <div class="side-card"><div class="side-title">配套</div>
+      <div class="side-links"><a href="members.html">成员实例台账 ↗</a><a href="modules.html">业务模块分析 ↗</a><a href="help.html">使用手册 ↗</a></div>
+    </div>
+  </aside>
+
+  <main class="panel" id="panel"></main>
+</div></div>
+
+<script>
+var panel=document.getElementById('panel');
+
+var CRUD=[
+  // 对象, 查询R, 新增C, 编辑U, 删除D, 特殊动作, 备注
+  {d:'平台域',o:'租户 Tenant',r:'超管/运营/财务/客服/审计（按职责）',c:'运营、超管（3 步开通向导）',u:'运营改套餐；超管改状态',del:'超管停用（软删，不物理删除）',x:'激活重发邀请=客服',note:'平台只读元数据与订阅，不读租户任务正文'},
+  {d:'平台域',o:'套餐 PackagePlan',r:'全员可见',c:'超管',u:'超管改价；运营改内容不改价',del:'超管（无在订阅才能下架）',x:'',note:'改价留审计；历史订单不受影响'},
+  {d:'平台域',o:'平台管理员',r:'超管、审计',c:'超管新建账号并绑定非超管角色',u:'超管改角色/状态/数据范围',del:'只停用不物理删；已分配角色先解绑',x:'超管唯一不可新增第二个，只能转让',note:'超管=平台权限并集，但租户业务数据仍隔离'},
+  {d:'平台域',o:'平台角色/权限/菜单',r:'超管、审计',c:'超管',u:'超管',del:'超管（已分配不可删）',x:'运营/财务/客服/运维不可见',note:'平台 RBAC 与租户 RBAC 完全隔离'},
+  {d:'平台域',o:'退款单 RefundOrder',r:'超管、财务、客服（申请人看自己）',c:'组长申请；客服可代申请',u:'客服初审、财务复核（不同人）',del:'无删除；REJECTED 需重新申请',x:'已开票先红冲；双人闭环',note:'申请人≠审批人；金额服务端重算'},
+  {d:'平台域',o:'发票 Invoice',r:'财务、超管、租户组长（看自己）',c:'财务开具',u:'财务红冲',del:'无',x:'',note:'对账三方一致才能关账'},
+  {d:'团队域',o:'团队 Tenant（租户自己）',r:'全体成员',c:'平台开通时生成',u:'组长、管理员改资料',del:'组长解散（需二次确认）',x:'初始化向导=组长',note:'一个团队 = 一个租户'},
+  {d:'团队域',o:'成员与席位',r:'全体成员',c:'组长、管理员邀请',u:'组长、管理员改角色/席位',del:'组长、管理员移除（不可移除自己/OWNER）',x:'接受邀请后计入席位',note:'团队级身份只有 OWNER / ADMIN'},
+  {d:'团队域',o:'团队审计日志',r:'组长、管理员（本团队）',c:'系统自动记录',u:'无',del:'无',x:'超管/审计看平台侧',note:'任何角色不可删改审计'},
+  {d:'项目域',o:'项目 Project',r:'被授权项目成员',c:'组长、管理员直建；成员发起申请',u:'组长、管理员、本项目负责人',del:'组长、管理员结项归档',x:'审批项目申请=组长/管理员',note:'成员不能直接建项目'},
+  {d:'项目域',o:'项目申请 ProjectApply',r:'申请人、审批人',c:'成员、项目负责人发起',u:'组长/管理员审批（通过/驳回）',del:'申请人撤回（未审批前）',x:'审批通过由服务端建项目',note:'审批人≠申请人；通过后申请人自动成为项目负责人'},
+  {d:'项目域',o:'项目模板',r:'全员可见',c:'平台运营、超管',u:'平台运营、超管',del:'超管',x:'团队仅可在模板范围内裁剪',note:'模板升级不强制覆盖已自定义项目'},
+  {d:'项目域',o:'项目角色/权限/菜单',r:'组长、管理员、项目负责人',c:'组长、管理员（自定义角色）',u:'组长、管理员；负责人本项目内裁剪',del:'组长、管理员（内置不可删）',x:'观察员不可获 member:remove / billing:pay',note:'按项目独立一套，互不叠加'},
+  {d:'项目域',o:'阶段 Phase',r:'项目成员',c:'项目负责人、管理员、组长',u:'同新增',del:'同新增（无任务时）',x:'阶段门禁由任务完成度驱动',note:'不能手工跳状态'},
+  {d:'任务域',o:'任务 Task',r:'按项目角色 + 数据范围',c:'组长/管理员（任意项目）、项目负责人（本项目）、成员（本项目内仅认领自己）',u:'负责人/协作者改内容；指派=组长/管理员/项目负责人',del:'项目负责人、管理员（软删）',x:'提交=负责人；验收=负责人/阶段负责人/管理员（不可自验）',note:'任务必须挂阶段，唯一负责人'},
+  {d:'任务域',o:'完成条件',r:'项目成员',c:'任务负责人/创建者',u:'任务负责人',del:'任务负责人（至少留 1 条）',x:'未满足不可提交',note:'重开任务重置完成条件'},
+  {d:'任务域',o:'延期申请 DelayApply',r:'负责人、项目负责人、管理员、组长',c:'负责人本人；项目负责人/管理员可代申请（填原因）',u:'项目负责人审批（负责人=负责人时由管理员/组长审批）',del:'无；撤回仅未审批前',x:'不可自批；单次≤7天、累计≤2次；计入审计与事件历史',note:'延期不改完成条件、不自动完成'},
+  {d:'任务域',o:'周计划 WeekPlan',r:'项目成员、管理员、组长',c:'项目负责人排本项目；管理员/组长排团队级',u:'项目负责人/管理员/组长（发布后变更需通知执行人）',del:'项目负责人/管理员（未发布前）',x:'一个任务同一时间只在一个周计划；工时超容量标红',note:'观察员只读'},
+  {d:'任务域',o:'日计划 / 日报',r:'本人 + 本项目负责人',c:'成员本人建自己的',u:'本人（提交后锁定，只能追加评论）',del:'本人（未提交前）',x:'负责人可看全员做负载校准，不可代填/改；补填需管理员解锁并审计',note:'日报回写本周计划'},
+  {d:'协作域',o:'评论 Comment',r:'项目成员',c:'项目成员（观察员只读）',u:'本人（时限内）',del:'本人 / 管理员',x:'@ 提及触发通知',note:'挂在业务对象上'},
+  {d:'协作域',o:'通知 Notification',r:'本人',c:'系统/他人操作触发',u:'本人标已读',del:'本人清空',x:'逐条/全部已读',note:'通知只给摘要，正文需授权'},
+  {d:'协作域',o:'群聊消息',r:'群成员',c:'群成员（观察员只读）',u:'本人（2 分钟内撤回）',del:'本人撤回 / 管理员',x:'@ 提及联动通知',note:'按租户隔离'},
+  {d:'协作域',o:'工单 Ticket',r:'客服、超管、租户提交人',c:'租户成员/组长提交',u:'客服处理、授权（≤24h）',del:'无',x:'业务正文默认不可见',note:'客服助手入口提交'},
+  {d:'商业域',o:'订阅订单 Order',r:'财务、超管、组长（看自己）',c:'组长/管理员下单',u:'状态机驱动，无直接改',del:'无（超时自动关闭）',x:'支付回调验签幂等',note:'前端状态不作权益依据'}
+];
+
+function crudTable(filter){
+  var rows=CRUD.filter(function(x){return !filter||filter==='crud-all'||x.d===filter;}).map(function(x){
+    return '<tr><td class="obj">'+x.o+'<small>'+x.d+'</small></td><td>'+x.r+'</td><td class="'+(x.c.indexOf('无')===0?'no':'yes')+'">'+x.c+'</td><td class="'+(x.u.indexOf('无')===0?'no':'yes')+'">'+x.u+'</td><td class="'+(x.del.indexOf('无')===0?'no':'part')+'">'+x.del+'</td><td>'+(x.x||'—')+'</td></tr>';
+  }).join('');
+  return '<div class="legend"><span><i style="background:#047857"></i>有该权限</span><span><i style="background:#b45309"></i>受限条件</span><span><i style="background:#cbd5e1"></i>无该权限</span></div>'+
+    '<div class="table-wrap"><table><thead><tr><th>业务对象</th><th>查询 R</th><th>新增 C</th><th>编辑 U</th><th>删除 D</th><th>特殊动作 / 约束</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="callout info"><b>统一说明：</b>查询权限默认给所有有数据范围的角色（含观察员，只读）；写权限由项目角色 + 数据范围 + 对象指派三层同时决定。系统自动生成的记录（审计、通知、支付回调）不允许人工新增/编辑。</div>';
+}
+
+function render(k){
+  var h='';
+  if(k==='task'){
+    h='<div class="panel-head"><div><h2>任务完成由谁决定</h2><p>执行人只负责「提交」，完成与否由验收人决定。这是防止自验自、保证交付质量的核心闭环。</p></div><span class="badge indigo">提交 ≠ 完成</span></div>'+
+      '<div class="flow"><span class="n"><b>1</b> 负责人执行</span><span class="arr">→</span><span class="n"><b>2</b> 勾选必选完成条件</span><span class="arr">→</span><span class="n act"><b>3</b> 提交 → 待确认</span><span class="arr">→</span><span class="n act"><b>4</b> 验收人决定</span><span class="arr">→</span><span class="n"><b>5</b> 已完成 / 退回</span></div>'+
+      '<div class="decision"><div class="l">谁能提交完成</div><div class="r">任务的<b>唯一负责人</b>。勾选全部必选完成条件后提交，状态进入「待确认」。提交人不决定完成。</div></div>'+
+      '<div class="decision"><div class="l">谁能决定完成</div><div class="r"><span class="who">项目负责人（PROJECT_LEAD）· 阶段负责人 · 团队管理员（ADMIN）· 组长（OWNER）</span>验收通过，任务才置为「已完成」。观察员、普通成员无验收权。</div></div>'+
+      '<div class="decision"><div class="l">硬约束</div><div class="r"><span class="rule-id">R1</span>不能验收自己创建或提交的任务；<span class="rule-id">R2</span>必选完成条件未满足不能提交；<span class="rule-id">R3</span>退回必须填原因；<span class="rule-id">R4</span>重开任务重置全部完成条件。</div></div>'+
+      '<div class="callout teal"><b>具体例子：</b>TSK-024「首页信息流改版」负责人周予安，4 条必选完成条件过了 3 条，差「埋点与 LCP ≤ 2.5s」——不能提交。补齐后提交进入待确认，由林知远（组长）或陈放（项目负责人）验收。周予安自己不能验收。</div>'+
+      '<div class="callout warn"><b>为什么这样设计：</b>如果执行人自己就能点完成，完成条件形同虚设；把「提交」和「验收」拆给两个人，才能形成可追溯的交付闭环。验收动作写审计。</div>'+
+      '<div class="deep-links"><a href="pc.html#tasks">PC 任务看板</a><a href="pc.html#task">任务详情与完成条件</a><a href="team-admin.html#board">团队后台验收看板</a><a data-rule="delay">延期怎么处理</a><a href="members.html">权限三层怎么算</a></div>';
+  }else if(k==='project'){
+    h='<div class="panel-head"><div><h2>谁有创建项目权限</h2><p>不是所有人都能直接建项目。组长与管理员直建，成员走申请审批制，观察员无权。</p></div><span class="badge amber">直建 + 申请制</span></div>'+
+      '<div class="decision"><div class="l">组长 OWNER</div><div class="r"><span class="who">可以直接创建</span>。拥有全部权限，建项目 3 步向导（基本信息 → 阶段与成员 → 确认快照）。</div></div>'+
+      '<div class="decision"><div class="l">团队管理员 ADMIN</div><div class="r"><span class="who">可以直接创建</span>。除支付、团队设置外拥有管理权限，可建项目。</div></div>'+
+      '<div class="decision"><div class="l">项目负责人 LEAD</div><div class="r"><span class="part">只能发起申请</span>，不能直建。提交目标 + 模板 + 预招募成员，由组长/管理员审批。</div></div>'+
+      '<div class="decision"><div class="l">成员 MEMBER</div><div class="r"><span class="part">只能发起申请</span>（<span class="code">project:apply</span>）。审批通过后由服务端建项目，申请人自动成为该项目负责人。</div></div>'+
+      '<div class="decision"><div class="l">观察员 VIEWER</div><div class="r"><span class="no">无权限</span>，既不能直建也不能申请，只读被授权项目。</div></div>'+
+      '<div class="flow"><span class="n">成员发起申请</span><span class="arr">→</span><span class="n act">组长/管理员审批</span><span class="arr">→</span><span class="n">服务端创建项目</span><span class="arr">→</span><span class="n">申请人成为项目负责人</span></div>'+
+      '<div class="callout rose"><b>硬约束：</b>审批人与申请人不能是同一人；审批通过才真正建项目（服务端执行，前端不能自行创建）；驳回需填原因，申请人可在修改后重新提交。</div>'+
+      '<div class="callout teal"><b>具体例子：</b>成员陈放想做「星图 App」——他不能直接建，用 <span class="code">project:apply</span> 提交申请；组长林知远审批通过后，服务端创建项目，陈放自动成为项目负责人，可在该项目内拆阶段、派任务、验收。</div>'+
+      '<div class="deep-links"><a href="pc.html#projects">PC 项目页</a><a href="pc.html#project">新建项目向导</a><a href="team-admin.html#projects">团队后台项目与模板</a><a data-rule="task-create">任务由谁创建</a><a href="help.html#project">六步上手</a></div>';
+  }else if(k==='task-create'){
+    h='<div class="panel-head"><div><h2>任务由谁创建</h2><p>创建任务 ≠ 指派任务 ≠ 验收任务。三件事分别授权，避免"谁都能给谁派活"。</p></div><span class="badge indigo">创建 ≠ 指派 ≠ 验收</span></div>'+
+      '<div class="flow"><span class="n"><b>1</b> 谁有 task:create</span><span class="arr">→</span><span class="n"><b>2</b> 在哪个项目 / 阶段</span><span class="arr">→</span><span class="n act"><b>3</b> 谁来指派负责人</span><span class="arr">→</span><span class="n"><b>4</b> 至少 1 条必选完成条件</span></div>'+
+      '<div class="decision"><div class="l">组长 / 管理员</div><div class="r"><span class="who">可以直接创建</span>，并可指派任意项目成员。组长全团队；管理员全团队（支付、转让除外）。</div></div>'+
+      '<div class="decision"><div class="l">项目负责人 LEAD</div><div class="r"><span class="who">可以在自己负责的项目内创建</span>并指派该项目成员，不能跨项目。项目级角色按项目独立授权，互不叠加。</div></div>'+
+      '<div class="decision"><div class="l">普通成员 MEMBER</div><div class="r"><span class="part">可以创建，但只能指派给自己</span>（自认领 / 自提议）。想把任务派给别人，需项目负责人确认后由其改派——成员不能直接给他人派活。</div></div>'+
+      '<div class="decision"><div class="l">观察员 VIEWER</div><div class="r"><span class="no">不能创建</span>，只读被授权项目；也没有评论、附件与验收权。</div></div>'+
+      '<div class="callout rose"><b>硬约束：</b><span class="rule-id">R5</span>任务必须挂在某个阶段上，不能放在项目根目录；<span class="rule-id">R6</span>负责人唯一，协作者可多个但不承担验收责任；<span class="rule-id">R7</span>至少 1 条必选完成条件，否则无法保存；<span class="rule-id">R8</span>创建人不能当验收人（与"完成判定"联动）。</div>'+
+      '<div class="callout teal"><b>具体例子：</b>组长林知远创建 TSK-024「首页信息流改版」并指派给周予安；项目负责人陈放在自己负责的「星图 App」里创建任务给赵明；普通成员李可在被授权项目里只能给自己建自认领任务，想让许棠一起做需由陈放改派；观察员顾衡只能看。</div>'+
+      '<div class="deep-links"><a href="pc.html#tasks">任务看板</a><a href="pc.html#task">任务详情</a><a href="pc.html#roles">角色权限矩阵</a><a href="members.html">项目级角色怎么算</a></div>';
+  }else if(k==='plan'){
+    h='<div class="panel-head"><div><h2>计划由谁管理</h2><p>计划分三层：团队级看容量、项目级排任务、个人日计划与日报由本人管。谁的事谁排，负责人只看不代填。</p></div><span class="badge teal">三层计划</span></div>'+
+      '<div class="decision"><div class="l">团队级周计划</div><div class="r"><span class="who">组长 OWNER / 管理员 ADMIN</span>可看全团队排期、做容量校准与冲突调整，但不代替成员填日报。</div></div>'+
+      '<div class="decision"><div class="l">项目级周计划</div><div class="r"><span class="who">项目负责人 LEAD</span>从本项目任务池挑任务、指定执行人与计划工时，<b>发布</b>后同步到成员日计划；项目管理员可协助。</div></div>'+
+      '<div class="decision"><div class="l">个人日计划 / 日报</div><div class="r"><span class="who">成员本人</span>创建、编辑、提交自己的日计划与日报；提交后当天锁定，只能追加评论。项目负责人可看全员日计划用于负载校准，<b>不能代填或代改</b>。</div></div>'+
+      '<div class="decision"><div class="l">观察员 VIEWER</div><div class="r"><span class="no">只读</span>被授权项目的周计划，不能排任务、不能填日报。</div></div>'+
+      '<div class="callout rose"><b>硬约束：</b><span class="rule-id">R9</span>一个任务同一时间只在一个周计划里，避免重复排期；<span class="rule-id">R10</span>周计划发布后变更要通知执行人并写审计；<span class="rule-id">R11</span>日报提交后锁定，补填需管理员解锁并写审计；<span class="rule-id">R12</span>计划工时超成员容量时标红提示冲突（不硬阻止，由负责人裁决）。</div>'+
+      '<div class="callout teal"><b>具体例子：</b>陈放（项目负责人）排本周 19 个任务、86h，团队容量 96h，系统标出 2 处冲突；周予安自己把 TSK-024 排进 12/02 日计划、下班前提交日报 7.5h，提交后不能再改；林知远看团队周计划发现许棠过载，把一条任务挪给李可。</div>'+
+      '<div class="deep-links"><a href="pc.html#week">PC 周计划</a><a href="pc.html#daily">PC 日计划 / 日报</a><a href="team-admin.html#weekly">团队后台周计划</a><a href="mobile.html#plan">手机端日计划</a></div>';
+  }else if(k==='delay'){
+    h='<div class="panel-head"><div><h2>任务延期怎么处理</h2><p>延期不是"改个日期"，而是一条带原因、审批、留痕、次数上限的闭环。分到期前申请、已逾期补救、长期逾期自动关闭三种情况。</p></div><span class="badge rose">申请 ≠ 自批</span></div>'+
+      '<div class="flow"><span class="n"><b>1</b> 负责人填原因 + 新日期</span><span class="arr">→</span><span class="n act"><b>2</b> 项目负责人审批</span><span class="arr">→</span><span class="n"><b>3</b> 改截止时间 + 留原时间</span><span class="arr">→</span><span class="n"><b>4</b> 通知协作者 + 写审计</span></div>'+
+      '<div class="decision"><div class="l">到期前申请</div><div class="r"><span class="who">负责人本人</span>发起延期，填原因与新截止时间；项目负责人审批通过才生效。原截止时间保留在事件历史里。</div></div>'+
+      '<div class="decision"><div class="l">已逾期</div><div class="r">不能直接改完成，必须走<b>逾期处理</b>：负责人填逾期原因 + 补救计划，项目负责人 / 管理员审批后重排。系统每天提醒一次，同一任务 24 小时内不重复提醒。</div></div>'+
+      '<div class="decision"><div class="l">逾期 14 天无更新</div><div class="r">系统<span class="no">自动关闭</span>任务并写团队审计；要继续做必须<b>重开</b>，重开会重置全部完成条件。</div></div>'+
+      '<div class="decision"><div class="l">谁审批</div><div class="r"><span class="who">项目负责人</span>审批；若申请人就是项目负责人，由<span class="who">团队管理员或组长</span>审批。<b>不能自批</b>。组长 / 管理员可代成员发起，但仍需填原因且不能自己批自己。</div></div>'+
+      '<div class="callout rose"><b>硬约束：</b><span class="rule-id">R13</span>延期必须填原因，写入任务事件历史（只追加不可改）；<span class="rule-id">R14</span>审批人 ≠ 申请人；<span class="rule-id">R15</span>单次 ≤ 7 天、累计 ≤ 2 次，第 3 次需组长特批；<span class="rule-id">R16</span>延期不改完成条件、不自动置为已完成，统计上区分"按时完成 / 延期完成"。</div>'+
+      '<div class="callout teal"><b>具体例子：</b>赵明的「搜索筛选接口」已逾期 1 天（PC 工作台与通知中心都显示这条）——他填"依赖的 ES 索引未创建"并申请重排到 12/02，由陈放审批；若到 12/16 仍无更新，系统自动关闭，重开后完成条件全部重置。</div>'+
+      '<div class="deep-links"><a href="pc.html#task">任务详情（申请延期）</a><a href="pc.html#notifications">逾期通知</a><a href="team-admin.html#board">团队后台验收看板</a><a data-rule="task">完成判定规则</a></div>';
+  }else if(k==='super'){
+    h='<div class="panel-head"><div><h2>超级管理员到底有多大权限</h2><p>结论：<b>超管 = 平台域全部权限点的并集</b>，能执行运营 / 财务 / 客服 / 审计 / 运维各自职责内的操作，也能管理这些管理员；但权限边界只在平台域，不自动获得租户业务数据的可见权。</p></div><span class="badge indigo">唯一 · 34/34 权限</span></div>'+
+      '<div class="grid-2"><div class="card"><h3>超管拥有什么（平台域）</h3><p>• 10 个平台菜单全部可见，34 / 34 权限点全选且不可取消<br/>• 可开通 / 停用租户、审批初始化、改套餐与价格<br/>• 可退款审批、对账复核、审计导出<br/>• 可新建平台账号、任命角色、改状态与数据范围<br/>• 可维护平台角色 / 权限点 / 菜单</p></div>'+
+      '<div class="card"><h3>超管对管理员的增删改查</h3><p><b>增：</b>新建平台账号并绑定运营 / 财务 / 客服 / 审计 / 运维角色。<br/><b>查：</b>查看全部平台账号、角色、权限与审计。<br/><b>改：</b>改角色、启停状态、数据范围、权限点与菜单。<br/><b>删：</b><span class="no">不做物理删除</span>，只能停用并写审计；已分配的角色 / 菜单须先解绑才能删。<br/><b>超管自身：</b>不能新增第二个，只能转让。</p></div></div>'+
+      '<div class="decision"><div class="l">能替别人干活吗</div><div class="r">权限上<b>能</b>：超管可以做财务复核、运营开通、运维发菜单、客服重发邀请，因为它是所有平台权限的并集。但职责上<b>不建议</b>日常这么用——超管亲自操作会全部写审计，责任集中；常规操作应由对应岗位完成，超管保留兜底与纠偏能力。</div></div>'+
+      '<div class="decision"><div class="l">能看租户任务吗</div><div class="r"><span class="no">不能默认看</span>。平台域与租户域隔离：超管看得到租户名称、套餐、席位、账单等<b>平台侧元数据</b>，但看不到星舟科技赵明的任务正文、项目细节。要排障需走与客服相同的<b>租户授权 + 时限 + 审计</b>流程。</div></div>'+
+      '<div class="decision"><div class="l">能改自己吗</div><div class="r">超管角色权限点<b>必须全选且不可取消</b>，不能给自己降权、不能删除自己、不能被其他人停用。唯一变更方式是<span class="who">转让</span>：指定一个现有平台账号接任，原超管降为普通平台账号，需二次确认并写审计。</div></div>'+
+      '<div class="callout rose"><b>硬约束：</b><span class="rule-id">R17</span>超管唯一，不可新增第二个，只能转让；<span class="rule-id">R18</span>其他管理员账号只停用不物理删除；<span class="rule-id">R19</span>超管权限点全选且不可取消，已分配的角色 / 菜单先解绑才能删；<span class="rule-id">R20</span>超管在平台域有全部权限，但不越过租户数据隔离。</div>'+
+      '<div class="callout teal"><b>具体例子：</b>陆沉（超管）可以任命沈聿为运营、停用韩川的运维账号、复核周砚提交的退款、发布谢临审计菜单；但他不能再造一个"陆沉二号"，也不能直接打开星舟科技赵明的任务详情——那属于租户域，需要租户授权。</div>'+
+      '<div class="deep-links"><a href="admin.html#admins">平台账号管理</a><a href="admin.html#roles">平台角色管理</a><a href="admin.html?role=super">进入超管视角</a><a data-rule="support">客服授权边界</a></div>';
+  }else if(k==='support'){
+    h='<div class="panel-head"><div><h2>客服助手与业务授权</h2><p>每个租户界面右下角都有客服助手入口：常见问题、在线客服、提交工单、激活重发、业务只读授权。业务正文默认不可见。</p></div><span class="badge teal">租户侧已补齐</span></div>'+
+      '<div class="grid-2"><div class="card"><h3>客服助手能做什么</h3><p>• 常见问题自助（开通、激活、邀请、套餐）<br/>• 在线客服会话（转客服管理员顾棠）<br/>• 提交工单（工单队列处理）<br/>• 重发激活邀请（7 天有效）<br/>• 申请业务只读授权（≤ 24h，超限自动失效）</p></div>'+
+      '<div class="card"><h3>边界（非常重要）</h3><p>• 客服<b>看不到</b>租户任务正文、项目细节<br/>• 需要排障时由组长<b>主动授权</b>只读，且有时限<br/>• 授权全程写审计，租户可随时撤销<br/>• 客服不能改租户业务数据，不能退款（退款走财务复核）</p></div></div>'+
+      '<div class="callout warn"><b>为什么要有授权机制：</b>平台方与租户是两套数据域。客服要帮租户解决问题，但不能默认拥有业务可见权。所以用「租户授权 + 时限 + 审计」换取最小必要可见性。</div>'+
+      '<div class="deep-links"><a href="support.html">客服工单工作台</a><a href="login.html">激活邀请</a><a href="team-admin.html">团队后台（右下角客服助手）</a></div>';
+  }else{
+    var titles={'crud-all':'全部业务对象 · 增删改查权限总表','crud-platform':'平台域对象','crud-team':'团队域与项目域对象','crud-work':'任务域与协作域对象','crud-billing':'订单财务对象'};
+    var f=k==='crud-platform'?'平台域':k==='crud-team'?'团队域':k==='crud-work'?'任务域':k==='crud-billing'?'商业域':null;
+    if(k==='crud-team') { // 团队域 + 项目域
+      var rows=CRUD.filter(function(x){return x.d==='团队域'||x.d==='项目域';}).map(function(x){return '<tr><td class="obj">'+x.o+'<small>'+x.d+'</small></td><td>'+x.r+'</td><td class="'+(x.c.indexOf('无')===0?'no':'yes')+'">'+x.c+'</td><td class="'+(x.u.indexOf('无')===0?'no':'yes')+'">'+x.u+'</td><td class="'+(x.del.indexOf('无')===0?'no':'part')+'">'+x.del+'</td><td>'+(x.x||'—')+'</td></tr>';}).join('');
+      h='<div class="panel-head"><div><h2>'+titles[k]+'</h2><p>团队身份只有 OWNER / ADMIN；项目角色按项目独立。写权限由项目角色 + 数据范围 + 对象指派三层决定。</p></div><span class="badge indigo">团队 + 项目</span></div>'+crudTable(null).replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+rows+'</tbody>');
+    }else if(k==='crud-work'){
+      var rows2=CRUD.filter(function(x){return x.d==='任务域'||x.d==='协作域';}).map(function(x){return '<tr><td class="obj">'+x.o+'<small>'+x.d+'</small></td><td>'+x.r+'</td><td class="'+(x.c.indexOf('无')===0?'no':'yes')+'">'+x.c+'</td><td class="'+(x.u.indexOf('无')===0?'no':'yes')+'">'+x.u+'</td><td class="'+(x.del.indexOf('无')===0?'no':'part')+'">'+x.del+'</td><td>'+(x.x||'—')+'</td></tr>';}).join('');
+      h='<div class="panel-head"><div><h2>'+titles[k]+'</h2><p>任务与协作对象：提交与验收分离、观察员只读、系统生成记录不可人工改。</p></div><span class="badge amber">任务 + 协作</span></div>'+crudTable(null).replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+rows2+'</tbody>');
+    }else{
+      h='<div class="panel-head"><div><h2>'+titles[k]+'</h2><p>逐对象列出查询/新增/编辑/删除权限与特殊约束。查询默认开放给有数据范围的只读角色，重点是写操作。</p></div><span class="badge teal">'+CRUD.filter(function(x){return !f||x.d===f;}).length+' 类对象</span></div>'+crudTable(f);
+    }
+  }
+  panel.innerHTML=h;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.addEventListener('click',function(e){var b=e.target.closest('[data-rule]');if(!b)return;var side=document.querySelector('.side-item[data-rule="'+b.dataset.rule+'"]');document.querySelectorAll('.side-item').forEach(function(x){x.classList.remove('active');});if(side)side.classList.add('active');render(b.dataset.rule);});
+render(location.hash.replace('#','') || 'project');
+</script>
+</body>
+</html>

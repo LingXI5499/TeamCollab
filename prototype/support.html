@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 客服工作台</title>
+<style>
+  :root{
+    --bg:#f4f6fb;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;
+    --indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e;--green:#10b981;
+    --sidebar:#0b1220;--sidebar-2:#111b31;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  button,input,select,textarea{font-family:inherit}
+  a{text-decoration:none;color:inherit}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .i-sm{width:14px;height:14px}.i-xs{width:12px;height:12px}.i-lg{width:22px;height:22px}
+
+  /* ---------- shell ---------- */
+  .shell{min-height:100vh;display:grid;grid-template-columns:216px 1fr}
+  .side{background:linear-gradient(180deg,var(--sidebar),var(--sidebar-2));color:#e2e8f0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:10px;padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;flex:none}
+  .brand b{font-size:13px;letter-spacing:.3px}.brand span{display:block;font-size:8px;color:#64748b;margin-top:2px;letter-spacing:.8px}
+  .side-badge{margin:12px 14px 4px;font-size:9px;color:#a5b4fc;background:rgba(99,102,241,.14);border:1px solid rgba(165,180,252,.2);border-radius:8px;padding:8px 9px;line-height:1.6}
+  .nav-group{padding:10px 10px 0;flex-shrink:0}
+  .nav-label{font-size:8px;color:#64748b;letter-spacing:1.2px;padding:0 8px 6px}
+  .nav-item{width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;color:#94a3b8;padding:9px 10px;border-radius:9px;font-size:11px;cursor:pointer;text-align:left}
+  .nav-item:hover{background:rgba(255,255,255,.05);color:#e2e8f0}
+  .nav-item.active{background:linear-gradient(90deg,rgba(99,102,241,.32),rgba(139,92,246,.16));color:#fff}
+  .nav-item .i{width:15px;height:15px}
+  .nav-count{margin-left:auto;font-size:8px;background:rgba(244,63,94,.2);color:#fda4af;padding:2px 6px;border-radius:99px}
+  .nav-dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#f59e0b}
+  .side-foot{margin-top:auto;padding:12px 14px;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0}
+  .side-user{display:flex;align-items:center;gap:9px}
+  .avatar{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+  .side-user b{display:block;font-size:11px;color:#e2e8f0}.side-user span{display:block;font-size:8px;color:#64748b;margin-top:2px}
+  .side-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .side-links a{font-size:8px;color:#94a3b8;border:1px solid rgba(255,255,255,.1);padding:4px 7px;border-radius:6px}
+  .side-links a:hover{color:#e2e8f0;border-color:rgba(255,255,255,.25)}
+
+  /* ---------- main ---------- */
+  .main{min-width:0;display:flex;flex-direction:column}
+  .topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:20;flex-shrink:0}
+  .crumb{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+  .crumb b{color:var(--ink)}
+  .top-search{margin-left:auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#f8fafc;width:230px}
+  .top-search .i{width:14px;height:14px;color:#94a3b8}
+  .top-search input{border:0;outline:0;background:transparent;font-size:11px;width:100%;color:var(--ink)}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .btn.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+  .btn.soft{background:#eef2ff;border-color:#e0e7ff;color:#4338ca}
+  .btn.danger{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+  .btn.xs{padding:5px 8px;font-size:9px}
+  .icon-btn{border:1px solid var(--line);background:#fff;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:#64748b;position:relative}
+  .icon-btn .dot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--rose)}
+  .top-user{display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);padding-left:14px}
+  .top-user .avatar{width:30px;height:30px;background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+  .top-user b{display:block;font-size:11px}.top-user span{display:block;font-size:8px;color:var(--muted);margin-top:2px}
+  .content{padding:22px;overflow-y:auto;flex:1}
+
+  /* ---------- generic ---------- */
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
+  .eyebrow{font-size:9px;letter-spacing:1.6px;color:#8b5cf6;font-weight:700;margin-bottom:7px}
+  h1{font-size:22px;margin:0;letter-spacing:-.6px}
+  .page-head p{font-size:10px;color:var(--muted);margin:7px 0 0;line-height:1.6}
+  .head-actions{display:flex;gap:8px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}
+  .badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}
+  .badge.green{background:#ecfdf5;color:#047857}.badge.slate{background:#f1f5f9;color:#64748b}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 30px -30px rgba(15,23,42,.25)}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 11px}
+  .card-head h3{font-size:11px;margin:0;color:#334155}.card-head p{font-size:8px;color:var(--muted);margin:4px 0 0}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat-top{display:flex;justify-content:space-between;align-items:center}
+  .stat-ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#eef2ff;color:#4338ca}
+  .stat-ico.teal{background:#ecfdf5;color:#047857}.stat-ico.amber{background:#fffbeb;color:#b45309}.stat-ico.rose{background:#fff1f2;color:#be123c}
+  .stat h3{font-size:20px;margin:9px 0 3px;letter-spacing:-.5px}
+  .stat p{font-size:9px;color:var(--muted);margin:0}.stat .delta{font-size:8px;color:#94a3b8}
+  .table-card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .table-toolbar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:9px;color:#64748b;cursor:pointer}
+  .chip.active{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
+  .search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#f8fafc}
+  .search .i{width:13px;height:13px;color:#94a3b8}.search input{border:0;outline:0;background:transparent;font-size:10px;width:150px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:10px}
+  th{text-align:left;font-size:9px;color:var(--muted);font-weight:500;background:#f8fafc;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 12px;border-bottom:1px solid #f1f5f9;color:#475569}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fafbff}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f5f6ff;padding:2px 5px;border-radius:4px}
+  .name-cell{display:flex;align-items:center;gap:8px}
+  .name-cell .avatar{width:26px;height:26px;font-size:9px;flex:none}
+  .name-cell b{display:block;color:#334155;font-size:10px}.name-cell span{display:block;color:#94a3b8;font-size:8px;margin-top:2px}
+  .row-actions{display:flex;gap:5px;justify-content:flex-end}
+  .two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:9px 16px}
+  .kv>div{display:flex;flex-direction:column;gap:3px}
+  .kv span{font-size:8px;color:var(--muted)}.kv b{font-size:10px;color:#334155}
+  .rule-list{display:flex;flex-direction:column;gap:9px;padding:0 16px 15px}
+  .rule{display:flex;gap:8px;font-size:9px;line-height:1.6;color:#64748b}.rule b{color:#334155;white-space:nowrap}
+  .callout{border-radius:10px;padding:11px 13px;font-size:9px;line-height:1.7;margin-top:12px}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .timeline{display:flex;flex-direction:column;padding:0 16px 15px;position:relative}
+  .timeline:before{content:"";position:absolute;left:23px;top:10px;bottom:20px;width:1px;background:#e6ebf3}
+  .time-item{display:flex;gap:10px;position:relative;padding-bottom:12px}
+  .time-dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;margin-top:3px;flex:none;z-index:1;border:2px solid #fff;box-shadow:0 0 0 1px #e2e8f0}
+  .time-dot.done{background:#10b981}.time-dot.on{background:#f59e0b}.time-dot.bad{background:#f43f5e}
+  .time-content b{font-size:10px;color:#334155}.time-content p{font-size:9px;color:var(--muted);margin:3px 0 0;line-height:1.6}
+  .time-content time{font-size:8px;color:#94a3b8;display:block;margin-top:3px}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .modal{background:#fff;border-radius:16px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:0 35px 80px -30px rgba(15,23,42,.55)}
+  .modal-head{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px 13px;border-bottom:1px solid #f1f5f9}
+  .modal-head h2{font-size:15px;margin:0}.modal-head p{font-size:9px;color:var(--muted);margin:5px 0 0}
+  .modal-body{padding:17px 20px}
+  .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:13px 20px 17px;border-top:1px solid #f1f5f9}
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+  .field label{font-size:9px;color:#64748b;font-weight:600}
+  .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:10px;outline:0;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#c7d2fe}
+  .auth-box{background:#fffbeb;border:1px dashed #fcd34d;border-radius:9px;padding:11px 12px;font-size:9px;color:#92400e;line-height:1.7}
+  .auth-box b{color:#78350f}
+
+  /* toast */
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:10px;font-size:11px;opacity:0;pointer-events:none;transition:.22s;z-index:99;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:80vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(max-width:1000px){.shell{grid-template-columns:180px 1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+  @media(max-width:720px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.nav-group,.side-badge{display:none}.top-search{display:none}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3a2 2 0 000-4z"/><path d="M13 5v14" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 9h2a2 2 0 012 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8m-3 3l2 2m-5 1l2 2"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 002 2h2l7 4V5L7 9H5a2 2 0 00-2 2zM18 8a5 5 0 010 8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2z"/><path d="M8 7h7M8 11h7M8 15h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+</defs></svg>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><use href="#i-ticket"/></svg></div><div><b>TeamCollab</b><span>SUPPORT CONSOLE</span></div></div>
+    <div class="side-badge">客服管理员 · 工单与租户支持<br/>业务数据只读，需租户 24h 授权</div>
+    <div class="nav-group">
+      <div class="nav-label">工作台</div>
+      <button class="nav-item active" data-nav="inbox"><svg class="i"><use href="#i-grid"/></svg>服务概览</button>
+      <button class="nav-item" data-nav="tickets"><svg class="i"><use href="#i-ticket"/></svg>工单队列<span class="nav-count" id="navTicketCount">6</span></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">租户支持</div>
+      <button class="nav-item" data-nav="tenants"><svg class="i"><use href="#i-building"/></svg>租户协助</button>
+      <button class="nav-item" data-nav="auth"><svg class="i"><use href="#i-key"/></svg>业务授权</button>
+      <button class="nav-item" data-nav="broadcast"><svg class="i"><use href="#i-megaphone"/></svg>公告触达</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">知识</div>
+      <button class="nav-item" data-nav="kb"><svg class="i"><use href="#i-book"/></svg>知识库</button>
+      <button class="nav-item" data-nav="audit"><svg class="i"><use href="#i-shield"/></svg>服务审计</button>
+    </div>
+    <div class="side-foot">
+      <div class="side-user"><span class="avatar">顾</span><div><b>顾棠</b><span>平台客服管理员</span></div></div>
+      <div class="side-links"><a href="index.html">总导航</a><a href="admin.html?role=support">平台后台</a><a href="help.html">使用手册</a><a href="rules.html">决策规则</a><a href="login.html">切换账号</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><span>平台</span><span>/</span><span>客服工作台</span><span>/</span><b id="crumbTitle">服务概览</b></div>
+      <div class="top-search"><svg class="i"><use href="#i-search"/></svg><input id="globalSearch" placeholder="搜索工单号 / 租户…" /></div>
+      <button class="btn primary" data-open="modal-ticket"><svg class="i i-sm"><use href="#i-plus"/></svg>新建工单</button>
+      <button class="icon-btn"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></button>
+      <div class="top-user"><span class="avatar">顾</span><div><b>顾棠</b><span>客服 · 工单租户</span></div></div>
+    </header>
+
+    <div class="content">
+      <!-- 服务概览 -->
+      <section class="page" data-page="inbox">
+        <div class="page-head"><div><div class="eyebrow">SUPPORT OVERVIEW</div><h1>服务概览</h1><p>工单、租户协助与服务审计的入口。所有业务数据只读，进入租户需显式授权且 24 小时后自动失效。</p></div><div class="head-actions"><a class="btn" href="help.html">使用手册</a><a class="btn" href="index.html">返回总导航</a></div></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-top"><span class="stat-ico"><svg class="i"><use href="#i-ticket"/></svg></span><span class="delta">需处理</span></div><h3>6</h3><p>进行中工单</p></div>
+          <div class="stat"><div class="stat-top"><span class="stat-ico amber"><svg class="i"><use href="#i-building"/></svg></span><span class="badge amber">2</span></div><h3>2</h3><p>待激活租户</p></div>
+          <div class="stat"><div class="stat-top"><span class="stat-ico teal"><svg class="i"><use href="#i-key"/></svg></span><span class="badge teal">有效</span></div><h3>3</h3><p>生效中的业务授权</p></div>
+          <div class="stat"><div class="stat-top"><span class="stat-ico rose"><svg class="i"><use href="#i-megaphone"/></svg></span><span class="delta">本月</span></div><h3>98%</h3><p>工单按时响应率</p></div>
+        </div>
+        <div class="two-col">
+          <div class="card"><div class="card-head"><div><h3>待办工单</h3><p>按超时风险排序，点工单号查看处理轨迹</p></div><a class="btn xs" data-nav-btn="tickets">查看全部</a></div><div class="table-wrap"><table><thead><tr><th>工单号</th><th>租户</th><th>类型</th><th>状态</th></tr></thead><tbody id="todoTickets"></tbody></table></div></div>
+          <div class="card"><div class="card-head"><div><h3>客服能做什么 / 不能做什么</h3><p>数据边界写在这里，操作由服务端鉴权</p></div></div><div class="rule-list">
+            <div class="rule"><b>能做</b><span>工单受理与流转、激活链接重发、公告触达、知识库维护、申请租户业务只读授权。</span></div>
+            <div class="rule"><b>不能做</b><span>不能退款、不能改套餐价格、不能改角色权限、不能代替租户建项目或改业务数据。</span></div>
+            <div class="rule"><b>授权</b><span>进入任务/评论/附件前必须由租户组长授权，最长 24 小时，全程写平台审计。</span></div>
+            <div class="rule"><b>升级</b><span>涉及资金与权限的诉求转财务 / 超管，客服只做记录与跟踪。</span></div>
+          </div></div>
+        </div>
+        <div class="callout info"><b>客服怎么运转：</b>租户从帮助中心或开通邮件提交工单 → 客服受理并分类 → 需要业务数据的先申请只读授权（租户组长批准，24h 有效）→ 处理后写服务记录 → 超时自动升级给运营管理员。</div>
+      </section>
+
+      <!-- 工单队列 -->
+      <section class="page" data-page="tickets" hidden>
+        <div class="page-head"><div><div class="eyebrow">TICKET QUEUE</div><h1>工单队列</h1><p>四类工单：开通协助、初始化、激活重发、账单问题。状态只能按 待受理 → 处理中 → 待租户确认 → 已解决 流转。</p></div><div class="head-actions"><button class="btn soft" data-toast="演示版：已导出当前筛选结果">导出</button></div></div>
+        <div class="table-card">
+          <div class="table-toolbar"><div class="filters"><button class="chip active" data-ticket-filter="all">全部 8</button><button class="chip" data-ticket-filter="open">待受理 3</button><button class="chip" data-ticket-filter="doing">处理中 3</button><button class="chip" data-ticket-filter="wait">待确认 1</button><button class="chip" data-ticket-filter="done">已解决 1</button></div><div class="search" style="margin-left:auto"><svg class="i"><use href="#i-search"/></svg><input id="ticketSearch" placeholder="搜索工单 / 租户…" /></div></div>
+          <div class="table-wrap"><table><thead><tr><th>工单号</th><th>租户</th><th>类型</th><th>问题</th><th>提交时间</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody id="ticketTable"></tbody></table></div>
+        </div>
+        <div class="callout warn"><b>升级规则：</b>工单超过 4 小时未响应自动升级给运营管理员；涉及退款 / 权限的工单客服只能转交，不能自行闭环。</div>
+      </section>
+
+      <!-- 租户协助 -->
+      <section class="page" data-page="tenants" hidden>
+        <div class="page-head"><div><div class="eyebrow">TENANT ASSIST</div><h1>租户协助</h1><p>客服可查看租户元数据与订阅状态；业务正文需授权。重发激活链接会写审计。</p></div></div>
+        <div class="table-card"><div class="table-wrap"><table><thead><tr><th>租户</th><th>套餐</th><th>订阅状态</th><th>初始化进度</th><th>最近工单</th><th style="text-align:right">操作</th></tr></thead><tbody>
+          <tr><td><div class="name-cell"><span class="avatar" style="background:#14b8a6">启</span><div><b>启明生物</b><span>启明生物科技</span></div></div></td><td>Starter · 月付</td><td><span class="badge amber">试用中</span></td><td>3 / 4 步</td><td>TK-20261130-018</td><td style="text-align:right"><div class="row-actions"><button class="btn xs" data-toast="演示版：已重发激活链接，有效期 24 小时">重发激活</button><button class="btn xs" data-open="modal-auth">申请授权</button></div></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar" style="background:#f59e0b">筑</span><div><b>筑衡工程</b><span>筑衡工程咨询</span></div></div></td><td>Team · 年付</td><td><span class="badge green">已生效</span></td><td>4 / 4 步</td><td>TK-20261129-015</td><td style="text-align:right"><div class="row-actions"><button class="btn xs" data-toast="演示版：套餐与订阅只读，客服不可改">查看订阅</button><button class="btn xs" data-open="modal-auth">申请授权</button></div></td></tr>
+          <tr><td><div class="name-cell"><span class="avatar" style="background:#6366f1">知</span><div><b>知行研习社</b><span>知行教育</span></div></div></td><td>Business · 月付</td><td><span class="badge green">已生效</span></td><td>4 / 4 步</td><td>TK-20261128-011</td><td style="text-align:right"><div class="row-actions"><button class="btn xs" data-toast="演示版：只读元数据">查看订阅</button><button class="btn xs" data-open="modal-auth">申请授权</button></div></td></tr>
+        </tbody></table></div></div>
+        <div class="callout warn"><b>边界：</b>客服永远看不到任务标题、评论正文与附件内容；确有必要时走「申请授权」，由租户组长批准，最长 24 小时且全程留痕。</div>
+      </section>
+
+      <!-- 业务授权 -->
+      <section class="page" data-page="auth" hidden>
+        <div class="page-head"><div><div class="eyebrow">SCOPED ACCESS</div><h1>业务授权</h1><p>只读、限时、可撤销。授权只覆盖指定租户与指定对象类型，到期自动回收。</p></div><button class="btn primary" data-open="modal-auth"><svg class="i i-sm"><use href="#i-plus"/></svg>申请授权</button></div>
+        <div class="table-card"><div class="table-wrap"><table><thead><tr><th>授权单号</th><th>租户</th><th>范围</th><th>批准人</th><th>到期</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody>
+          <tr><td><span class="code">AUTH-20261130-006</span></td><td>筑衡工程</td><td>任务标题 · 只读</td><td>租户组长 · 陈放</td><td>今日 18:00</td><td><span class="badge teal">生效中</span></td><td style="text-align:right"><button class="btn xs danger" data-toast="演示版：授权已撤销，访问立即失效">撤销</button></td></tr>
+          <tr><td><span class="code">AUTH-20261129-004</span></td><td>知行研习社</td><td>评论正文 · 只读</td><td>租户组长 · 陈知行</td><td>11-30 16:20</td><td><span class="badge amber">即将到期</span></td><td style="text-align:right"><button class="btn xs danger" data-toast="演示版：授权已撤销">撤销</button></td></tr>
+          <tr><td><span class="code">AUTH-20261128-002</span></td><td>启明生物</td><td>附件 · 只读</td><td>租户组长 · 邵明</td><td>11-29 12:00</td><td><span class="badge slate">已到期</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：已到期授权不可续期，需重新申请">详情</button></td></tr>
+        </tbody></table></div></div>
+      </section>
+
+      <!-- 公告触达 -->
+      <section class="page" data-page="broadcast" hidden>
+        <div class="page-head"><div><div class="eyebrow">ANNOUNCEMENT</div><h1>公告触达</h1><p>向指定租户或全部租户推送公告；客服只能发服务类通知，不能发账单或权限变更。</p></div><button class="btn primary" data-open="modal-broadcast"><svg class="i i-sm"><use href="#i-plus"/></svg>新建公告</button></div>
+        <div class="table-card"><div class="table-wrap"><table><thead><tr><th>公告</th><th>范围</th><th>类型</th><th>发布时间</th><th>触达</th><th>状态</th></tr></thead><tbody>
+          <tr><td><b>周末系统维护通知</b></td><td>全部租户</td><td><span class="badge indigo">系统</span></td><td>11-28 10:00</td><td>18 / 18</td><td><span class="badge green">已发布</span></td></tr>
+          <tr><td><b>新人上手：如何创建第一个项目</b></td><td>试用中租户</td><td><span class="badge teal">指引</span></td><td>11-25 09:00</td><td>6 / 6</td><td><span class="badge green">已发布</span></td></tr>
+          <tr><td><b>初始化资料补充提醒</b></td><td>星舟科技等 2 家</td><td><span class="badge amber">提醒</span></td><td>11-24 15:30</td><td>2 / 2</td><td><span class="badge green">已发布</span></td></tr>
+        </tbody></table></div></div>
+        <div class="callout info"><b>内容来源：</b>指引类公告直接引用 <a href="help.html" style="color:#4338ca;text-decoration:underline">使用手册</a> 的对应章节，避免客服各写一套。</div>
+      </section>
+
+      <!-- 知识库 -->
+      <section class="page" data-page="kb" hidden>
+        <div class="page-head"><div><div class="eyebrow">KNOWLEDGE BASE</div><h1>知识库</h1><p>客服与租户共用的答案库；命中率低的条目会进入待完善队列。</p></div><button class="btn primary" data-toast="演示版：新建词条会进入审核">新建词条</button></div>
+        <div class="stat-grid"><div class="stat"><div class="stat-top"><span class="stat-ico"><svg class="i"><use href="#i-book"/></svg></span></div><h3>42</h3><p>已发布词条</p></div><div class="stat"><div class="stat-top"><span class="stat-ico teal"><svg class="i"><use href="#i-ticket"/></svg></span></div><h3>86%</h3><p>自助解决率</p></div><div class="stat"><div class="stat-top"><span class="stat-ico amber"><svg class="i"><use href="#i-search"/></svg></span></div><h3>7</h3><p>待完善词条</p></div><div class="stat"><div class="stat-top"><span class="stat-ico rose"><svg class="i"><use href="#i-key"/></svg></span></div><h3>3</h3><p>高频问题</p></div></div>
+        <div class="two-col">
+          <div class="card"><div class="card-head"><div><h3>热门词条</h3><p>点击跳转到使用手册对应章节</p></div></div><div class="table-wrap"><table><thead><tr><th>问题</th><th>分类</th><th>本月命中</th></tr></thead><tbody>
+            <tr><td><a href="help.html#onboarding" style="color:#4338ca">开通团队后第一步做什么</a></td><td>开通与激活</td><td>128</td></tr>
+            <tr><td><a href="help.html#project" style="color:#4338ca">成员能不能新建项目</a></td><td>项目与权限</td><td>96</td></tr>
+            <tr><td><a href="help.html#task" style="color:#4338ca">任务完成条件怎么设</a></td><td>任务与计划</td><td>74</td></tr>
+            <tr><td><a href="help.html#billing" style="color:#4338ca">退款怎么算钱</a></td><td>套餐与账单</td><td>51</td></tr>
+          </tbody></table></div></div>
+          <div class="card"><div class="card-head"><div><h3>待完善</h3><p>命中率低于阈值，需要补图或录屏</p></div></div><div class="rule-list">
+            <div class="rule"><b>权限计算</b><span>三层模型虽然写了，但缺一张"谁能在哪个项目做什么"的示例表。</span></div>
+            <div class="rule"><b>退款折算</b><span>年付扣回折扣的公式需要配一个具体数字例子。</span></div>
+            <div class="rule"><b>业务授权</b><span>租户组长如何批准 / 撤销授权，需要 Steps 图。</span></div>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- 服务审计 -->
+      <section class="page" data-page="audit" hidden>
+        <div class="page-head"><div><div class="eyebrow">SERVICE AUDIT</div><h1>服务审计</h1><p>客服的所有写操作与授权访问都留痕；审计管理员可读，客服本人不能删改。</p></div></div>
+        <div class="table-card"><div class="table-wrap"><table><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>结果</th><th style="text-align:right">操作</th></tr></thead><tbody>
+          <tr><td>11-30 10:58:44</td><td>顾棠 · 客服</td><td><span class="code">ACTIVATION_RESEND</span></td><td>启明生物 owner</td><td><span class="badge green">成功</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
+          <tr><td>11-30 09:12:08</td><td>顾棠 · 客服</td><td><span class="code">AUTH_GRANT</span></td><td>筑衡工程 · 任务只读</td><td><span class="badge green">已批准</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
+          <tr><td>11-29 16:40:31</td><td>顾棠 · 客服</td><td><span class="code">TICKET_ESCALATE</span></td><td>TK-20261129-015 → 运营</td><td><span class="badge amber">已升级</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
+          <tr><td>11-29 11:03:19</td><td>顾棠 · 客服</td><td><span class="code">BROADCAST_SEND</span></td><td>试用中租户 · 6 家</td><td><span class="badge green">成功</span></td><td style="text-align:right"><button class="btn xs" data-toast="演示版：审计详情">查看</button></td></tr>
+        </tbody></table></div></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 工单详情 -->
+<div class="overlay" id="modal-ticket-detail" hidden>
+  <div class="modal"><div class="modal-head"><div><h2>工单详情</h2><p>处理轨迹以服务端记录为准；涉及资金与权限的工单客服只能转交。</p></div><button class="icon-btn" data-modal-close><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body"><div id="ticketDetail"></div></div>
+    <div class="modal-foot"><button class="btn" data-modal-close>关闭</button><button class="btn soft" data-toast="演示版：已升级给运营管理员">升级</button><button class="btn primary" id="ticketResolve">标记已解决</button></div>
+  </div>
+</div>
+<!-- 新建工单 -->
+<div class="overlay" id="modal-ticket" hidden>
+  <div class="modal"><div class="modal-head"><div><h2>新建工单</h2><p>工单按类型自动路由；账单与权限类工单会转交对应管理员。</p></div><button class="icon-btn" data-modal-close><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body">
+      <div class="field"><label>租户</label><select class="select" id="tkTenant"><option>筑衡工程</option><option>启明生物</option><option>知行研习社</option><option>星舟科技</option></select></div>
+      <div class="field"><label>类型</label><select class="select" id="tkType"><option>开通协助</option><option>初始化问题</option><option>激活链接重发</option><option>账单问题</option><option>业务授权申请</option></select></div>
+      <div class="field"><label>问题描述</label><textarea id="tkDesc" rows="3" placeholder="描述租户遇到的问题与期望结果"></textarea></div>
+      <div class="callout info" style="margin-top:0"><b>提醒：</b>账单与权限类工单提交后会自动转财务 / 超管，客服无法自行闭环。</div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-modal-close>取消</button><button class="btn primary" id="ticketCreate">提交工单</button></div>
+  </div>
+</div>
+<!-- 申请业务授权 -->
+<div class="overlay" id="modal-auth" hidden>
+  <div class="modal"><div class="modal-head"><div><h2>申请业务只读授权</h2><p>需要租户组长批准才生效，最长 24 小时，到期自动回收。</p></div><button class="icon-btn" data-modal-close><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body">
+      <div class="field"><label>租户</label><select class="select"><option>筑衡工程</option><option>启明生物</option><option>知行研习社</option></select></div>
+      <div class="field"><label>数据范围</label><select class="select"><option>任务标题 · 只读</option><option>评论正文 · 只读</option><option>附件 · 只读</option></select></div>
+      <div class="field"><label>有效期</label><select class="select"><option>4 小时</option><option>12 小时</option><option>24 小时（最长）</option></select></div>
+      <div class="field"><label>理由</label><textarea rows="2" placeholder="说明为什么需要查看业务正文">处理租户 TK-20261130-018 的工单，需要核对任务状态</textarea></div>
+      <div class="auth-box"><b>租户组长批准前不生效。</b>批准 / 拒绝都会写平台审计；到期后访问立即失效，需重新申请。</div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-modal-close>取消</button><button class="btn primary" data-toast="演示版：授权申请已发送给租户组长">提交申请</button></div>
+  </div>
+</div>
+<!-- 新建公告 -->
+<div class="overlay" id="modal-broadcast" hidden>
+  <div class="modal"><div class="modal-head"><div><h2>新建公告</h2><p>客服只能发服务类通知，不能发账单或权限变更。</p></div><button class="icon-btn" data-modal-close><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body">
+      <div class="field"><label>标题</label><input id="bcTitle" placeholder="例如：周末系统维护通知" /></div>
+      <div class="field"><label>范围</label><select class="select"><option>全部租户</option><option>试用中租户</option><option>指定租户</option></select></div>
+      <div class="field"><label>类型</label><select class="select"><option>系统</option><option>指引</option><option>提醒</option></select></div>
+      <div class="field"><label>内容</label><textarea rows="3" placeholder="公告正文"></textarea></div>
+      <div class="callout info" style="margin-top:0"><b>建议：</b>指引类内容引用 <a href="help.html" style="color:#4338ca;text-decoration:underline">使用手册</a> 章节链接，保持口径一致。</div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-modal-close>取消</button><button class="btn primary" id="bcPublish">发布公告</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+  var TITLES = {inbox:'服务概览',tickets:'工单队列',tenants:'租户协助',auth:'业务授权',broadcast:'公告触达',kb:'知识库',audit:'服务审计'};
+  var TICKETS = [
+    {no:'TK-20261130-018',tenant:'启明生物',type:'激活链接重发',desc:'owner 未收到激活邮件，需要重发',time:'11-30 10:12',state:'open',stateText:'待受理'},
+    {no:'TK-20261130-016',tenant:'星舟科技',type:'初始化问题',desc:'角色模板未带出自定义菜单',time:'11-30 09:40',state:'open',stateText:'待受理'},
+    {no:'TK-20261130-014',tenant:'云图设计',type:'开通协助',desc:'对公转账到账后如何开通',time:'11-30 08:55',state:'doing',stateText:'处理中'},
+    {no:'TK-20261129-015',tenant:'筑衡工程',type:'业务授权申请',desc:'需要核对任务状态，申请只读',time:'11-29 16:10',state:'doing',stateText:'处理中'},
+    {no:'TK-20261129-012',tenant:'知行研习社',type:'账单问题',desc:'退款折算金额有疑问',time:'11-29 14:20',state:'wait',stateText:'待租户确认'},
+    {no:'TK-20261129-009',tenant:'蓝湾制造',type:'激活链接重发',desc:'激活链接过期',time:'11-29 11:05',state:'doing',stateText:'处理中'},
+    {no:'TK-20261128-007',tenant:'远山咨询',type:'初始化问题',desc:'成员邀请邮件被拦截',time:'11-28 15:30',state:'done',stateText:'已解决'},
+    {no:'TK-20261128-003',tenant:'启明生物',type:'开通协助',desc:'试用转付费流程咨询',time:'11-28 09:12',state:'done',stateText:'已解决'}
+  ];
+  var ticketFilter = 'all';
+  var currentTicket = null;
+
+  function toast(msg){
+    var el = document.getElementById('toast');
+    document.getElementById('toast').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
+
+  function go(page){
+    if(!TITLES[page]) return;
+    document.querySelectorAll('.page').forEach(function(p){ p.hidden = p.dataset.page !== page; });
+    document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.toggle('active', b.dataset.nav === page); });
+    document.getElementById('crumbTitle').textContent = TITLES[page];
+    try{ history.replaceState(null,'','#' + page); }catch(e){}
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  document.querySelectorAll('[data-nav]').forEach(function(b){
+    b.addEventListener('click', function(e){ e.preventDefault(); go(b.dataset.nav); });
+  });
+  document.querySelectorAll('[data-nav-btn]').forEach(function(b){
+    b.addEventListener('click', function(){ go(b.dataset.navBtn); });
+  });
+
+  document.addEventListener('click', function(e){
+    var open = e.target.closest('[data-open]');
+    if(open){ var t = document.getElementById(open.dataset.open); if(t) t.hidden = false; return; }
+    if(e.target.closest('[data-modal-close]')){ var ov = e.target.closest('.overlay'); if(ov) ov.hidden = true; return; }
+    if(e.target.classList.contains('overlay')){ e.target.hidden = true; return; }
+    var tst = e.target.closest('[data-toast]');
+    if(tst){ e.preventDefault(); toast(tst.dataset.toast); return; }
+    var tOpen = e.target.closest('[data-ticket-open]');
+    if(tOpen){ openTicket(tOpen.dataset.ticketOpen); return; }
+    var tf = e.target.closest('[data-ticket-filter]');
+    if(tf){
+      ticketFilter = tf.dataset.ticketFilter;
+      document.querySelectorAll('[data-ticket-filter]').forEach(function(b){ b.classList.toggle('active', b === tf); });
+      renderTickets();
+      return;
+    }
+  });
+
+  function badgeFor(state){
+    var cls = state === 'open' ? 'rose' : state === 'doing' ? 'amber' : state === 'wait' ? 'indigo' : 'green';
+    var txt = state === 'open' ? '待受理' : state === 'doing' ? '处理中' : state === 'wait' ? '待租户确认' : '已解决';
+    return '<span class="badge ' + cls + '">' + txt + '</span>';
+  }
+
+  function renderTickets(){
+    var kw = (document.getElementById('ticketSearch').value || '').trim().toLowerCase();
+    var rows = TICKETS.filter(function(t){
+      if(ticketFilter !== 'all' && t.state !== ticketFilter) return false;
+      if(kw && (t.no + t.tenant + t.type + t.desc).toLowerCase().indexOf(kw) < 0) return false;
+      return true;
+    });
+    var html = '';
+    rows.forEach(function(t){
+      html += '<tr data-ticket="' + t.no + '"><td><span class="code">' + t.no + '</span></td><td>' + t.tenant + '</td><td>' + t.type + '</td><td>' + t.desc + '</td><td>' + t.time + '</td><td>' + badgeFor(t.state) + '</td>'
+        + '<td style="text-align:right"><button class="btn xs" data-ticket-open="' + t.no + '">查看</button></td></tr>';
+    });
+    document.getElementById('ticketTable').innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:24px">没有匹配的工单</td></tr>';
+    document.getElementById('navTicketCount').textContent = TICKETS.filter(function(t){ return t.state !== 'done'; }).length;
+
+    var todo = TICKETS.filter(function(t){ return t.state === 'open' || t.state === 'doing'; }).slice(0,4);
+    var todoHtml = '';
+    todo.forEach(function(t){
+      todoHtml += '<tr><td><span class="code">' + t.no + '</span></td><td>' + t.tenant + '</td><td>' + t.type + '</td><td>' + badgeFor(t.state) + '</td></tr>';
+    });
+    document.getElementById('todoTickets').innerHTML = todoHtml;
+  }
+  document.getElementById('ticketSearch').addEventListener('input', renderTickets);
+
+  function openTicket(no){
+    var t = null;
+    TICKETS.forEach(function(x){ if(x.no === no) t = x; });
+    if(!t) return;
+    currentTicket = no;
+    var html = '<div class="kv">'
+      + '<div><span>工单号</span><b>' + t.no + '</b></div>'
+      + '<div><span>租户</span><b>' + t.tenant + '</b></div>'
+      + '<div><span>类型</span><b>' + t.type + '</b></div>'
+      + '<div><span>状态</span><b>' + t.stateText + '</b></div>'
+      + '<div><span>提交时间</span><b>' + t.time + '</b></div>'
+      + '<div><span>负责人</span><b>顾棠 · 客服</b></div></div>'
+      + '<div style="font-size:10px;color:#475569;margin:14px 0 10px;line-height:1.7">' + t.desc + '</div>'
+      + '<b style="font-size:11px;color:#334155">处理轨迹</b><div class="timeline" style="margin-top:9px">'
+      + '<div class="time-item"><span class="time-dot done"></span><div class="time-content"><b>租户提交工单</b><p>由帮助中心提交，系统按类型路由到客服队列</p><time>' + t.time + '</time></div></div>'
+      + '<div class="time-item"><span class="time-dot ' + (t.state === 'open' ? 'on' : 'done') + '"></span><div class="time-content"><b>客服受理</b><p>' + (t.state === 'open' ? '待受理 · 4 小时内必须响应' : '顾棠已受理，开始核对租户信息') + '</p><time>' + (t.state === 'open' ? '待处理' : '11-30 11:02') + '</time></div></div>'
+      + (t.state === 'done' ? '<div class="time-item"><span class="time-dot done"></span><div class="time-content"><b>已解决</b><p>处理结果已回写租户，租户确认关闭</p><time>11-28 16:40</time></div></div>' : '')
+      + '</div>';
+    document.getElementById('ticketDetail').innerHTML = html;
+    document.getElementById('modal-ticket-detail').hidden = false;
+  }
+  document.getElementById('ticketResolve').addEventListener('click', function(){
+    TICKETS.forEach(function(t){ if(t.no === currentTicket){ t.state = 'done'; t.stateText = '已解决'; } });
+    document.getElementById('modal-ticket-detail').hidden = true;
+    renderTickets();
+    toast('工单已标记为已解决，处理结果已回写租户');
+  });
+  document.getElementById('ticketCreate').addEventListener('click', function(){
+    var desc = document.getElementById('tkDesc').value.trim();
+    if(!desc){ toast('请填写问题描述'); return; }
+    var no = 'TK-20261130-' + String(20 + TICKETS.length).padStart(3,'0');
+    TICKETS.unshift({no:no,tenant:document.getElementById('tkTenant').value,type:document.getElementById('tkType').value,
+      desc:desc,time:'刚刚',state:'open',stateText:'待受理'});
+    document.getElementById('modal-ticket').hidden = true;
+    renderTickets(); go('tickets');
+    toast('工单已提交：' + no + '，按类型自动路由');
+  });
+  document.getElementById('bcPublish').addEventListener('click', function(){
+    var title = document.getElementById('bcTitle').value.trim();
+    if(!title){ toast('请填写公告标题'); return; }
+    document.getElementById('modal-broadcast').hidden = true;
+    toast('公告已发布：' + title);
+  });
+
+  renderTickets();
+  (function(){ var h = location.hash.replace('#',''); if(TITLES[h]) go(h); })();
+</script>
+</body>
+</html>

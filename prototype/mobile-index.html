@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 微信小程序原型索引</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7}
+  *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#f97316);display:grid;place-items:center;color:#fff}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1400px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:30px;margin:0 0 12px;letter-spacing:-1px}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:900px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1400px;margin:0 auto;padding:24px 26px 60px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.8;margin-bottom:18px}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .sec{margin-bottom:22px}
+  .sec-h{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .sec-h b{font-size:14px}.sec-h span{font-size:9px;color:#94a3b8}
+  .sec-h i{flex:1;height:1px;background:var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:11px}
+  .page-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:11px;align-items:flex-start;transition:.16s}
+  .page-card:hover{border-color:#fcd34d;box-shadow:0 8px 22px -14px rgba(15,23,42,.3);transform:translateY(-2px)}
+  .pn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none;background:#f59e0b}
+  .page-card b{font-size:11px;display:block;margin-bottom:4px}
+  .page-card p{font-size:9px;color:var(--muted);line-height:1.6;margin:0 0 8px}
+  .page-card .hash{font-family:ui-monospace,Consolas,monospace;font-size:8px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 6px;border-radius:4px}
+  .page-card .go{margin-left:auto;color:#94a3b8;font-size:11px;flex:none}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:9px;color:#94a3b8;margin:8px 0 16px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  @media(max-width:900px){.wrap{padding:18px 16px 40px}.hero{padding:26px 18px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><rect x="6" y="2" width="12" height="20" rx="2"/></svg></div><div><b>微信小程序 · 原型索引</b><span>MOBILE PROTOTYPE · 15 PAGES</span></div></div>
+  <span class="top-tag">独立原型体系 · 手机端 390px</span>
+  <div class="top-actions"><a class="btn" href="mobile.html">打开完整原型 ↗</a><a class="btn" href="login.html">登录注册</a><a class="btn" href="index.html">返回总导航</a></div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="eyebrow">独立原型体系 · 两套中的第二套</div>
+  <h1>微信小程序：15 页全量索引，点哪页跳哪页。</h1>
+  <p>小程序与 PC 工作台是两套独立原型（不是同一页面的缩放）。这里按业务链路列出全部 15 个页面，每个入口直连 <span style="color:#a5b4fc">mobile.html#页面标识</span>。取舍原则：保留完整业务闭环（登录 → 工作台 → 项目/任务 → 计划 → 通知 → 消息/群聊 → 团队 → 我的 → 套餐支付），去掉与 PC 重复的管理型页面（角色配置、审计、平台后台）——那些属于租户端管理后台，不在手机端提供。</p>
+  <div class="hero-chips"><span>15 个页面</span><span>5 个底部 Tab</span><span>消息会话 + 工作群聊</span><span>新建项目 / 任务</span><span>套餐与支付</span><span>hash 深链直达</span></div>
+</div></section>
+
+<div class="wrap">
+  <div class="callout info"><b>怎么用：</b>点下方任意页面卡片，直接打开小程序原型并定位到该页；也可以在原型左侧的「页面索引」里切换。手机 UI 固定 390px，页面随窗口等比缩放。带 <span class="hash">#</span> 的是深链标识。</div>
+  <div class="legend"><span><i style="background:#f59e0b"></i>核心主链路</span><span><i style="background:#14b8a6"></i>协作与消息</span><span><i style="background:#6366f1"></i>团队与个人</span><span><i style="background:#ec4899"></i>商业与开通</span></div>
+
+  <div class="sec">
+    <div class="sec-h"><b>01 · 入口与工作台</b><span>3 页</span><i></i></div>
+    <div class="grid">
+      <a class="page-card" href="mobile.html#login"><span class="pn">01</span><div><b>微信登录</b><p>手机号 / 微信授权，账号识别租户身份。</p><span class="hash">#login</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#home"><span class="pn">02</span><div><b>工作台</b><p>今日任务、项目进展、快捷入口、团队消息。</p><span class="hash">#home</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#projects"><span class="pn">03</span><div><b>项目列表</b><p>并行项目与进展，进入项目详情。</p><span class="hash">#projects</span></div><span class="go">↗</span></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><b>02 · 项目与任务</b><span>4 页</span><i></i></div>
+    <div class="grid">
+      <a class="page-card" href="mobile.html#project"><span class="pn" style="background:#14b8a6">04</span><div><b>项目详情</b><p>阶段、任务、成员与动态，可新建任务。</p><span class="hash">#project</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#task"><span class="pn" style="background:#14b8a6">05</span><div><b>任务详情</b><p>完成条件逐条勾选，提交完成与验收。</p><span class="hash">#task</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#plan"><span class="pn" style="background:#14b8a6">06</span><div><b>周 / 日计划</b><p>排本周任务、发布周计划、提交日报。</p><span class="hash">#plan</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#newtask"><span class="pn" style="background:#14b8a6">12</span><div><b>新建任务</b><p>标题、阶段、负责人、完成条件与计划日期。</p><span class="hash">#newtask</span></div><span class="go">↗</span></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><b>03 · 通知与协作</b><span>3 页</span><i></i></div>
+    <div class="grid">
+      <a class="page-card" href="mobile.html#notifications"><span class="pn" style="background:#6366f1">07</span><div><b>通知中心</b><p>指派、验收、逾期、@ 与群消息提醒。</p><span class="hash">#notifications</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#chats"><span class="pn" style="background:#6366f1">08</span><div><b>消息会话</b><p>全员群 / 项目群 / 私聊，未读角标与搜索。</p><span class="hash">#chats</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#chatroom"><span class="pn" style="background:#6366f1">09</span><div><b>工作群聊</b><p>消息气泡、群公告、文件卡片、@ 与快捷短语。</p><span class="hash">#chatroom</span></div><span class="go">↗</span></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><b>04 · 团队与个人</b><span>3 页</span><i></i></div>
+    <div class="grid">
+      <a class="page-card" href="mobile.html#team"><span class="pn" style="background:#6366f1">10</span><div><b>团队与成员</b><p>成员名册、角色、邀请与待接受。</p><span class="hash">#team</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#create"><span class="pn" style="background:#6366f1">11</span><div><b>新建项目</b><p>目标、模板、阶段与预招募成员。</p><span class="hash">#create</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#profile"><span class="pn" style="background:#6366f1">15</span><div><b>我的</b><p>账号、客服助手、帮助、通知设置。</p><span class="hash">#profile</span></div><span class="go">↗</span></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><b>05 · 套餐与支付</b><span>2 页</span><i></i></div>
+    <div class="grid">
+      <a class="page-card" href="mobile.html#billing"><span class="pn" style="background:#ec4899">13</span><div><b>套餐与账单</b><p>Business 订阅、席位用量、续费与开票。</p><span class="hash">#billing</span></div><span class="go">↗</span></a>
+      <a class="page-card" href="mobile.html#pay"><span class="pn" style="background:#ec4899">14</span><div><b>确认支付</b><p>支付方式、协议勾选、支付成功与权益刷新。</p><span class="hash">#pay</span></div><span class="go">↗</span></a>
+    </div>
+  </div>
+
+  <div class="callout warn"><b>取舍说明（为什么是这 15 页）：</b>手机端定位为「执行与协作」，所以保留登录、工作台、项目/任务、计划、通知、消息、群聊、团队、我的、新建、套餐支付这类高频移动场景；砍掉角色/权限配置、团队审计、平台后台、套餐管理等治理型页面——它们放在租户端管理后台（<a href="team-admin.html" style="color:#4338ca">team-admin.html ↗</a>）与平台后台（<a href="admin.html" style="color:#4338ca">admin.html ↗</a>），避免一套页面在两端重复出现。这样就形成「PC 工作台 + 微信小程序 = 租户执行端」，「团队后台 + 平台后台 = 管理端」的两套体系。</div>
+</div>
+</body>
+</html>

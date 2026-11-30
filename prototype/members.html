@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 租户成员实例台账</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .i-sm{width:14px;height:14px}.i-xs{width:12px;height:12px}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);display:grid;place-items:center}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}.btn.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1220px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:30px;margin:0 0 12px;letter-spacing:-1px}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:780px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1220px;margin:0 auto;padding:24px 26px 60px}
+  .layout{display:grid;grid-template-columns:224px 1fr;gap:22px}
+  .side{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 96px);overflow:auto}
+  .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:12px}
+  .side-title{font-size:9px;color:#94a3b8;letter-spacing:1px;padding:6px 8px 8px}
+  .side-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;font-size:10px;color:#64748b;margin-bottom:2px}
+  .side-item:hover{background:#f6f7ff;color:#4338ca}.side-item.active{background:#eef2ff;color:#4338ca;font-weight:600}
+  .side-item .dot{width:16px;height:16px;border-radius:5px;color:#fff;display:grid;place-items:center;font-size:8px;flex:none;background:#5b5bf7}
+  .side-item small{margin-left:auto;color:#94a3b8;font-size:8px}
+  .side-links a{display:flex;justify-content:space-between;font-size:10px;color:#64748b;padding:7px 9px;border-radius:7px}
+  .side-links a:hover{background:#f6f7ff;color:#4338ca}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;min-height:560px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:20px}
+  .panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px}
+  .panel-head p{font-size:10px;color:var(--muted);line-height:1.75;margin:0;max-width:680px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap;font-weight:500}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}.badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}.badge.slate{background:#f1f5f9;color:#475569}
+  .card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
+  .card h3{font-size:12px;margin:0 0 8px;color:#1e293b}
+  .card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 8px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}
+  .stat h3{font-size:20px;margin:0 0 3px}.stat p{font-size:9px;color:var(--muted);margin:0}
+  .stat .delta{font-size:8px;color:#047857;background:#ecfdf5;padding:2px 6px;border-radius:5px;float:right}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  th{font-size:9px;color:#94a3b8;text-align:left;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+  td{font-size:10px;color:#475569;padding:10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}
+  .avatar{width:26px;height:26px;border-radius:8px;color:#fff;display:inline-grid;place-items:center;font-size:10px;font-weight:600;flex:none}
+  .who{display:flex;align-items:center;gap:8px}.who b{font-size:10px;color:#334155;display:block}.who small{font-size:8px;color:#94a3b8;display:block;margin-top:2px}
+  .link-btn{border:0;background:transparent;color:#4338ca;font-size:9px;padding:0}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.8;margin:14px 0}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .callout.rose{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px}
+  .kv>div{display:flex;flex-direction:column;gap:3px}.kv span{font-size:9px;color:var(--muted)}.kv b{font-size:10px;color:#334155}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 5px;border-radius:4px}
+  .layer{display:grid;grid-template-columns:36px 1fr;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+  .layer .n{background:#eef2ff;color:#4338ca;display:grid;place-items:center;font-size:11px;font-weight:700;border-right:1px solid #e0e7ff}
+  .layer .t{padding:10px 12px}.layer .t b{font-size:10px;display:block;margin-bottom:3px}.layer .t p{font-size:9px;color:var(--muted);margin:0;line-height:1.7}
+  .proj-role{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;margin:0 6px 6px 0;font-size:9px;color:#475569;background:#fbfcff}
+  .proj-role b{color:#4338ca}.proj-role.lead{background:#fffbeb;border-color:#fde68a}.proj-role.lead b{color:#b45309}
+  .proj-role.viewer{background:#f1f5f9;border-color:#e2e8f0}.proj-role.viewer b{color:#475569}
+  .task-row{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;background:#fff}
+  .task-row .id{font-size:8px;color:#94a3b8;font-family:ui-monospace,Consolas,monospace;min-width:58px}
+  .task-row b{font-size:10px;color:#334155}.task-row .meta{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .bar{height:6px;border-radius:6px;background:#eef2f8;overflow:hidden;min-width:52px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5b5bf7,#14b8a6)}
+  .can-do{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .do-box{border:1px solid var(--line);border-radius:10px;padding:12px}
+  .do-box h4{font-size:10px;margin:0 0 8px}.do-box.yes h4{color:#047857}.do-box.no h4{color:#be123c}
+  .do-box ul{margin:0;padding-left:15px}.do-box li{font-size:9px;color:#64748b;line-height:1.9}
+  .timeline{border-left:2px solid #e0e7ff;padding-left:16px;margin-left:8px}
+  .tl{position:relative;padding-bottom:13px}.tl:before{content:"";position:absolute;left:-22px;top:3px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #5b5bf7}
+  .tl b{font-size:10px;color:#334155}.tl span{font-size:9px;color:var(--muted);margin-left:8px}.tl p{font-size:9px;color:var(--muted);margin:4px 0 0;line-height:1.7}
+  .deep-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .deep-links a{display:inline-flex;align-items:center;gap:5px;font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:6px 9px;border-radius:7px}
+  .deep-links a:hover{background:#eef2ff}
+  .role-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .role-chips span{font-size:9px;color:#475569;background:#f8fafc;border:1px solid var(--line);padding:5px 8px;border-radius:6px}
+  .formula{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:9px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:10px;color:#334155;line-height:1.9;margin:10px 0}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none}.grid-2,.grid-3,.stat-grid,.can-do{grid-template-columns:1fr}.hero h1{font-size:24px}.wrap{padding:18px 16px 40px}.topbar{padding:0 16px;flex-wrap:wrap;height:auto;min-height:60px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6m2 9c0-2-1-3-3-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8m-3 3l2 2m-5 1l2 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2z"/><path d="M8 7h7M8 11h7M8 15h4"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3a2 2 0 000-4z"/><path d="M13 5v14" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></symbol>
+</defs></svg>
+
+<header class="topbar">
+  <div class="brand"><div class="brand-mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><use href="#i-users"/></svg></div><div><b>TeamCollab</b><span>TENANT MEMBERS · 实例台账</span></div></div>
+  <span class="top-tag">星舟科技 TENANT-001 · 12 / 20 席位</span>
+  <div class="top-actions">
+    <a class="btn" href="modules.html"><svg class="i i-sm"><use href="#i-grid"/></svg>业务模块分析</a><a class="btn" href="rules.html">决策规则</a>
+    <a class="btn" href="help.html"><svg class="i i-sm"><use href="#i-book"/></svg>使用手册</a>
+    <a class="btn" href="index.html"><svg class="i i-sm"><use href="#i-grid"/></svg>返回总导航</a>
+  </div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="eyebrow">CONCRETE MEMBERS · 2026</div>
+  <h1>把权限模型落到具体的人身上。</h1>
+  <p>以租户「星舟科技」为实例，给出 12 位具名成员的团队身份、每个项目里的不同角色、真实任务、周/日计划与权限三层计算。点开任意成员，能看到「他能做什么、不能做什么、为什么」——所有示例数据与 PC、团队后台、小程序原型一致。</p>
+  <div class="hero-chips"><span>12 位具名成员</span><span>团队身份只有 2 种</span><span>项目角色按项目独立</span><span>功能 × 数据范围 × 对象指派</span><span>每人可点开明细</span><span>深链到 5 端原型</span></div>
+</div></section>
+
+<div class="wrap"><div class="layout">
+  <aside class="side">
+    <div class="side-card"><div class="side-title">总览</div>
+      <button class="side-item active" data-member="overview"><span class="dot">总</span>租户与角色总览</button>
+      <button class="side-item" data-member="permission"><span class="dot" style="background:#14b8a6">权</span>权限三层怎么算</button>
+      <button class="side-item" data-member="matrix"><span class="dot" style="background:#f59e0b">矩</span>团队身份 × 项目角色矩阵</button>
+    </div>
+    <div class="side-card"><div class="side-title">团队治理层 · 2 种身份</div>
+      <button class="side-item" data-member="lin"><span class="dot">林</span>林知远 <small>OWNER</small></button>
+      <button class="side-item" data-member="zhou"><span class="dot" style="background:#14b8a6">周</span>周予安 <small>ADMIN</small></button>
+      <button class="side-item" data-member="su"><span class="dot" style="background:#14b8a6">苏</span>苏晚 <small>ADMIN</small></button>
+    </div>
+    <div class="side-card"><div class="side-title">项目执行层 · 角色按项目</div>
+      <button class="side-item" data-member="chenfang"><span class="dot" style="background:#f59e0b">陈</span>陈放 <small>负责人</small></button>
+      <button class="side-item" data-member="guxiaoman"><span class="dot" style="background:#f59e0b">顾</span>顾小满 <small>负责人</small></button>
+      <button class="side-item" data-member="xuche"><span class="dot" style="background:#f59e0b">许</span>许澈 <small>负责人</small></button>
+      <button class="side-item" data-member="chenyinuo"><span class="dot" style="background:#94a3b8">陈</span>陈一诺 <small>成员</small></button>
+      <button class="side-item" data-member="zhaoming"><span class="dot" style="background:#94a3b8">赵</span>赵明 <small>成员</small></button>
+      <button class="side-item" data-member="like"><span class="dot" style="background:#94a3b8">李</span>李可 <small>成员</small></button>
+      <button class="side-item" data-member="tangtang"><span class="dot" style="background:#94a3b8">唐</span>唐棠 <small>成员</small></button>
+      <button class="side-item" data-member="guyan"><span class="dot" style="background:#64748b">顾</span>顾言 <small>观察员</small></button>
+      <button class="side-item" data-member="jiangning"><span class="dot" style="background:#64748b">江</span>江宁 <small>观察员</small></button>
+    </div>
+    <div class="side-card"><div class="side-links"><a href="rules.html">业务决策权 ↗</a><a href="team-admin.html#members">团队后台 · 成员页 ↗</a><a href="pc.html?role=member">PC 成员视角 ↗</a><a href="login.html">登录原型 ↗</a></div></div>
+  </aside>
+
+  <main class="panel" id="panel"></main>
+</div></div>
+
+<script>
+/* 所有示例数据沿用 PC / 团队后台 / 小程序原型，保证跨页一致 */
+var TENANT = {
+  name:'星舟科技', code:'TENANT-001', plan:'Business', seatsUsed:12, seats:20,
+  since:'2026-08-12', renew:'2026-12-20', owner:'林知远', projects:6,
+  intro:'一支做数据产品与增长实验的团队，主要交付校园二手交易平台、市政道路巡检系统与供应商合同审查。'
+};
+var TEAM_ROLES = {
+  owner:{name:'组长 / 所有者',code:'TENANT_OWNER',n:1,scope:'全团队 · 全部项目',color:'#5b5bf7'},
+  admin:{name:'团队管理员',code:'TENANT_ADMIN',n:2,scope:'全团队 · 全部项目',color:'#14b8a6'},
+  member:{name:'团队成员',code:'TENANT_MEMBER',n:7,scope:'被授权项目',color:'#94a3b8'},
+  viewer:{name:'观察员',code:'TENANT_VIEWER',n:2,scope:'只读 · 被授权项目',color:'#64748b'}
+};
+var PROJECT_ROLES = {
+  lead:{name:'项目负责人',code:'PROJECT_LEAD',n:3},
+  member:{name:'项目成员',code:'PROJECT_MEMBER',n:7},
+  viewer:{name:'项目观察员',code:'PROJECT_VIEWER',n:2}
+};
+var MEMBERS = {
+  lin:{name:'林知远',initial:'林',color:'#5b5bf7',no:'XZ-001',email:'lin.zhiyuan@xingzhou.com',dept:'产品 · 项目负责人',team:'owner',status:'已启用',joined:'2026-08-12',
+    roles:[{p:'校园二手交易平台',r:'lead'},{p:'2027 届毕业设计 · 知识图谱',r:'lead'},{p:'星图 App',r:'member'},{p:'数据中台',r:'member'}],
+    tasks:[{id:'TSK-012',n:'整理「需求与原型」阶段验收材料',p:'校园二手交易平台',due:'12-01 12:00',st:'待确认',pct:80},{id:'TSK-008',n:'项目模板与阶段生成',p:'校园二手交易平台',due:'11-29 18:00',st:'已完成',pct:100}],
+    week:[['周一 11-30','需求评审 · 验收材料整理'],['周三 12-02','星图 App 验收 · 数据中台联调'],['周五 12-04','里程碑评审 · 提交周报']],
+    daily:[['09:30–09:50','站会与任务对齐'],['10:00–11:30','验收材料整理'],['16:30–17:30','订单状态机评审']],
+    layer:{f:'TENANT_OWNER 全量 18 项功能权限；项目内用当前项目角色再次收敛',d:'ALL（全团队 + 全部项目）',o:'验收任务时仍不能验自己创建或提交的任务'},
+    can:['转让 / 解散团队','任命团队管理员、审批项目申请','查看全部项目与账单、审计','任何项目内指派与验收（不含自己提交的任务）'],
+    cannot:['进入平台后台（租户身份不能进平台域）','越过项目模板开放的权限点','单人完成退款（平台财务流程）']},
+  zhou:{name:'周予安',initial:'周',color:'#14b8a6',no:'XZ-002',email:'zhou.yuan@xingzhou.com',dept:'前端 · 技术负责人',team:'admin',status:'已启用',joined:'2026-08-20',
+    roles:[{p:'数据中台',r:'lead'},{p:'校园二手交易平台',r:'member'},{p:'官网改版',r:'member'}],
+    tasks:[{id:'TSK-024',n:'首页信息流改版',p:'校园二手交易平台',due:'12-02 18:00',st:'进行中',pct:75},{id:'TSK-020',n:'个人主页资料编辑',p:'校园二手交易平台',due:'12-04 18:00',st:'进行中',pct:40}],
+    week:[['周一 11-30','首页信息流改版 · 个人主页资料编辑'],['周三 12-02','首页联调 · 图片上传（2 项合计 11h，工时冲突）'],['周五 12-04','数据中台接口联调']],
+    daily:[['10:00–12:00','首页信息流改版'],['14:00–16:00','商品详情页联调'],['16:30–17:30','订单状态机评审']],
+    layer:{f:'团队 ADMIN 16/18；数据中台 PROJECT_LEAD 12/18；校园二手交易平台 PROJECT_MEMBER 9/18',d:'PROJECT（看哪个项目用哪个项目的角色，不叠加）',o:'首页信息流改版由本人负责，可提交但不可自己验收'},
+    can:['全团队邀请 / 移除成员、配置角色','在数据中台拆阶段、派任务、验收','在所有被授权项目里创建任务'],
+    cannot:['改套餐支付（billing:pay 仅 OWNER）','改团队设置（team:settings:edit 仅 OWNER）','在校园二手交易平台验收自己提交的任务']},
+  su:{name:'苏晚',initial:'苏',color:'#14b8a6',no:'XZ-003',email:'su.wan@xingzhou.com',dept:'产品 · 官网方向',team:'admin',status:'已启用',joined:'2026-08-22',
+    roles:[{p:'官网改版',r:'lead'},{p:'增长实验',r:'member'}],
+    tasks:[{id:'TSK-030',n:'官网文案终稿',p:'官网改版',due:'12-03 18:00',st:'待验收',pct:90},{id:'TSK-031',n:'官网信息架构评审',p:'官网改版',due:'12-05 18:00',st:'进行中',pct:50}],
+    week:[['周二 12-01','官网文案终稿'],['周四 12-03','增长实验指标对齐'],['周五 12-04','1:1 沟通 · 里程碑材料']],
+    daily:[['09:30–10:00','站会'],['10:00–12:00','官网文案终稿'],['14:00–15:30','信息架构评审']],
+    layer:{f:'团队 ADMIN 16/18；官网改版 PROJECT_LEAD 12/18',d:'PROJECT（官网改版用 lead，增长实验用 member）',o:'官网文案终稿由本人提交，验收由组长林知远执行'},
+    can:['管成员、管角色、建项目','官网改版内派任务与验收','查看团队审计'],
+    cannot:['退款、改价、管平台账号','在增长实验里验收任务（该项目仅 member）','转让或解散团队']},
+  chenfang:{name:'陈放',initial:'陈',color:'#f59e0b',no:'XZ-004',email:'chen.fang@xingzhou.com',dept:'后端 · 交付负责人',team:'member',status:'已启用',joined:'2026-09-01',
+    roles:[{p:'星图 App',r:'lead'},{p:'数据中台',r:'member'}],
+    tasks:[{id:'TSK-101',n:'星图 App 接口网关搭建',p:'星图 App',due:'12-04 18:00',st:'进行中',pct:60},{id:'TSK-102',n:'数据同步脚本',p:'数据中台',due:'12-06 18:00',st:'待确认',pct:85}],
+    week:[['周一 11-30','星图 App 阶段拆分'],['周三 12-02','接口网关联调'],['周五 12-04','数据同步脚本验收']],
+    daily:[['10:00–12:00','接口网关搭建'],['14:00–16:00','数据同步脚本联调']],
+    layer:{f:'团队 MEMBER 12/27；星图 App PROJECT_LEAD 12/18',d:'PROJECT（星图 App 全项目；数据中台仅 member）',o:'数据同步脚本由本人提交，验收由周予安执行'},
+    can:['星图 App 内拆阶段、派任务、验收','执行任务、写周/日计划、评论 @','发起项目申请（审批后建项目）'],
+    cannot:['直接创建项目（只有组长 / 管理员可直建）','在数据中台派人（那里只是 member）','管成员席位、看账单']},
+  guxiaoman:{name:'顾小满',initial:'顾',color:'#f59e0b',no:'XZ-005',email:'gu.xiaoman@xingzhou.com',dept:'法务 · 合规方向',team:'member',status:'已启用',joined:'2026-09-08',
+    roles:[{p:'官网改版',r:'lead'},{p:'合规审查',r:'member'}],
+    tasks:[{id:'TSK-201',n:'框架合同条款审查清单',p:'合规审查',due:'12-08 18:00',st:'进行中',pct:45},{id:'TSK-202',n:'官网页脚合规文本',p:'官网改版',due:'12-05 18:00',st:'待开始',pct:0}],
+    week:[['周二 12-01','合同风险标注'],['周四 12-03','合规审查清单汇总'],['周五 12-04','官网合规文本']],
+    daily:[['10:00–11:30','条款审查'],['14:00–15:00','官网页脚文本']],
+    layer:{f:'团队 MEMBER；官网改版 PROJECT_LEAD（ inherited from 软件模板 v2）',d:'PROJECT',o:'合规审查项目里只是 member，不能验收'},
+    can:['官网改版内派任务与验收','执行合同审查任务并标注完成条件'],
+    cannot:['在合规审查项目里派人','移除成员、改项目模板','跨项目叠加权限']},
+  xuche:{name:'许澈',initial:'许',color:'#f59e0b',no:'XZ-006',email:'xu.che@xingzhou.com',dept:'数据 · 增长方向',team:'member',status:'已启用',joined:'2026-09-12',
+    roles:[{p:'增长实验',r:'lead'},{p:'星图 App',r:'member'}],
+    tasks:[{id:'TSK-301',n:'增长实验指标口径定义',p:'增长实验',due:'12-04 18:00',st:'进行中',pct:70},{id:'TSK-302',n:'埋点方案评审',p:'增长实验',due:'12-09 18:00',st:'待开始',pct:0}],
+    week:[['周一 11-30','指标口径对齐'],['周四 12-03','埋点方案评审'],['周五 12-04','增长实验周报']],
+    daily:[['10:00–11:00','指标口径定义'],['14:00–16:00','埋点方案评审']],
+    layer:{f:'团队 MEMBER；增长实验 PROJECT_LEAD（经济模板 v1 已自定义）',d:'PROJECT',o:'埋点方案评审由本人负责，验收需项目负责人之外的角色'},
+    can:['增长实验内拆阶段、派任务、验收','自定义该项目的角色 / 菜单（在模板开放范围内裁剪）'],
+    cannot:['把权限扩到模板未开放的点','在星图 App 里验收','看团队账单']},
+  chenyinuo:{name:'陈一诺',initial:'陈',color:'#94a3b8',no:'XZ-007',email:'chen.yinuo@xingzhou.com',dept:'后端 · 订单域',team:'member',status:'已启用',joined:'2026-09-15',
+    roles:[{p:'校园二手交易平台',r:'member'},{p:'市政道路巡检系统',r:'lead'}],
+    tasks:[{id:'TSK-019',n:'商品详情页联调',p:'校园二手交易平台',due:'12-01 20:00',st:'待确认',pct:100},{id:'TSK-025',n:'订单状态机设计',p:'校园二手交易平台',due:'12-05 18:00',st:'待开始',pct:0}],
+    week:[['周一 11-30','隐患上报表单'],['周二 12-01','商品详情页联调'],['周三 12-02','订单状态机设计']],
+    daily:[['14:00–16:00','商品详情页联调'],['16:30–17:30','订单状态机评审']],
+    layer:{f:'两个项目角色不同：校园二手交易平台 member（9/18）；市政道路巡检系统 lead（12/18）',d:'PROJECT（看项目 A 用 A 的角色，不继承项目 B 的 lead）',o:'商品详情页联调由本人提交，验收由林知远执行'},
+    can:['执行任务、提交完成条件、写日报','市政道路巡检系统内派任务与验收'],
+    cannot:['在校园二手交易平台验收任务','直接建项目、移除成员','跨项目使用 lead 权限']},
+  zhaoming:{name:'赵明',initial:'赵',color:'#94a3b8',no:'XZ-008',email:'zhao.ming@xingzhou.com',dept:'后端 · 搜索域',team:'member',status:'已启用',joined:'2026-09-18',
+    roles:[{p:'校园二手交易平台',r:'member'},{p:'供应商合同审查',r:'lead'}],
+    tasks:[{id:'TSK-018',n:'搜索筛选接口',p:'校园二手交易平台',due:'11-30 18:00',st:'进行中',pct:80},{id:'TSK-017',n:'商品搜索接口重构',p:'校园二手交易平台',due:'12-03 18:00',st:'进行中',pct:35},{id:'TSK-027',n:'站内信未读计数',p:'校园二手交易平台',due:'12-04 18:00',st:'待开始',pct:0}],
+    week:[['周一 11-30','搜索筛选接口 + 搜索重构（合计 10h，工时冲突）'],['周三 12-02','站内信未读计数'],['周五 12-04','违约责任条款审查']],
+    daily:[['10:00–12:00','搜索筛选接口'],['14:00–16:00','商品搜索接口重构']],
+    layer:{f:'校园二手交易平台 member（9/18）；供应商合同审查 lead（11/18）',d:'PROJECT',o:'两个搜索任务都本人负责，可提交；不能自己验收，也不做别人的验收人（member 无 task:verify）'},
+    can:['执行任务、写计划、评论 @','供应商合同审查项目内派任务与验收'],
+    cannot:['在校园二手交易平台验收（PROJECT_MEMBER 无 task:verify）','一个人同时接 10h 以上任务（会被周计划标红冲突）']},
+  like:{name:'李可',initial:'李',color:'#94a3b8',no:'XZ-009',email:'li.ke@xingzhou.com',dept:'测试 · 质量',team:'member',status:'已启用',joined:'2026-09-20',
+    roles:[{p:'校园二手交易平台',r:'member'},{p:'2027 届毕业设计 · 知识图谱',r:'member'}],
+    tasks:[{id:'TSK-029',n:'下单主链路回归',p:'校园二手交易平台',due:'12-01 18:00',st:'待确认',pct:90},{id:'TSK-021',n:'接口文档与错误码整理',p:'校园二手交易平台',due:'12-09 18:00',st:'进行中',pct:20}],
+    week:[['周一 11-30','下单主链路回归'],['周二 12-01','古籍语料清洗'],['周三 12-02','测试用例补齐']],
+    daily:[['09:30–09:50','站会'],['10:00–12:00','下单主链路回归']],
+    layer:{f:'两个项目都是 PROJECT_MEMBER（9/18）',d:'PROJECT / SELF（只能看自己被指派的任务明细）',o:'回归任务由本人提交，验收由项目负责人执行'},
+    can:['执行测试任务、提交完成条件、写日报','评论 @ 与附件'],
+    cannot:['验收任务、指派任务','看团队审计与账单']},
+  tangtang:{name:'唐棠',initial:'唐',color:'#94a3b8',no:'XZ-010',email:'tang.tang@xingzhou.com',dept:'前端 · 品牌视觉',team:'member',status:'已启用',joined:'2026-09-26',
+    roles:[{p:'星图 App',r:'member'},{p:'官网改版',r:'member'}],
+    tasks:[{id:'TSK-103',n:'登录页改版',p:'星图 App',due:'12-02 18:00',st:'待验收',pct:100},{id:'TSK-026',n:'图片上传与压缩',p:'校园二手交易平台',due:'12-06 18:00',st:'待开始',pct:0}],
+    week:[['周一 11-30','登录页改版'],['周三 12-02','图片上传与压缩'],['周五 12-04','空状态与加载态补齐']],
+    daily:[['10:00–12:00','登录页改版'],['14:00–16:00','视觉走查']],
+    layer:{f:'星图 App / 官网改版均为 PROJECT_MEMBER',d:'PROJECT / SELF',o:'登录页改版已提交，验收由林知远执行'},
+    can:['执行前端任务、上传附件、评论','发起项目申请'],
+    cannot:['自己验收登录页改版','改项目配置、移除成员']},
+  guyan:{name:'顾言',initial:'顾',color:'#64748b',no:'XZ-011',email:'gu.yan@xingzhou.com',dept:'数据顾问（外部）',team:'viewer',status:'已启用',joined:'2026-10-08',
+    roles:[{p:'市政道路巡检系统',r:'viewer'},{p:'校园二手交易平台',r:'viewer'}],
+    tasks:[{id:'TSK-401',n:'巡检路线配置（只读查看）',p:'市政道路巡检系统',due:'12-03 18:00',st:'只读',pct:0}],
+    week:[['周二 12-01','只读查看巡检路线配置'],['周四 12-03','查看周报']],
+    daily:[['10:00–10:30','查看项目看板（只读）']],
+    layer:{f:'团队 VIEWER 6/27；项目 PROJECT_VIEWER 4/18',d:'SELF / PROJECT（只读被授权项目）',o:'没有显式任务指派，仅可查看项目看板、任务、计划与周报'},
+    can:['只读看板、任务、计划与周报','查看被授权项目的公开动态'],
+    cannot:['提交任务、评论、改状态','导出数据、看账单、看审计','获得 team:member:remove 或 billing:pay']},
+  jiangning:{name:'江宁',initial:'江',color:'#64748b',no:'XZ-012',email:'jiang.ning@xingzhou.com',dept:'外部协作（只读）',team:'viewer',status:'待接受邀请',joined:'2026-11-28',
+    roles:[{p:'星图 App',r:'viewer'},{p:'合规审查',r:'viewer'}],
+    tasks:[],
+    week:[['—','待接受邀请，尚未排期']],
+    daily:[['—','无今日任务']],
+    layer:{f:'TENANT_VIEWER + PROJECT_VIEWER，仅 4/18 权限',d:'SELF',o:'邀请接受前没有任何项目数据访问权'},
+    can:['接受邀请后只读查看星图 App 与合规审查'],
+    cannot:['任何写操作','查看未授权项目','导出 / 下载任务附件']}
+};
+
+var panel = document.getElementById('panel');
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function badgeFor(st){var m={'进行中':'indigo','待确认':'amber','待开始':'slate','已完成':'teal','待验收':'amber','只读':'slate'};return '<span class="badge '+(m[st]||'slate')+'">'+esc(st)+'</span>';}
+function roleTag(p,r){var cls=r==='lead'?'lead':(r==='viewer'?'viewer':'');return '<span class="proj-role '+cls+'">'+esc(p)+' · <b>'+esc(PROJECT_ROLES[r].name)+'</b></span>';}
+
+function renderOverview(){
+  var rows='';
+  Object.keys(MEMBERS).forEach(function(k){var m=MEMBERS[k];var tr=TEAM_ROLES[m.team];
+    rows+='<tr><td><div class="who"><span class="avatar" style="background:'+m.color+'">'+m.initial+'</span><div><b>'+m.name+'</b><small>'+m.no+' · '+m.dept+'</small></div></div></td>'+
+      '<td><span class="badge '+(m.team==='owner'?'indigo':m.team==='admin'?'teal':'slate')+'">'+tr.name+'</span></td>'+
+      '<td>'+m.roles.map(function(x){return roleTag(x.p,x.r);}).join('')+'</td>'+
+      '<td>'+m.tasks.length+' 项</td><td>'+badgeFor(m.status==='已启用'?'已完成':'待确认')+'</td>'+
+      '<td><button class="link-btn" data-member="'+k+'">查看明细 →</button></td></tr>';
+  });
+  panel.innerHTML='<div class="panel-head"><div><h2>星舟科技 · 成员总览</h2><p>一个团队 = 一个租户。团队级身份只有「组长 / 团队管理员」两个，其余身份全部挂在具体项目下；同一个人在不同项目可以是不同角色，互不叠加。</p></div><span class="badge indigo">12 位成员</span></div>'+
+    '<div class="stat-grid"><div class="stat"><h3>12 / 20</h3><p>已用席位 · Business</p></div><div class="stat"><h3>2</h3><p>团队级身份种类</p></div><div class="stat"><h3>6</h3><p>进行中的项目</p></div><div class="stat"><h3>3</h3><p>项目负责人（项目级）</p></div></div>'+
+    '<div class="kv" style="margin-bottom:16px"><div><span>租户编号 / 套餐</span><b>'+TENANT.code+' · '+TENANT.plan+' · ¥499 / 月</b></div><div><span>开通 / 续费</span><b>'+TENANT.since+' → '+TENANT.renew+'</b></div><div><span>所有者（唯一 OWNER）</span><b>'+TENANT.owner+' · '+MEMBERS.lin.email+'</b></div><div><span>团队简介</span><b>'+TENANT.intro+'</b></div></div>'+
+    '<div class="callout info"><b>三条硬边界：</b>① 平台角色不能授予租户成员，租户身份不能进平台后台；② 项目角色只在当前项目生效，不能跨项目、跨租户；③ 团队级身份只有 OWNER / ADMIN 两个，其余都挂在项目下。</div>'+
+    '<div class="table-wrap"><table><thead><tr><th>成员</th><th>团队身份</th><th>项目级角色（按项目独立）</th><th>任务</th><th>状态</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="deep-links"><a href="team-admin.html#members">团队后台 · 成员与席位 ↗</a><a href="team-admin.html#roles">团队后台 · 项目角色 ↗</a><a href="pc.html?role=member">PC 成员视角 ↗</a><a href="mobile.html">小程序 · 团队 ↗</a></div>';
+}
+
+function renderPermission(){
+  panel.innerHTML='<div class="panel-head"><div><h2>权限三层怎么算：以赵明为例</h2><p>一个操作是否被允许，由功能权限、数据范围、对象指派三层同时决定；任一层不通过就是 403，并写入审计。前端隐藏按钮不算授权。</p></div><span class="badge teal">三层同时通过</span></div>'+
+    '<div class="formula">允许 = ① 功能权限码 ✓ 且 ② 数据范围命中 ✓ 且 ③ 对象指派命中 ✓</div>'+
+    '<div class="layer"><div class="n">①</div><div class="t"><b>功能权限 · 当前项目角色有没有这个权限码</b><p>赵明在「校园二手交易平台」是 <span class="code">PROJECT_MEMBER</span>，有 <span class="code">task:create</span> / <span class="code">task:submit</span>，没有 <span class="code">task:verify</span>；在「供应商合同审查」是 <span class="code">PROJECT_LEAD</span>，有 <span class="code">task:verify</span>。</p></div></div>'+
+    '<div class="layer"><div class="n">②</div><div class="t"><b>数据范围 · ALL / PROJECT / SELF</b><p>看「校园二手交易平台」的任务，只能用该项目里的 member 角色；不能因为他在另一个项目是 lead，就在这里获得验收权。多项目不叠加权限。</p></div></div>'+
+    '<div class="layer"><div class="n">③</div><div class="t"><b>对象指派 · 是不是这条任务的负责人 / 协作者 / 阶段负责人</b><p>赵明负责 <span class="code">TSK-018 搜索筛选接口</span>，可以提交完成条件；<span class="code">TSK-021 接口文档整理</span> 归李可，赵明没有对象关系，就只能看不能改。</p></div></div>'+
+    '<div class="grid-2" style="margin-top:16px"><div class="card"><h3>案例 A · 赵明提交搜索筛选接口</h3><p>① member 有 <span class="code">task:submit</span> ✓　② 数据在本人项目内 ✓　③ 本人是负责人 ✓ → <b style="color:#047857">允许</b>，进入「待确认」。</p></div>'+
+    '<div class="card"><h3>案例 B · 赵明验收搜索筛选接口</h3><p>① member 没有 <span class="code">task:verify</span> ✗ → <b style="color:#be123c">403</b>；即使他是该任务负责人，也不能自己验收自己提交的任务。</p></div>'+
+    '<div class="card"><h3>案例 C · 赵明改供应商合同审查的任务</h3><p>① 该项目是 lead，有 <span class="code">task:verify</span> ✓　② <span class="code">PROJECT</span> 范围命中 ✓　③ 需是该任务负责人 / 阶段负责人。不是就拒绝。</p></div>'+
+    '<div class="card"><h3>案例 D · 成员直接建项目</h3><p>① 只有 <span class="code">project:create</span>（组长 / 管理员）才能直建；成员用 <span class="code">project:apply</span> 提交申请 → 组长审批 → 服务端建项目，申请人自动成为负责人，审批人与申请人不能相同。</p></div></div>'+
+    '<div class="callout warn"><b>前端演示的边界：</b>原型里按钮的隐藏只是示意；真正的限制必须在服务端按这三层重新计算。租户拦截器按 <span class="code">tenant_id</span> 行级隔离，项目级授权在 <span class="code">project_member_role</span> 表判定。</div>'+
+    '<div class="deep-links"><a href="team-admin.html#permissions">团队后台 · 项目权限 ↗</a><a href="help.html">使用手册 · 权限怎么算 ↗</a></div>';
+}
+
+function renderMatrix(){
+  var heads=Object.keys(TEAM_ROLES).map(function(k){return '<th>'+TEAM_ROLES[k].name+' · '+TEAM_ROLES[k].n+' 人</th>';}).join('');
+  var rows=[
+    ['作用域','全团队 + 全部项目','全团队 + 全部项目','被授权的项目','只读被授权项目'],
+    ['能否建项目','直接创建','直接创建','只能发起申请','—'],
+    ['能否邀请 / 移除成员','✓','✓','—','—'],
+    ['能否配置角色 / 菜单','✓','✓（模板范围内）','项目内可裁剪','—'],
+    ['任务指派与验收','✓（不可验自己）','✓（不可验自己）','项目负责人可以','—'],
+    ['看账单 / 审计','✓','审计 ✓ / 账单 —','—','—'],
+    ['改套餐支付','✓','—','—','—'],
+    ['进平台后台','—','—','—','—']
+  ].map(function(r){return '<tr><td><b>'+r[0]+'</b></td>'+r.slice(1).map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('');
+  var proj=Object.keys(PROJECT_ROLES).map(function(k){var r=PROJECT_ROLES[k];return '<div class="card"><h3>'+r.name+' <span class="badge amber">'+r.n+' 人</span></h3><p>'+(k==='lead'?'本项目的交付负责人：拆阶段、派任务、验收；权限只覆盖本项目，不跨项目。':k==='member'?'领任务、写计划、提交完成条件、评论；不能管理成员或改项目配置。':'只读看板、任务、计划与周报；不能提交、评论、改状态或导出数据。')+'</p><div class="code">'+r.code+'</div></div>';}).join('');
+  panel.innerHTML='<div class="panel-head"><div><h2>团队身份 × 项目角色矩阵</h2><p>团队身份只有 2 种（组长、团队管理员）；项目角色按项目各配一套，从模板继承后可在项目内裁剪，模板升级不强制覆盖已自定义的项目。</p></div><span class="badge amber">2 身份 + 3 角色</span></div>'+
+    '<div class="table-wrap"><table><thead><tr><th>能力</th>'+heads+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<h3 style="font-size:12px;margin:20px 0 10px">项目级角色（以「星图 App」为例 · 软件项目模板 v2）</h3><div class="grid-3">'+proj+'</div>'+
+    '<div class="callout teal"><b>同一人不同项目不同角色：</b>陈一诺在「校园二手交易平台」是项目成员（不能验收），在「市政道路巡检系统」是项目负责人（可以验收）。赵明则相反——搜索项目是成员，合同审查项目是负责人。这正是「项目角色只在当前项目生效」的具体例子。</div>';
+}
+
+function renderMember(k){
+  var m=MEMBERS[k];if(!m)return renderOverview();
+  var tr=TEAM_ROLES[m.team];
+  var roles=m.roles.map(function(x){return roleTag(x.p,x.r);}).join('')||'<span class="badge">暂无项目角色</span>';
+  var tasks=m.tasks.map(function(t){return '<div class="task-row"><span class="id">'+t.id+'</span><b>'+esc(t.n)+'</b><span class="meta"><span style="font-size:8px;color:#94a3b8">'+esc(t.p)+'</span>'+badgeFor(t.st)+'<span class="bar" title="'+t.pct+'%"><i style="width:'+t.pct+'%"></i></span></span></div>';}).join('')||'<div class="callout info">暂无任务指派。</div>';
+  var week=m.week.map(function(w){return '<div class="tl"><b>'+w[0]+'</b><p>'+w[1]+'</p></div>';}).join('');
+  var daily=m.daily.map(function(d){return '<div class="tl"><b>'+d[0]+'</b><span>'+d[1]+'</span></div>';}).join('');
+  var can=m.can.map(function(x){return '<li>'+x+'</li>';}).join('');
+  var cannot=m.cannot.map(function(x){return '<li>'+x+'</li>';}).join('');
+  panel.innerHTML='<div class="panel-head"><div style="display:flex;align-items:center;gap:12px"><span class="avatar" style="background:'+m.color+';width:42px;height:42px;font-size:15px">'+m.initial+'</span><div><h2>'+m.name+' <span class="badge '+(m.team==='owner'?'indigo':m.team==='admin'?'teal':'slate')+'">'+tr.name+'</span></h2><p>'+m.no+' · '+m.email+' · '+m.dept+' · '+m.status+'</p></div></div><span class="badge slate">加入 '+m.joined+'</span></div>'+
+    '<div class="grid-2"><div class="card"><h3>团队身份与数据范围</h3><div class="kv"><div><span>团队身份</span><b>'+tr.name+'（'+tr.code+'）</b></div><div><span>作用域</span><b>'+tr.scope+'</b></div><div><span>席位状态</span><b>'+m.status+' · 已计入 12/20</b></div><div><span>加入时间</span><b>'+m.joined+'</b></div></div></div>'+
+    '<div class="card"><h3>权限三层 · 本实例判定</h3><div class="layer"><div class="n" style="background:#eef2ff">①</div><div class="t"><b>功能权限</b><p>'+m.layer.f+'</p></div></div><div class="layer"><div class="n" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0">②</div><div class="t"><b>数据范围</b><p>'+m.layer.d+'</p></div></div><div class="layer"><div class="n" style="background:#fffbeb;color:#b45309;border-color:#fde68a">③</div><div class="t"><b>对象指派</b><p>'+m.layer.o+'</p></div></div></div></div>'+
+    '<div class="card"><h3>项目级角色（各项目独立）</h3>'+roles+'<div class="callout info" style="margin-bottom:0">角色从项目模板继承后可在项目内裁剪；不同项目角色不同，互不叠加。</div></div>'+
+    '<div class="card"><h3>能做什么 / 不能做什么</h3><div class="can-do"><div class="do-box yes"><h4>✓ 允许</h4><ul>'+can+'</ul></div><div class="do-box no"><h4>✗ 拒绝（403 + 审计）</h4><ul>'+cannot+'</ul></div></div></div>'+
+    '<div class="card"><h3>负责的任务</h3>'+tasks+'</div>'+
+    '<div class="grid-2"><div class="card"><h3>本周计划 · 第 49 周（11/30–12/06）</h3><div class="timeline">'+week+'</div></div>'+
+    '<div class="card"><h3>今日安排 · 12 月 1 日 周二</h3><div class="timeline">'+daily+'</div></div></div>'+
+    '<div class="card"><h3>在原型里看这个人</h3><p>任务、计划、通知与群聊在 PC 与小程序原型里可点开；角色与权限在团队后台按项目切换查看。</p><div class="deep-links"><a href="pc.html?role=member">PC · 任务看板 ↗</a><a href="pc.html#week">PC · 周 / 日计划 ↗</a><a href="team-admin.html#roles">团队后台 · 项目角色 ↗</a><a href="mobile.html">小程序 · 工作台 ↗</a><a href="team-admin.html#chat">团队群聊 ↗</a></div></div>';
+}
+
+function show(key){
+  document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',b.dataset.member===key);});
+  if(key==='overview')renderOverview();else if(key==='permission')renderPermission();else if(key==='matrix')renderMatrix();else renderMember(key);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-member]');if(b){show(b.dataset.member);return;}
+});
+var hash=(location.hash||'').replace('#','');
+if(hash&&MEMBERS[hash])show(hash);else show('overview');
+</script>
+</body>
+</html>

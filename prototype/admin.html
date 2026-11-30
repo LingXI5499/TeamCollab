@@ -714,15 +714,15 @@
 
       <div class="kpis">
         <div class="kpi"><div class="kpi-top"><div class="kpi-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg></div><span class="kpi-trend">+3 本月</span></div><div class="kpi-value" id="kpiTenants">18</div><div class="kpi-label">租户总数 · 14 个活跃</div></div>
-        <div class="kpi"><div class="kpi-top"><div class="kpi-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-chart"></use></svg></div><span class="kpi-trend">+18.6%</span></div><div class="kpi-value">¥28,640</div><div class="kpi-label">MRR · 月度经常性收入</div></div>
+        <div class="kpi" id="kpiMRR"><div class="kpi-top"><div class="kpi-icon teal"><svg class="i" viewBox="0 0 24 24"><use href="#i-chart"></use></svg></div><span class="kpi-trend">+18.6%</span></div><div class="kpi-value">¥28,640</div><div class="kpi-label">MRR · 收入指标（非盈利，客服/运维不可见）</div></div>
         <div class="kpi"><div class="kpi-top"><div class="kpi-icon amber"><svg class="i" viewBox="0 0 24 24"><use href="#i-receipt"></use></svg></div><span class="kpi-trend warn">需处理</span></div><div class="kpi-value">3</div><div class="kpi-label">待支付 / 退款订单</div></div>
         <div class="kpi"><div class="kpi-top"><div class="kpi-icon rose"><svg class="i" viewBox="0 0 24 24"><use href="#i-rocket"></use></svg></div><span class="kpi-trend">41%</span></div><div class="kpi-value">6<small> / 18</small></div><div class="kpi-label">试用租户 · 试用转付费</div></div>
         <div class="kpi"><div class="kpi-top"><div class="kpi-icon slate"><svg class="i" viewBox="0 0 24 24"><use href="#i-shield"></use></svg></div><span class="kpi-trend">0 异常</span></div><div class="kpi-value">99.96<small>%</small></div><div class="kpi-label">本月可用性 · SLA 达标</div></div>
       </div>
 
       <div class="charts">
-        <div class="chart-card chart-big">
-          <div class="chart-head"><div><h3>MRR 趋势</h3><p>2025-12 → 2026-11 · 含新增与扩容，不含一次性合同</p></div><select><option>近 12 个月</option><option>近 6 个月</option></select></div>
+        <div class="chart-card chart-big" id="mrrChart">
+          <div class="chart-head"><div><h3>MRR 趋势 · 收入指标（非盈利）</h3><p>2025-12 → 2026-11 · 含新增与扩容，不含一次性合同；成本与净利仅所有者/会计可见</p></div><select><option>近 12 个月</option><option>近 6 个月</option></select></div>
           <svg class="linechart" viewBox="0 0 760 230" preserveAspectRatio="none" aria-label="MRR 趋势图">
             <defs><linearGradient id="mrrFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5bf7" stop-opacity=".22"/><stop offset="1" stop-color="#5b5bf7" stop-opacity="0"/></linearGradient></defs>
             <line x1="46" y1="28" x2="738" y2="28" stroke="#eef2f8"/><line x1="46" y1="68" x2="738" y2="68" stroke="#eef2f8"/><line x1="46" y1="108" x2="738" y2="108" stroke="#eef2f8"/><line x1="46" y1="148" x2="738" y2="148" stroke="#eef2f8"/><line x1="46" y1="188" x2="738" y2="188" stroke="#e2e8f0"/>
@@ -1830,12 +1830,12 @@
   var ALL_NAV = ['dashboard','tenants','onboarding','roles','permissions','menus','admins','plans','orders','audit'];
   // 每个视角只保留职责范围内的导航；权限的硬约束在服务端，前端隐藏只是演示
   var ROLE_VIEWS = {
-    super:{name:'陆沉',avatar:'陆',label:'超级管理员',top:'超级管理员 · 制度与兜底',short:'视角：超管',nav:ALL_NAV,refund:true,planEdit:true,tenantCreate:true,toast:'职责=定规则+管队伍+兜底裁决；权限是能力并集但不日常替别人干活，租户正文仍隔离'},
-    ops:{name:'沈聿',avatar:'沈',label:'平台运营管理员',top:'运营管理员 · 租户运营',short:'视角：运营',nav:['dashboard','tenants','onboarding','plans','orders'],refund:false,planEdit:false,tenantCreate:true,toast:'运营视角：可开通租户 / 审批初始化 / 改套餐内容，但不能退款、不能改价、不能管账号'},
-    finance:{name:'周砚',avatar:'周',label:'平台财务管理员',top:'财务管理员 · 订单财务',short:'视角：财务',nav:['dashboard','orders','audit'],refund:true,planEdit:false,tenantCreate:false,toast:'财务视角：只看订单 / 退款 / 对账与审计，不开租户、不改套餐、不管账号'},
-    support:{name:'顾棠',avatar:'顾',label:'平台客服管理员',top:'客服管理员 · 租户支持',short:'视角：客服',nav:['dashboard','tenants','onboarding','audit'],refund:false,planEdit:false,tenantCreate:false,toast:'客服视角：工单 / 激活重发 / 租户支持，业务数据只读且需授权'},
-    audit:{name:'谢临',avatar:'谢',label:'平台审计管理员',top:'审计管理员 · 只读',short:'视角：审计',nav:['dashboard','audit'],refund:false,planEdit:false,tenantCreate:false,readonly:true,toast:'审计视角：只读平台审计与登录日志，不能修改任何配置'},
-    tech:{name:'韩川',avatar:'韩',label:'平台技术运维',top:'技术运维 · 平台配置',short:'视角：运维',nav:['dashboard','menus','audit'],refund:false,planEdit:false,tenantCreate:false,toast:'技术运维：菜单发布 / 集成 / 监控，不能看财务金额与租户任务内容'}
+    super:{name:'陆沉',avatar:'陆',label:'超级管理员',top:'超级管理员 · 制度与兜底',short:'视角：超管',nav:ALL_NAV,refund:true,planEdit:true,tenantCreate:true,revenue:true,profit:true,toast:'职责=定规则+管队伍+兜底裁决；权限是能力并集但不日常替别人干活，租户正文仍隔离'},
+    ops:{name:'沈聿',avatar:'沈',label:'平台运营管理员',top:'运营管理员 · 租户运营',short:'视角：运营',nav:['dashboard','tenants','onboarding','plans','orders'],refund:false,planEdit:false,tenantCreate:true,revenue:true,profit:false,toast:'运营视角：可看 MRR 收入指标判断增长，但看不到成本/毛利/净利；不开退款、不改价、不管账号'},
+    finance:{name:'周砚',avatar:'周',label:'平台财务管理员',top:'财务管理员 · 订单财务',short:'视角：财务',nav:['dashboard','orders','audit'],refund:true,planEdit:false,tenantCreate:false,revenue:true,profit:true,toast:'财务视角：看收入 + 成本 + 净利、退款对账；不开租户、不改套餐、不管账号'},
+    support:{name:'顾棠',avatar:'顾',label:'平台客服管理员',top:'客服管理员 · 租户支持',short:'视角：客服',nav:['dashboard','tenants','onboarding','audit'],refund:false,planEdit:false,tenantCreate:false,revenue:false,profit:false,toast:'客服视角：工单 / 激活重发 / 租户支持；默认看不到 MRR 和利润，业务数据只读且需授权'},
+    audit:{name:'谢临',avatar:'谢',label:'平台审计管理员',top:'审计管理员 · 只读',short:'视角：审计',nav:['dashboard','audit'],refund:false,planEdit:false,tenantCreate:false,readonly:true,revenue:false,profit:false,toast:'审计视角：只读审计与登录日志，看不到收入与利润，不能修改任何配置'},
+    tech:{name:'韩川',avatar:'韩',label:'平台技术运维',top:'技术运维 · 平台配置',short:'视角：运维',nav:['dashboard','menus','audit'],refund:false,planEdit:false,tenantCreate:false,revenue:false,profit:false,toast:'技术运维：菜单 / 集成 / 监控；看不到收入金额、利润与租户任务内容'}
   };
 
   function applyRoleView(role){
@@ -1860,6 +1860,12 @@
       var visible = g.querySelectorAll('.nav-item:not([hidden])').length;
       g.hidden = visible === 0;
     });
+
+    // 财务知情权：操作权 ≠ 知情权。管理员不自动获得收入/利润可见性
+    var mrrKpi = document.getElementById('kpiMRR');
+    if(mrrKpi) mrrKpi.hidden = !v.revenue;
+    var mrrChart = document.getElementById('mrrChart');
+    if(mrrChart) mrrChart.hidden = !v.revenue;
 
     // 操作按钮按视角权限收敛
     var rfBtn = document.getElementById('refundOrder');

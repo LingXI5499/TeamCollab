@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 真实业务模型：核心业务、资金流与角色真相</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:#111b34;display:grid;place-items:center;color:#fff;font-weight:700}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#be123c;background:#fff1f2;border:1px solid #fecdd3;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1440px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:28px;margin:0 0 12px;letter-spacing:-1px;line-height:1.35}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:980px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1440px;margin:0 auto;padding:24px 26px 60px}
+  .layout{display:grid;grid-template-columns:238px 1fr;gap:22px}
+  .side{position:sticky;top:80px;align-self:start}
+  .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:12px}
+  .side-title{font-size:9px;color:#94a3b8;letter-spacing:1px;padding:6px 8px 8px}
+  .side-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;font-size:10px;color:#64748b;margin-bottom:2px}
+  .side-item:hover{background:#f6f7ff;color:#4338ca}.side-item.active{background:#eef2ff;color:#4338ca;font-weight:600}
+  .side-links a{display:flex;justify-content:space-between;font-size:10px;color:#64748b;padding:7px 9px;border-radius:7px}
+  .side-links a:hover{background:#f6f7ff;color:#4338ca}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;min-height:640px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:20px}
+  .panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px}
+  .panel-head p{font-size:10px;color:var(--muted);line-height:1.75;margin:0;max-width:790px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}.badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}.badge.slate{background:#f1f5f9;color:#475569}
+  .card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
+  .card h3{font-size:12px;margin:0 0 8px;color:#1e293b}
+  .card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 8px}
+  .card ul{margin:6px 0 0;padding-left:16px}.card li{font-size:10px;color:var(--muted);line-height:1.85;margin-bottom:2px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.85;margin:14px 0}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .callout.rose{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:10px}
+  th{color:#94a3b8;text-align:left;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;line-height:1.6}
+  tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 5px;border-radius:4px}
+  .deep-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .deep-links a{font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:6px 9px;border-radius:7px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+  .flow .n{font-size:9px;color:#475569;background:#f8fafc;border:1px solid var(--line);padding:7px 10px;border-radius:8px}
+  .flow .n b{color:#4338ca}.flow .n.act{background:#eef2ff;border-color:#c7d2fe}
+  .flow .n.money{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}.flow .n.back{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+  .flow .arr{color:#94a3b8;font-size:11px}
+  .who{color:#4338ca;font-weight:600}.no{color:#cbd5e1}.yes{color:#047857}
+  .answer{border:1px solid #c7d2fe;background:#f6f7ff;border-radius:11px;padding:13px 15px;margin:0 0 14px}
+  .answer .q{font-size:11px;font-weight:600;color:#4338ca;margin-bottom:6px}
+  .answer .a{font-size:10px;color:#334155;line-height:1.85}
+  .stage{border:1px solid var(--line);border-left:4px solid var(--indigo);border-radius:11px;padding:14px 15px;margin-bottom:11px}
+  .stage .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+  .stage .sh b{font-size:12px}.stage .sh span{font-size:9px;color:#94a3b8}
+  .stage p{font-size:10px;color:var(--muted);line-height:1.85;margin:0}
+  .stage .people{font-size:10px;color:#1e293b;margin-top:6px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:9px;color:#94a3b8;margin:8px 0}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}.side{position:static}.grid-2{grid-template-columns:1fr}.wrap{padding:18px 16px 40px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">T</span><div><b>TeamCollab</b><span>真实业务模型 · 纠偏版</span></div></div>
+  <span class="top-tag">先讲真话 · 再谈分工</span>
+  <div class="top-actions">
+    <a class="btn" href="index.html">原型介绍站</a>
+    <a class="btn" href="roles.html">理想态六岗</a>
+    <a class="btn" href="scope.html">开发范围</a>
+  </div>
+</header>
+
+<section class="hero"><div class="hero-inner">
+  <div class="eyebrow">REAL BUSINESS MODEL · CORRECTED VIEW</div>
+  <h1>少一点组织图，多一点真相：这个平台靠什么活、钱怎么走、谁真的需要。</h1>
+  <p>前一版用"六个管理员各管一摊"描述了一个<b style="color:#c7d2fe">规模化终态</b>，那不是真实早期 SaaS 的样子。这一页从头纠正：先分清真正的核心业务，再看钱怎么流动，最后按<strong>客户规模</strong>决定该设几个岗——早期一人多岗是常态，不是缺陷。</p>
+  <div class="hero-chips"><span>核心业务只有两条</span><span>六岗是终态不是起点</span><span>操作权 ≠ 知情权</span><span>管理员 ≠ 能看盈利</span><span>钱走对公与原路退回</span><span>哪些冗余 / 哪些不能省</span><span>分期落地</span></div>
+</div></section>
+
+<div class="wrap"><div class="layout">
+  <aside class="side">
+    <div class="side-card"><div class="side-title">先把认知摆正</div>
+      <button class="side-item active" data-p="wrong">① 我上一版错在哪</button>
+      <button class="side-item" data-p="core">② 真正的核心业务</button>
+    </div>
+    <div class="side-card"><div class="side-title">按规模决定分工</div>
+      <button class="side-item" data-p="stages">③ 岗位随规模演进</button>
+      <button class="side-item" data-p="redundant">④ 哪些冗余 / 哪些不能省</button>
+      <button class="side-item" data-p="merge">⑤ 能不能一人干</button>
+    </div>
+    <div class="side-card"><div class="side-title">钱与权限的真相</div>
+      <button class="side-item" data-p="money">⑥ 钱到底怎么流动</button>
+      <button class="side-item" data-p="see">⑦ 谁能管 / 谁能看</button>
+      <button class="side-item" data-p="profit">⑧ 盈利谁能看</button>
+    </div>
+    <div class="side-card"><div class="side-title">落地</div>
+      <button class="side-item" data-p="execute">⑨ 具体怎么执行</button>
+      <div class="side-links"><a href="roles.html">理想态六岗 ↗</a><a href="scope.html">开发范围 ↗</a><a href="admin.html">平台后台 ↗</a><a href="api.html">接口设计 ↗</a></div>
+    </div>
+  </aside>
+
+  <main class="panel" id="panel"></main>
+</div></div>
+
+<script>
+var panel=document.getElementById('panel');
+var P={};
+
+P.wrong={title:'我上一版错在哪：把终态当成起点',tag:'认知纠偏',head:'六岗齐全、按权限点定义岗位、谁都不碰对方——这些描述在 100+ 客户规模成立，但拿它当一个新平台的开局，就是过度设计。',body:function(){return `
+  <div class="answer"><div class="q">真正的错误不是"分错了岗"，而是"分早了岗"</div><div class="a">早期 SaaS 的真实情况：<b>0–5 人阶段没有岗位分工，团队每个人都在回客户问题</b>；<b>5–20 人才招第一个专职客服</b>；<b>20–100 人客服从 1 人变成 2 人</b>，才开始谈客户成功。一个人同时扛实施、支持、客户成功三件事，在 10 个客户时能跑，到 100 个客户就崩。所以"要不要分岗"取决于客户规模，不是一开始就画六宫格。</div></div>
+  <div class="table-wrap"><table><thead><tr><th>我上一版的说法</th><th>真实情况</th><th>修正</th></tr></thead><tbody>
+    <tr><td>六个管理员各管一摊、缺一不可</td><td>那是规模化终态；早期一人兼多岗甚至全员客服</td><td>按规模分阶段设岗</td></tr>
+    <tr><td>用"权限点数量"定义岗位（34/34、24/34…）</td><td>那是能力上限，不是岗位存在的理由</td><td>岗位 = 对一个结果负责；权限是工具</td></tr>
+    <tr><td>所有管理员都能看 MRR 等经营数据</td><td>真实 SaaS 把"操作权"和"知情权"分开授权</td><td>管理员 ≠ 能看盈利；按角色单独授权</td></tr>
+    <tr><td>审计是独立岗位，必须有专人</td><td>早期用系统自动留痕即可，不必专职；大客户合规审查时才需要专人</td><td>审计能力必做，审计岗位按规模设</td></tr>
+    <tr><td>运营 vs 客服职责必须严格分开</td><td>方向确实不同，但早期常常是一个人；强行分开反而增加交接成本</td><td>职责可以一人兼，边界必须说清</td></tr>
+  </tbody></table></div>
+  <div class="callout rose"><b>但有一条我坚持没改错：</b>钱的执行与复核<b>永远不能是同一个人</b>，平台方默认不读租户业务正文，审计日志<b>谁都不能删</b>。这三件事与规模无关，是底线，不是可选项。</div>
+  <div class="deep-links"><a data-p="core">看真正的核心业务</a><a data-p="stages">看岗位怎么随规模演进</a><a href="roles.html">对照理想态版本</a></div>`;}};
+
+P.core={title:'真正的核心业务：只有两条，其余都是支撑',tag:'先分清主次',head:'一个 SaaS 平台要完成的事看着很多，但真正的核心只有两条：让租户把项目交付出去（产品价值），以及把订阅的钱收对（商业闭环）。其余全部是围绕这两条的支撑。',body:function(){return `
+  <div class="answer"><div class="q">核心业务是什么？</div><div class="a"><b>第一条——租户交付：</b>项目 → 任务 → 计划 → 提交 → 验收 → 交付。这是客户掏钱买的东西，做不好就没有续费，平台一切工作都失去意义。<b>第二条——商业闭环：</b>注册 → 开通 → 订阅付费 → 开票 → 续费/扩容 → 退款。这是平台自己活下去的现金流。除此之外没有第三条核心业务。</div></div>
+  <div class="table-wrap"><table><thead><tr><th>层次</th><th>包含什么</th><th>做错会怎样</th><th>本原型对应页面</th></tr></thead><tbody>
+    <tr><td><b>核心 · 租户交付</b></td><td>项目、任务、计划、协作、验收、延期、权限三层</td><td>客户用不起来 → 流失，产品没有价值</td><td>pc.html / team-admin.html</td></tr>
+    <tr><td><b>核心 · 商业闭环</b></td><td>注册、开通、订阅、支付、开票、续费、退款</td><td>收不到钱 / 退错钱 → 平台无法经营甚至违规</td><td>login.html / admin.html#orders</td></tr>
+    <tr><td>支撑 · 服务</td><td>工单、答疑、激活协助、问题路由</td><td>客户卡住没人管 → 转化和续费受损</td><td>support.html</td></tr>
+    <tr><td>支撑 · 资金</td><td>对账、红冲、关账、异常订单</td><td>账实不符 → 财务与税务风险</td><td>admin.html#finance</td></tr>
+    <tr><td>支撑 · 技术</td><td>发布、监控、恢复、集成</td><td>宕机 → 客户不能用</td><td>design.html</td></tr>
+    <tr><td>支撑 · 留痕</td><td>操作审计、异常告警、取证</td><td>出事说不清 → 无法追责、过不了合规审查</td><td>admin.html?role=audit</td></tr>
+  </tbody></table></div>
+  <div class="callout teal"><b>判断"该不该做"的标准：</b>一件事如果不做，客户会不会因此不续费、钱会不会收错、系统会不会不可用？都不是，就不是核心，排到后面。用这把尺子去砍需求，比按部门分工砍更准。</div>
+  <div class="callout info"><b>所以你之前的问题有了确定答案：</b>客服、运营、财务、审计、运维，<strong>没有一个是核心业务</strong>，它们都是支撑。核心只有"把项目交付出去"和"把钱收对"。这也解释了为什么早期不需要六个岗——支撑层可以兼任，核心层不能省。</div>
+  <div class="deep-links"><a data-p="stages">看支撑岗怎么随规模出现</a><a href="scope.html">开发范围确认</a><a href="modules.html">M01–M16 模块</a></div>`;}};
+
+P.stages={title:'岗位随客户规模演进：六个阶段，不是一步到位',tag:'真实演进路径',head:'早期一人多岗是常态。真实的招聘顺序是：先有人回客户问题，再补工程能力，最后才轮到运营、财务、审计这些专门岗位。下面按规模给出该设的岗。',body:function(){return `
+  <div class="stage"><div class="sh"><b>0–5 人 ·  founder-led</b><span>全员客服 · 无专职岗</span></div>
+    <p>团队每个人都在回客户问题，创始人对接所有租户，钱由创始人自己收、找兼职会计记账。此时重点是产品市场匹配，<b>不要优化流程、不要设专职岗</b>。</p>
+    <div class="people">真实配置：创始人（兼超管+运营+最终审批）＋ 工程师 ＋ 兼职记账</div></div>
+  <div class="stage"><div class="sh"><b>5–20 人 · 第一个专职客服</b><span>招第一个客户支持</span></div>
+    <p>招第一个把 100% 时间放在帮助客户上的人，但这个人不是"客户成功经理"，只是专职客服。开始沉淀常见问题与帮助中心，跟踪 NPS 与流失率。</p>
+    <div class="people">真实配置：＋ 客服 1 人；财务仍外包，运维由工程师兼，审计靠系统日志</div></div>
+  <div class="stage"><div class="sh"><b>20–100 人 · 客服变两人，开始分支持与成功</b><span>职责第一次拆分</span></div>
+    <p>客户变多，客服工作量上升，从 1 人变 2 人。此时才需要区分：支持（被动、解决当下问题）与客户成功（主动、续费与增购）。财务开始有专职，运维开始有值班。</p>
+    <div class="people">真实配置：客服 2＋ 客户成功 1＋ 专职财务 1＋ 运维兼职轮值</div></div>
+  <div class="stage"><div class="sh"><b>100–500 人 · 六岗基本齐全</b><span>本原型"理想态六岗"对应的规模</span></div>
+    <p>客户数、工单量、合规要求都上来后，运营、审计、技术运维才成为独立岗位；权限体系、审批流、审计报告才需要系统化。<b>roles.html 描述的就是这个阶段</b>。</p>
+    <div class="people">真实配置：超管＋运营＋客服＋财务＋审计＋运维，各自独立</div></div>
+  <div class="callout warn"><b>拆岗的触发条件（什么时候该从一人多岗变成专人）：</b>① 创始人/客服每周花在支持上超过 20 小时；② 月工单量超过 200；③ 客户数超过 50 且续费/流失需要专人经营；④ 有大客户安全审查或等保合规要求，需要独立审计。没到这些条件就先别拆，拆了只会增加交接成本。</div>
+  <div class="callout teal"><b>对本项目意味着什么：</b>演示规模只有 1 个租户（星舟科技 12 人）。一期按"5–20 人阶段"配置最真实：一个平台账号兼超管+运营+客服，兼职会计做退款复核，工程师兼运维，审计靠系统自动留痕。<b>六视角原型保留，但一期只启用最小角色</b>。</div>
+  <div class="deep-links"><a data-p="merge">看能不能一人干</a><a data-p="execute">看一期具体怎么配</a><a href="roles.html">看规模化终态</a></div>`;}};
+
+P.redundant={title:'哪些冗余，哪些永远不能省',tag:'砍需求的尺子',head:'"冗余"不是指这个岗位没用，而是指在当前规模下不值得单独设置。有些能力必须由系统提供，但岗位可以合并；有些底线无论多小都必须守住。',body:function(){return `
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid #f43f5e"><h3>早期可以合并 / 暂缓的</h3>
+      <ul>
+        <li><b>独立审计岗</b>——系统自动留痕即可，不必专人；用到时由创始人/外部顾问看日志</li>
+        <li><b>独立运营岗</b>——早期由创始人对接续费与扩容，不必单设</li>
+        <li><b>独立技术运维岗</b>——工程师兼任，值班轮换即可</li>
+        <li><b>复杂客户成功体系</b>——健康度评分、流失预测模型早期是浪费；先做到期前人工提醒</li>
+        <li><b>复杂审批矩阵</b>——早期只保留退款和权限两条审批链</li>
+      </ul></div>
+    <div class="card" style="border-left:4px solid #047857"><h3>任何规模都不能省的</h3>
+      <ul>
+        <li><b>收钱闭环</b>：订单、支付回调、开票，缺一项就收错钱或违规</li>
+        <li><b>退款双人</b>：申请 ≠ 初审 ≠ 复核，金额服务端重算</li>
+        <li><b>租户数据隔离</b>：平台方默认不读租户业务正文</li>
+        <li><b>不可删改的审计日志</b>：能力必须有，岗位可以没有</li>
+        <li><b>最小可用工单</b>：哪怕只有一个客服，问题也要有地方记录和跟踪</li>
+      </ul></div>
+  </div>
+  <div class="callout rose"><b>一句话区分冗余与底线：</b>冗余的是"<b>专人专岗</b>"，不能省的是"<b>系统能力</b>"。审计员可以没有，但审计日志不能没有；财务可以兼职，但退款不能一个人批到底。</div>
+  <div class="callout warn"><b>反例提醒：</b>如果在 1 个租户的演示阶段就上六岗、34 个权限点、复杂审批矩阵，你会得到一套"看起来很规范、实际没人用得动"的系统——这正是你觉得"流程不明确、不清晰"的根源。</div>
+  <div class="deep-links"><a data-p="core">回到核心业务</a><a data-p="execute">看一期落地配置</a><a href="scope.html">不做什么清单</a></div>`;}};
+
+P.merge={title:'审计、运营、客服是不是一个人干就够了？',tag:'直接回答你的问题',head:'分阶段回答：早期——是的，一个人干就够了，甚至是常态；规模上来后——不行，因为三种工作的时间尺度和目标不同，一个人兼顾必然丢掉其中一件。',body:function(){return `
+  <div class="answer"><div class="q">早期：可以一人干</div><div class="a">0–20 人阶段，运营、客服、甚至部分财务由同一人或创始人兼任完全可行。行业里的真实做法是：让一个人负责客户售后跟进，把名字写在租户记录上；但<b>只能有一个人拥有"下一步动作"的所有权</b>，两个人"都管一点"就会导致续费日期、风险信号没人跟进。</div></div>
+  <div class="callout warn"><b>但合并有前提：</b>① 明确这个人此刻优先响应哪件事（客服的紧急工单优先于运营的定期回访）；② 每周固定留出时间做主动的续费/健康度工作，否则会被工单完全吞掉；③ 涉及钱的动作仍要走双人，不能因为人少就一人全批。</div>
+  <div class="table-wrap"><table><thead><tr><th>工作</th><th>时间尺度</th><th>目标</th><th>一人兼会不会出问题</th></tr></thead><tbody>
+    <tr><td>客服（支持）</td><td>分钟 / 小时</td><td>这一次求助被解决</td><td>会挤占其他两件——工单是打断式的</td></tr>
+    <tr><td>运营（客户成功）</td><td>周 / 月 / 季度</td><td>这个租户续费、扩容、健康</td><td>最容易被牺牲，因为它不紧急</td></tr>
+    <tr><td>审计</td><td>持续 / 事后</td><td>行为可追溯、可举证</td><td>系统自动做就够，专人反而不必要</td></tr>
+  </tbody></table></div>
+  <div class="callout teal"><b>结论：</b>审计不需要专职（系统留痕即可）；运营和客服<b>职责不同但早期可以一人兼</b>；当工单量大到挤掉续费工作时，就是拆分的信号。所以你问"分这么多真的需要吗"——<b>当前规模不需要，但设计上要留出拆分的位置</b>（权限码、角色、数据范围提前定义好，人可以先兼任）。</div>
+  <div class="deep-links"><a data-p="stages">看拆岗触发条件</a><a href="roles.html">看规模化后的职责边界</a><a data-p="execute">看一期怎么配</a></div>`;}};
+
+P.money={title:'钱到底怎么流动：两条方向，责任分明',tag:'资金流真相',head:'钱只有两个方向：收进来和退回去。收钱走"租户 → 支付渠道 → 平台对公账户 → 确认收入 → 开票"；退款必须原路退回，已开票先红冲，企业客户只能退到对公账户。',body:function(){return `
+  <div class="answer"><div class="q">正向 · 收钱</div><div class="a">租户下单付款 → 微信/支付宝/对公转账由支付渠道代收 → 进入平台商户号或对公账户 → 支付回调确认后开通席位 → 财务确认收入并按月摊算 MRR → 开票。年付按 12 个月摊，MRR 是收入指标不是利润。</div></div>
+  <div class="flow"><span class="n">租户下单</span><span class="arr">→</span><span class="n money">支付渠道代收</span><span class="arr">→</span><span class="n money">平台对公入账</span><span class="arr">→</span><span class="n act">回调开通席位</span><span class="arr">→</span><span class="n">确认收入·开票</span></div>
+  <div class="answer" style="border-color:#fecdd3;background:#fff1f2"><div class="q" style="color:#be123c">逆向 · 退款</div><div class="a">客户提交申请与凭证 → 客服核事实（订单是否有效、是否重复购买）→ 财务复核定金额（按未使用时长折算，服务端重算）→ 原路退回渠道 → 已开票先红冲 → 系统回收席位/降级 → 三方对账归零才关账。</div></div>
+  <div class="flow"><span class="n back">客户申请</span><span class="arr">→</span><span class="n back">客服核事实</span><span class="arr">→</span><span class="n back">财务定金额</span><span class="arr">→</span><span class="n back">原路退回·红冲</span><span class="arr">→</span><span class="n">回收席位·对账</span></div>
+  <div class="table-wrap"><table><thead><tr><th>环节</th><th>谁执行</th><th>硬约束</th></tr></thead><tbody>
+    <tr><td>收款</td><td>支付渠道 + 系统回调</td><td>以渠道回调为准，前端"已付款"不算数</td></tr>
+    <tr><td>核事实</td><td>客服（或创始人兼）</td><td>只核订单与凭证，不算金额</td></tr>
+    <tr><td>定金额</td><td>财务 / 兼职会计</td><td>服务端按规则折算，申请人与审批人不同</td></tr>
+    <tr><td>出款</td><td>财务执行 + 渠道原路退回</td><td>企业客户退对公账户；已开票先红冲</td></tr>
+    <tr><td>关账</td><td>财务 + 系统对账</td><td>渠道流水 = 平台订单 = 财务凭证，差异不归零不关账</td></tr>
+  </tbody></table></div>
+  <div class="callout rose"><b>为什么必须原路退回：</b>反洗钱与风控要求，优先退回原支付渠道；跨路径退款需要额外的对公账户证明与授权函。企业退款只能公对公，不能退到个人账户。</div>
+  <div class="deep-links"><a href="admin.html#orders">订单与退款原型</a><a data-p="see">谁能管谁能看</a><a href="api.html">退款接口设计</a></div>`;}};
+
+P.see={title:'谁能管、谁能看：操作权和知情权是两回事',tag:'真实权限模型',head:'真实 SaaS 把"能不能操作"和"能不能看到数据"分开授权。一个能发起退款的客服，默认看不到公司的利润表；能看全部账的会计，通常不能改业务数据。',body:function(){return `
+  <div class="answer"><div class="q">为什么"管理员"不能一概而论</div><div class="a">"管理员"只是一个权限集合的名字，不代表看一切。真实系统按角色分别授予：<b>所有者</b>看全部（含财务与转让权）；<b>会计/簿记员</b>看全部账和报表但不能改业务、不能任命；<b>员工/客服</b>能处理客户、订阅、发票、支付甚至发起退款，但默认看不到公司级会计、利润表、MRR；<b>董事会/顾问</b>只读一份指定的财务概览，看不到客户和设置。</div></div>
+  <div class="table-wrap"><table><thead><tr><th>角色</th><th>能操作什么</th><th>能看到什么</th><th>看盈利？</th></tr></thead><tbody>
+    <tr><td><b>所有者 / 创始人</b></td><td>全部，含转让与删除</td><td>客户、订阅、发票、收款、财务报表、利润</td><td><span class="yes">✓ 全部</span></td></tr>
+    <tr><td><b>会计 / 簿记员</b></td><td>记账、出报表；不改业务数据</td><td>全部账务、利润表、流水、凭证</td><td><span class="yes">✓ 全部</span></td></tr>
+    <tr><td><b>客服 / 员工</b></td><td>工单、发票、记收款、发起退款</td><td>工单相关订单状态；看不到利润表与 MRR</td><td><span class="no">✗ 默认看不到</span></td></tr>
+    <tr><td><b>董事会 / 顾问</b></td><td>只读，不能改</td><td>一份共享财务概览（含利润），不含客户明细</td><td><span class="who">△ 指定范围</span></td></tr>
+    <tr><td><b>技术运维</b></td><td>发布、监控、恢复</td><td>系统指标与日志；不含金额与业务正文</td><td><span class="no">✗</span></td></tr>
+  </tbody></table></div>
+  <div class="callout info"><b>对应到本原型：</b>权限体系本来就是三层——菜单→权限码→数据范围。<b>数据范围那一层就是用来管"看什么"的</b>。现在是时候把它用足：给客服角色显式关闭 <span class="code">platform:finance:profit:view</span>，而不是只在文案里写"客服看不到钱"。</div>
+  <div class="callout warn"><b>平台方 vs 租户方的两条隔离线：</b>第一，平台方（所有管理员）默认看不到租户任务正文；第二，租户的管理员也看不到平台的经营数据。两条线独立，不能互相替代。</div>
+  <div class="deep-links"><a data-p="profit">看盈利谁能看</a><a href="admin.html#permissions">权限管理原型</a><a href="rules.html">CRUD 矩阵</a></div>`;}};
+
+P.profit={title:'真正的盈利，是不是管理员就能看？',tag:'直接回答你的问题',head:'不是。盈利是公司最高敏感的财务数据，真实做法是只给所有者、会计与董事会指定范围；运营看的是收入指标不是利润；客服、运维、租户管理员都看不到。',body:function(){return `
+  <div class="answer"><div class="q">"管理员"三个字里没有"看盈利"这项权力</div><div class="a">权限是按用途授权的：技术管理员管系统、客服管理员管工单、运营管理员管租户生命周期——他们都是管理员，但<b>没有一个人因为"是管理员"就自动获得利润表访问权</b>。看盈利需要单独授权，而且是最小化授权。</div></div>
+  <div class="table-wrap"><table><thead><tr><th>数据</th><th>谁能看</th><th>谁不能看</th><th>为什么</th></tr></thead><tbody>
+    <tr><td><b>MRR / ARR</b>（收入指标）</td><td>所有者、会计、运营（用于判断增长）</td><td>客服、运维、租户方</td><td>收入是经营指标，运营需要它判断续费与扩容</td></tr>
+    <tr><td><b>成本 / 毛利 / 净利</b>（盈利）</td><td>所有者、会计、董事会指定范围</td><td>运营、客服、运维、租户方</td><td>盈利是核心机密，与岗位日常工作无关</td></tr>
+    <tr><td><b>单个订单 / 退款状态</b></td><td>客服（处理工单所需）、财务</td><td>运维、其他租户</td><td>最小必要原则，只为完成任务</td></tr>
+    <tr><td><b>租户业务正文</b></td><td>租户内部按权限；平台方默认无</td><td>所有平台管理员（授权除外）</td><td>租户数据隔离是产品承诺</td></tr>
+  </tbody></table></div>
+  <div class="callout rose"><b>你要的那句实话：</b>原型里 admin.html 展示的 MRR 趋势是<b>收入看板</b>，不是利润表；它给运营看是合理的。但原型此前没有明确区分"收入"和"盈利"，容易让人以为管理员都能看公司赚多少钱。这一版明确：<b>成本与净利单独授权，默认只对所有者和会计开放</b>，运营与客服看不到。</div>
+  <div class="callout teal"><b>技术实现：</b>在"菜单→权限码→数据范围"三层校验的第三层，为财务接口增加两个可见性开关：<span class="code">revenue:view</span>（收入指标）与 <span class="code">profit:view</span>（成本/净利）。所有者与会计两者都有，运营只有前者，客服/运维/审计都没有。本原型 <a href="admin.html" style="color:#4338ca;text-decoration:underline">admin.html</a> 六视角切换时会按此隐藏 MRR 卡片——但记住前端隐藏只是演示，<b>真正的边界在服务端每个财务接口的二次校验</b>。</div>
+  <div class="deep-links"><a data-p="see">权限分层模型</a><a href="admin.html?role=finance">财务视角原型</a><a href="api.html">接口校验设计</a></div>`;}};
+
+P.execute={title:'具体怎么执行：一期按最小角色，留好拆分位置',tag:'落地配置',head:'把前面的结论变成可执行的一期方案：核心业务做全，支撑能力做最小，岗位由一人兼任，但权限码、角色、审计日志提前埋好，规模到了直接拆人不用改系统。',body:function(){return `
+  <div class="table-wrap"><table><thead><tr><th>层</th><th>一期做什么</th><th>一期不做什么</th><th>什么时候升级</th></tr></thead><tbody>
+    <tr><td><b>核心 · 租户交付</b></td><td>项目、任务、计划、提交/验收、延期、三层权限</td><td>不做复杂审批矩阵</td><td>始终要做深</td></tr>
+    <tr><td><b>核心 · 商业闭环</b></td><td>注册、开通、订阅、支付回调、开票、退款双人</td><td>不做多级分销与复杂定价</td><td>始终要做对</td></tr>
+    <tr><td>服务</td><td>最小工单 + 知识库 + 客服助手</td><td>不做健康度评分与流失预测</td><td>月工单 &gt; 200 拆专职客服</td></tr>
+    <tr><td>资金</td><td>对账关账、红冲、退款双人</td><td>不做多币种、不做复杂财务报表</td><td>有会计团队后开放报表角色</td></tr>
+    <tr><td>技术</td><td>发布、监控、备份、最小权限</td><td>不做复杂发布编排</td><td>有多个服务后再上运维岗</td></tr>
+    <tr><td>留痕</td><td>全操作审计、不可删改、异常告警</td><td>不设专职审计岗</td><td>大客户合规审查时设岗</td></tr>
+  </tbody></table></div>
+  <div class="card"><h3>一期平台侧最小人员配置（演示规模：1 个租户）</h3>
+    <div class="table-wrap" style="margin:0"><table><thead><tr><th>人</th><th>兼任的角色</th><th>保留但暂不指派的角色</th></tr></thead><tbody>
+      <tr><td>创始人 1 人</td><td>超级管理员 ＋ 运营 ＋ 最终审批</td><td>—</td></tr>
+      <tr><td>客服 1 人</td><td>客服管理员 ＋ 一线服务台</td><td>客户成功（暂由创始人兼）</td></tr>
+      <tr><td>兼职会计 1 人</td><td>财务管理员（仅退款复核与对账）</td><td>报表查看（暂不开放）</td></tr>
+      <tr><td>工程师（兼）</td><td>技术运维（发布与监控）</td><td>—</td></tr>
+      <tr><td>无人担任</td><td>审计能力由系统自动提供</td><td>审计管理员（合规需要时再设）</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout warn"><b>三条底线，一期就必须写进代码：</b>① 退款申请/初审/复核三人分离且金额服务端重算；② 平台方默认不读租户正文，排障需租户授权+限时+审计；③ 审计日志只追加、不可改、不可删，连超管都受监督。</div>
+  <div class="callout teal"><b>这就是为什么要在系统里"提前定义六个角色"：</b>角色、权限码、数据范围是<b>设计资产</b>，一次定义好，前期一人兼任零成本，后期拆岗只需改人员绑定。反过来，如果一开始就按六岗搭复杂流程，前期每个人都得走无用审批——真正的冗余在这里。</div>
+  <div class="deep-links"><a href="scope.html">开发范围与分期</a><a href="roles.html">规模化终态职责</a><a href="index.html">返回总导航</a></div>`;}};
+
+function render(k){
+  if(!P[k])k='wrong';
+  var p=P[k];
+  panel.innerHTML='<div class="panel-head"><div><h2>'+p.title+'</h2><p>'+p.head+'</p></div><span class="badge rose">'+p.tag+'</span></div>'+p.body();
+  document.querySelectorAll('.side-item').forEach(function(b){b.classList.toggle('active',b.dataset.p===k);});
+  window.scrollTo({top:0,behavior:'smooth'});
+  try{history.replaceState(null,'','#'+k);}catch(e){}
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b){e.preventDefault();render(b.dataset.p);}});
+render(location.hash.replace('#','')||'wrong');
+</script>
+</body>
+</html>

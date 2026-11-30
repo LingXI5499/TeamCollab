@@ -10,8 +10,12 @@ MySQL 8 + InnoDB + utf8mb4。共享库 + `tenant_id` 行级隔离；平台级表
 | 2 | `schema/02-tenant.sql` | 租户域 | 团队（租户）、成员、席位。必须有 `tenant_id` |
 | 3 | `schema/03-project-rbac.sql` | 项目域 | 项目、项目模板、项目角色/权限/菜单、成员角色。**项目级 RBAC 的核心** |
 | 4 | `schema/04-business.sql` | 业务域 | 阶段、任务、完成条件、周/日计划、评论、通知 |
-| 5 | `init/01-seed-platform.sql` | 初始化 | 唯一超管、6 个平台角色、平台菜单、套餐 |
-| 6 | `migration/` | 迁移 | Flyway 风格 `V<版本>__描述.sql`，上线后只追加不改历史 |
+| 5 | `schema/05-collaboration.sql` | 协作与客服域 | 邀请激活、延期申请、客服工单/回复、只读授权、附件元数据、任务事件 |
+| 6 | `nosql-design.md` | 非关系型设计 | 实体归属判据、MongoDB/Redis/ES/对象存储设计、跨库一致性 |
+| 7 | `init/01-seed-platform.sql` | 初始化 | 唯一超管、6 个平台角色、平台菜单、套餐 |
+| 8 | `migration/` | 迁移 | Flyway 风格 `V<版本>__描述.sql`，上线后只追加不改历史 |
+
+共 41 张关系表 + 3 个 MongoDB 集合 + 7 类 Redis key + 2 个 ES 索引。可视化讲解见 `prototype/design.html`。
 
 ## 权限模型（两层 + 项目级）
 
@@ -39,6 +43,56 @@ MySQL 8 + InnoDB + utf8mb4。共享库 + `tenant_id` 行级隔离；平台级表
 - 平台只有 1 个 `PLATFORM_SUPER_ADMIN`，唯一索引保证。
 - 项目角色编码在 `(tenant_id, project_id)` 内唯一，不同项目可以同名不同权限。
 - 模板升级不覆盖已自定义项目：`project.template_version` 记录建项目时的模板版本。
+- 延期/退款/项目申请均要求申请人与审批人不同，用 `CHECK` 约束兜底（应用层先校验）。
+- 客服只读授权 ≤24h：Redis TTL 即时失效，MySQL `support_grant.status` 由定时任务兜底。
+- 平台级表（含 `payment_notify`、`refund_order`、`refund_notify`、`project_template`、`template_role`）不参与租户隔离，见 `application.yml` 的 `ignore-tables`。
+
+## 表关系（ER）
+
+关系型核心链路（箭头为一对多，`──` 为多对多关联表）：
+
+```
+平台域
+  platform_admin ── platform_admin_role ── platform_role
+                                              │  ├─ platform_role_permission ── platform_permission
+                                              │  └─ platform_role_menu ────── platform_menu
+  package_plan ──< subscription_order ──< payment_notify
+                          │  ├─< refund_order ──< refund_notify
+                          │  └─< invoice
+
+租户域 + 项目域（业务主线）
+  tenant ──< tenant_member ──< tenant_invite
+     │            │
+     │            └──< project_member_role >── project_role
+     │                                            ├─ project_role_permission ── project_permission
+     │                                            └─ project_role_menu ────── project_menu
+     └──< project ──< project_phase ──< task
+            │  ↑           │              ├─< task_collaborator ── tenant_member
+            │  │           │              ├─< task_condition
+            │  │           │              ├─< task_delay_apply ── tenant_member（审批人）
+            │  │           │              ├─< task_event
+            │  │           │              └─< task_comment ──< attachment
+            │  │           └─< week_plan ──< daily_plan
+            │  └─ project_apply（审批通过后生成 project，申请人→负责人）
+            └─< attachment
+
+客服域（跨域引用，不走租户拦截器）
+  support_ticket ──< support_ticket_reply
+        │  └─< support_grant ── platform_admin（被授权客服）
+        └──────── tenant（工单归属）
+```
+
+非关系型关联（逻辑引用，非数据库外键）：
+
+```
+MongoDB conversation ──< message ──(mentions)── tenant_member
+       └── conversation_state ── tenant_member
+       message.file.object_key ──> attachment.object_key ──> 对象存储
+Redis  tc:unread / tc:online / tc:token / tc:idem / tc:grant / tc:cache
+       └─ 键中带 tenant_id，按租户前缀隔离；由 MongoDB 消息事件与 MySQL 状态事件驱动更新
+ES     tc_audit_*  <- tenant_audit_log      tc_task_* <- task / task_comment
+       └─ 只读投影，不作为数据源，丢失可从 MySQL 重建
+```
 
 ## 统一字段约定
 

@@ -78,6 +78,10 @@
   .support-fab:hover{transform:translateY(-3px) scale(1.04)}
   .support-fab .badge{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:#f43f5e;font-size:8px;display:grid;place-items:center;border:2px solid #fff}
   .support-panel{position:fixed;right:22px;bottom:80px;width:350px;max-height:min(560px,calc(100vh - 100px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 28px 70px -24px rgba(15,23,42,.45);z-index:69;display:flex;flex-direction:column;overflow:hidden}
+  .support-panel[hidden]{display:none!important}
+  .sp-input[hidden]{display:none!important}
+  .support-fab .badge[hidden]{display:none!important}
+  .support-fab.on{background:linear-gradient(135deg,#4338ca,#6d28d9)}
   .sp-head{padding:14px 16px;background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;display:flex;align-items:center;gap:10px}
   .sp-head .av{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#5b5bf7,#14b8a6);display:grid;place-items:center;font-size:13px;font-weight:700}
   .sp-head b{font-size:12px}.sp-head small{display:block;font-size:8px;color:#a5b4fc;margin-top:3px}
@@ -1024,6 +1028,8 @@
                     <div class="pmenu-group"><b>业务决策</b>
                       <a href="rules.html"><span class="mi" style="background:#f43f5e">规</span><span><b>决策权与 CRUD</b><small>谁能建 · 谁能验收 · 谁能改</small></span><span class="ar">↗</span></a>
                       <a href="rules.html#delay"><span class="mi" style="background:#f59e0b">延</span><span><b>延期处理规则</b><small>申请 · 审批 · 自动关闭</small></span><span class="ar">↗</span></a>
+                      <a href="design.html"><span class="mi" style="background:#0ea5e9">库</span><span><b>业务实现与数据库设计</b><small>实体 · 存储划分 · 表关系</small></span><span class="ar">↗</span></a>
+                      <a href="api.html"><span class="mi" style="background:#8b5cf6">API</span><span><b>接口设计</b><small>REST · 权限码 · 审批三段式</small></span><span class="ar">↗</span></a>
                     </div>
                     <div class="pmenu-group"><b>数据与模块</b>
                       <a href="members.html"><span class="mi" style="background:#0ea5e9">例</span><span><b>成员实例台账</b><small>具名权限三层算例</small></span><span class="ar">↗</span></a>
@@ -3513,10 +3519,14 @@
 (function(){
   var fab=document.getElementById('supportFab'),panel=document.getElementById('supportPanel');
   if(!fab||!panel) return;
-  function toggle(open){ panel.hidden = open ? false : true; }
-  fab.addEventListener('click',function(e){ e.stopPropagation(); fab.querySelector('.badge').hidden=true; var vm=document.getElementById('viewMenu'); if(vm) vm.hidden=true; toggle(panel.hidden); });
-  document.addEventListener('click',function(e){ if(!panel.contains(e.target) && !fab.contains(e.target)) panel.hidden=true; });
-  document.getElementById('supportClose').addEventListener('click',function(){ toggle(false); });
+  var badge=fab.querySelector('.badge');
+  function isOpen(){ return !panel.hidden; }
+  function openSupport(){ panel.hidden=false; fab.classList.add('on'); if(badge) badge.hidden=true; var vm=document.getElementById('viewMenu'); if(vm) vm.hidden=true; }
+  function closeSupport(){ panel.hidden=true; fab.classList.remove('on'); }
+  fab.addEventListener('click',function(e){ e.stopPropagation(); if(isOpen()) closeSupport(); else openSupport(); });
+  document.addEventListener('click',function(e){ if(isOpen() && !panel.contains(e.target) && !fab.contains(e.target)) closeSupport(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && isOpen()) closeSupport(); });
+  document.getElementById('supportClose').addEventListener('click',function(e){ e.stopPropagation(); closeSupport(); });
   panel.querySelectorAll('[data-sp-tab]').forEach(function(b){
     b.addEventListener('click',function(){
       panel.querySelectorAll('[data-sp-tab]').forEach(function(x){x.classList.remove('on');});

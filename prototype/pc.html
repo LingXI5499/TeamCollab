@@ -123,6 +123,11 @@
   .login-form{display:flex;flex-direction:column;gap:14px}
   .login-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}
   .login-row a{color:var(--indigo);font-weight:600}
+  .login-platform-link{margin-top:-4px;font-size:10px;color:var(--muted);text-align:right}
+  .login-platform-link a{color:var(--indigo);font-weight:700}
+  .platform-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid #dbe3ef;border-radius:8px;background:#fff;color:#3730a3;font-size:11px;font-weight:700;text-decoration:none;transition:.16s}
+  .platform-link:hover{border-color:#a5b4fc;background:#f5f3ff;transform:translateY(-1px)}
+  .platform-link .i{width:14px;height:14px}
   .checkline{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
   .checkline input{accent-color:var(--indigo)}
   .login-submit{width:100%;padding:12px;font-size:14px;border-radius:11px;margin-top:2px}
@@ -933,7 +938,7 @@
         <div class="field" id="loginAccount"><label>工作邮箱</label><input class="input" type="email" value="lin.zhiyuan@xingzhou.dev" autocomplete="username" /></div>
         <div class="field" id="loginPhone" hidden><label>手机号</label><input class="input" type="tel" value="138 0000 8821" autocomplete="tel" /></div>
         <div class="field"><label>密码</label><input class="input" type="password" value="teamcollab" autocomplete="current-password" /></div>
-        <div class="field"><label>工作区</label><select class="select"><option>星舟科技 · 产品研发团队（12 人）</option><option>星舟科技 · 交付实施组（6 人）</option></select></div>
+        <div class="field"><label>工作区</label><select class="select" id="loginWorkspace"><option value="team">星舟科技 · 产品研发团队（12 人）</option><option value="delivery">星舟科技 · 交付实施组（6 人）</option><option value="platform">TeamCollab · 平台运营后台（超级管理员）</option></select><div class="login-platform-link">平台运营 / 超级管理员？<a href="admin.html">打开独立后台 →</a></div></div>
         <div class="login-row"><span class="checkline"><input type="checkbox" checked /> 7 天内保持登录</span><a href="#" data-toast="演示版：密码重置流程暂未接入">忘记密码？</a></div>
         <button class="btn primary login-submit" type="submit">进入工作台 <svg class="i" viewBox="0 0 24 24"><use href="#i-chevron-right"></use></svg></button>
       </form>
@@ -993,6 +998,7 @@
       <div class="crumb"><span id="crumbGroup">协作</span><i>/</i><b id="crumbPage">工作台</b></div>
       <div class="global-search"><svg class="i" viewBox="0 0 24 24"><use href="#i-search"></use></svg><input id="globalSearch" placeholder="搜索任务、项目、成员…" /><kbd>⌘ K</kbd></div>
       <div class="top-actions">
+        <a class="platform-link" href="admin.html"><svg class="i" viewBox="0 0 24 24"><use href="#i-building"></use></svg>平台运营后台</a>
         <span class="env-pill" id="envPill">演示环境</span>
         <button class="icon-btn" data-page="notifications" aria-label="通知"><svg class="i" viewBox="0 0 24 24"><use href="#i-bell"></use></svg><span class="ping"></span></button>
         <div class="top-user"><span class="avatar av-1 sm" id="topUserAvatar">林</span><div><b id="topUserName">林知远</b><span id="topUserRole">所有者</span></div></div>
@@ -1617,7 +1623,7 @@
       <section class="page" data-page="platform" hidden>
         <div class="page-head">
           <div><div class="eyebrow">PLATFORM CONSOLE</div><h1>平台控制台 <span class="badge rose" style="vertical-align:middle">SUPER ADMIN</span></h1><p>平台侧管租户、套餐、订单、管理员与模板；业务内容默认不可见，所有操作写入独立平台审计。</p></div>
-          <div class="head-actions"><button class="btn ghost" data-toast="演示版：平台审计导出需二次确认">导出平台审计</button><button class="btn soft" data-open="modal-tenant"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>开通租户</button><button class="btn primary" data-open="modal-admin"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
+          <div class="head-actions"><a class="btn ghost" href="admin.html">打开独立后台</a><button class="btn ghost" data-toast="演示版：平台审计导出需二次确认">导出平台审计</button><button class="btn soft" data-open="modal-tenant"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>开通租户</button><button class="btn primary" data-open="modal-admin"><svg class="i" viewBox="0 0 24 24"><use href="#i-plus"></use></svg>新增管理员</button></div>
         </div>
         <div class="platform-banner"><svg class="i" viewBox="0 0 24 24"><use href="#i-crown"></use></svg><span><b>超级管理员唯一：</b>当前演示身份为 <b>PLATFORM_SUPER_ADMIN</b>。平台只有 1 名超级管理员，可任命 / 撤销其他管理员；管理员分为运营、财务、客服、审计、技术运维等类型。</span></div>
         <div class="console-tabs" id="consoleTabs">
@@ -2265,6 +2271,11 @@
   if(loginForm){
     loginForm.addEventListener('submit', function(e){
       e.preventDefault();
+      var ws = document.getElementById('loginWorkspace');
+      if(ws && ws.value === 'platform'){
+        window.location.href = 'admin.html';
+        return;
+      }
       navigate('workbench');
       setTimeout(function(){ toast('欢迎回来，林知远。演示数据已加载'); }, 300);
     });

@@ -3090,7 +3090,8 @@
     tnCreatedName = name;
     document.getElementById('tnSuccessMeta').textContent = name + ' · ' + code;
     document.getElementById('tnSuccessDetail').textContent = tnPlan + ' · ' + seats + ' 席位 · 待所有者激活';
-    document.getElementById('tnSuccessNote').innerHTML = '初始化清单：数据空间、默认角色（OWNER / ADMIN / MEMBER / VIEWER）、默认模板「' + document.getElementById('tnTemplate').value + '」与审计策略已生成；所有者激活邮件与初始成员邀请已排队发送。';
+    var inviteCount = document.getElementById('tnMembers').value.trim() ? document.getElementById('tnMembers').value.split(',').filter(function(s){ return s.trim(); }).length : 0;
+    document.getElementById('tnSuccessNote').innerHTML = '初始化清单：数据空间、默认角色（OWNER / ADMIN / MEMBER / VIEWER）、默认模板「' + document.getElementById('tnTemplate').value + '」与审计策略已生成；所有者激活邮件' + (inviteCount ? '与 ' + inviteCount + ' 条初始成员邀请' : '') + '已排队发送。';
     tnStep = 4;
     updateTnStep();
     toast('租户已开通：所有者激活邀请已发送');

@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="ticket-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">SUPPORT DESK</div>
         <h1>客服工单台</h1>
         <p>跨租户处理工单；内部备注只有客服可见，客户回复会把状态拉回处理中。</p>
       </div>
@@ -11,7 +10,7 @@
 
     <el-card shadow="never">
       <div class="toolbar">
-        <el-input v-model="query.tenantId" placeholder="租户 ID" clearable style="width: 130px" @change="reload" />
+        <el-input v-model="query.tenantId" placeholder="按租户 ID 筛选" clearable style="width: 160px" @change="reload" />
         <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 150px" @change="reload">
           <el-option v-for="(v, k) in TICKET_STATUS" :key="k" :label="v.label" :value="k" />
         </el-select>
@@ -168,14 +167,8 @@ const assignVisible = ref(false)
 const assigneeId = ref('')
 
 async function load() {
-  // 平台侧工单是跨租户数据，后端要求显式 X-Tenant-Id；
-  // 没填租户时直接空态，避免首屏弹一条"缺少租户上下文"的错误。
-  if (!query.tenantId) {
-    rows.value = []
-    total.value = 0
-    loading.value = false
-    return
-  }
+  // 平台客服台默认拉全租户工单；租户 ID 只是可选筛选条件，
+  // 没填也能看到列表（后端平台账号不强制租户头）。
   loading.value = true
   try {
     const result = await supportApi.platformTickets({

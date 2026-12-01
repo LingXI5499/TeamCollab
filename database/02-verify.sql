@@ -115,8 +115,9 @@ INSERT INTO _exp_col (table_name, column_name) VALUES
 ('subscription_order','subtotal'),('subscription_order','discount'),('subscription_order','coupon_amount'),
 ('subscription_order','payable_amount'),('subscription_order','grant_status'),
 ('payment_notify','trade_no'),('payment_notify','verify_pass'),('payment_notify','processed'),
-('refund_order','refund_amount'),('refund_order','reviewer_id'),('refund_order','approver_id'),
-('refund_order','active_slot'),
+('refund_order','refund_amount'),('refund_order','applicant_type'),('refund_order','reviewer_id'),
+('refund_order','approver_id'),('refund_order','active_slot'),
+('invoice','active_slot'),('package_plan','plan_version'),
 ('invoice','invoice_no'),('invoice','red_of_invoice_id'),('invoice','tax_rate'),
 ('coupon','code'),('coupon','coupon_type'),
 ('support_ticket','ticket_no'),('support_ticket','sla_status'),('support_ticket','assignee_id'),
@@ -159,7 +160,8 @@ INSERT INTO _exp_index (table_name, index_name) VALUES
 ('task_delay_apply','uk_task_times'),
 ('task_dependency','uk_task_dep'),
 ('plan_item','uk_plan_task'),
-('package_plan','uk_plan_code'),
+('package_plan','uk_plan_code_version'),
+('invoice','uk_order_active'),
 ('tenant_subscription','uk_tenant_seq'),
 ('subscription_order','uk_order_no'),
 ('subscription_order','uk_idem'),
@@ -197,8 +199,10 @@ INSERT INTO _exp_check (table_name, constraint_name) VALUES
 ('daily_plan','chk_daily_hours'),
 ('subscription_order','chk_order_amount'),
 ('refund_order','chk_refund_amount'),
+('refund_order','chk_refund_applicant_type'),
 ('refund_order','chk_refund_three_sep'),
-('support_grant','chk_grant_window');
+('support_grant','chk_grant_window'),
+('support_grant','chk_grant_24h');
 
 -- ===========================================================================
 -- A. 基础配置
@@ -705,6 +709,19 @@ SELECT 'J 业务', '项目申请预招募成员指向不存在的主体', '0',
 FROM project_apply_member am
 WHERE NOT EXISTS (SELECT 1 FROM project_apply a WHERE a.id = am.apply_id)
    OR NOT EXISTS (SELECT 1 FROM tenant_member m WHERE m.id = am.member_id);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '同一订单存在多张有效发票', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM (SELECT order_no FROM invoice
+      WHERE status IN ('PENDING', 'ISSUED')
+      GROUP BY order_no HAVING COUNT(*) > 1) x;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '客服只读授权窗口超过 24 小时', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM support_grant
+WHERE effective_to > DATE_ADD(effective_from, INTERVAL 24 HOUR);
 
 -- ===========================================================================
 -- 汇总输出

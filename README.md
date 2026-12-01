@@ -21,7 +21,7 @@
 | 原型 | **17 个单文件原型 + 1 个开发基线页**：五端（登录 / 平台后台 2 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引** + **业务实现与数据库设计** + **接口设计** + **真实业务模型（纠偏版）** + **平台角色与职责（两角色）** + **最终开发范围确认**；index 双栏「原型介绍站」；各后台顶栏京东式双栏导航；客服助手可收成球并与导航互斥 |
 | 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 13 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
 | 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus，1 个占位页，无业务页面 |
-| 数据库 | **65 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（六模块）、`03-seed.sql` 种子、`02-verify.sql` 61 项校验、`04-nosql.md` 非关系型设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 15 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
+| 数据库 | **65 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（六模块）、`03-seed.sql` 种子、`02-verify.sql` 63 项校验、`04-nosql.md` 非关系型设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
 | 接口契约 | `docs/api-design.md`（9 组接口 + 错误码 + 请求响应示例）|
 | 开发约定 | `AGENTS.md` + `skills/`（7 类技能）已就绪 |
 | 团队 | 6 人（3 全栈 + 1 测试 + 1 运维 + 1 文档原型） |
@@ -71,7 +71,7 @@ TeamCollab/
 │   └── src/{api,views,components,stores,router,composables,utils,types,styles}
 ├── database/                                   # 数据库（四个文件，按序执行）
 │   ├── 01-schema.sql                           # 建库建表：65 张，六模块
-│   ├── 02-verify.sql                           # 校验：61 项 PASS/FAIL
+│   ├── 02-verify.sql                           # 校验：63 项 PASS/FAIL
 │   ├── 03-seed.sql                             # 种子：权限目录 79 条 + 星舟科技实例
 │   └── 04-nosql.md                             # Redis / MongoDB / ES / 对象存储
 ├── skills/                                     # 项目技能库（7 类）

@@ -1015,6 +1015,7 @@ CREATE TABLE plan_item (
 -- ============================================================================
 
 -- D1 套餐：价格、席位单价、权益配额
+-- 同一套餐可多版本共存（改价不覆盖历史），订单与订阅都存 plan_version 快照
 CREATE TABLE package_plan (
     id                bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     plan_code         varchar(32)     NOT NULL COMMENT '套餐编码 STARTER/TEAM/BUSINESS/ENTERPRISE',
@@ -1037,8 +1038,8 @@ CREATE TABLE package_plan (
     create_time       datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time       datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_plan_code (plan_code),
-    KEY idx_plan_status (status, plan_code)
+    UNIQUE KEY uk_plan_code_version (plan_code, plan_version) COMMENT '改价时新增版本，不覆盖历史',
+    KEY idx_plan_status (status, plan_code, plan_version)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='套餐';
 
 -- D2 租户订阅权益快照：append-only，每次支付/退款生成新 seq
@@ -1177,7 +1178,8 @@ CREATE TABLE refund_order (
     evidence        varchar(512)             DEFAULT NULL COMMENT '凭证 URL 或说明',
     way             varchar(32)     NOT NULL COMMENT 'ORIGINAL 原路退回 / BANK 对公',
     status          varchar(24)     NOT NULL DEFAULT 'APPLIED' COMMENT 'APPLIED/REVIEWING/APPROVED/REFUNDING/REFUNDED/REJECTED/FAILED',
-    applicant_id    bigint unsigned          DEFAULT NULL COMMENT '申请人（租户组长或客服）',
+    applicant_type  varchar(16)     NOT NULL DEFAULT 'TENANT_MEMBER' COMMENT '申请人主体 TENANT_MEMBER 组长申请 / PLATFORM_ADMIN 客服代申请',
+    applicant_id    bigint unsigned          DEFAULT NULL COMMENT '申请人 ID，主体由 applicant_type 决定',
     reviewer_id     bigint unsigned          DEFAULT NULL COMMENT '初审人（平台客服）',
     approver_id     bigint unsigned          DEFAULT NULL COMMENT '终审人（超管）',
     refund_trade_no varchar(96)              DEFAULT NULL COMMENT '渠道退款流水号',
@@ -1199,6 +1201,7 @@ CREATE TABLE refund_order (
     KEY idx_status (status),
     KEY idx_tenant (tenant_id),
     CONSTRAINT chk_refund_amount CHECK (amount >= 0 AND refund_amount >= 0 AND used_amount >= 0 AND discount_back >= 0),
+    CONSTRAINT chk_refund_applicant_type CHECK (applicant_type IN ('TENANT_MEMBER', 'PLATFORM_ADMIN')),
     CONSTRAINT chk_refund_three_sep CHECK (
         reviewer_id IS NULL OR approver_id IS NULL OR reviewer_id <> approver_id
     )
@@ -1255,8 +1258,12 @@ CREATE TABLE invoice (
     issued_time      datetime                 DEFAULT NULL COMMENT '开具时间',
     create_time      datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time      datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    active_slot      tinyint GENERATED ALWAYS AS (
+        CASE WHEN status IN ('PENDING', 'ISSUED') THEN 1 ELSE NULL END
+    ) VIRTUAL COMMENT '有效票唯一槽，保证一张订单同时只有一张有效发票',
     PRIMARY KEY (id),
     UNIQUE KEY uk_invoice_no (invoice_no),
+    UNIQUE KEY uk_order_active (order_no, active_slot),
     KEY idx_tenant (tenant_id),
     KEY idx_order (order_no),
     KEY idx_red_of (red_of_invoice_id)
@@ -1348,7 +1355,8 @@ CREATE TABLE platform_cost_record (
     create_time     datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_cost_no (cost_no),
-    KEY idx_period_type (period, cost_type)
+    KEY idx_period_type (period, cost_type),
+    KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='平台成本记录';
 
 -- ============================================================================
@@ -1430,7 +1438,8 @@ CREATE TABLE support_grant (
     KEY idx_tenant_status (tenant_id, status),
     KEY idx_grantee (grantee_id),
     KEY idx_request_status (request_status, effective_to),
-    CONSTRAINT chk_grant_window CHECK (effective_to > effective_from)
+    CONSTRAINT chk_grant_window CHECK (effective_to > effective_from),
+    CONSTRAINT chk_grant_24h CHECK (effective_to <= DATE_ADD(effective_from, INTERVAL 24 HOUR))
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='客服业务只读授权';
 
 -- E4 附件元数据：文件本体在对象存储，本表只存 key 与归属

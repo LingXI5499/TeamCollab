@@ -19,8 +19,8 @@
 | --- | --- |
 | 需求与开发规划 | **V1.2**：四角色功能矩阵、C01–C06 核心流程、FN-01–FN-38 功能清单、四域 30 张表 + 14 类待建实体；**V1.3 修订包**：41→61 表、86 权限、7 态订单、25 条验收 |
 | 原型 | **18 个单文件原型 + 1 个开发基线页**：五端（登录 / 平台后台 2 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引** + **业务实现与数据库设计** + **接口设计** + **真实业务模型（纠偏版）** + **平台角色与职责（两角色）** + **最终开发范围确认** + **协作与内容（群聊/文件/协作文档）**；index 双栏「原型介绍站」；各后台顶栏京东式双栏导航；客服助手可收成球并与导航互斥 |
-| 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 13 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
-| 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus，1 个占位页，无业务页面 |
+| 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 18 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
+| 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus + 登录页 / 路由守卫 / 权限 store / 布局，业务页面待开发 |
 | 数据库 | **81 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（七模块）、`03-seed.sql` 种子、`02-verify.sql` 75 项校验、`04-nosql.md` 非关系型与消息设计、`docs/index-design.md` 索引设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
 | 接口契约 | `docs/api-design.md`（RESTful，10 组接口 + 7 个通用错误码 + 请求响应示例）|
 | 开发约定 | `AGENTS.md` + `skills/`（7 类技能）已就绪 |
@@ -62,11 +62,10 @@ TeamCollab/
 ├── .gitattributes
 ├── backend/                                    # 后端骨架（Spring Boot 3.5.16 + JDK 17）
 │   ├── pom.xml                                 # 父 POM：三模块聚合
-│   ├── teamcollab-common/                      # constant/context/enum/exception/json/properties/result/utils
+│   ├── teamcollab-common/                      # constant/context/enums/exception/json/properties/result/utils
 │   ├── teamcollab-pojo/                        # entity/dto/vo
-│   └── teamcollab-service/                     # aspect/config/handler/interceptor/task/websocket
-│                                               # + auth/rbac/dict/audit/tenant/project/taskmodule/
-│                                               #   plan/comment/notification/stats/platform/billing
+│   └── teamcollab-service/                     # 三层：controller/service/mapper（各自按模块分组）
+│                                               # + 横切：aspect/config/handler/interceptor/job/listener/security/websocket
 ├── frontend/                                   # 前端骨架（Vue 3.5 + Vite + Element Plus）
 │   └── src/{api,views,components,stores,router,composables,utils,types,styles}
 ├── database/                                   # 数据库（四个 SQL/MD 文件，按序执行）
@@ -199,8 +198,8 @@ TeamCollab/
 | [docs/collaboration-design.md](docs/collaboration-design.md) | **协作与内容域设计** | 群聊为何上行 REST、下行 WebSocket 与多实例广播；上传制品与在线协作文档的区别；文件白名单、预签名直传、分片秒传、预览与病毒扫描；文档块模型与 Yjs 协同编辑、行内评论、版本 diff；附 6 个闭环缺口 |
 | [docs/index-design.md](docs/index-design.md) | **索引设计** | 300 个索引的用途清单、4 处冗余清理、5 条关键查询的 EXPLAIN 实测（含 filesort 说明）、7 类反模式、容量与巡检方法 |
 | [docs/runtime-verification.md](docs/runtime-verification.md) | **运行期实测报告** | Redis 23 项 + Outbox 13 项真机实测与原始数字；RabbitMQ 未测的三条原因与补测清单 |
-| [docs/dev-plan/README.md](docs/dev-plan/README.md) | **三人并行开发总览** | 三线划分理由、阶段 0A/0B 前置、每人前后端工作量、线 3 四批次序、里程碑与防冲突五条 |
-| [docs/engineering-skeleton.md](docs/engineering-skeleton.md) | **工程骨架与包结构约定** | 三 Maven 模块的包职责、14 个功能模块三层结构、前端目录、8 条分层红线；只写约定不写代码 |
+| [docs/dev-plan/README.md](docs/dev-plan/README.md) | **三人并行开发总览** | 三线划分理由、阶段 0A/0B 前置、每人前后端工作量、线 3 四批次序、里程碑与防冲突六条（含先拉后改） |
+| [docs/engineering-skeleton.md](docs/engineering-skeleton.md) | **工程骨架与包结构约定** | 三 Maven 模块的包职责、18 个业务模块的三层结构、前端目录、8 条分层红线；只写约定不写代码 |
 | [docs/dev-plan/line1-platform-rbac.md](docs/dev-plan/line1-platform-rbac.md) | **线 1 任务与验收清单** | 平台与权限：注册登录、会话跟踪、改密、验证码、权限判定、角色权限菜单分配与启停；12 项任务 + 5 组验收 |
 | [docs/dev-plan/line2-delivery-core.md](docs/dev-plan/line2-delivery-core.md) | **线 2 任务与验收清单** | 交付主线：团队、项目、阶段、任务、验收人规则、周计划为主线的日计划、依赖与甘特；12 项任务 + 6 组验收 |
 | [docs/dev-plan/line3-billing-collab.md](docs/dev-plan/line3-billing-collab.md) | **线 3 任务与验收清单** | 商业与协作：订单支付退款发票对账、工单授权、群聊、项目文件、知识库；10 项任务 + 6 组验收 |

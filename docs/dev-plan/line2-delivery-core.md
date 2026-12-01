@@ -1,7 +1,8 @@
 # 线 2 · 交付主线：开发任务与验收清单
 
-> 负责人：开发 B ｜ 后端独占包：`tenant` `project` `taskmodule` `plan` `comment` `stats`
-> 前端独占目录：`views/team` `views/project` `views/task` `views/plan` `views/workbench`
+> 负责人：开发 B ｜ 后端独占模块（三层各一处）：`tenant` `project` `taskmodule` `plan` `comment` `stats`
+> 即 `controller/{模块}/`、`service/{模块}/`（含 `impl`）、`mapper/{模块}/`、`resources/mapper/{模块}/`
+> 前端独占目录：`frontend/src/views/{team,project,task,plan,workbench}`
 > 依据：`docs/api-design.md` §4/§5/§9，`database/01-schema.sql` 模块 C（23 张表）
 
 ## 0. 开工前置

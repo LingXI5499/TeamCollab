@@ -1,13 +1,16 @@
 # 三人并行开发：总览
 
 > 三份清单各管一条线，本文件说明**为什么这样分、谁先做什么、怎么不打架**。
-> 依据：`AGENTS.md` 1.6–1.8、`docs/engineering-skeleton.md`、`docs/api-design.md`。
+> 依据：`AGENTS.md` 零、1.4–1.9、`docs/engineering-skeleton.md`、`docs/api-design.md`。
 
-| 线 | 负责人 | 后端独占包 | 前端独占目录 | 任务数 | 涉及页面 | 文档 |
+| 线 | 负责人 | 后端独占模块 | 前端独占目录 | 任务数 | 涉及页面 | 文档 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 线 1 平台与权限 | 开发 A | `auth` `rbac` `platform` `dict` | `views/auth` `views/platform` | 13 | 11 | [line1](line1-platform-rbac.md) |
-| 线 2 交付主线 | 开发 B | `tenant` `project` `taskmodule` `plan` `comment` `stats` | `views/team` `views/project` `views/task` `views/plan` `views/workbench` | 13 | 12 | [line2](line2-delivery-core.md) |
-| 线 3 商业与协作 | 开发 C | `billing` `support` `chat` `file` `doc` `notification` `audit` | `views/billing` `views/support` `views/chat` `views/file` `views/doc` | 21（主干 15 + 细分 6） | 17 | [line3](line3-billing-collab.md) |
+| 线 1 平台与权限 | 开发 A | `auth` `rbac` `platform` `dict` | `views/auth` `views/platform` | 13 | 11 | [line1](line1-platform-rbac.md) ｜ [下发提示词](prompt-line1.md) |
+| 线 2 交付主线 | 开发 B | `tenant` `project` `taskmodule` `plan` `comment` `stats` | `views/{team,project,task,plan,workbench}` | 13 | 12 | [line2](line2-delivery-core.md) ｜ [下发提示词](prompt-line2.md) |
+| 线 3 商业与协作 | 开发 C | `billing` `support` `chat` `file` `doc` `audit` `notification` | `views/{billing,support,chat,file,doc}` | 21（主干 15 + 细分 6） | 17 | [line3](line3-billing-collab.md) ｜ [下发提示词](prompt-line3.md) |
+
+> **一个模块占四处**：`controller/{模块}/`、`service/{模块}/`（含 `impl`）、`mapper/{模块}/`、`resources/mapper/{模块}/`。
+> 包结构是**先分层、再分模块**，不是先分模块——详见 `AGENTS.md` 零 与 1.4。
 
 ## 一、为什么按这三条线分
 
@@ -99,13 +102,14 @@
 | M3 能收钱 | T3-01～T3-05 完成 | 依赖 M1；与 M2 并行 |
 | M4 全链路 | 三条线主干任务完成，`02-verify.sql` + 两个 runtime 脚本全 PASS | — |
 
-## 五、防冲突的五条规则
+## 五、防冲突的六条规则
 
 1. **共用文件改动走 PR 评审**：`teamcollab-common/**`、`teamcollab-pojo/**`、`service/config|handler|aspect|interceptor|job|listener/**`、`frontend/src/{api,router,stores,directives,layouts,components}/**`（模块子目录除外）、`database/**`、`AGENTS.md`、`docs/**`。
 2. **pojo 实体归表所属模块的线**：`TenantMemberEntity` 归线 2，其他线要用就调它的 Service，不改实体。
 3. **分支命名**：`feat/line1-*`、`feat/line2-*`、`feat/line3-*`；合并前 rebase main，冲突优先改自己的文件。
 4. **接口契约先行**：改 `api-design.md` 必须先在其他两人可见的群里说，不能先改代码后补文档。
 5. **各自勾自己的验收项**：三份清单的 `[ ]` 只由本线负责人勾，不代勾。
+6. **先拉后改，提交前再拉**：开工前与每次提交前都执行 `git fetch origin && git rebase origin/main`，冲突按 `AGENTS.md` 1.9.4 处理；编译不通过不许提交，禁止 `git add -A`。
 
 ## 六、每人开工第一件事
 

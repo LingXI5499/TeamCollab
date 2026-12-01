@@ -148,3 +148,67 @@ MYSQL="mysql -h 127.0.0.1 -P 3399 -u root --default-character-set=utf8mb4" bash 
 ```
 
 两个脚本都以 `ALL PASS` / `存在失败项` 结尾并设置退出码，可直接接 CI。
+
+---
+
+## 七、线 3 实时通道联调（群聊推送 + 通知落库）
+
+### 7.1 环境与前提
+
+| 依赖 | 是否必需 | 说明 |
+| --- | --- | --- |
+| MySQL | 必需 | `01-schema.sql` + `03-seed.sql` 已导入 |
+| Redis | **必需** | 群聊广播靠 Pub/Sub 跨线程/跨实例；失效则推送链路断在这里 |
+| RabbitMQ | 可缺 | 见 7.2 的 memory 模式；有 broker 时行为完全一致 |
+
+### 7.2 MQ 的 memory 模式
+
+本机没有 RabbitMQ 时，outbox 里的事件永远投不出去，群聊推送与站内信会停在
+"已写入 outbox"这一步，功能看起来像坏的。为此加了进程内分发：
+
+```yaml
+teamcollab:
+  mq:
+    mode: ${MQ_MODE:rabbit}    # rabbit（默认）| memory
+spring:
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: ${MQ_LISTENER_ENABLED:true}   # memory 模式置 false
+```
+
+- `LocalEventBus` 仅在 `mode=memory` 时装配，路由表与 `RabbitConfig` 的 Binding 一一对应
+  （`*.notification.*` / `task.*.*` / `doc.*.*` / `chat.message.created` / `export.requested`）。
+- 业务侧完全无感：仍然只写 outbox，仍由 `OutboxRelayJob` 驱动状态机（PENDING → SENT / 重试 → DEAD）。
+- 语义差异只有一条：没有 broker 的持久化与 prefetch，进程挂掉时"已取出未处理"的事件会重投
+  （幂等键保证不会重复生效）。
+- 启用方式：`MQ_MODE=memory MQ_LISTENER_ENABLED=false`，或测试里用
+  `@SpringBootTest(properties = {"teamcollab.mq.mode=memory", ...})`。
+
+### 7.3 测试项与结果
+
+`ChatRealtimeIT`（真实 HTTP 端口 + 真实 WebSocket 客户端 + 真实 Redis）：
+
+| 用例 | 断言 |
+| --- | --- |
+| 无 token 握手 | 连接被拒（`ExecutionException`） |
+| 两个客户端订阅同一频道 | REST 发送 → 落库 → outbox → 分发 → Redis → **两个客户端都收到 `MESSAGE` 帧** |
+| 通知事件 | 写 outbox → 分发 → `NotifyListener` → 站内信落库，标题与模板一致 |
+
+```bash
+cd backend
+DB_PASSWORD=*** mvn -pl teamcollab-service test -Dtest=ChatRealtimeIT
+# Tests run: 3, Failures: 0, Errors: 0
+```
+
+### 7.4 联调修掉的两个真 bug
+
+这两个都是"单元测试永远发现不了、只有跑真链路才会暴露"的问题：
+
+| 问题 | 表现 | 修复 |
+| --- | --- | --- |
+| **outbox payload 双重编码** | `envelope.payload` 直接放 JSON 文本 → 消费端拿到的是 `"{\"a\":1}"` 字符串，`treeToValue` 抛 `no String-argument constructor`，`payload.hasNonNull("channelId")` 恒为 false | `OutboxService.envelope` 改为 `objectMapper.readTree(payload)` 后再放入；解析失败才退回字符串 |
+| **WS 缓冲区 Bean 让 MOCK 测试起不来** | `ServletServerContainerFactoryBean` 在 `@SpringBootTest`（MOCK）下因缺少 `ServerContainer` 属性导致上下文加载失败，付款链路的 8 个用例整体变红 | 去掉容器级 Bean，改为建连时 `session.setTextMessageSizeLimit` / `setBinaryMessageSizeLimit` |
+
+> 第一个问题影响面比群聊大：**MQ 模式下所有通知事件都会消费失败**（`NotifyListener` 依赖 payload 反序列化）。
+> 它在此之前从未被发现，是因为没有一条测试真的把事件投递到消费者。

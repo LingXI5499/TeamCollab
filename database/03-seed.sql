@@ -4,26 +4,27 @@
 -- 前提   已执行 01-schema.sql
 -- 执行   mysql -u root -p teamcollab < database/03-seed.sql
 -- 特性   幂等：主数据 ON DUPLICATE KEY UPDATE，关联表 INSERT IGNORE，可重复执行
--- 内容   权限目录 76 条（平台 34 / 租户 24 / 项目 18）
+-- 内容   权限目录 77 条（平台 35 / 租户 24 / 项目 18）
 --        平台 2 角色 2 账号、4 档套餐、10 项平台菜单
 --        星舟科技 1 租户 12 成员 9 项目，含阶段/任务/计划/订单/退款/工单/审计
--- 密码   所有账号为占位 BCrypt，部署前必须替换；演示口令统一 123456
+-- 密码   所有账号演示口令统一 TeamCollab@2026；生产部署前必须替换为真实用户密码
 -- ============================================================================
 
 SET NAMES utf8mb4;
 USE teamcollab;
 
 -- ============================================================================
--- 1. 权限目录（三域 76 条，唯一真相源）
+-- 1. 权限目录（三域 77 条，唯一真相源）
 -- ============================================================================
 INSERT INTO permission (perm_code, perm_name, scope, perm_type, perm_group, status, remark) VALUES
--- 平台域 34 条：客服 28 + 超管独有 6
+-- 平台域 35 条：客服 28 + 超管独有 7
 ('platform:dashboard:view',        '运营看板查看',       'PLATFORM', 'MENU',   'dashboard', 1, '平台首页 KPI 与趋势'),
 ('platform:tenant:list',           '租户列表',           'PLATFORM', 'API',    'tenant',    1, '分页查询全部租户'),
 ('platform:tenant:detail',         '租户详情',           'PLATFORM', 'API',    'tenant',    1, '租户元数据，不含业务正文'),
 ('platform:tenant:create',         '开通租户',           'PLATFORM', 'BUTTON', 'tenant',    1, '三步开通向导'),
 ('platform:tenant:update',         '编辑租户',           'PLATFORM', 'BUTTON', 'tenant',    1, '改名称、行业、套餐内容'),
 ('platform:tenant:suspend',        '停用/恢复租户',      'PLATFORM', 'BUTTON', 'tenant',    1, '软停用，保留 30 天'),
+('platform:tenant:manage',         '租户注销与交付',     'PLATFORM', 'BUTTON', 'tenant',    1, '审批注销、推进数据打包与交付'),
 ('platform:onboarding:view',       '初始化查看',         'PLATFORM', 'MENU',   'tenant',    1, '开通进度与激活状态'),
 ('platform:onboarding:manage',     '初始化管理',         'PLATFORM', 'BUTTON', 'tenant',    1, '重发激活、代填企业信息'),
 ('platform:order:view',            '订单查看',           'PLATFORM', 'API',    'billing',   1, '订单与支付流水'),
@@ -115,8 +116,8 @@ ON DUPLICATE KEY UPDATE role_name = VALUES(role_name), is_unique = VALUES(is_uni
     data_scope = VALUES(data_scope), status = VALUES(status), remark = VALUES(remark);
 
 INSERT INTO platform_admin (username, password, real_name, email, status) VALUES
-('admin',   '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '陆沉', 'admin@teamcollab.local',   1),
-('support', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '顾棠', 'support@teamcollab.local', 1)
+('admin',   '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '陆沉', 'admin@teamcollab.local',   1),
+('support', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '顾棠', 'support@teamcollab.local', 1)
 ON DUPLICATE KEY UPDATE real_name = VALUES(real_name), email = VALUES(email), status = VALUES(status);
 
 INSERT IGNORE INTO platform_admin_role (admin_id, role_id, role_code)
@@ -127,12 +128,12 @@ INSERT IGNORE INTO platform_admin_role (admin_id, role_id, role_code)
 SELECT a.id, r.id, r.role_code FROM platform_admin a, platform_role r
 WHERE a.username = 'support' AND r.role_code = 'PLATFORM_SUPPORT';
 
--- 超管：PLATFORM 全量 34 条（并集）
+-- 超管：PLATFORM 全量 35 条（并集）
 INSERT IGNORE INTO platform_role_permission (role_id, perm_code)
 SELECT r.id, p.perm_code FROM platform_role r, permission p
 WHERE r.role_code = 'PLATFORM_SUPER_ADMIN' AND p.scope = 'PLATFORM';
 
--- 客服：27 条（只读查看 + 租户服务链，不含 7 条超管独有：RBAC 四项 + 盈利 + 退款终审 + 套餐维护）
+-- 客服：28 条（只读查看 + 租户服务链，不含 7 条超管独有：RBAC 四项 + 盈利 + 退款终审 + 套餐维护）
 INSERT IGNORE INTO platform_role_permission (role_id, perm_code)
 SELECT r.id, p.perm_code FROM platform_role r, permission p
 WHERE r.role_code = 'PLATFORM_SUPPORT' AND p.scope = 'PLATFORM'
@@ -145,6 +146,7 @@ WHERE r.role_code = 'PLATFORM_SUPPORT' AND p.scope = 'PLATFORM'
 INSERT INTO platform_menu (menu_code, parent_id, menu_name, route_path, perm_code, sort_no, visible) VALUES
 ('platform:dashboard',  0, '运营看板',     '/platform/dashboard',  'platform:dashboard:view',  10, 1),
 ('platform:tenants',    0, '租户管理',     '/platform/tenants',    'platform:tenant:list',     20, 1),
+('platform:offboarding',0, '租户注销',     '/platform/offboarding','platform:tenant:manage',   25, 1),
 ('platform:onboarding', 0, '开通与初始化', '/platform/onboarding', 'platform:onboarding:view', 30, 1),
 ('platform:roles',      0, '角色管理',     '/platform/roles',      'platform:role:view',       40, 1),
 ('platform:permissions',0, '权限管理',     '/platform/permissions','platform:permission:view', 50, 1),
@@ -156,7 +158,7 @@ INSERT INTO platform_menu (menu_code, parent_id, menu_name, route_path, perm_cod
 ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), route_path = VALUES(route_path),
     perm_code = VALUES(perm_code), sort_no = VALUES(sort_no), visible = VALUES(visible);
 
--- 超管可见 10 项
+-- 超管可见 11 项
 INSERT IGNORE INTO platform_role_menu (role_id, menu_id, visible)
 SELECT r.id, m.id, 1 FROM platform_role r, platform_menu m
 WHERE r.role_code = 'PLATFORM_SUPER_ADMIN' AND m.is_deleted = 0;
@@ -227,18 +229,18 @@ ON DUPLICATE KEY UPDATE seat_used = VALUES(seat_used), project_count = VALUES(pr
 -- 5. 团队成员：12 位真实人物（与 prototype/members.html 一致）
 -- ============================================================================
 INSERT INTO sys_user (email, phone, password_hash, real_name, status, last_login_at) VALUES
-('lin.zhiyuan@xingzhou.com',  '13800001001', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '林知远', 1, '2026-12-01 09:12:00'),
-('zhou.yuan@xingzhou.com',    '13800001002', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '周予安', 1, '2026-12-01 09:05:00'),
-('su.wan@xingzhou.com',       '13800001003', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '苏晚',   1, '2026-12-01 08:58:00'),
-('chen.fang@xingzhou.com',    '13800001004', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '陈放',   1, '2026-12-01 09:20:00'),
-('gu.xiaoman@xingzhou.com',   '13800001005', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '顾小满', 1, '2026-11-30 18:40:00'),
-('xu.che@xingzhou.com',       '13800001006', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '许澈',   1, '2026-12-01 09:30:00'),
-('chen.yinuo@xingzhou.com',   '13800001007', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '陈一诺', 1, '2026-12-01 08:45:00'),
-('zhao.ming@xingzhou.com',    '13800001008', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '赵明',   1, '2026-12-01 09:02:00'),
-('li.ke@xingzhou.com',        '13800001009', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '李可',   1, '2026-12-01 09:18:00'),
-('tang.tang@xingzhou.com',    '13800001010', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '唐棠',   1, '2026-11-30 17:50:00'),
-('gu.yan@xingzhou.com',       '13800001011', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '顾言',   1, '2026-11-30 16:10:00'),
-('jiang.ning@xingzhou.com',   '13800001012', '$2a$10$REPLACE_WITH_REAL_BCRYPT_HASH_BEFORE_DEPLOY_0000000000', '江宁',   1, NULL)
+('lin.zhiyuan@xingzhou.com',  '13800001001', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '林知远', 1, '2026-12-01 09:12:00'),
+('zhou.yuan@xingzhou.com',    '13800001002', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '周予安', 1, '2026-12-01 09:05:00'),
+('su.wan@xingzhou.com',       '13800001003', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '苏晚',   1, '2026-12-01 08:58:00'),
+('chen.fang@xingzhou.com',    '13800001004', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '陈放',   1, '2026-12-01 09:20:00'),
+('gu.xiaoman@xingzhou.com',   '13800001005', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '顾小满', 1, '2026-11-30 18:40:00'),
+('xu.che@xingzhou.com',       '13800001006', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '许澈',   1, '2026-12-01 09:30:00'),
+('chen.yinuo@xingzhou.com',   '13800001007', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '陈一诺', 1, '2026-12-01 08:45:00'),
+('zhao.ming@xingzhou.com',    '13800001008', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '赵明',   1, '2026-12-01 09:02:00'),
+('li.ke@xingzhou.com',        '13800001009', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '李可',   1, '2026-12-01 09:18:00'),
+('tang.tang@xingzhou.com',    '13800001010', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '唐棠',   1, '2026-11-30 17:50:00'),
+('gu.yan@xingzhou.com',       '13800001011', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '顾言',   1, '2026-11-30 16:10:00'),
+('jiang.ning@xingzhou.com',   '13800001012', '$2a$10$SPSuRuyhDDgjIZVToauWNe./Fks7Mgm5otjE7q6JG2Fy7kQp54P.K', '江宁',   1, NULL)
 ON DUPLICATE KEY UPDATE real_name = VALUES(real_name), phone = VALUES(phone), status = VALUES(status);
 
 INSERT INTO tenant_member (tenant_id, user_id, user_name, email, phone, dept, team_role, seat_status, joined_at, last_active)

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.mapper.rbac.RbacMapper">
+
+    <select id="selectMemberId" resultType="java.lang.Long">
+        SELECT id
+        FROM tenant_member
+        WHERE tenant_id = #{tenantId}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+          AND seat_status = 'ACTIVE'
+        LIMIT 1
+    </select>
+
+    <select id="selectMemberByIdInTenant" resultType="java.lang.Long">
+        SELECT id
+        FROM tenant_member
+        WHERE tenant_id = #{tenantId}
+          AND id = #{memberId}
+          AND is_deleted = 0
+          AND seat_status = 'ACTIVE'
+        LIMIT 1
+    </select>
+
+    <select id="selectTenantRoleCodes" resultType="java.lang.String">
+        SELECT DISTINCT r.role_code
+        FROM tenant_member_role mr
+                 INNER JOIN tenant_role r ON r.id = mr.role_id AND r.status = 1 AND r.is_deleted = 0
+        WHERE mr.member_id = #{memberId}
+        ORDER BY r.role_code
+    </select>
+
+    <select id="selectTenantPermissions" resultType="java.lang.String">
+        SELECT DISTINCT rp.perm_code
+        FROM tenant_member_role mr
+                 INNER JOIN tenant_role r ON r.id = mr.role_id AND r.status = 1 AND r.is_deleted = 0
+                 INNER JOIN tenant_role_permission rp ON rp.role_id = r.id
+                 INNER JOIN permission p ON p.perm_code = rp.perm_code AND p.status = 1
+        WHERE mr.member_id = #{memberId}
+          AND p.scope = 'TENANT'
+        ORDER BY rp.perm_code
+    </select>
+
+    <select id="selectProjectMemberId" resultType="java.lang.Long">
+        SELECT pm.id
+        FROM project_member pm
+        WHERE pm.project_id = #{projectId}
+          AND pm.member_id = #{memberId}
+          AND pm.join_status = 'ACTIVE'
+        LIMIT 1
+    </select>
+
+    <select id="selectProjectRoleCodes" resultType="java.lang.String">
+        SELECT DISTINCT r.role_code
+        FROM project_member_role mr
+                 INNER JOIN project_role r ON r.id = mr.role_id AND r.status = 1 AND r.is_deleted = 0
+        WHERE mr.project_id = #{projectId}
+          AND mr.member_id = #{memberId}
+        ORDER BY r.role_code
+    </select>
+
+    <select id="selectProjectPermissions" resultType="java.lang.String">
+        SELECT DISTINCT rp.perm_code
+        FROM project_member_role mr
+                 INNER JOIN project_role r ON r.id = mr.role_id AND r.status = 1 AND r.is_deleted = 0
+                 INNER JOIN project_role_permission rp ON rp.role_id = r.id
+                 INNER JOIN permission p ON p.perm_code = rp.perm_code AND p.status = 1
+        WHERE mr.project_id = #{projectId}
+          AND mr.member_id = #{memberId}
+          AND p.scope = 'PROJECT'
+        ORDER BY rp.perm_code
+    </select>
+
+    <select id="selectProjectRolesByMember" resultType="com.teamcollab.pojo.vo.ProjectRoleRowVO">
+        SELECT p.id         AS projectId,
+               p.project_name AS projectName,
+               r.role_code  AS roleCode
+        FROM project_member_role mr
+                 INNER JOIN project p ON p.id = mr.project_id AND p.is_deleted = 0
+                 INNER JOIN project_role r ON r.id = mr.role_id AND r.status = 1 AND r.is_deleted = 0
+        WHERE mr.member_id = #{memberId}
+        ORDER BY p.id, r.role_code
+    </select>
+
+    <select id="selectTenantMenus" resultType="com.teamcollab.pojo.vo.MenuNodeVO">
+        SELECT DISTINCT m.id,
+                        m.parent_id   AS parentId,
+                        m.menu_code   AS code,
+                        m.menu_name   AS name,
+                        m.route_path  AS path,
+                        m.visible,
+                        m.sort_no     AS sortNo
+        FROM tenant_role_menu rm
+                 INNER JOIN tenant_member_role mr ON mr.role_id = rm.role_id
+                 INNER JOIN tenant_role r ON r.id = mr.role_id AND r.status = 1 AND r.is_deleted = 0
+                 INNER JOIN tenant_menu m ON m.id = rm.menu_id AND m.visible = 1
+        WHERE mr.member_id = #{memberId}
+          AND rm.visible = 1
+        ORDER BY m.sort_no, m.id
+    </select>
+
+    <select id="selectProjectMenus" resultType="com.teamcollab.pojo.vo.MenuNodeVO">
+        SELECT DISTINCT m.id,
+                        m.parent_id  AS parentId,
+                        m.menu_code  AS code,
+                        m.menu_name  AS name,
+                        m.route_path AS path,
+                        m.visible,
+                        m.sort_no    AS sortNo
+        FROM project_role_menu rm
+                 INNER JOIN project_member_role mr ON mr.role_id = rm.role_id AND mr.project_id = #{projectId}
+                 INNER JOIN project_role r ON r.id = mr.role_id AND r.status = 1 AND r.is_deleted = 0
+                 INNER JOIN project_menu m ON m.id = rm.menu_id AND m.visible = 1 AND m.project_id = #{projectId}
+        WHERE mr.member_id = #{memberId}
+          AND rm.visible = 1
+        ORDER BY m.sort_no, m.id
+    </select>
+
+    <select id="selectPlatformRoleCodes" resultType="java.lang.String">
+        SELECT DISTINCT r.role_code
+        FROM platform_admin_role ar
+                 INNER JOIN platform_role r ON r.id = ar.role_id AND r.status = 1 AND r.is_deleted = 0
+        WHERE ar.admin_id = #{adminId}
+        ORDER BY r.role_code
+    </select>
+
+    <select id="selectPlatformPermissions" resultType="java.lang.String">
+        SELECT DISTINCT rp.perm_code
+        FROM platform_admin_role ar
+                 INNER JOIN platform_role r ON r.id = ar.role_id AND r.status = 1 AND r.is_deleted = 0
+                 INNER JOIN platform_role_permission rp ON rp.role_id = r.id
+                 INNER JOIN permission p ON p.perm_code = rp.perm_code AND p.status = 1
+        WHERE ar.admin_id = #{adminId}
+          AND p.scope = 'PLATFORM'
+        ORDER BY rp.perm_code
+    </select>
+
+    <select id="selectAllPlatformPermissions" resultType="java.lang.String">
+        SELECT perm_code
+        FROM permission
+        WHERE scope = 'PLATFORM'
+          AND status = 1
+        ORDER BY perm_code
+    </select>
+
+    <select id="selectPlatformMenus" resultType="com.teamcollab.pojo.vo.MenuNodeVO">
+        SELECT DISTINCT m.id,
+                        m.parent_id  AS parentId,
+                        m.menu_code  AS code,
+                        m.menu_name  AS name,
+                        m.route_path AS path,
+                        m.visible,
+                        m.sort_no    AS sortNo
+        FROM platform_role_menu rm
+                 INNER JOIN platform_admin_role ar ON ar.role_id = rm.role_id
+                 INNER JOIN platform_role r ON r.id = ar.role_id AND r.status = 1 AND r.is_deleted = 0
+                 INNER JOIN platform_menu m ON m.id = rm.menu_id AND m.visible = 1 AND m.is_deleted = 0
+        WHERE ar.admin_id = #{adminId}
+          AND rm.visible = 1
+        ORDER BY m.sort_no, m.id
+    </select>
+
+    <select id="selectAllPlatformMenus" resultType="com.teamcollab.pojo.vo.MenuNodeVO">
+        SELECT m.id,
+               m.parent_id  AS parentId,
+               m.menu_code  AS code,
+               m.menu_name  AS name,
+               m.route_path AS path,
+               m.visible,
+               m.sort_no    AS sortNo
+        FROM platform_menu m
+        WHERE m.is_deleted = 0
+          AND m.visible = 1
+        ORDER BY m.sort_no, m.id
+    </select>
+
+</mapper>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.mapper.tenant.TenantOffboardingMapper">
+
+    <!-- 成员关系只取判定 OWNER 需要的列 -->
+    <select id="selectMemberByUser" resultType="com.teamcollab.pojo.entity.TenantMemberEntity">
+        SELECT id,
+               tenant_id,
+               user_id,
+               team_role,
+               seat_status,
+               is_deleted
+        FROM tenant_member
+        WHERE tenant_id = #{tenantId}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectByTenant" resultType="com.teamcollab.pojo.entity.TenantOffboardingEntity">
+        SELECT id,
+               tenant_id,
+               request_no,
+               reason,
+               applicant_id,
+               approver_id,
+               status,
+               data_package_key,
+               package_size,
+               package_expire_at,
+               scheduled_delete_at,
+               reject_reason,
+               completed_at,
+               create_time,
+               update_time
+        FROM tenant_offboarding
+        WHERE tenant_id = #{tenantId}
+        ORDER BY create_time DESC, id DESC
+    </select>
+
+    <select id="selectActiveByTenant" resultType="com.teamcollab.pojo.entity.TenantOffboardingEntity">
+        SELECT id,
+               tenant_id,
+               request_no,
+               reason,
+               applicant_id,
+               approver_id,
+               status,
+               data_package_key,
+               package_size,
+               package_expire_at,
+               scheduled_delete_at,
+               reject_reason,
+               completed_at,
+               create_time,
+               update_time
+        FROM tenant_offboarding
+        WHERE tenant_id = #{tenantId}
+          AND status IN ('APPLIED', 'APPROVED', 'PACKING', 'READY')
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectByIdAndTenant" resultType="com.teamcollab.pojo.entity.TenantOffboardingEntity">
+        SELECT id,
+               tenant_id,
+               request_no,
+               reason,
+               applicant_id,
+               approver_id,
+               status,
+               data_package_key,
+               package_size,
+               package_expire_at,
+               scheduled_delete_at,
+               reject_reason,
+               completed_at,
+               create_time,
+               update_time
+        FROM tenant_offboarding
+        WHERE id = #{id}
+          AND tenant_id = #{tenantId}
+    </select>
+
+    <insert id="insertOffboarding" parameterType="com.teamcollab.pojo.entity.TenantOffboardingEntity">
+        INSERT INTO tenant_offboarding (id, tenant_id, request_no, reason, applicant_id, approver_id,
+                                        status, data_package_key, package_size, package_expire_at,
+                                        scheduled_delete_at, reject_reason, completed_at, create_time, update_time)
+        VALUES (#{id}, #{tenantId}, #{requestNo}, #{reason}, #{applicantId}, #{approverId},
+                #{status}, #{dataPackageKey}, #{packageSize}, #{packageExpireAt},
+                #{scheduledDeleteAt}, #{rejectReason}, #{completedAt}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 状态推进只更新状态机相关列，避免覆盖申请原因等原始信息 -->
+    <update id="updateOffboarding" parameterType="com.teamcollab.pojo.entity.TenantOffboardingEntity">
+        UPDATE tenant_offboarding
+        <set>
+            status = #{status},
+            <if test="approverId != null">approver_id = #{approverId},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+            <if test="dataPackageKey != null">data_package_key = #{dataPackageKey},</if>
+            <if test="packageSize != null">package_size = #{packageSize},</if>
+            <if test="packageExpireAt != null">package_expire_at = #{packageExpireAt},</if>
+            <if test="scheduledDeleteAt != null">scheduled_delete_at = #{scheduledDeleteAt},</if>
+            <if test="completedAt != null">completed_at = #{completedAt},</if>
+            update_time = #{updateTime}
+        </set>
+        WHERE id = #{id}
+          AND tenant_id = #{tenantId}
+    </update>
+</mapper>

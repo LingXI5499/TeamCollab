@@ -30,8 +30,13 @@
         </el-button>
       </el-form>
 
+      <p class="switch">
+        还没有账号？
+        <router-link to="/register">去注册</router-link>
+      </p>
+
       <p class="hint">
-        种子数据：<code>lin.zhiyuan@xingzhou.com</code> / <code>123456</code>
+        种子数据：<code>lin.zhiyuan@xingzhou.com</code> / <code>TeamCollab@2026</code>
       </p>
     </div>
   </div>
@@ -124,6 +129,16 @@ h1 {
   margin: 2px 0 0;
   font-size: 12px;
   color: #94a3b8;
+}
+.switch {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+}
+.switch a {
+  color: #5b5bd6;
+  text-decoration: none;
 }
 .hint {
   margin: 18px 0 0;

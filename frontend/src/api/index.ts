@@ -9,6 +9,90 @@ import type {
   PermissionCheckResult
 } from '@/types/api'
 
+// ==================== 线 1：平台与权限相关类型 ====================
+export interface PermissionItem {
+  id: string
+  permCode: string
+  permName: string
+  scope: 'PLATFORM' | 'TENANT' | 'PROJECT'
+  permType: 'MENU' | 'BUTTON' | 'API'
+  permGroup: string
+  status: number
+  remark?: string
+}
+
+export interface PlatformRoleItem {
+  id: string
+  roleCode: string
+  roleName: string
+  isUnique: number
+  dataScope: string
+  status: number
+  remark?: string
+  permissionCount: number
+  adminCount: number
+  permissions: string[]
+  menuIds: string[]
+}
+
+export interface PlatformMenuItem {
+  id: string
+  parentId: string
+  menuCode: string
+  menuName: string
+  routePath: string
+  permCode?: string
+  sortNo: number
+  visible: number
+  children: PlatformMenuItem[]
+}
+
+export interface PlatformAdminItem {
+  id: string
+  username: string
+  realName: string
+  email?: string
+  phone?: string
+  status: number
+  lastLoginAt?: string
+  createTime?: string
+  roleCodes: string[]
+  roleNames: string[]
+}
+
+export interface TotpSecretItem {
+  secret: string
+  otpauthUrl: string
+  expiresIn: number
+}
+
+export interface OffboardingItem {
+  id: string
+  tenantId: string
+  requestNo: string
+  reason: string
+  applicantId: string
+  approverId?: string
+  status: 'APPLIED' | 'APPROVED' | 'PACKING' | 'READY' | 'COMPLETED' | 'REJECTED'
+  packageSize: number
+  packageExpireAt?: string
+  scheduledDeleteAt?: string
+  rejectReason?: string
+  completedAt?: string
+  createTime?: string
+  updateTime?: string
+}
+
+export interface DataPackageItem {
+  downloadUrl: string
+  expireAt?: string
+}
+
+// 平台账号没有租户 Token，审批/查看某个团队的注销单时显式带上租户头
+function tenantHeaders(teamId: string) {
+  return { headers: { 'X-Tenant-Id': teamId } }
+}
+
 /**
  * API 函数按模块导出，路径与 docs/api-design.md 一一对应。
  * 页面里禁止直接写 URL 字符串，一律从这里引。
@@ -68,7 +152,123 @@ export const meApi = {
 
   /** 批量权限校验（按钮级控制用） */
   checkPermissions: (payload: { permissions: string[]; projectId?: string }) =>
-    http.post<unknown, PermissionCheckResult>('/users/me/permission-checks', payload)
+    http.post<unknown, PermissionCheckResult>('/users/me/permission-checks', payload),
+
+  /** 绑定/更换邮箱或手机号（需先发对应场景验证码） */
+  bindContact: (payload: { email?: string; phone?: string; code: string }) =>
+    http.put<unknown, void>('/users/me', payload),
+
+  /** 生成 TOTP 密钥，返回 otpauth URL 供前端渲染二维码 */
+  createTotpSecret: () => http.post<unknown, TotpSecretItem>('/users/me/totp-secret', {}),
+
+  /** 校验 6 位动态码并启用双因子 */
+  bindTotp: (payload: { code: string }) =>
+    http.put<unknown, void>('/users/me/totp-secret', payload)
+}
+
+// ==================== 平台域 RBAC（线 1） ====================
+export const platformApi = {
+  permissions: (scope?: string) =>
+    http.get<unknown, PermissionItem[]>('/platform/permissions', { params: { scope } }),
+
+  createPermission: (payload: Omit<PermissionItem, 'id'>) =>
+    http.post<unknown, PermissionItem>('/permissions', payload),
+
+  updatePermission: (id: string, payload: Omit<PermissionItem, 'id'>) =>
+    http.put<unknown, PermissionItem>(`/permissions/${id}`, payload),
+
+  roles: () => http.get<unknown, PlatformRoleItem[]>('/platform/roles'),
+
+  createRole: (payload: { roleCode: string; roleName: string; dataScope?: string; remark?: string }) =>
+    http.post<unknown, PlatformRoleItem>('/platform/roles', payload),
+
+  updateRole: (id: string, payload: { roleName: string; dataScope?: string; remark?: string }) =>
+    http.put<unknown, void>(`/platform/roles/${id}`, payload),
+
+  patchRole: (id: string, payload: { status: number }) =>
+    http.patch<unknown, void>(`/platform/roles/${id}`, payload),
+
+  deleteRole: (id: string) => http.delete<unknown, void>(`/platform/roles/${id}`),
+
+  assignRolePermissions: (id: string, permissions: string[]) =>
+    http.put<unknown, { roleId: string; permCount: number; rbacVersion: number }>(
+      `/platform/roles/${id}/permissions`,
+      { permissions }
+    ),
+
+  assignRoleMenus: (id: string, menuIds: string[]) =>
+    http.put<unknown, void>(`/platform/roles/${id}/menus`, { menuIds }),
+
+  menus: () => http.get<unknown, PlatformMenuItem[]>('/platform/menus'),
+
+  createMenu: (payload: {
+    menuCode: string
+    parentId?: string
+    menuName: string
+    routePath: string
+    permCode?: string
+    sortNo?: number
+    visible?: number
+  }) => http.post<unknown, PlatformMenuItem>('/platform/menus', payload),
+
+  updateMenu: (id: string, payload: Record<string, unknown>) =>
+    http.put<unknown, void>(`/platform/menus/${id}`, payload),
+
+  patchMenu: (id: string, payload: { visible?: number; sortNo?: number }) =>
+    http.patch<unknown, void>(`/platform/menus/${id}`, payload),
+
+  deleteMenu: (id: string) => http.delete<unknown, void>(`/platform/menus/${id}`),
+
+  admins: () => http.get<unknown, PlatformAdminItem[]>('/platform/admins'),
+
+  createAdmin: (payload: {
+    username: string
+    password: string
+    realName: string
+    email?: string
+    phone?: string
+  }) => http.post<unknown, PlatformAdminItem>('/platform/admins', payload),
+
+  updateAdmin: (id: string, payload: { realName?: string; email?: string; phone?: string }) =>
+    http.put<unknown, void>(`/platform/admins/${id}`, payload),
+
+  updateAdminStatus: (id: string, status: number) =>
+    http.put<unknown, void>(`/platform/admins/${id}/status`, { status }),
+
+  assignAdminRoles: (id: string, roleCodes: string[]) =>
+    http.put<unknown, void>(`/platform/admins/${id}/roles`, { roleCodes }),
+
+  transferSuperAdmin: (id: string) => http.post<unknown, void>(`/platform/admins/${id}/transfer`, {})
+}
+
+// ==================== 租户注销与数据交付（T1-13） ====================
+export const offboardingApi = {
+  /** OWNER 发起注销 */
+  apply: (teamId: string, payload: { reason: string }) =>
+    http.post<unknown, OffboardingItem>(`/teams/${teamId}/offboarding-requests`, payload, tenantHeaders(teamId)),
+
+  /** 查询该租户全部注销单 */
+  list: (teamId: string) =>
+    http.get<unknown, OffboardingItem[]>(`/teams/${teamId}/offboarding-requests`, tenantHeaders(teamId)),
+
+  /** 平台审批与打包推进 */
+  review: (
+    teamId: string,
+    id: string,
+    payload: { action: 'APPROVE' | 'REJECT' | 'PACK' | 'READY' | 'COMPLETE'; rejectReason?: string; dataPackageKey?: string; packageSize?: number }
+  ) =>
+    http.put<unknown, OffboardingItem>(
+      `/teams/${teamId}/offboarding-requests/${id}`,
+      payload,
+      tenantHeaders(teamId)
+    ),
+
+  /** 数据包下载凭证 */
+  dataPackage: (teamId: string, id: string) =>
+    http.get<unknown, DataPackageItem>(
+      `/teams/${teamId}/offboarding-requests/${id}/data-package`,
+      tenantHeaders(teamId)
+    )
 }
 
 // ==================== 团队与项目（线 2） ====================

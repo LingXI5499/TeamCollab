@@ -72,6 +72,7 @@ export interface CurrentUser {
   teamRole?: string
   emailVerified?: boolean
   phoneVerified?: boolean
+  twoFactorEnabled?: boolean
 }
 
 // ==================== 权限 ====================

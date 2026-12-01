@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.mapper.auth.AuthMapper">
+
+    <select id="selectUserByAccount" resultType="com.teamcollab.pojo.entity.SysUserEntity">
+        SELECT *
+        FROM sys_user
+        WHERE is_deleted = 0
+          AND (email = #{account} OR phone = #{account})
+        LIMIT 1
+    </select>
+
+    <select id="selectUserById" resultType="com.teamcollab.pojo.entity.SysUserEntity">
+        SELECT *
+        FROM sys_user
+        WHERE id = #{id}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectAdminByAccount" resultType="com.teamcollab.pojo.entity.PlatformAdminEntity">
+        SELECT *
+        FROM platform_admin
+        WHERE is_deleted = 0
+          AND (username = #{account} OR email = #{account})
+        LIMIT 1
+    </select>
+
+    <select id="selectAdminById" resultType="com.teamcollab.pojo.entity.PlatformAdminEntity">
+        SELECT *
+        FROM platform_admin
+        WHERE id = #{id}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectMemberByUserAndTenant" resultType="com.teamcollab.pojo.entity.TenantMemberEntity">
+        SELECT *
+        FROM tenant_member
+        WHERE tenant_id = #{tenantId}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+          AND seat_status = 'ACTIVE'
+        LIMIT 1
+    </select>
+
+    <select id="selectTeamsByUserId" resultType="com.teamcollab.pojo.vo.TeamBriefVO">
+        SELECT tm.tenant_id AS tenantId,
+               t.tenant_name AS name,
+               t.plan_code  AS planCode,
+               tm.id        AS memberId,
+               tm.team_role AS teamRole
+        FROM tenant_member tm
+                 INNER JOIN tenant t ON t.id = tm.tenant_id AND t.is_deleted = 0
+        WHERE tm.user_id = #{userId}
+          AND tm.is_deleted = 0
+          AND tm.seat_status = 'ACTIVE'
+          AND t.status IN ('ACTIVE', 'TRIAL', 'WARNING')
+        ORDER BY tm.last_active DESC, tm.id ASC
+    </select>
+
+    <insert id="insertUser" parameterType="com.teamcollab.pojo.entity.SysUserEntity">
+        INSERT INTO sys_user (id, email, phone, password_hash, real_name, avatar_url,
+                              two_factor_enabled, status, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{email}, #{phone}, #{passwordHash}, #{realName}, #{avatarUrl},
+                #{twoFactorEnabled}, #{status}, #{createTime}, #{updateTime}, #{isDeleted})
+    </insert>
+
+    <insert id="insertSession" parameterType="com.teamcollab.pojo.entity.UserSessionEntity">
+        INSERT INTO user_session (id, principal_type, principal_id, tenant_id, session_id, refresh_hash,
+                                  login_type, ip, user_agent, device, last_active_at, expires_at,
+                                  status, create_time)
+        VALUES (#{id}, #{principalType}, #{principalId}, #{tenantId}, #{sessionId}, #{refreshHash},
+                #{loginType}, #{ip}, #{userAgent}, #{device}, #{lastActiveAt}, #{expiresAt},
+                #{status}, #{createTime})
+    </insert>
+
+    <select id="selectSessionBySessionId" resultType="com.teamcollab.pojo.entity.UserSessionEntity">
+        SELECT *
+        FROM user_session
+        WHERE session_id = #{sessionId}
+        LIMIT 1
+    </select>
+
+    <select id="selectSessionsByPrincipal" resultType="com.teamcollab.pojo.entity.UserSessionEntity">
+        SELECT *
+        FROM user_session
+        WHERE principal_type = #{principalType}
+          AND principal_id = #{principalId}
+        ORDER BY last_active_at DESC, create_time DESC
+    </select>
+
+    <update id="revokeSession">
+        UPDATE user_session
+        SET status = 'REVOKED',
+            revoked_at = #{now}
+        WHERE session_id = #{sessionId}
+          AND principal_type = #{principalType}
+          AND principal_id = #{principalId}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="revokeOtherSessions">
+        UPDATE user_session
+        SET status = 'REVOKED',
+            revoked_at = #{now}
+        WHERE principal_type = #{principalType}
+          AND principal_id = #{principalId}
+          AND session_id &lt;&gt; #{currentSessionId}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="touchSession">
+        UPDATE user_session
+        SET last_active_at = #{now}
+        WHERE session_id = #{sessionId}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="updateSessionRefreshHash">
+        UPDATE user_session
+        SET refresh_hash = #{refreshHash},
+            expires_at = #{expiresAt},
+            last_active_at = #{now}
+        WHERE session_id = #{sessionId}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="updateUserLastLogin">
+        UPDATE sys_user
+        SET last_login_at = #{now},
+            update_time = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateAdminLastLogin">
+        UPDATE platform_admin
+        SET last_login_at = #{now},
+            update_time = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateUserPassword">
+        UPDATE sys_user
+        SET password_hash = #{passwordHash},
+            update_time = #{now}
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateAdminPassword">
+        UPDATE platform_admin
+        SET password = #{passwordHash},
+            update_time = #{now}
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateUserContact">
+        UPDATE sys_user
+        <set>
+            <if test="email != null">email = #{email},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="emailVerifiedAt != null">email_verified_at = #{emailVerifiedAt},</if>
+            <if test="phoneVerifiedAt != null">phone_verified_at = #{phoneVerifiedAt},</if>
+            update_time = #{now}
+        </set>
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateUserTotp">
+        UPDATE sys_user
+        SET two_factor_secret = #{secret},
+            two_factor_enabled = 1,
+            update_time = #{now}
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <insert id="insertLoginLog" parameterType="com.teamcollab.pojo.entity.LoginLogEntity">
+        INSERT INTO login_log (id, user_id, admin_id, tenant_id, login_type, result,
+                               ip, user_agent, fail_reason, create_time)
+        VALUES (#{id}, #{userId}, #{adminId}, #{tenantId}, #{loginType}, #{result},
+                #{ip}, #{userAgent}, #{failReason}, #{createTime})
+    </insert>
+
+    <select id="selectLatestCode" resultType="com.teamcollab.pojo.entity.VerificationCodeEntity">
+        SELECT *
+        FROM verification_code
+        WHERE target = #{target}
+          AND scene = #{scene}
+        ORDER BY create_time DESC, id DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertVerificationCode" parameterType="com.teamcollab.pojo.entity.VerificationCodeEntity">
+        INSERT INTO verification_code (id, scene, channel, target, code_hash, expire_at,
+                                       send_ip, fail_count, create_time)
+        VALUES (#{id}, #{scene}, #{channel}, #{target}, #{codeHash}, #{expireAt},
+                #{sendIp}, #{failCount}, #{createTime})
+    </insert>
+
+    <update id="markCodeUsed">
+        UPDATE verification_code
+        SET used_at = #{now}
+        WHERE id = #{id}
+          AND used_at IS NULL
+    </update>
+
+    <update id="incrementCodeFailCount">
+        UPDATE verification_code
+        SET fail_count = fail_count + 1
+        WHERE id = #{id}
+    </update>
+
+</mapper>

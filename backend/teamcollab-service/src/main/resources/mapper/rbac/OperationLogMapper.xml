@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.mapper.rbac.OperationLogMapper">
+
+    <insert id="insertLog" parameterType="com.teamcollab.pojo.entity.OperationLogEntity">
+        INSERT INTO operation_log (id, log_type, tenant_id, actor_type, actor_id, action,
+                                   object_type, object_id, before_json, after_json, result,
+                                   ip, trace_id, remark, create_time)
+        VALUES (#{id}, #{logType}, #{tenantId}, #{actorType}, #{actorId}, #{action},
+                #{objectType}, #{objectId}, #{beforeJson}, #{afterJson}, #{result},
+                #{ip}, #{traceId}, #{remark}, #{createTime})
+    </insert>
+</mapper>

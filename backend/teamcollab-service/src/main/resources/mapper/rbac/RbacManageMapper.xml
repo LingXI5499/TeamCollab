@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.mapper.rbac.RbacManageMapper">
+
+    <!-- ==================== 权限目录 ==================== -->
+
+    <select id="selectPermissions" resultType="com.teamcollab.pojo.vo.PermissionVO">
+        SELECT id,
+               perm_code  AS permCode,
+               perm_name  AS permName,
+               scope,
+               perm_type  AS permType,
+               perm_group AS permGroup,
+               status,
+               remark
+        FROM permission
+        <where>
+            <if test="scope != null and scope != ''">
+                AND scope = #{scope}
+            </if>
+        </where>
+        ORDER BY scope, perm_group, perm_code
+    </select>
+
+    <select id="selectPermissionById" resultType="com.teamcollab.pojo.entity.PermissionEntity">
+        SELECT id, perm_code, perm_name, scope, perm_type, perm_group, status, remark, create_time, update_time
+        FROM permission
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="selectPermissionByCode" resultType="com.teamcollab.pojo.entity.PermissionEntity">
+        SELECT id, perm_code, perm_name, scope, perm_type, perm_group, status, remark, create_time, update_time
+        FROM permission
+        WHERE perm_code = #{permCode}
+        LIMIT 1
+    </select>
+
+    <select id="selectPermissionsByCodes" resultType="com.teamcollab.pojo.vo.PermissionVO">
+        SELECT id,
+               perm_code  AS permCode,
+               perm_name  AS permName,
+               scope,
+               perm_type  AS permType,
+               perm_group AS permGroup,
+               status,
+               remark
+        FROM permission
+        WHERE perm_code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+
+    <insert id="insertPermission" parameterType="com.teamcollab.pojo.entity.PermissionEntity">
+        INSERT INTO permission (id, perm_code, perm_name, scope, perm_type, perm_group,
+                                status, remark, create_time, update_time)
+        VALUES (#{id}, #{permCode}, #{permName}, #{scope}, #{permType}, #{permGroup},
+                #{status}, #{remark}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updatePermission" parameterType="com.teamcollab.pojo.entity.PermissionEntity">
+        UPDATE permission
+        SET perm_code   = #{permCode},
+            perm_name   = #{permName},
+            scope       = #{scope},
+            perm_type   = #{permType},
+            perm_group  = #{permGroup},
+            status      = #{status},
+            remark      = #{remark},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <select id="countPlatformRoleRef" resultType="int">
+        SELECT COUNT(1)
+        FROM platform_role_permission
+        WHERE perm_code = #{permCode}
+    </select>
+
+    <select id="countTenantRoleRef" resultType="int">
+        SELECT COUNT(1)
+        FROM tenant_role_permission
+        WHERE perm_code = #{permCode}
+    </select>
+
+    <select id="countProjectRoleRef" resultType="int">
+        SELECT COUNT(1)
+        FROM project_role_permission
+        WHERE perm_code = #{permCode}
+    </select>
+
+    <!-- ==================== 平台角色 ==================== -->
+
+    <select id="selectRoles" resultType="com.teamcollab.pojo.vo.PlatformRoleVO">
+        SELECT r.id,
+               r.role_code  AS roleCode,
+               r.role_name  AS roleName,
+               r.is_unique  AS isUnique,
+               r.data_scope AS dataScope,
+               r.status,
+               r.remark,
+               (SELECT COUNT(1) FROM platform_role_permission rp WHERE rp.role_id = r.id) AS permissionCount,
+               (SELECT COUNT(1) FROM platform_admin_role ar WHERE ar.role_id = r.id)     AS adminCount
+        FROM platform_role r
+        WHERE r.is_deleted = 0
+        ORDER BY r.is_unique DESC, r.id
+    </select>
+
+    <select id="selectRoleById" resultType="com.teamcollab.pojo.entity.PlatformRoleEntity">
+        SELECT id, role_code, role_name, is_unique, data_scope, status, remark,
+               create_time, update_time, is_deleted
+        FROM platform_role
+        WHERE id = #{id}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectRoleByCode" resultType="com.teamcollab.pojo.entity.PlatformRoleEntity">
+        SELECT id, role_code, role_name, is_unique, data_scope, status, remark,
+               create_time, update_time, is_deleted
+        FROM platform_role
+        WHERE role_code = #{roleCode}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insertRole" parameterType="com.teamcollab.pojo.entity.PlatformRoleEntity">
+        INSERT INTO platform_role (id, role_code, role_name, is_unique, data_scope,
+                                   status, remark, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{roleCode}, #{roleName}, #{isUnique}, #{dataScope},
+                #{status}, #{remark}, #{createTime}, #{updateTime}, #{isDeleted})
+    </insert>
+
+    <update id="updateRole" parameterType="com.teamcollab.pojo.entity.PlatformRoleEntity">
+        UPDATE platform_role
+        SET role_name   = #{roleName},
+            data_scope  = #{dataScope},
+            status      = #{status},
+            remark      = #{remark},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateRoleStatus">
+        UPDATE platform_role
+        SET status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <update id="softDeleteRole">
+        UPDATE platform_role
+        SET status = 0,
+            is_deleted = 1,
+            update_time = #{updateTime}
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <select id="countAdminsByRole" resultType="int">
+        SELECT COUNT(1)
+        FROM platform_admin_role
+        WHERE role_id = #{roleId}
+    </select>
+
+    <select id="selectPermissionCodesByRole" resultType="java.lang.String">
+        SELECT perm_code
+        FROM platform_role_permission
+        WHERE role_id = #{roleId}
+        ORDER BY perm_code
+    </select>
+
+    <select id="selectMenuIdsByRole" resultType="java.lang.Long">
+        SELECT menu_id
+        FROM platform_role_menu
+        WHERE role_id = #{roleId}
+        ORDER BY menu_id
+    </select>
+
+    <delete id="deleteRolePermissions">
+        DELETE FROM platform_role_permission
+        WHERE role_id = #{roleId}
+    </delete>
+
+    <insert id="insertRolePermissions">
+        INSERT INTO platform_role_permission (role_id, perm_code, create_time)
+        VALUES
+        <foreach collection="codes" item="code" separator=",">
+            (#{roleId}, #{code}, NOW())
+        </foreach>
+    </insert>
+
+    <delete id="deleteRoleMenus">
+        DELETE FROM platform_role_menu
+        WHERE role_id = #{roleId}
+    </delete>
+
+    <insert id="insertRoleMenus">
+        INSERT INTO platform_role_menu (role_id, menu_id, visible, create_time)
+        VALUES
+        <foreach collection="menuIds" item="menuId" separator=",">
+            (#{roleId}, #{menuId}, 1, NOW())
+        </foreach>
+    </insert>
+
+    <!-- ==================== 平台菜单 ==================== -->
+
+    <select id="selectMenus" resultType="com.teamcollab.pojo.vo.PlatformMenuVO">
+        SELECT id,
+               parent_id   AS parentId,
+               menu_code   AS menuCode,
+               menu_name   AS menuName,
+               route_path  AS routePath,
+               perm_code   AS permCode,
+               sort_no     AS sortNo,
+               visible
+        FROM platform_menu
+        WHERE is_deleted = 0
+        ORDER BY sort_no, id
+    </select>
+
+    <select id="selectMenuById" resultType="com.teamcollab.pojo.entity.PlatformMenuEntity">
+        SELECT id, menu_code, parent_id, menu_name, route_path, perm_code, sort_no,
+               visible, create_time, update_time, is_deleted
+        FROM platform_menu
+        WHERE id = #{id}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectMenuByCode" resultType="com.teamcollab.pojo.entity.PlatformMenuEntity">
+        SELECT id, menu_code, parent_id, menu_name, route_path, perm_code, sort_no,
+               visible, create_time, update_time, is_deleted
+        FROM platform_menu
+        WHERE menu_code = #{menuCode}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="countMenuChildren" resultType="int">
+        SELECT COUNT(1)
+        FROM platform_menu
+        WHERE parent_id = #{parentId}
+          AND is_deleted = 0
+    </select>
+
+    <select id="countMenuRoles" resultType="int">
+        SELECT COUNT(1)
+        FROM platform_role_menu
+        WHERE menu_id = #{menuId}
+    </select>
+
+    <insert id="insertMenu" parameterType="com.teamcollab.pojo.entity.PlatformMenuEntity">
+        INSERT INTO platform_menu (id, menu_code, parent_id, menu_name, route_path, perm_code,
+                                   sort_no, visible, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{menuCode}, #{parentId}, #{menuName}, #{routePath}, #{permCode},
+                #{sortNo}, #{visible}, #{createTime}, #{updateTime}, #{isDeleted})
+    </insert>
+
+    <update id="updateMenu" parameterType="com.teamcollab.pojo.entity.PlatformMenuEntity">
+        UPDATE platform_menu
+        SET menu_code   = #{menuCode},
+            parent_id   = #{parentId},
+            menu_name   = #{menuName},
+            route_path  = #{routePath},
+            perm_code   = #{permCode},
+            sort_no     = #{sortNo},
+            visible     = #{visible},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateMenuVisibleSort">
+        UPDATE platform_menu
+        <set>
+            <if test="visible != null">visible = #{visible},</if>
+            <if test="sortNo != null">sort_no = #{sortNo},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <update id="softDeleteMenu">
+        UPDATE platform_menu
+        SET is_deleted = 1,
+            update_time = #{updateTime}
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

@@ -45,7 +45,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="sessions">登录设备</el-dropdown-item>
-                <el-dropdown-item command="password">修改密码</el-dropdown-item>
+                <el-dropdown-item command="security">账号安全</el-dropdown-item>
                 <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -130,8 +130,8 @@ async function onCommand(command: string) {
     router.push('/settings/sessions')
     return
   }
-  if (command === 'password') {
-    ElMessage.info('修改密码页由线 1 实现')
+  if (command === 'password' || command === 'security') {
+    router.push('/settings/security')
   }
 }
 </script>

@@ -17,6 +17,12 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: false, title: '登录' }
   },
   {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/auth/RegisterPage.vue'),
+    meta: { requiresAuth: false, title: '注册' }
+  },
+  {
     path: '/403',
     name: 'Forbidden',
     component: () => import('@/views/error/Forbidden.vue'),
@@ -40,13 +46,49 @@ const routes: RouteRecordRaw[] = [
         path: 'settings/sessions',
         name: 'SessionManage',
         component: () => import('@/views/auth/SessionManage.vue'),
-        meta: { title: '登录设备', perm: 'team:profile:view' }
+        meta: { title: '登录设备' }
+      },
+      {
+        path: 'settings/security',
+        name: 'AccountSecurity',
+        component: () => import('@/views/auth/AccountSecurity.vue'),
+        meta: { title: '账号安全' }
       },
       {
         path: 'settings/roles',
         name: 'RoleManage',
         component: () => import('@/views/platform/RoleManage.vue'),
         meta: { title: '角色与权限', perm: 'team:role:view' }
+      },
+      {
+        path: 'platform/permissions',
+        name: 'PermissionCatalog',
+        component: () => import('@/views/platform/PermissionCatalog.vue'),
+        meta: { title: '权限目录', perm: 'platform:permission:view' }
+      },
+      {
+        path: 'platform/roles',
+        name: 'PlatformRoleList',
+        component: () => import('@/views/platform/PlatformRoleList.vue'),
+        meta: { title: '平台角色', perm: 'platform:role:view' }
+      },
+      {
+        path: 'platform/menus',
+        name: 'PlatformMenuTree',
+        component: () => import('@/views/platform/PlatformMenuTree.vue'),
+        meta: { title: '平台菜单', perm: 'platform:menu:view' }
+      },
+      {
+        path: 'platform/admins',
+        name: 'PlatformAdminList',
+        component: () => import('@/views/platform/PlatformAdminList.vue'),
+        meta: { title: '平台账号', perm: 'platform:admin:view' }
+      },
+      {
+        path: 'platform/offboarding',
+        name: 'OffboardingPanel',
+        component: () => import('@/views/platform/OffboardingPanel.vue'),
+        meta: { title: '租户注销' }
       },
 
       // ===== 线 2：交付主线 =====

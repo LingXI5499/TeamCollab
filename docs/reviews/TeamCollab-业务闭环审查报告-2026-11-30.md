@@ -1,4 +1,5 @@
 # TeamCollab 业务闭环审查报告
+> **路径说明**：本报告为 2026-11-30 的历史快照，文中 `database/schema/`、`database/init/`、`database/migration/` 已于 V1.3 合并为 `database/01-schema.sql`、`03-seed.sql`、`02-verify.sql`；原文保留以记录当时问题。
 
 > 审查对象：`E:\code\xszx\task`（commit `ac00a24` + 未跟踪的 `docs/TeamCollab-业务闭环设计-V1.0.html`）
 > 审查日期：2026-11-30

@@ -1,114 +1,95 @@
-# TeamCollab 数据库
+# 数据库
 
-MySQL 8 + InnoDB + utf8mb4。共享库 + `tenant_id` 行级隔离；平台级表不带 `tenant_id`，由租户拦截器显式忽略。
+MySQL 8.0.16+ / InnoDB / utf8mb4。四个文件，按顺序执行。
 
-> **V1.3 迁移草案（待评审）**：`migration/V1.3__business_loop.sql`（新增 20 表/字段，不删旧表）；权限种子 `init/03-seed-permissions-v1.3.sql`；模板种子 `init/04-seed-template-v1.3.sql`。
-> 执行顺序：`schema/01–05` → `migration/V1.3__business_loop.sql` → `init/01` → `init/02` → `init/03` → `init/04`。详见 [docs/v1.3/04-data-model.md](../docs/v1.3/04-data-model.md)。
-
-## 分域与执行顺序
-
-| 顺序 | 文件 | 域 | 说明 |
-| --- | --- | --- | --- |
-| 1 | `schema/01-platform.sql` | 平台域 | 平台账号、平台角色/权限/菜单、套餐、订单。**不含 `tenant_id`** |
-| 2 | `schema/02-tenant.sql` | 租户域 | 团队（租户）、成员、席位。必须有 `tenant_id` |
-| 3 | `schema/03-project-rbac.sql` | 项目域 | 项目、项目模板、项目角色/权限/菜单、成员角色。**项目级 RBAC 的核心** |
-| 4 | `schema/04-business.sql` | 业务域 | 阶段、任务、完成条件、周/日计划、评论、通知 |
-| 5 | `schema/05-collaboration.sql` | 协作与客服域 | 邀请激活、延期申请、客服工单/回复、只读授权、附件元数据、任务事件 |
-| 6 | `nosql-design.md` | 非关系型设计 | 实体归属判据、MongoDB/Redis/ES/对象存储设计、跨库一致性 |
-| 7 | `init/01-seed-platform.sql` | 初始化 | 唯一超管、2 个平台角色（超管/客服）、平台菜单、套餐 |
-| 8 | `init/02-seed-template.sql` | 初始化 | 旧 seed 6 个项目模板 + 模板角色骨架；V1.3 建议只保留 SOFTWARE/CUSTOM，其余 4 个标 DRAFT/占位 |
-| 9 | `migration/V1.3__business_loop.sql` | 迁移 | V1.3：身份/订阅/模板/退款/发票/工单/审计，新增 20 表 |
-| 10 | `init/03-seed-permissions-v1.3.sql` | 初始化 | 86 条权限目录 + 平台角色绑定 + 3 个项目角色模板 |
-| 11 | `init/04-seed-template-v1.3.sql` | 初始化 | SOFTWARE v1 模板内容（5 阶段 10 个任务蓝图） |
-
-> 当前 schema 为 **41 张关系表**；V1.3 迁移后为 **61 张表 + 1 个视图**（见顶部说明）。
-
-## 权限模型（两层 + 项目级）
-
-```
-平台域（无 tenant_id）
-  platform_admin ── platform_admin_role ── platform_role ── platform_role_permission ── platform_permission
-                                                └──────── platform_role_menu ────────── platform_menu
-
-租户域（tenant_id）
-  tenant ── tenant_member
-     │
-     └── project ── project_role ── project_role_permission ── project_permission
-              │          └──────── project_role_menu ───────── project_menu
-              └── project_member_role（成员在项目中的角色，一人多项目多角色）
-
-模板域（无 tenant_id，平台维护只读）
-  project_template ── template_role ── template_role_permission
-                          └────────── template_role_menu
-```
-
-关键约束：
-
-- **平台角色不能授予租户成员**，**项目角色不能跨项目授予**，服务端校验 + 审计。
-- 每个团队只有 1 个 `TENANT_OWNER`（团队超管），唯一索引保证。
-- 平台只有 1 个 `PLATFORM_SUPER_ADMIN`，唯一索引保证。
-- 项目角色编码在 `(tenant_id, project_id)` 内唯一，不同项目可以同名不同权限。
-- 模板升级不覆盖已自定义项目：`project.template_version` 记录建项目时的模板版本。
-- 延期/退款/项目申请均要求申请人与审批人不同，用 `CHECK` 约束兜底（应用层先校验）。
-- 客服只读授权 ≤24h：Redis TTL 即时失效，MySQL `support_grant.status` 由定时任务兜底。
-- 平台级表（含 `payment_notify`、`refund_order`、`refund_notify`、`project_template`、`template_role`）不参与租户隔离，见 `application.yml` 的 `ignore-tables`。
-
-## 表关系（ER）
-
-关系型核心链路（箭头为一对多，`──` 为多对多关联表）：
-
-```
-平台域
-  platform_admin ── platform_admin_role ── platform_role
-                                              │  ├─ platform_role_permission ── platform_permission
-                                              │  └─ platform_role_menu ────── platform_menu
-  package_plan ──< subscription_order ──< payment_notify
-                          │  ├─< refund_order ──< refund_notify
-                          │  └─< invoice
-
-租户域 + 项目域（业务主线）
-  tenant ──< tenant_member ──< tenant_invite
-     │            │
-     │            └──< project_member_role >── project_role
-     │                                            ├─ project_role_permission ── project_permission
-     │                                            └─ project_role_menu ────── project_menu
-     └──< project ──< project_phase ──< task
-            │  ↑           │              ├─< task_collaborator ── tenant_member
-            │  │           │              ├─< task_condition
-            │  │           │              ├─< task_delay_apply ── tenant_member（审批人）
-            │  │           │              ├─< task_event
-            │  │           │              └─< task_comment ──< attachment
-            │  │           └─< week_plan ──< daily_plan
-            │  └─ project_apply（审批通过后生成 project，申请人→负责人）
-            └─< attachment
-
-客服域（跨域引用，不走租户拦截器）
-  support_ticket ──< support_ticket_reply
-        │  └─< support_grant ── platform_admin（被授权客服）
-        └──────── tenant（工单归属）
-```
-
-非关系型关联（逻辑引用，非数据库外键）：
-
-```
-MongoDB conversation ──< message ──(mentions)── tenant_member
-       └── conversation_state ── tenant_member
-       message.file.object_key ──> attachment.object_key ──> 对象存储
-Redis  tc:unread / tc:online / tc:token / tc:idem / tc:grant / tc:cache
-       └─ 键中带 tenant_id，按租户前缀隔离；由 MongoDB 消息事件与 MySQL 状态事件驱动更新
-ES     tc_audit_*  <- tenant_audit_log      tc_task_* <- task / task_comment
-       └─ 只读投影，不作为数据源，丢失可从 MySQL 重建
-```
-
-## 统一字段约定
-
-| 字段 | 类型 | 说明 |
+| 文件 | 作用 | 说明 |
 | --- | --- | --- |
-| `id` | `bigint unsigned` | 自增主键 |
-| `tenant_id` | `bigint` | 租户隔离键，平台级表无此字段 |
-| `create_time` | `datetime` | 默认 `CURRENT_TIMESTAMP` |
-| `update_time` | `datetime` | `ON UPDATE CURRENT_TIMESTAMP` |
-| `is_deleted` | `tinyint` | 逻辑删除，MyBatis-Plus 同名配置 |
-| `version` | `int` | 乐观锁，任务/计划/席位等并发表需要 |
+| `01-schema.sql` | 初始化建库建表 | 建库 `teamcollab` + 62 张表，分 6 模块；可重复执行（先 DROP 同名表） |
+| `02-verify.sql` | 校验表是否正确 | 49 项检查，逐项输出 PASS/FAIL；含表/列/索引/约束/RBAC/租户隔离/种子 |
+| `03-seed.sql` | 种子数据 | 权限目录 76 条、平台 2 角色 2 账号、星舟科技 12 人 9 项目、订单退款工单；幂等可重跑 |
+| `04-nosql.md` | 非关系型设计 | Redis 键空间、MongoDB 集合、ES 索引、对象存储、跨库一致性 |
 
-索引命名：`pk_` 主键、`uk_` 唯一、`idx_` 普通。所有字段写 `COMMENT`。
+## 执行
+
+```bash
+mysql -u root -p < database/01-schema.sql
+mysql -u root -p < database/03-seed.sql
+mysql -u root -p teamcollab < database/02-verify.sql
+```
+
+`02-verify.sql` 最后一行输出 `ALL PASS · 建表与种子数据全部合规` 即为正确。它会临时创建 `_check`、`_exp_*` 五张校验表，执行完自动删除，不影响业务表。
+
+## 六个模块（62 张表）
+
+| 模块 | 表数 | 核心表 |
+| --- | --- | --- |
+| A 身份与账号 | 7 | `sys_user` `platform_admin` `tenant` `tenant_member` `tenant_invite` `tenant_apply` `login_log` |
+| B 权限与 RBAC | 13 | `permission` `platform_role` `platform_menu` `tenant_role` `tenant_menu` `role_template` + 6 张关联表 |
+| C 项目与执行 | 20 | `project` `project_role` `project_menu` `project_member` `project_phase` `task` `task_condition` `task_delay_apply` `week_plan` `daily_plan` |
+| D 商业化 | 15 | `package_plan` `tenant_subscription` `subscription_order` `payment_notify` `refund_order` `invoice` `coupon` `recon_diff` |
+| E 客服与协作 | 4 | `support_ticket` `support_ticket_reply` `support_grant` `attachment` |
+| F 治理与基础设施 | 3 | `operation_log` `outbox_event` `notification` |
+
+## RBAC 三域
+
+权限码只在 `permission` 表登记一次，用 `scope` 分域。三域各有「主体-角色-权限-菜单」四件套：
+
+| 域 | 主体 | 角色 | 菜单 | 角色-权限 | 角色-菜单 | 主体-角色 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 平台 | `platform_admin` | `platform_role` | `platform_menu` | `platform_role_permission` | `platform_role_menu` | `platform_admin_role` |
+| 租户 | `tenant_member` | `tenant_role` | `tenant_menu` | `tenant_role_permission` | `tenant_role_menu` | `tenant_member_role` |
+| 项目 | `project_member` | `project_role` | `project_menu` | `project_role_permission` | `project_role_menu` | `project_member_role` |
+
+权限口径：
+
+| 域 | 权限码 | 角色绑定 |
+| --- | --- | --- |
+| PLATFORM | 34 | 超管 34（并集）/ 平台客服 27 |
+| TENANT | 27 | OWNER 27 / ADMIN 24 / MEMBER 12 / VIEWER 3 |
+| PROJECT | 18 | LEAD 12 / MEMBER 9 / VIEWER 3 |
+
+## 数据库兜底的关键约束
+
+这些规则不靠应用层「记得校验」，写错数据直接报错：
+
+| 规则 | 实现 |
+| --- | --- |
+| 全平台只有一个超管 | `platform_admin_role.super_slot` 生成列 + 唯一索引 |
+| 每个租户只有一个 OWNER | `tenant_member.owner_slot` 生成列 + 唯一索引 |
+| 退款初审 ≠ 终审 | `chk_refund_three_sep`（两者都是平台账号，同表可比） |
+| 同一订单只有一笔在途退款 | `refund_order.active_slot` 生成列 + `uk_order_active` |
+| 不能验收自己提交的任务 | `chk_task_no_self_verify`（`verifier_id <> assignee_id`） |
+| 延期新截止必须晚于原截止 | `chk_delay_forward` |
+| 延期单次 ≤7 天 | `chk_delay_days` |
+| 项目申请人 ≠ 审批人 | `chk_project_apply_sep` |
+| 支付/退款回调幂等 | `uk_channel_trade` / `uk_channel_refund_trade` |
+
+> 申请人与审批人分属租户成员与平台账号两套体系，天然不同人，数据库不做跨表 ID 比较。
+
+## 常用检查
+
+```sql
+-- 某人的有效权限（租户域）
+SELECT p.perm_code, p.perm_name
+FROM tenant_member_role mr
+JOIN tenant_role_permission rp ON rp.role_id = mr.role_id
+JOIN permission p ON p.perm_code = rp.perm_code
+WHERE mr.member_id = ?;
+
+-- 某人在某项目的权限（不跨项目叠加）
+SELECT rp.perm_code
+FROM project_member_role mr
+JOIN project_role_permission rp ON rp.role_id = mr.role_id
+WHERE mr.project_id = ? AND mr.member_id = ?;
+
+-- 当前生效订阅
+SELECT * FROM tenant_subscription
+WHERE tenant_id = ? AND status = 'ACTIVE' ORDER BY seq DESC LIMIT 1;
+```
+
+## 注意
+
+- 种子里的密码是占位 BCrypt，部署前必须替换；演示口令统一 `123456`。
+- 旧的分片脚本（`schema/`、`init/`、`migration/`）已合并为本目录四个文件，git 历史可查；历史文档中的旧路径不再维护。
+- 表间不建物理外键，一致性由应用层保证，`02-verify.sql` 提供孤儿数据检查。
+- 除平台域外，业务表都带 `tenant_id` 且以它开头建索引；租户拦截器按此强制注入。

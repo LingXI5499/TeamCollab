@@ -1,0 +1,631 @@
+-- ============================================================================
+-- TeamCollab · 建表校验脚本
+-- ----------------------------------------------------------------------------
+-- 用途   验证 01-schema.sql 是否建对、03-seed.sql 是否灌全
+-- 前提   已执行 01-schema.sql 与 03-seed.sql
+-- 执行   mysql -u root -p teamcollab < database/02-verify.sql
+-- 输出   一张 _check 结果表：section / item / expected / actual / result
+--        末尾附 FAIL 明细与汇总；全部 PASS 时最后一行显示 ALL PASS
+-- 说明   只读校验，除临时表外不写入任何数据；可重复执行
+-- ============================================================================
+
+SET NAMES utf8mb4;
+USE teamcollab;
+
+DROP TABLE IF EXISTS _check;
+DROP TABLE IF EXISTS _exp_table;
+DROP TABLE IF EXISTS _exp_col;
+DROP TABLE IF EXISTS _exp_index;
+DROP TABLE IF EXISTS _exp_check;
+
+CREATE TABLE _check (
+    seq      int           NOT NULL AUTO_INCREMENT,
+    section  varchar(24)   NOT NULL COMMENT '检查分区',
+    item     varchar(160)  NOT NULL COMMENT '检查项',
+    expected varchar(120)  NOT NULL COMMENT '期望',
+    actual   varchar(120)  NOT NULL COMMENT '实际',
+    result   varchar(8)    NOT NULL COMMENT 'PASS/FAIL',
+    PRIMARY KEY (seq)
+) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
+
+-- ---------------------------------------------------------------------------
+-- 期望清单 1：62 张表，need_tenant=1 表示该表必须带 tenant_id 且有索引
+-- ---------------------------------------------------------------------------
+CREATE TABLE _exp_table (
+    module      char(1)     NOT NULL,
+    table_name  varchar(64) NOT NULL,
+    need_tenant tinyint     NOT NULL DEFAULT 1,
+    PRIMARY KEY (table_name)
+) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
+
+INSERT INTO _exp_table (module, table_name, need_tenant) VALUES
+-- A 身份与账号 7
+('A','sys_user',0),('A','platform_admin',0),('A','tenant',0),('A','tenant_member',1),
+('A','tenant_invite',1),('A','tenant_apply',0),('A','login_log',0),
+-- B 权限与 RBAC 13
+('B','permission',0),('B','platform_role',0),('B','platform_menu',0),('B','platform_admin_role',0),
+('B','platform_role_permission',0),('B','platform_role_menu',0),('B','tenant_role',1),
+('B','tenant_menu',1),('B','tenant_member_role',1),('B','tenant_role_permission',1),
+('B','tenant_role_menu',1),('B','role_template',0),('B','tenant_role_template',1),
+-- C 项目与执行 20
+('C','project_template',0),('C','template_role',0),('C','project',1),('C','project_apply',1),
+('C','project_member',1),('C','project_role',1),('C','project_menu',1),
+('C','project_role_permission',1),('C','project_role_menu',1),('C','project_member_role',1),
+('C','project_phase',1),('C','phase_acceptance',1),('C','task',1),('C','task_condition',1),
+('C','task_collaborator',1),('C','task_comment',1),('C','task_event',1),
+('C','task_delay_apply',1),('C','week_plan',1),('C','daily_plan',1),
+-- D 商业化 15
+('D','package_plan',0),('D','tenant_subscription',1),('D','tenant_usage_snapshot',1),
+('D','subscription_order',1),('D','order_event',1),('D','payment_notify',0),
+('D','refund_order',1),('D','refund_event',1),('D','refund_notify',0),
+('D','invoice',1),('D','coupon',0),('D','coupon_redemption',1),
+('D','channel_bill',0),('D','recon_diff',0),('D','platform_cost_record',0),
+-- E 客服与协作 4
+('E','support_ticket',1),('E','support_ticket_reply',1),('E','support_grant',1),('E','attachment',1),
+-- F 治理与基础设施 3
+('F','operation_log',0),('F','outbox_event',0),('F','notification',1);
+
+-- ---------------------------------------------------------------------------
+-- 期望清单 2：关键列（RBAC、金额、状态机、职责分离字段）
+-- ---------------------------------------------------------------------------
+CREATE TABLE _exp_col (
+    table_name  varchar(64) NOT NULL,
+    column_name varchar(64) NOT NULL,
+    PRIMARY KEY (table_name, column_name)
+) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
+
+INSERT INTO _exp_col (table_name, column_name) VALUES
+('sys_user','email'),('sys_user','password_hash'),('sys_user','status'),
+('platform_admin','username'),('platform_admin','password'),('platform_admin','status'),
+('tenant','tenant_code'),('tenant','plan_code'),('tenant','seat_limit'),('tenant','seat_used'),
+('tenant','billing_status'),('tenant','lifecycle_stage'),
+('tenant_member','user_id'),('tenant_member','team_role'),('tenant_member','owner_slot'),
+('tenant_invite','invite_code'),('tenant_invite','expire_time'),('tenant_invite','status'),
+('tenant_apply','apply_no'),('tenant_apply','reviewer_id'),('tenant_apply','status'),
+('login_log','user_id'),('login_log','result'),
+('permission','perm_code'),('permission','scope'),('permission','perm_type'),('permission','perm_group'),
+('platform_role','role_code'),('platform_role','data_scope'),
+('platform_menu','menu_code'),('platform_menu','route_path'),('platform_menu','perm_code'),
+('platform_admin_role','role_code'),('platform_admin_role','super_slot'),
+('tenant_role','role_code'),('tenant_role','role_type'),('tenant_role','data_scope'),
+('tenant_menu','menu_code'),('tenant_menu','visible'),('tenant_menu','default_visible'),
+('tenant_member_role','member_id'),('tenant_member_role','role_id'),
+('role_template','role_code'),('role_template','version'),('role_template','permissions_json'),
+('role_template','publish_status'),
+('project','project_code'),('project','goal'),('project','owner_member_id'),('project','status'),
+('project_member','join_status'),('project_role','role_code'),('project_role','source_role_code'),
+('project_menu','menu_code'),
+('task','assignee_id'),('task','creator_id'),('task','verifier_id'),('task','status'),('task','version'),
+('task_condition','required'),('task_condition','checked'),
+('task_delay_apply','original_due'),('task_delay_apply','new_due'),('task_delay_apply','delay_days'),
+('week_plan','planned_hours'),('week_plan','capacity_hours'),
+('daily_plan','planned_hours'),('daily_plan','actual_hours'),
+('package_plan','seat_price'),('package_plan','project_limit'),('package_plan','custom_role_limit'),
+('tenant_subscription','seq'),('tenant_subscription','plan_code'),('tenant_subscription','period_start'),
+('tenant_subscription','period_end'),('tenant_subscription','status'),
+('subscription_order','subtotal'),('subscription_order','discount'),('subscription_order','coupon_amount'),
+('subscription_order','payable_amount'),('subscription_order','grant_status'),
+('payment_notify','trade_no'),('payment_notify','verify_pass'),('payment_notify','processed'),
+('refund_order','refund_amount'),('refund_order','reviewer_id'),('refund_order','approver_id'),
+('refund_order','active_slot'),
+('invoice','invoice_no'),('invoice','red_of_invoice_id'),('invoice','tax_rate'),
+('coupon','code'),('coupon','coupon_type'),
+('support_ticket','ticket_no'),('support_ticket','sla_status'),('support_ticket','assignee_id'),
+('support_grant','request_status'),('support_grant','effective_to'),
+('operation_log','log_type'),('operation_log','actor_type'),('operation_log','action'),
+('outbox_event','aggregate_type'),('outbox_event','status'),
+('notification','event_id'),('notification','send_status');
+
+-- ---------------------------------------------------------------------------
+-- 期望清单 3：关键唯一约束（防重复、幂等、唯一超管、唯一 OWNER、在途退款）
+-- ---------------------------------------------------------------------------
+CREATE TABLE _exp_index (
+    table_name  varchar(64) NOT NULL,
+    index_name  varchar(64) NOT NULL,
+    PRIMARY KEY (table_name, index_name)
+) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
+
+INSERT INTO _exp_index (table_name, index_name) VALUES
+('sys_user','uk_email'),
+('platform_admin','uk_username'),
+('tenant','uk_tenant_code'),
+('tenant_member','uk_tenant_user'),
+('tenant_member','uk_tenant_owner'),
+('tenant_invite','uk_invite_code'),
+('tenant_apply','uk_apply_no'),
+('permission','uk_perm_code'),
+('platform_role','uk_role_code'),
+('platform_menu','uk_menu_code'),
+('platform_admin_role','uk_admin_role'),
+('platform_admin_role','uk_super_slot'),
+('tenant_role','uk_tenant_role_code'),
+('tenant_menu','uk_tenant_menu'),
+('project','uk_tenant_code'),
+('project_role','uk_project_role_code'),
+('project_menu','uk_project_menu_code'),
+('task_delay_apply','uk_apply_no'),
+('package_plan','uk_plan_code'),
+('tenant_subscription','uk_tenant_seq'),
+('subscription_order','uk_order_no'),
+('subscription_order','uk_idem'),
+('payment_notify','uk_channel_trade'),
+('refund_order','uk_refund_no'),
+('refund_order','uk_order_active'),
+('invoice','uk_invoice_no'),
+('support_ticket','uk_ticket_no'),
+('notification','uk_event_receiver');
+
+-- ---------------------------------------------------------------------------
+-- 期望清单 4：CHECK 约束（职责分离、时间倒挂、金额非负）
+-- ---------------------------------------------------------------------------
+CREATE TABLE _exp_check (
+    table_name      varchar(64) NOT NULL,
+    constraint_name varchar(64) NOT NULL,
+    PRIMARY KEY (table_name, constraint_name)
+) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
+
+INSERT INTO _exp_check (table_name, constraint_name) VALUES
+('tenant_apply','chk_tenant_apply_sep'),
+('project_apply','chk_project_apply_sep'),
+('phase_acceptance','chk_phase_accept_sep'),
+('task','chk_task_no_self_verify'),
+('task','chk_task_hours'),
+('task_delay_apply','chk_delay_separation'),
+('task_delay_apply','chk_delay_forward'),
+('task_delay_apply','chk_delay_days'),
+('week_plan','chk_week_hours'),
+('daily_plan','chk_daily_hours'),
+('subscription_order','chk_order_amount'),
+('refund_order','chk_refund_amount'),
+('refund_order','chk_refund_three_sep'),
+('support_grant','chk_grant_window');
+
+-- ===========================================================================
+-- A. 基础配置
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'A 基础', '表数量（BASE TABLE）', '62',
+       COUNT(*), IF(COUNT(*) = 62, 'PASS', 'FAIL')
+FROM information_schema.tables
+WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT LIKE '\_%';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'A 基础', '非 InnoDB 引擎的表', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM information_schema.tables
+WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT LIKE '\_%' AND engine <> 'InnoDB';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'A 基础', '字符集非 utf8mb4 的表', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM information_schema.tables
+WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT LIKE '\_%'
+  AND table_collation NOT LIKE 'utf8mb4%';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'A 基础', '缺少主键的表', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM information_schema.tables t
+WHERE t.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%'
+  AND NOT EXISTS (SELECT 1 FROM information_schema.table_constraints c
+                  WHERE c.table_schema = t.table_schema AND c.table_name = t.table_name
+                    AND c.constraint_type = 'PRIMARY KEY');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'A 基础', '数据库默认字符集', 'utf8mb4',
+       DEFAULT_CHARACTER_SET_NAME, IF(DEFAULT_CHARACTER_SET_NAME = 'utf8mb4', 'PASS', 'FAIL')
+FROM information_schema.schemata WHERE schema_name = DATABASE();
+
+-- ===========================================================================
+-- B. 表清单：缺失 / 多余
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'B 表清单', CONCAT('缺失表 · ', e.table_name, '（模块 ', e.module, '）'), '存在', '缺失', 'FAIL'
+FROM _exp_table e
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables t
+                  WHERE t.table_schema = DATABASE() AND t.table_name = e.table_name
+                    AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'B 表清单', CONCAT('多余表 · ', t.table_name), '不存在', '存在', 'FAIL'
+FROM information_schema.tables t
+WHERE t.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%'
+  AND NOT EXISTS (SELECT 1 FROM _exp_table e WHERE e.table_name = t.table_name);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'B 表清单', '表清单与期望一致（62 张）', '无缺失且无多余',
+       CONCAT('缺失 ', (SELECT COUNT(*) FROM _exp_table e WHERE NOT EXISTS (
+                   SELECT 1 FROM information_schema.tables t WHERE t.table_schema = DATABASE()
+                     AND t.table_name = e.table_name AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%')),
+              ' / 多余 ', (SELECT COUNT(*) FROM information_schema.tables t
+                   WHERE t.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%'
+                     AND NOT EXISTS (SELECT 1 FROM _exp_table e WHERE e.table_name = t.table_name))),
+       IF((SELECT COUNT(*) FROM _exp_table e WHERE NOT EXISTS (
+              SELECT 1 FROM information_schema.tables t WHERE t.table_schema = DATABASE()
+                AND t.table_name = e.table_name AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%')) = 0
+          AND (SELECT COUNT(*) FROM information_schema.tables t
+               WHERE t.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%'
+                 AND NOT EXISTS (SELECT 1 FROM _exp_table e WHERE e.table_name = t.table_name)) = 0,
+          'PASS', 'FAIL');
+
+-- ===========================================================================
+-- C. 关键列存在性
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'C 关键列', CONCAT('缺失列 · ', c.table_name, '.', c.column_name), '存在', '缺失', 'FAIL'
+FROM _exp_col c
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns col
+                  WHERE col.table_schema = DATABASE() AND col.table_name = c.table_name
+                    AND col.column_name = c.column_name);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'C 关键列', '关键列齐全', CONCAT((SELECT COUNT(*) FROM _exp_col), ' 项全部存在'),
+       CONCAT(COUNT(*), ' 项缺失'),
+       IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM _exp_col c
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns col
+                  WHERE col.table_schema = DATABASE() AND col.table_name = c.table_name
+                    AND col.column_name = c.column_name);
+
+-- ===========================================================================
+-- D. 列类型与生成列
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'D 类型', '金额/价格列非 decimal', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM information_schema.columns
+WHERE table_schema = DATABASE()
+  AND (column_name LIKE '%amount%' OR column_name LIKE '%price%'
+       OR column_name IN ('subtotal', 'discount', 'fee', 'cost'))
+  AND data_type NOT IN ('decimal', 'bigint', 'int');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'D 类型', '生成列 · tenant_member.owner_slot', 'VIRTUAL GENERATED',
+       IFNULL(MAX(extra), '缺失'),
+       IF(MAX(extra) LIKE '%GENERATED%', 'PASS', 'FAIL')
+FROM information_schema.columns
+WHERE table_schema = DATABASE() AND table_name = 'tenant_member' AND column_name = 'owner_slot';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'D 类型', '生成列 · platform_admin_role.super_slot', 'VIRTUAL GENERATED',
+       IFNULL(MAX(extra), '缺失'),
+       IF(MAX(extra) LIKE '%GENERATED%', 'PASS', 'FAIL')
+FROM information_schema.columns
+WHERE table_schema = DATABASE() AND table_name = 'platform_admin_role' AND column_name = 'super_slot';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'D 类型', '生成列 · refund_order.active_slot', 'VIRTUAL GENERATED',
+       IFNULL(MAX(extra), '缺失'),
+       IF(MAX(extra) LIKE '%GENERATED%', 'PASS', 'FAIL')
+FROM information_schema.columns
+WHERE table_schema = DATABASE() AND table_name = 'refund_order' AND column_name = 'active_slot';
+
+-- ===========================================================================
+-- E. 唯一约束
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'E 唯一键', CONCAT('缺失唯一键 · ', i.table_name, '.', i.index_name), '存在', '缺失', 'FAIL'
+FROM _exp_index i
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.statistics s
+                  WHERE s.table_schema = DATABASE() AND s.table_name = i.table_name
+                    AND s.index_name = i.index_name AND s.non_unique = 0);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'E 唯一键', '关键唯一键齐全', CONCAT((SELECT COUNT(*) FROM _exp_index), ' 个全部存在'),
+       CONCAT(COUNT(*), ' 个缺失'),
+       IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM _exp_index i
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.statistics s
+                  WHERE s.table_schema = DATABASE() AND s.table_name = i.table_name
+                    AND s.index_name = i.index_name AND s.non_unique = 0);
+
+-- ===========================================================================
+-- F. CHECK 约束
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'F 约束', CONCAT('缺失 CHECK · ', k.table_name, '.', k.constraint_name), '存在', '缺失', 'FAIL'
+FROM _exp_check k
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.table_constraints c
+                  WHERE c.table_schema = DATABASE() AND c.table_name = k.table_name
+                    AND c.constraint_name = k.constraint_name AND c.constraint_type = 'CHECK');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'F 约束', '关键 CHECK 齐全', CONCAT((SELECT COUNT(*) FROM _exp_check), ' 个全部存在'),
+       CONCAT(COUNT(*), ' 个缺失'),
+       IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM _exp_check k
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.table_constraints c
+                  WHERE c.table_schema = DATABASE() AND c.table_name = k.table_name
+                    AND c.constraint_name = k.constraint_name AND c.constraint_type = 'CHECK');
+
+-- ===========================================================================
+-- G. 租户隔离：必须带 tenant_id 且有索引
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'G 租户隔离', CONCAT('缺 tenant_id · ', e.table_name), '有', '无', 'FAIL'
+FROM _exp_table e
+WHERE e.need_tenant = 1
+  AND NOT EXISTS (SELECT 1 FROM information_schema.columns c
+                  WHERE c.table_schema = DATABASE() AND c.table_name = e.table_name
+                    AND c.column_name = 'tenant_id');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'G 租户隔离', CONCAT('tenant_id 无索引 · ', c.table_name), '有索引', '无索引', 'FAIL'
+FROM information_schema.columns c
+WHERE c.table_schema = DATABASE() AND c.column_name = 'tenant_id'
+  AND EXISTS (SELECT 1 FROM _exp_table e WHERE e.table_name = c.table_name AND e.need_tenant = 1)
+  AND NOT EXISTS (SELECT 1 FROM information_schema.statistics s
+                  WHERE s.table_schema = c.table_schema AND s.table_name = c.table_name
+                    AND s.column_name = 'tenant_id' AND s.seq_in_index = 1);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'G 租户隔离', '应带 tenant_id 的表全部合规', CONCAT((SELECT COUNT(*) FROM _exp_table WHERE need_tenant = 1), ' 张'),
+       CONCAT((SELECT COUNT(*) FROM _exp_table WHERE need_tenant = 1), ' 张'),
+       IF((SELECT COUNT(*) FROM _exp_table e WHERE e.need_tenant = 1 AND NOT EXISTS (
+              SELECT 1 FROM information_schema.columns c WHERE c.table_schema = DATABASE()
+                AND c.table_name = e.table_name AND c.column_name = 'tenant_id')) = 0,
+          'PASS', 'FAIL');
+
+-- ===========================================================================
+-- H. RBAC 完整性
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '权限目录总数（三域合计）', '>= 60',
+       COUNT(*), IF(COUNT(*) >= 60, 'PASS', 'FAIL')
+FROM permission;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '权限目录分域覆盖', 'PLATFORM/TENANT/PROJECT 各>=1',
+       CONCAT('PLATFORM=', SUM(scope = 'PLATFORM'), ' / TENANT=', SUM(scope = 'TENANT'),
+              ' / PROJECT=', SUM(scope = 'PROJECT')),
+       IF(SUM(scope = 'PLATFORM') > 0 AND SUM(scope = 'TENANT') > 0 AND SUM(scope = 'PROJECT') > 0, 'PASS', 'FAIL')
+FROM permission;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '平台角色数（超管+客服）', '2',
+       COUNT(*), IF(COUNT(*) = 2, 'PASS', 'FAIL')
+FROM platform_role WHERE is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '唯一超管必须恰好 1 个', '1',
+       COUNT(*), IF(COUNT(*) = 1, 'PASS', 'FAIL')
+FROM platform_admin_role WHERE role_code = 'PLATFORM_SUPER_ADMIN';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '平台角色权限绑定越域（引用非 PLATFORM 权限码）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM platform_role_permission rp
+WHERE NOT EXISTS (SELECT 1 FROM permission p
+                  WHERE p.perm_code = rp.perm_code AND p.scope = 'PLATFORM');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '租户角色权限绑定越域（引用非 TENANT 权限码）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM tenant_role_permission rp
+WHERE NOT EXISTS (SELECT 1 FROM permission p
+                  WHERE p.perm_code = rp.perm_code AND p.scope = 'TENANT');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '项目角色权限绑定越域（引用非 PROJECT 权限码）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM project_role_permission rp
+WHERE NOT EXISTS (SELECT 1 FROM permission p
+                  WHERE p.perm_code = rp.perm_code AND p.scope = 'PROJECT');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '没有任何权限的角色数（平台/租户/项目）', '0',
+       (SELECT COUNT(*) FROM platform_role r WHERE r.is_deleted = 0
+            AND NOT EXISTS (SELECT 1 FROM platform_role_permission x WHERE x.role_id = r.id))
+     + (SELECT COUNT(*) FROM tenant_role r WHERE r.is_deleted = 0
+            AND NOT EXISTS (SELECT 1 FROM tenant_role_permission x WHERE x.role_id = r.id))
+     + (SELECT COUNT(*) FROM project_role r WHERE r.is_deleted = 0
+            AND NOT EXISTS (SELECT 1 FROM project_role_permission x WHERE x.role_id = r.id)),
+       IF((SELECT COUNT(*) FROM platform_role r WHERE r.is_deleted = 0
+              AND NOT EXISTS (SELECT 1 FROM platform_role_permission x WHERE x.role_id = r.id))
+        + (SELECT COUNT(*) FROM tenant_role r WHERE r.is_deleted = 0
+              AND NOT EXISTS (SELECT 1 FROM tenant_role_permission x WHERE x.role_id = r.id))
+        + (SELECT COUNT(*) FROM project_role r WHERE r.is_deleted = 0
+              AND NOT EXISTS (SELECT 1 FROM project_role_permission x WHERE x.role_id = r.id)) = 0,
+          'PASS', 'FAIL');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '菜单绑定了不存在的权限码', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM (
+    SELECT perm_code FROM platform_menu WHERE perm_code IS NOT NULL AND is_deleted = 0
+    UNION ALL
+    SELECT perm_code FROM tenant_menu WHERE perm_code IS NOT NULL
+    UNION ALL
+    SELECT perm_code FROM project_menu WHERE perm_code IS NOT NULL
+) m
+WHERE NOT EXISTS (SELECT 1 FROM permission p WHERE p.perm_code = m.perm_code);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '超管权限并集 = PLATFORM 权限全量', CONCAT((SELECT COUNT(*) FROM permission WHERE scope = 'PLATFORM'), ' 条'),
+       CONCAT((SELECT COUNT(*) FROM platform_role_permission rp
+               JOIN platform_role r ON r.id = rp.role_id
+               WHERE r.role_code = 'PLATFORM_SUPER_ADMIN'), ' 条'),
+       IF((SELECT COUNT(*) FROM platform_role_permission rp
+           JOIN platform_role r ON r.id = rp.role_id
+           WHERE r.role_code = 'PLATFORM_SUPER_ADMIN') = (SELECT COUNT(*) FROM permission WHERE scope = 'PLATFORM'),
+          'PASS', 'FAIL');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '每个租户恰好 1 个 OWNER', '0 个租户不满足',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM (SELECT tenant_id, SUM(team_role = 'OWNER' AND is_deleted = 0) AS c
+      FROM tenant_member GROUP BY tenant_id HAVING c <> 1) x;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '成员-角色关联指向不存在的主体/角色', '0',
+       (SELECT COUNT(*) FROM tenant_member_role mr
+        WHERE NOT EXISTS (SELECT 1 FROM tenant_member m WHERE m.id = mr.member_id)
+           OR NOT EXISTS (SELECT 1 FROM tenant_role r WHERE r.id = mr.role_id))
+     + (SELECT COUNT(*) FROM project_member_role mr
+        WHERE NOT EXISTS (SELECT 1 FROM project_member m WHERE m.project_id = mr.project_id AND m.member_id = mr.member_id)
+           OR NOT EXISTS (SELECT 1 FROM project_role r WHERE r.id = mr.role_id)),
+       IF((SELECT COUNT(*) FROM tenant_member_role mr
+           WHERE NOT EXISTS (SELECT 1 FROM tenant_member m WHERE m.id = mr.member_id)
+              OR NOT EXISTS (SELECT 1 FROM tenant_role r WHERE r.id = mr.role_id))
+        + (SELECT COUNT(*) FROM project_member_role mr
+           WHERE NOT EXISTS (SELECT 1 FROM project_member m WHERE m.project_id = mr.project_id AND m.member_id = mr.member_id)
+              OR NOT EXISTS (SELECT 1 FROM project_role r WHERE r.id = mr.role_id)) = 0,
+          'PASS', 'FAIL');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '菜单与角色可见性关联指向不存在的菜单', '0',
+       (SELECT COUNT(*) FROM platform_role_menu rm WHERE NOT EXISTS (SELECT 1 FROM platform_menu m WHERE m.id = rm.menu_id))
+     + (SELECT COUNT(*) FROM tenant_role_menu rm WHERE NOT EXISTS (SELECT 1 FROM tenant_menu m WHERE m.id = rm.menu_id))
+     + (SELECT COUNT(*) FROM project_role_menu rm WHERE NOT EXISTS (SELECT 1 FROM project_menu m WHERE m.id = rm.menu_id)),
+       IF((SELECT COUNT(*) FROM platform_role_menu rm WHERE NOT EXISTS (SELECT 1 FROM platform_menu m WHERE m.id = rm.menu_id))
+        + (SELECT COUNT(*) FROM tenant_role_menu rm WHERE NOT EXISTS (SELECT 1 FROM tenant_menu m WHERE m.id = rm.menu_id))
+        + (SELECT COUNT(*) FROM project_role_menu rm WHERE NOT EXISTS (SELECT 1 FROM project_menu m WHERE m.id = rm.menu_id)) = 0,
+          'PASS', 'FAIL');
+
+-- ===========================================================================
+-- I. 种子数据完整性
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '平台账号（超管+客服）', '2', COUNT(*), IF(COUNT(*) = 2, 'PASS', 'FAIL')
+FROM platform_admin WHERE is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '平台菜单', '10', COUNT(*), IF(COUNT(*) = 10, 'PASS', 'FAIL')
+FROM platform_menu WHERE is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '套餐档位', '4', COUNT(*), IF(COUNT(*) = 4, 'PASS', 'FAIL')
+FROM package_plan;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '演示租户（星舟科技）', '1', COUNT(*), IF(COUNT(*) = 1, 'PASS', 'FAIL')
+FROM tenant WHERE tenant_code = 'TENANT-001';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '演示团队成员', '12', COUNT(*), IF(COUNT(*) = 12, 'PASS', 'FAIL')
+FROM tenant_member WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '团队角色（内置 4 个）', '4', COUNT(*), IF(COUNT(*) = 4, 'PASS', 'FAIL')
+FROM tenant_role WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '团队菜单', '15', COUNT(*), IF(COUNT(*) = 15, 'PASS', 'FAIL')
+FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '演示项目', '9', COUNT(*), IF(COUNT(*) = 9, 'PASS', 'FAIL')
+FROM project WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '项目模板', '6', COUNT(*), IF(COUNT(*) = 6, 'PASS', 'FAIL')
+FROM project_template;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '订单', '5', COUNT(*), IF(COUNT(*) = 5, 'PASS', 'FAIL')
+FROM subscription_order WHERE is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '退款单', '3', COUNT(*), IF(COUNT(*) = 3, 'PASS', 'FAIL')
+FROM refund_order;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '客服工单', '3', COUNT(*), IF(COUNT(*) = 3, 'PASS', 'FAIL')
+FROM support_ticket WHERE is_deleted = 0;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '每个租户都有 ACTIVE 订阅快照', '0 个租户缺少',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM tenant t
+WHERE t.is_deleted = 0
+  AND NOT EXISTS (SELECT 1 FROM tenant_subscription s WHERE s.tenant_id = t.id AND s.status = 'ACTIVE');
+
+-- ===========================================================================
+-- J. 业务一致性（种子数据层面）
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '任务存在自验（验收人=负责人）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM task
+WHERE verifier_id IS NOT NULL AND verifier_id = assignee_id;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '退款初审人与终审人相同（同属平台账号）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM refund_order
+WHERE reviewer_id IS NOT NULL AND approver_id IS NOT NULL AND reviewer_id = approver_id;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '同一订单存在多笔在途退款', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM (SELECT order_no FROM refund_order
+      WHERE status IN ('APPLIED', 'REVIEWING', 'APPROVED', 'REFUNDING')
+      GROUP BY order_no HAVING COUNT(*) > 1) x;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '项目缺负责人', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM project WHERE is_deleted = 0 AND owner_member_id IS NULL;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '项目负责人不在项目成员中', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM project p
+WHERE p.is_deleted = 0 AND p.owner_member_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM project_member m
+                  WHERE m.project_id = p.id AND m.member_id = p.owner_member_id AND m.join_status = 'ACTIVE');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '任务负责人不是项目成员', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM task t
+WHERE t.is_deleted = 0
+  AND NOT EXISTS (SELECT 1 FROM project_member m
+                  WHERE m.project_id = t.project_id AND m.member_id = t.assignee_id AND m.join_status = 'ACTIVE');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '任务无完成条件', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM task t
+WHERE t.is_deleted = 0
+  AND NOT EXISTS (SELECT 1 FROM task_condition c WHERE c.task_id = t.id AND c.required = 1);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '订单金额口径错误（应付≠小计-折扣-券）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM subscription_order
+WHERE payable_amount <> subtotal - discount - coupon_amount;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '退款金额超过订单实付', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM refund_order r
+JOIN subscription_order o ON o.order_no = r.order_no
+WHERE r.refund_amount > o.payable_amount;
+
+-- ===========================================================================
+-- 汇总输出
+-- ===========================================================================
+SELECT '========== 校验明细 ==========' AS '';
+SELECT section AS '分区', item AS '检查项', expected AS '期望', actual AS '实际', result AS '结果'
+FROM _check ORDER BY seq;
+
+SELECT '========== 失败明细 ==========' AS '';
+SELECT section AS '分区', item AS '检查项', expected AS '期望', actual AS '实际'
+FROM _check WHERE result = 'FAIL' ORDER BY seq;
+
+SELECT '========== 汇总 ==========' AS '';
+SELECT COUNT(*) AS '检查项总数',
+       SUM(result = 'PASS') AS 'PASS',
+       SUM(result = 'FAIL') AS 'FAIL',
+       IF(SUM(result = 'FAIL') = 0, 'ALL PASS', 'HAS FAILURE') AS '结论'
+FROM _check;
+
+SELECT IF(COUNT(*) = 0, 'ALL PASS · 建表与种子数据全部合规', CONCAT('FAIL · ', COUNT(*), ' 项未通过，见上方失败明细')) AS '最终结论'
+FROM _check WHERE result = 'FAIL';
+
+DROP TABLE IF EXISTS _check;
+DROP TABLE IF EXISTS _exp_table;
+DROP TABLE IF EXISTS _exp_col;
+DROP TABLE IF EXISTS _exp_index;
+DROP TABLE IF EXISTS _exp_check;

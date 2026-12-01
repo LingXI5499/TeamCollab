@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="invoice-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">INVOICE MANAGEMENT</div>
         <h1>发票管理</h1>
         <p>只能对已支付订单开票；一张订单同时只能有一张有效票，退款前会自动红冲。</p>
       </div>

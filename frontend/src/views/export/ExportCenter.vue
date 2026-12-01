@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="export-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">EXPORT CENTER</div>
         <h1>导出中心</h1>
         <p>导出是异步任务：提交后由后台生成，完成会发站内信；文件保留 7 天，下载链接 5 分钟内有效。</p>
       </div>

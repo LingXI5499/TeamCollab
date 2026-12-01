@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="member-list">
     <header class="head">
       <div>
-        <p class="eyebrow">TEAM & SEATS</p>
         <h1>成员与席位</h1>
         <p class="sub">团队 {{ members.length }} 人，其中 {{ activeCount }} 人在岗、{{ invitedCount }} 人待接受邀请</p>
       </div>
@@ -213,7 +212,7 @@ onMounted(load)
   display: grid;
   place-items: center;
   border-radius: 6px;
-  background: #eef2f7;
+  background: var(--tc-surface-2);
   color: var(--tc-text-secondary);
   font-size: 13px;
   font-weight: 600;

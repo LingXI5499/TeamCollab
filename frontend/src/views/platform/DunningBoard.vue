@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="dunning-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">DUNNING BOARD</div>
         <h1>催收看板</h1>
         <p>支付成功即生成整条催收链（到期前 7/3/1 天、逾期 1/7 天、逾期 8 天停服）；付款后整链自动结束。</p>
       </div>

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="register">
     <div class="card">
       <div class="brand">
@@ -242,15 +242,23 @@ onBeforeUnmount(() => {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #0f172a, #1e293b 60%, #312e81);
+  padding: 32px 16px;
+  background-color: var(--tc-bg);
+  background-image:
+    linear-gradient(var(--tc-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tc-border) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
 }
 
 .card {
   width: 400px;
+  max-width: 100%;
   padding: 32px 30px 24px;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.35);
+  border: 1px solid var(--tc-border);
+  border-radius: 10px;
+  background: var(--tc-surface);
+  box-shadow: var(--tc-shadow-lift);
 }
 
 .brand {
@@ -263,24 +271,26 @@ onBeforeUnmount(() => {
 .logo {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #7c6cff, #5eead4);
+  border-radius: 8px;
+  background: var(--tc-ink);
   display: grid;
   place-items: center;
-  font-weight: 700;
-  color: #0f172a;
+  font-family: var(--tc-font-figure);
+  font-weight: 500;
+  color: var(--tc-accent);
 }
 
 h1 {
   margin: 0;
   font-size: 17px;
-  color: #0f172a;
+  font-weight: 600;
+  color: var(--tc-text);
 }
 
 .brand p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 
 .code-line {
@@ -292,19 +302,23 @@ h1 {
 .switch {
   margin: 14px 0 0;
   font-size: 12px;
-  color: #64748b;
+  color: var(--tc-text-muted);
   text-align: center;
 }
 
 .switch a {
-  color: #5b5bd6;
+  color: var(--tc-primary);
   text-decoration: none;
+}
+
+.switch a:hover {
+  text-decoration: underline;
 }
 
 .hint {
   margin: 10px 0 0;
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
   text-align: center;
 }
 </style>

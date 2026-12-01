@@ -1,12 +1,11 @@
-<template>
+﻿<template>
   <div class="plan-week">
     <header class="head">
       <div>
-        <p class="eyebrow">WEEK PLAN</p>
         <h1>周 / 日计划</h1>
         <p class="sub">以周计划为主线，日计划从周计划生成；本周 {{ weekStart }} 起</p>
       </div>
-      <el-tag v-if="capacityText" size="large" effect="plain">{{ capacityText }}</el-tag>
+      <el-tag v-if="capacityText" size="large" type="info" effect="plain">{{ capacityText }}</el-tag>
     </header>
 
     <el-alert v-if="error" :title="error" type="error" show-icon :closable="false">
@@ -244,7 +243,7 @@ onMounted(load)
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: #eef2f7;
+  background: var(--tc-surface-2);
 }
 .bar i {
   display: block;
@@ -261,7 +260,7 @@ onMounted(load)
   align-items: center;
   gap: 9px;
   padding: 7px 0;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--tc-surface-2);
   font-size: 13px;
 }
 .status-dot {

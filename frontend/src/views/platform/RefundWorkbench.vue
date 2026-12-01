@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="refund-workbench">
     <div class="page-head">
       <div>
-        <div class="eyebrow">REFUND WORKBENCH</div>
         <h1>退款工作台</h1>
         <p>客服初审核事实，超管终审定金额；初审人与终审人必须是两个人，系统与数据库双重拦截。</p>
       </div>

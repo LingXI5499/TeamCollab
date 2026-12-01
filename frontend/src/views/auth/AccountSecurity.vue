@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="security-page">
     <header class="page-head">
       <div>
@@ -279,13 +279,13 @@ onBeforeUnmount(() => {
 .page-head h2 {
   margin: 0;
   font-size: 18px;
-  color: #0f172a;
+  color: var(--tc-text);
 }
 
 .page-head p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 
 .contact-row {
@@ -303,12 +303,12 @@ onBeforeUnmount(() => {
 
 .contact-label {
   width: 64px;
-  color: #64748b;
+  color: var(--tc-text-secondary);
   font-size: 13px;
 }
 
 .contact-value {
-  color: #0f172a;
+  color: var(--tc-text);
   font-size: 14px;
 }
 
@@ -326,7 +326,7 @@ onBeforeUnmount(() => {
 .totp-hint {
   margin: 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
   max-width: 520px;
 }
 
@@ -345,20 +345,20 @@ onBeforeUnmount(() => {
 
 .secret-label {
   width: 64px;
-  color: #64748b;
+  color: var(--tc-text-secondary);
   font-size: 13px;
 }
 
 .secret-value {
   padding: 4px 8px;
-  background: #f1f5f9;
+  background: var(--tc-surface-2);
   border-radius: 4px;
   font-size: 13px;
 }
 
 .secret-url {
   font-size: 12px;
-  color: #475569;
+  color: var(--tc-text-secondary);
   word-break: break-all;
 }
 

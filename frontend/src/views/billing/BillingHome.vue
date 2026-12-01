@@ -1,5 +1,12 @@
-<template>
+﻿<template>
   <div class="billing-home">
+    <header class="page-head">
+      <div>
+        <h1>套餐与账单</h1>
+        <p class="sub">当前权益、续费、订单与发票都在这里</p>
+      </div>
+    </header>
+
     <!-- 当前权益：客户进账单页最想知道"我现在是什么套餐、还剩多久" -->
     <el-card shadow="never" class="sub-card">
       <div class="sub-head">
@@ -25,7 +32,7 @@
 
       <el-descriptions v-if="current" :column="4" border size="small" class="sub-desc">
         <el-descriptions-item label="席位上限">{{ current.seatLimit }}</el-descriptions-item>
-        <el-descriptions-item label="项目上限">{{ current.projectLimit }}</el-descriptions-item>
+        <el-descriptions-item label="项目上限">{{ current.projectLimit < 0 ? '不限' : current.projectLimit }}</el-descriptions-item>
         <el-descriptions-item label="套餐版本">v{{ current.planVersion }}</el-descriptions-item>
         <el-descriptions-item label="来源订单">{{ current.sourceOrderNo || '-' }}</el-descriptions-item>
       </el-descriptions>
@@ -33,7 +40,7 @@
 
     <el-tabs v-model="activeTab" class="tabs">
       <el-tab-pane label="套餐与价格" name="plans">
-        <PlanSection @ordered="onOrdered" />
+        <PlanSection :current-code="current?.planCode" @ordered="onOrdered" />
       </el-tab-pane>
       <el-tab-pane label="我的订单" name="orders">
         <OrderSection ref="orderRef" />
@@ -123,7 +130,7 @@ defineExpose({ load, refundRef })
   gap: 14px;
 }
 .sub-card {
-  background: linear-gradient(120deg, #ffffff 0%, #f5f5ff 100%);
+  background: var(--tc-surface-2);
 }
 .sub-head {
   display: flex;

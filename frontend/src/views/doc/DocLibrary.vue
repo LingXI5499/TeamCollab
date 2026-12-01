@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="doc-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">KNOWLEDGE BASE</div>
         <h1>协作文档</h1>
         <p>块结构为准，多人同时编辑由 CRDT 合并；发布才落历史版本，草稿自动保存。</p>
       </div>
@@ -667,8 +666,8 @@ onMounted(() => {
   color: var(--tc-text-secondary);
 }
 :deep(.tiptap-content pre) {
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--tc-text);
+  color: var(--tc-border);
   border-radius: 8px;
   padding: 12px 14px;
   overflow-x: auto;

@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="plans-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">PLAN MANAGEMENT</div>
         <h1>套餐与价格</h1>
         <p>改价会生成新版本并下架旧版本；历史订单按各自版本履约，不会被新价影响。</p>
       </div>
@@ -12,7 +11,7 @@
     <el-card shadow="never">
       <el-table v-loading="loading" :data="plans" border stripe size="default">
         <el-table-column prop="planCode" label="编码" width="120" />
-        <el-table-column prop="planName" label="名称" width="130" />
+        <el-table-column prop="planName" label="名称" min-width="220" />
         <el-table-column label="版本" width="80">
           <template #default="{ row }">v{{ row.planVersion }}</template>
         </el-table-column>
@@ -29,7 +28,7 @@
           <template #default="{ row }">¥{{ money(row.seatPrice) }}</template>
         </el-table-column>
         <el-table-column label="项目/存储" width="120">
-          <template #default="{ row }">{{ row.projectLimit }} / {{ row.storageGb }}G</template>
+          <template #default="{ row }">{{ row.projectLimit < 0 ? '不限' : row.projectLimit }} / {{ row.storageGb }}G</template>
         </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">

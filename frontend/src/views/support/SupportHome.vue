@@ -1,5 +1,12 @@
 <template>
   <div class="support-home">
+    <header class="page-head">
+      <div>
+        <h2>客服工单</h2>
+        <p>提交问题、跟踪处理进度；需要客服介入排查时，可临时开放只读授权。</p>
+      </div>
+    </header>
+
     <el-tabs v-model="tab">
       <el-tab-pane label="我的工单" name="tickets">
         <div class="toolbar">
@@ -380,6 +387,16 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.support-home {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.page-head p {
+  margin: 6px 0 0;
+  color: var(--tc-text-secondary);
+  font-size: 13px;
+}
 .toolbar {
   display: flex;
   gap: 10px;

@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="orders-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">PLATFORM ORDERS</div>
         <h1>订单运营</h1>
         <p>跨租户查看订单；待支付订单可关单并释放锁定的优惠券，已支付订单只能走退款。</p>
       </div>

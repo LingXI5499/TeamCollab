@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="placeholder">
     <div class="box">
       <h2>{{ title }}</h2>
@@ -37,18 +37,18 @@ withDefaults(
 .box {
   text-align: center;
   padding: 36px 48px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--tc-border-strong);
   border-radius: 14px;
   background: #fff;
 }
 h2 {
   margin: 0 0 8px;
   font-size: 16px;
-  color: #334155;
+  color: var(--tc-text-secondary);
 }
 p {
   margin: 0 0 12px;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 </style>

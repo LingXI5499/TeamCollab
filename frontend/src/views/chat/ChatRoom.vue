@@ -1,9 +1,8 @@
-<template>
+﻿<template>
   <div class="chat-page">
     <!-- 页头：与原型一致，先说明这一页是什么 -->
     <div class="page-head">
       <div>
-        <div class="eyebrow">TEAM CHAT</div>
         <h1>团队群聊</h1>
         <p>消息落库可追溯，实时靠推送；断线重连会自动补齐，发送失败可重试。</p>
       </div>
@@ -364,7 +363,7 @@ function senderLabel(msg: ChatMessageVO): string {
   return `成员·${String(msg.senderId).slice(-4)}`
 }
 
-const AVATAR_COLORS = ['#6757f5', '#16b6a3', '#f0a020', '#e85667', '#3b7df6', '#8f7dff']
+const AVATAR_COLORS = ['#a4553f', '#5f7566', '#8a6b40', '#6d6274', '#4f6a7d', '#7d5a58']
 
 function avatarColor(senderId: string): string {
   const code = String(senderId).split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
@@ -509,8 +508,9 @@ onMounted(() => {
   display: grid;
   place-items: center;
   font-size: 13px;
-  color: #fff;
-  background: linear-gradient(135deg, #6757f5, #8f7dff);
+  color: var(--tc-text);
+  background: var(--tc-surface-2);
+  border: 1px solid var(--tc-border);
   flex: none;
 }
 .conv-body {
@@ -563,8 +563,8 @@ onMounted(() => {
   border-radius: 9px;
   display: grid;
   place-items: center;
-  color: #fff;
-  background: linear-gradient(135deg, #6757f5, #8f7dff);
+  color: var(--tc-accent);
+  background: var(--tc-ink);
 }
 .head-info b {
   display: block;
@@ -629,7 +629,7 @@ onMounted(() => {
   margin-bottom: 4px;
 }
 .msg-bubble {
-  background: #fff;
+  background: var(--tc-surface);
   border: 1px solid var(--tc-border);
   border-radius: 2px 10px 10px 10px;
   padding: 9px 12px;
@@ -652,16 +652,16 @@ onMounted(() => {
   text-align: right;
 }
 .msg.mine .msg-bubble {
-  background: var(--tc-primary);
-  border-color: var(--tc-primary);
-  color: #fff;
+  background: var(--tc-ink);
+  border-color: var(--tc-ink);
+  color: var(--tc-ink-text);
   border-radius: 10px 2px 10px 10px;
   text-align: left;
 }
 .compose {
   border-top: 1px solid var(--tc-border);
   padding: 10px 14px 12px;
-  background: #fff;
+  background: var(--tc-surface);
 }
 .compose-foot {
   display: flex;

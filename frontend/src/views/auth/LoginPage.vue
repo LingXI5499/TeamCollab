@@ -7,7 +7,7 @@
           <h1>TeamCollab</h1>
           <p>团队协作与交付管理</p>
         </div>
-        <span class="environment">LOCAL DEMO</span>
+        <span class="environment">本地演示</span>
       </div>
 
       <div class="login-content">
@@ -19,7 +19,6 @@
 
         <section class="manual-panel" aria-label="账号密码登录">
           <div class="manual-heading">
-            <p class="eyebrow">ACCOUNT LOGIN</p>
             <h2>账号密码登录</h2>
           </div>
 
@@ -65,6 +64,7 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { useUserStore } from '@/stores/user'
+import { usePermissionStore } from '@/stores/permission'
 import { HttpError } from '@/api/http'
 import type { PrincipalType } from '@/types/api'
 import DemoAccountGrid from './components/DemoAccountGrid.vue'
@@ -73,6 +73,7 @@ import { DEMO_PASSWORD, type DemoAccount } from './demoAccounts'
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const permStore = usePermissionStore()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
 const demoLoading = ref('')
@@ -90,6 +91,19 @@ function showError(error: unknown) {
   ElMessage.error(error instanceof HttpError ? error.message : '登录失败，请稍后重试')
 }
 
+/** 平台账号的首屏取它可见的第一个平台菜单，避免落到无权页面 */
+function platformLanding() {
+  const paths: string[] = []
+  const walk = (nodes: typeof permStore.menus) => {
+    nodes.forEach((node) => {
+      if (node.path && node.visible !== false) paths.push(node.path)
+      if (node.children?.length) walk(node.children)
+    })
+  }
+  walk(permStore.menus || [])
+  return paths.find((path) => path.startsWith('/platform')) || '/platform/orders'
+}
+
 async function onSubmit() {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid || loading.value || demoLoading.value) return
@@ -97,7 +111,7 @@ async function onSubmit() {
   try {
     await userStore.login({ ...form })
     ElMessage.success('登录成功')
-    const fallback = form.principalType === 'PLATFORM_ADMIN' ? '/platform/orders' : '/workbench'
+    const fallback = form.principalType === 'PLATFORM_ADMIN' ? platformLanding() : '/workbench'
     await router.replace((route.query.redirect as string) || fallback)
   } catch (error) {
     showError(error)
@@ -132,106 +146,127 @@ async function loginDemo(account: DemoAccount) {
   place-items: center;
   box-sizing: border-box;
   padding: 32px;
-  background-color: #101923;
-  background-image: linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-color: var(--tc-bg);
+  background-image:
+    linear-gradient(var(--tc-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tc-border) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
 }
+
+/* 纸张压住网格：中间是内容，边缘才露出底纹 */
 .card {
-  width: min(920px, 100%);
-  padding: 28px 30px 26px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 20px 60px rgba(5, 15, 25, 0.28);
+  width: min(940px, 100%);
+  padding: 30px 32px 26px;
+  border: 1px solid var(--tc-border);
+  border-radius: 10px;
+  background: var(--tc-surface);
+  box-shadow: var(--tc-shadow-lift);
 }
+
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-bottom: 23px;
-  border-bottom: 1px solid #e8edf2;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--tc-border);
 }
+
 .logo {
   width: 38px;
   height: 38px;
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: #0f766e;
-  color: #fff;
+  background: var(--tc-ink);
+  color: var(--tc-accent);
+  font-family: var(--tc-font-figure);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 500;
 }
+
 h1 {
   margin: 0;
-  color: #172033;
+  color: var(--tc-text);
   font-size: 20px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
+
 .brand p {
   margin: 3px 0 0;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
   font-size: 12px;
 }
+
 .environment {
   margin-left: auto;
-  color: #94a3b8;
-  font-size: 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--tc-border);
+  border-radius: 4px;
+  color: var(--tc-text-muted);
+  font-size: 10.5px;
   font-weight: 500;
-  letter-spacing: 0.12em;
 }
+
 .login-content {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(250px, 0.8fr);
-  gap: 28px;
-  padding-top: 25px;
+  gap: 30px;
+  padding-top: 24px;
 }
+
 .manual-panel {
-  padding-left: 28px;
-  border-left: 1px solid #e8edf2;
+  padding-left: 30px;
+  border-left: 1px solid var(--tc-border);
 }
+
 .manual-heading {
   margin-bottom: 14px;
 }
-.eyebrow {
-  margin: 0 0 5px;
-  color: #0f766e;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-}
+
 .manual-heading h2 {
   margin: 0;
-  color: #172033;
+  color: var(--tc-text);
   font-size: 17px;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
+
 .identity-switch {
   width: 100%;
   margin-bottom: 18px;
 }
+
 .identity-switch :deep(.el-radio-button) {
   width: 50%;
 }
+
 .identity-switch :deep(.el-radio-button__inner) {
   width: 100%;
 }
+
 .submit-button {
   width: 100%;
   margin-top: 3px;
 }
+
 .switch {
   margin: 17px 0 0;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
   font-size: 12px;
   text-align: center;
 }
+
 .switch a {
-  color: #0f766e;
+  color: var(--tc-primary);
   text-decoration: none;
 }
+
+.switch a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 800px) {
   .login {
     padding: 18px;
@@ -244,7 +279,7 @@ h1 {
   }
   .manual-panel {
     padding: 24px 0 0;
-    border-top: 1px solid #e8edf2;
+    border-top: 1px solid var(--tc-border);
     border-left: none;
   }
 }

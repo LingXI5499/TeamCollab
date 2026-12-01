@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="file-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">PROJECT FILES</div>
         <h1>项目文件</h1>
         <p>二进制直传对象存储，库里只存元数据；覆盖上传保留历史版本，同哈希命中即秒传。</p>
       </div>

@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="task-board">
     <header class="head">
       <div>
-        <p class="eyebrow">MY TASKS</p>
         <h1>我的任务</h1>
         <p class="sub">跨项目汇总，默认按截止日期排序；逾期任务标红</p>
       </div>

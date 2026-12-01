@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="project-list">
     <header class="head">
       <div>
-        <p class="eyebrow">PROJECTS</p>
         <h1>项目</h1>
         <p class="sub">共 {{ rows.length }} 个项目，按状态筛选后查看进度与负责人</p>
       </div>
@@ -64,9 +63,9 @@
       </el-table-column>
       <el-table-column prop="phaseCount" label="阶段" width="72" align="center" />
       <el-table-column prop="ownerName" label="负责人" width="96" />
-      <el-table-column label="周期" width="190">
+      <el-table-column label="周期" width="202">
         <template #default="{ row }">
-          <span class="mono">{{ row.startDate }} → {{ row.endDate }}</span>
+          <span class="mono period">{{ row.startDate }} → {{ row.endDate }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="96">
@@ -220,8 +219,12 @@ onMounted(load)
 }
 .code {
   color: var(--tc-text-muted);
-  font-family: Consolas, monospace;
+  font-family: var(--tc-font-figure);
   font-size: 10px;
+}
+.period {
+  white-space: nowrap;
+  font-size: 11.5px;
 }
 .goal {
   overflow: hidden;

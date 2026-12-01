@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="audit-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">{{ platform ? 'PLATFORM AUDIT' : 'TEAM AUDIT' }}</div>
         <h1>{{ platform ? '平台审计' : '团队审计' }}</h1>
         <p>日志只追加、不修改、不删除；导出取证需要二次确认，且会记录导出人。</p>
       </div>

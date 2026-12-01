@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="recon-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">RECONCILIATION</div>
         <h1>对账</h1>
         <p>导入渠道账单逐笔比对，差异进入差异池；处理差异必须写说明，谁处理的会留痕。</p>
       </div>

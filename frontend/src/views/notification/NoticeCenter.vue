@@ -1,8 +1,7 @@
-<template>
+﻿<template>
   <div class="notice-page">
     <div class="page-head">
       <div>
-        <div class="eyebrow">NOTIFICATIONS</div>
         <h1>通知中心</h1>
         <p>支付、退款、催收与导出完成都会在这里留痕；站内信不可退订，确保钱相关的事一定送达。</p>
       </div>

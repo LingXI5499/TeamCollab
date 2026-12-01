@@ -21,8 +21,8 @@
 | 原型 | **17 个单文件原型 + 1 个开发基线页**：五端（登录 / 平台后台 2 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引** + **业务实现与数据库设计** + **接口设计** + **真实业务模型（纠偏版）** + **平台角色与职责（两角色）** + **最终开发范围确认**；index 双栏「原型介绍站」；各后台顶栏京东式双栏导航；客服助手可收成球并与导航互斥 |
 | 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 13 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
 | 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus，1 个占位页，无业务页面 |
-| 数据库 | **65 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（六模块）、`03-seed.sql` 种子、`02-verify.sql` 63 项校验、`04-nosql.md` 非关系型设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
-| 接口契约 | `docs/api-design.md`（9 组接口 + 错误码 + 请求响应示例）|
+| 数据库 | **75 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（七模块）、`03-seed.sql` 种子、`02-verify.sql` 67 项校验、`04-nosql.md` 非关系型设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
+| 接口契约 | `docs/api-design.md`（RESTful，10 组接口 + 7 个通用错误码 + 请求响应示例）|
 | 开发约定 | `AGENTS.md` + `skills/`（7 类技能）已就绪 |
 | 团队 | 6 人（3 全栈 + 1 测试 + 1 运维 + 1 文档原型） |
 | 周期 | 6 周（2026-11-30 → 2027-01-10） |
@@ -70,8 +70,8 @@ TeamCollab/
 ├── frontend/                                   # 前端骨架（Vue 3.5 + Vite + Element Plus）
 │   └── src/{api,views,components,stores,router,composables,utils,types,styles}
 ├── database/                                   # 数据库（四个文件，按序执行）
-│   ├── 01-schema.sql                           # 建库建表：65 张，六模块
-│   ├── 02-verify.sql                           # 校验：63 项 PASS/FAIL
+│   ├── 01-schema.sql                           # 建库建表：75 张，七模块
+│   ├── 02-verify.sql                           # 校验：67 项 PASS/FAIL
 │   ├── 03-seed.sql                             # 种子：权限目录 79 条 + 星舟科技实例
 │   └── 04-nosql.md                             # Redis / MongoDB / ES / 对象存储
 ├── skills/                                     # 项目技能库（7 类）
@@ -93,7 +93,9 @@ TeamCollab/
 └── docs/
     ├── README.md
     ├── TeamCollab-开发规划-V1.2.html          # 当前唯一基线
-    ├── api-design.md                          # 接口设计（9 组接口 + 错误码）
+    ├── api-design.md                          # 接口设计（RESTful，10 组接口 + 错误码）
+    ├── engineering-skeleton.md                # 工程骨架与包结构约定（不含代码）
+    └── dev-plan/                              # 三人并行开发的任务清单与验收清单（3 份）
     └── 99-archive/                            # 历史资料，只读
         ├── README.md
         ├── TeamCollab-开发规划-V1.1.html       # 上一版基线
@@ -121,7 +123,7 @@ TeamCollab/
 | [prototype/truth.html](prototype/truth.html) | **真实业务模型（纠偏版 · 建议先读）** | 核心业务只有租户交付+商业闭环两条；平台收敛为超管+客服两角色，规模上来再拆岗；钱收退双向流与谁能管谁能看；管理员≠能看盈利，收入指标与成本净利分开授权 |
 | [prototype/roles.html](prototype/roles.html) | **平台角色与职责（两角色最小配置）** | 平台只设超管+客服两角色：客服扛注册到售后的整条链（登录/开通/订单/退款初审/工单/回访），超管=客服全部能力+权限/菜单/角色分配+员工管理+退款终审+兜底；讲清退款双人闭环、操作权vs知情权、规模上来怎么拆岗 |
 | [prototype/scope.html](prototype/scope.html) | **最终开发范围确认** | 先确认做什么/不做什么/分几期：两条核心业务做深做透、支撑能力做最小、一期最小角色一人兼多岗；明确六件不做的事、四期排期、6 个待拍板决策 |
-| [prototype/design.html](prototype/design.html) | **业务实现与数据库设计** | 全部实体归属清单 + 五维分库判据；65 张 MySQL 表（三域 RBAC 完整）、Redis/Mongo/ES/对象存储、物理 ER 与跨库一致性方案 |
+| [prototype/design.html](prototype/design.html) | **业务实现与数据库设计** | 全部实体归属清单 + 五维分库判据；75 张 MySQL 表（三域 RBAC + 群聊/文件/知识库）、Redis/Mongo/ES/对象存储、物理 ER 与跨库一致性方案 |
 | [prototype/api.html](prototype/api.html) | **接口设计** | 工单/审批单/核心业务三概念分清；统一 /api 契约 + 三层校验；9 组接口含审批三段式、工单授权、消息推送 |
 
 ### 四种身份与落地页（平台两角色 + 团队两角色）
@@ -190,6 +192,10 @@ TeamCollab/
 | [Asterway 项目立项需求](docs/99-archive/asterway/01-prd/Asterway-Team-项目立项需求.md) | 最早一版团队协作方向的立项需求 | 历史资料 |
 | [Project Nexus 产品需求分析 V0.1](docs/99-archive/nexus/01-prd/Project-Nexus-产品需求分析-V0.1.md) | 早期 AI 原生工作台需求，30 章 / 18 张需求卡 | 历史资料 |
 | [文档中心](docs/README.md) | 文档索引与维护约定 | 已更新 |
+| [docs/engineering-skeleton.md](docs/engineering-skeleton.md) | **工程骨架与包结构约定** | 三 Maven 模块的包职责、14 个功能模块三层结构、前端目录、8 条分层红线；只写约定不写代码 |
+| [docs/dev-plan/line1-platform-rbac.md](docs/dev-plan/line1-platform-rbac.md) | **线 1 任务与验收清单** | 平台与权限：注册登录、会话跟踪、改密、验证码、权限判定、角色权限菜单分配与启停；12 项任务 + 5 组验收 |
+| [docs/dev-plan/line2-delivery-core.md](docs/dev-plan/line2-delivery-core.md) | **线 2 任务与验收清单** | 交付主线：团队、项目、阶段、任务、验收人规则、周计划为主线的日计划、依赖与甘特；12 项任务 + 6 组验收 |
+| [docs/dev-plan/line3-billing-collab.md](docs/dev-plan/line3-billing-collab.md) | **线 3 任务与验收清单** | 商业与协作：订单支付退款发票对账、工单授权、群聊、项目文件、知识库；10 项任务 + 6 组验收 |
 
 ## 下一步
 

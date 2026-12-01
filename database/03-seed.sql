@@ -945,6 +945,103 @@ JOIN daily_plan d ON d.tenant_id = @tenant_id AND d.plan_date = '2026-12-01'
 JOIN task t ON t.tenant_id = @tenant_id AND t.task_no = v.task_no AND t.is_deleted = 0;
 
 -- ============================================================================
+-- 9.3 协作与内容：项目群、项目文件、知识库
+-- 只灌演示所需的最小集；会话与验证码属于运行时数据，不预置
+-- ============================================================================
+INSERT IGNORE INTO chat_channel (tenant_id, project_id, channel_code, channel_name, channel_type, status, created_by)
+SELECT @tenant_id, @p_campus, 'group', '校园助手 · 项目群', 'PROJECT', 'ACTIVE',
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com');
+
+SET @campus_channel = (SELECT id FROM chat_channel WHERE project_id = @p_campus AND channel_code = 'group');
+SET @chat_seeded = (SELECT COUNT(*) FROM chat_message WHERE channel_id = @campus_channel);
+
+INSERT INTO chat_message (tenant_id, project_id, channel_id, sender_id, msg_type, content, create_time)
+SELECT @tenant_id, @p_campus, @campus_channel, m.id, v.msg_type, v.content, v.create_time
+FROM (
+    SELECT 'zhou.yuan@xingzhou.com' AS email, 'SYSTEM' AS msg_type, '群聊已创建，项目成员自动入群' AS content, '2026-11-30 09:00:00' AS create_time
+    UNION ALL SELECT 'zhou.yuan@xingzhou.com', 'TEXT', '首页信息流改版今天进联调，先同步一版', '2026-11-30 09:15:00'
+    UNION ALL SELECT 'li.ke@xingzhou.com',   'TEXT', '收到，验收用例我下午补齐', '2026-11-30 09:42:00'
+    UNION ALL SELECT 'lin.zhiyuan@xingzhou.com', 'TEXT', '测试验收阶段本周收口，延期申请走审批', '2026-11-30 10:05:00'
+) v
+JOIN tenant_member m ON m.tenant_id = @tenant_id AND m.email = v.email
+WHERE @chat_seeded = 0;
+
+INSERT IGNORE INTO chat_read_cursor (tenant_id, channel_id, member_id, last_read_message_id, last_read_at)
+SELECT @tenant_id, @campus_channel, m.id,
+       (SELECT MAX(id) FROM chat_message WHERE channel_id = @campus_channel), '2026-11-30 10:10:00'
+FROM tenant_member m
+WHERE m.tenant_id = @tenant_id AND m.email = 'zhou.yuan@xingzhou.com';
+
+INSERT IGNORE INTO project_folder (tenant_id, project_id, parent_id, folder_name, sort_no, created_by)
+SELECT @tenant_id, @p_campus, 0, '需求文档', 10,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com')
+UNION ALL
+SELECT @tenant_id, @p_campus, 0, '验收材料', 20,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com');
+
+SET @folder_req = (SELECT id FROM project_folder WHERE project_id = @p_campus AND parent_id = 0 AND folder_name = '需求文档');
+SET @folder_acc = (SELECT id FROM project_folder WHERE project_id = @p_campus AND parent_id = 0 AND folder_name = '验收材料');
+
+INSERT IGNORE INTO project_file (tenant_id, project_id, folder_id, file_name, file_ext, mime_type,
+                                 file_size, storage_key, version_no, uploader_id, status)
+SELECT @tenant_id, @p_campus, @folder_req, '校园助手需求规格说明书.docx', 'docx',
+       'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 1048576,
+       'tenant/1/project/1/file/req-spec-v2.docx', 2,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'), 'ACTIVE'
+UNION ALL
+SELECT @tenant_id, @p_campus, @folder_acc, '测试验收报告.xlsx', 'xlsx',
+       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 262144,
+       'tenant/1/project/1/file/accept-report-v1.xlsx', 1,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'li.ke@xingzhou.com'), 'ACTIVE';
+
+SET @file_req = (SELECT id FROM project_file WHERE project_id = @p_campus AND folder_id = @folder_req AND file_name = '校园助手需求规格说明书.docx');
+SET @file_acc = (SELECT id FROM project_file WHERE project_id = @p_campus AND folder_id = @folder_acc AND file_name = '测试验收报告.xlsx');
+
+INSERT IGNORE INTO project_file_version (tenant_id, file_id, version_no, storage_key, file_size, uploader_id, change_note, create_time)
+SELECT @tenant_id, @file_req, 1, 'tenant/1/project/1/file/req-spec-v1.docx', 980000,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'),
+       '首版需求', '2026-09-05 14:00:00'
+UNION ALL
+SELECT @tenant_id, @file_req, 2, 'tenant/1/project/1/file/req-spec-v2.docx', 1048576,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'),
+       '补充验收标准与埋点要求', '2026-10-12 16:30:00'
+UNION ALL
+SELECT @tenant_id, @file_acc, 1, 'tenant/1/project/1/file/accept-report-v1.xlsx', 262144,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'li.ke@xingzhou.com'),
+       '阶段验收首版', '2026-11-30 18:20:00';
+
+INSERT IGNORE INTO wiki_page (tenant_id, project_id, parent_id, title, content_md, content_html,
+                              status, version_no, editor_id, sort_no)
+SELECT @tenant_id, @p_campus, 0, '项目交付规范',
+       '# 项目交付规范\n\n## 验收标准\n- 必选完成条件全部勾选\n- 验收人不能是任务负责人本人\n',
+       '<h1>项目交付规范</h1>', 'PUBLISHED', 2,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'), 10
+UNION ALL
+SELECT @tenant_id, @p_campus, 0, '环境与账号清单',
+       '# 环境与账号清单\n\n| 环境 | 地址 |\n| --- | --- |\n| 测试 | test.xingzhou.local |\n',
+       '<h1>环境与账号清单</h1>', 'DRAFT', 1,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'zhou.yuan@xingzhou.com'), 20;
+
+SET @wiki_spec = (SELECT id FROM wiki_page WHERE project_id = @p_campus AND parent_id = 0 AND title = '项目交付规范');
+SET @wiki_env = (SELECT id FROM wiki_page WHERE project_id = @p_campus AND parent_id = 0 AND title = '环境与账号清单');
+
+INSERT IGNORE INTO wiki_page_version (tenant_id, page_id, version_no, title, content_md, editor_id, change_note, create_time)
+SELECT @tenant_id, @wiki_spec, 1, '项目交付规范',
+       '# 项目交付规范\n\n## 验收标准\n- 必选完成条件全部勾选\n',
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'),
+       '首版', '2026-09-18 11:00:00'
+UNION ALL
+SELECT @tenant_id, @wiki_spec, 2, '项目交付规范',
+       '# 项目交付规范\n\n## 验收标准\n- 必选完成条件全部勾选\n- 验收人不能是任务负责人本人\n',
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'),
+       '补充验收人回避规则', '2026-10-20 15:10:00'
+UNION ALL
+SELECT @tenant_id, @wiki_env, 1, '环境与账号清单',
+       '# 环境与账号清单\n\n| 环境 | 地址 |\n| --- | --- |\n| 测试 | test.xingzhou.local |\n',
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'zhou.yuan@xingzhou.com'),
+       '首版', '2026-11-28 09:30:00';
+
+-- ============================================================================
 -- 10. 商业化：订单、支付回调、退款、发票、优惠券
 -- ============================================================================
 INSERT INTO subscription_order (order_no, tenant_id, order_type, plan_code, plan_version, billing_months,

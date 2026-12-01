@@ -39,9 +39,10 @@ CREATE TABLE _exp_table (
 ) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
 
 INSERT INTO _exp_table (module, table_name, need_tenant) VALUES
--- A 身份与账号 7
+-- A 身份与账号 9
 ('A','sys_user',0),('A','platform_admin',0),('A','tenant',0),('A','tenant_member',1),
 ('A','tenant_invite',1),('A','tenant_apply',0),('A','login_log',0),
+('A','user_session',0),('A','verification_code',0),
 -- B 权限与 RBAC 13
 ('B','permission',0),('B','platform_role',0),('B','platform_menu',0),('B','platform_admin_role',0),
 ('B','platform_role_permission',0),('B','platform_role_menu',0),('B','tenant_role',1),
@@ -65,7 +66,11 @@ INSERT INTO _exp_table (module, table_name, need_tenant) VALUES
 -- E 客服与协作 4
 ('E','support_ticket',1),('E','support_ticket_reply',1),('E','support_grant',1),('E','attachment',1),
 -- F 治理与基础设施 3
-('F','operation_log',0),('F','outbox_event',0),('F','notification',1);
+('F','operation_log',0),('F','outbox_event',0),('F','notification',1),
+-- G 协作与内容 8
+('G','chat_channel',1),('G','chat_message',1),('G','chat_read_cursor',1),
+('G','project_folder',1),('G','project_file',1),('G','project_file_version',1),
+('G','wiki_page',1),('G','wiki_page_version',1);
 
 -- ---------------------------------------------------------------------------
 -- 期望清单 2：关键列（RBAC、金额、状态机、职责分离字段）
@@ -95,6 +100,15 @@ INSERT INTO _exp_col (table_name, column_name) VALUES
 ('role_template','role_code'),('role_template','version'),('role_template','permissions_json'),
 ('role_template','publish_status'),
 ('project','project_code'),('project','goal'),('project','owner_member_id'),('project','status'),
+('project','verifier_policy'),('project','default_verifier_member_id'),
+('sys_user','email_verified_at'),('sys_user','phone_verified_at'),
+('user_session','session_id'),('user_session','expires_at'),('user_session','status'),
+('verification_code','scene'),('verification_code','target'),('verification_code','code_hash'),
+('chat_channel','channel_code'),('chat_message','msg_type'),('chat_message','sender_id'),
+('chat_read_cursor','last_read_message_id'),
+('project_folder','parent_id'),('project_file','storage_key'),('project_file','version_no'),
+('project_file_version','storage_key'),('wiki_page','content_md'),('wiki_page','status'),
+('wiki_page_version','content_md'),
 ('project_apply','member_count'),('project_apply_member','suggest_role_code'),
 ('project_member','join_status'),('project_role','role_code'),('project_role','source_role_code'),
 ('project_menu','menu_code'),
@@ -170,7 +184,15 @@ INSERT INTO _exp_index (table_name, index_name) VALUES
 ('refund_order','uk_order_active'),
 ('invoice','uk_invoice_no'),
 ('support_ticket','uk_ticket_no'),
-('notification','uk_event_receiver');
+('notification','uk_event_receiver'),
+('user_session','uk_session_id'),
+('chat_channel','uk_project_channel'),
+('chat_read_cursor','uk_channel_member'),
+('project_folder','uk_folder_name'),
+('project_file','uk_file_name'),
+('project_file_version','uk_file_version'),
+('wiki_page','uk_wiki_title'),
+('wiki_page_version','uk_page_version');
 
 -- ---------------------------------------------------------------------------
 -- 期望清单 4：CHECK 约束（职责分离、时间倒挂、金额非负）
@@ -202,14 +224,16 @@ INSERT INTO _exp_check (table_name, constraint_name) VALUES
 ('refund_order','chk_refund_applicant_type'),
 ('refund_order','chk_refund_three_sep'),
 ('support_grant','chk_grant_window'),
-('support_grant','chk_grant_24h');
+('support_grant','chk_grant_24h'),
+('project','chk_verifier_policy'),
+('project','chk_project_verifier');
 
 -- ===========================================================================
 -- A. 基础配置
 -- ===========================================================================
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'A 基础', '表数量（BASE TABLE）', '65',
-       COUNT(*), IF(COUNT(*) = 65, 'PASS', 'FAIL')
+SELECT 'A 基础', '表数量（BASE TABLE）', '75',
+       COUNT(*), IF(COUNT(*) = 75, 'PASS', 'FAIL')
 FROM information_schema.tables
 WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT LIKE '\_%';
 
@@ -257,7 +281,7 @@ WHERE t.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' AND t.table_na
   AND NOT EXISTS (SELECT 1 FROM _exp_table e WHERE e.table_name = t.table_name);
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'B 表清单', '表清单与期望一致（65 张）', '无缺失且无多余',
+SELECT 'B 表清单', '表清单与期望一致（75 张）', '无缺失且无多余',
        CONCAT('缺失 ', (SELECT COUNT(*) FROM _exp_table e WHERE NOT EXISTS (
                    SELECT 1 FROM information_schema.tables t WHERE t.table_schema = DATABASE()
                      AND t.table_name = e.table_name AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%')),
@@ -722,6 +746,36 @@ SELECT 'J 业务', '客服只读授权窗口超过 24 小时', '0',
        COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
 FROM support_grant
 WHERE effective_to > DATE_ADD(effective_from, INTERVAL 24 HOUR);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '日计划所属周计划与该日期不在同一周', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM daily_plan d
+JOIN week_plan w ON w.id = d.week_plan_id
+WHERE YEARWEEK(d.plan_date, 1) <> YEARWEEK(w.week_start, 1);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '指定验收人不是项目在册成员', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM project p
+WHERE p.is_deleted = 0 AND p.default_verifier_member_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM project_member m
+                  WHERE m.project_id = p.id AND m.member_id = p.default_verifier_member_id
+                    AND m.join_status = 'ACTIVE');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '群聊频道与消息的项目不一致', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM chat_message m
+JOIN chat_channel c ON c.id = m.channel_id
+WHERE m.project_id <> c.project_id;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '文件当前版本号与最新历史版本不一致', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM project_file f
+WHERE f.is_deleted = 0 AND f.storage_key IS NOT NULL
+  AND f.version_no <> (SELECT MAX(v.version_no) FROM project_file_version v WHERE v.file_id = f.id);
 
 -- ===========================================================================
 -- 汇总输出

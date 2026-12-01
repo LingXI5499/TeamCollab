@@ -54,14 +54,20 @@ teamcollab-service/src/main/java/com/teamcollab/
 
 ## 三、写一个功能模块的固定顺序
 
+先后端契约、再实现、最后 SQL，顺序不得颠倒（见 AGENTS.md 1.7）：
+
 ```
-1. pojo：entity 实体 + dto 入参 + vo 出参 + 状态枚举（放 common/enum 或 pojo）
-2. common：需要的错误码、常量、properties（如有）
-3. mapper：<模块>/mapper/XxxMapper.java（继承 BaseMapper）+ resources/mapper/<模块>/XxxMapper.xml
-4. service：<模块>/service/XxxService.java 接口 → <模块>/service/impl/XxxServiceImpl.java 实现类
-5. controller：<模块>/controller/XxxController.java，只做参数校验与 DTO/VO 转换
-6. 横切：需要审计加 @AuditLog 切面、需要鉴权加注解、需要通知发 MQ 事件
-7. 测试：Service 用 Mockito；Controller 用 @WebMvcTest；SQL 与租户用集成测试
+0. 前置：pojo 的 entity / dto / vo，common 的错误码与常量（每个接口都要用）
+1. controller：<模块>/controller/XxxController.java，定 RESTful 路径、HTTP 方法、
+   权限码注解、入参 DTO、出参 VO、状态码；只做参数校验与 DTO/VO 转换
+2. service 接口：<模块>/service/XxxService.java，按用例定义方法签名
+3. service 实现：<模块>/service/impl/XxxServiceImpl.java，状态机 → 归属 → 变更 → 审计 → 事件
+4. mapper 接口：<模块>/mapper/XxxMapper.java，只声明方法签名
+5. mapper XML：resources/mapper/<模块>/XxxMapper.xml，写 SQL
+6. 回填注解：@RestController / @RequestMapping / @Valid / @Service / @Transactional /
+   @Mapper / @TableName / @TableId / @TableField / @RequirePerm 逐个确认
+7. 横切：需要审计加 @AuditLog 切面、需要通知发 MQ 事件
+8. 测试：Service 用 Mockito；Controller 用 @WebMvcTest；SQL 与租户用集成测试
 ```
 
 ## 四、Controller 约定
@@ -84,7 +90,8 @@ teamcollab-service/src/main/java/com/teamcollab/
 ## 六、Mapper 约定
 
 - 接口放 `<模块>/mapper/`，XML 放 `resources/mapper/<模块>/`；namespace 与接口全限定名一致。
-- 简单 CRUD 用 BaseMapper，复杂查询写 XML，参数一律 `#{}` 绑定，动态排序字段走允许列表。
+- **SQL 一律写 XML**：Mapper 接口不写 `@Select` / `@Insert` / `@Update` / `@Delete` 注解 SQL，接口只留方法签名。
+- `BaseMapper` 只用于最基础的单表按主键增删改查；其余查询全部写 XML，参数一律 `#{}` 绑定，动态排序走允许列表，禁止 `SELECT *`。
 - 查询显式列名，禁止 `SELECT *`；分页用 MyBatis-Plus 分页插件（maxLimit=100）。
 - 租户条件由 `common` 的 TenantLineHandler 统一注入，手写 SQL 前确认拦截器生效；平台级表在忽略表列表中声明。
 

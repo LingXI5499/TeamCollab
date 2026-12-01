@@ -88,3 +88,11 @@ src/
 - 表单校验：动态增删的完成条件列表用 `el-form-item` 的 `prop` 带索引，如 `conditions[0].content`。
 - 日期时间格式与后端统一（`yyyy-MM-dd HH:mm:ss`）。
 - 大列表虚拟滚动优先，不一次渲染上千行。
+
+## 统计图表
+
+- 统一 ECharts 5，按需引入 `echarts/core` 的图表与组件，不整包引入。
+- 图表组件放 `components/charts/`，按用途命名，禁止 `Chart.vue`。
+- 颜色取 CSS 变量，同一页面不超过 5 个色系；禁用 3D 与默认花哨动效。
+- 超过 500 点开 `dataZoom` 或 `sampling: 'lttb'`；空数据渲染空态而非空画布。
+- 用 `ResizeObserver` 自适应，`onUnmounted` 里 `dispose()`。

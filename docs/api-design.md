@@ -25,15 +25,27 @@
 | `X-Idempotency-Key` | 写接口建议 | 幂等键，Redis `tc:idem` 24h |
 | `X-Trace-Id` | 否 | 链路追踪，缺省服务端生成 |
 
-### 统一响应
+### RESTful 约定
+
+| 规则 | 说明 |
+| --- | --- |
+| 资源用复数名词 | `/api/tasks`、`/api/projects/{id}/roles`，路径里不出现 `get/create/update/delete` |
+| 动作用 HTTP 方法表达 | GET 查、POST 建、PUT 全量改、PATCH 局部改、DELETE 删 |
+| 动作落成子资源 | 提交任务 = `POST /api/tasks/{id}/submission`；验收 = `POST /api/tasks/{id}/verification`；不写 `/submit`、`/verify` 这类动词 |
+| 状态码承载语义 | 200 查/改成功、201 已创建、204 已删除、400 参数错、401 未登录、403 无权限、404 不存在、409 状态冲突、500 服务端错 |
+| 查询条件走 Query | `GET /api/tasks?projectId=3&status=DOING&page=1&size=20` |
+| 分页统一 | 请求 `page`（从 1 开始）/`size`（上限 100）；响应 `{ "page":1, "size":20, "total":135, "items":[] }` |
+
+### 响应体
+
+- **成功**：不套壳，body 直接是资源或分页对象；`201` 返回创建后的资源，`204` 无 body。
+- **失败**：HTTP 状态码 + 统一错误体，前端按 `code` 分支，`message` 可直接展示。
 
 ```json
-{ "code": 0, "message": "ok", "data": {}, "traceId": "a1b2c3" }
+{ "code": 409, "message": "该订单已有一笔进行中的退款" }
 ```
 
-分页：`{ "pageNum":1, "pageSize":20, "total":135, "list":[] }`
-
-**安全约定**：403 不区分「资源不存在」和「无权限」，统一返回 40300，避免探测。
+**安全约定**：403 同时覆盖「无权限」与「资源不属于你」，不区分二者，避免探测资源是否存在。
 
 ### 三层校验（每个写接口都要过）
 
@@ -57,50 +69,67 @@
 
 ### 错误码
 
+只用 7 个常见码，与 HTTP 状态码一致；细分原因写在 `message` 里。
+
 | 码 | 含义 | 典型场景 |
 | --- | --- | --- |
-| 40001 | 参数校验失败 | 完成条件为空、延期原因未填 |
-| 40300 | 无权限 / 资源不存在（不区分） | 越权访问 |
-| 40301 | 租户上下文缺失 | 未带 `X-Tenant-Id` |
-| 40302 | 跨租户访问 | 用 A 团队 Token 查 B 团队 |
-| 40901 | 席位已满 | 第 N+1 人接受邀请 |
-| 40902 | 完成条件未满足 | 必选项没勾完就提交 |
-| 40903 | 日计划已锁定 | 提交后改计划项 |
-| 40904 | 状态机不允许 | `TODO` 直接跳 `DONE` |
-| 40905 | 审批人=申请人 | 自批自审 |
-| 40906 | 超出次数/时限 | 延期累计>2 次、授权>24h |
-| 40907 | 乐观锁冲突 | task.version 不匹配 |
-| 40908 | 角色/权限被引用，不能删 | 删除仍绑定成员的角色 |
-| 40909 | 权限码不存在或 scope 不匹配 | 给项目角色绑 `team:*` |
+| 400 | 参数校验失败 | 完成条件为空、延期原因未填 |
+| 401 | 未登录 / 登录已失效 | Token 过期、未带 Authorization |
+| 403 | 无权限，或资源不属于当前租户 | 越权访问、未带 `X-Tenant-Id`、跨租户访问 |
+| 404 | 资源不存在 | 项目 ID 不存在 |
+| 409 | 与当前状态冲突 | 席位已满、条件未满足、日计划已锁定、审批人=申请人、延期超次数、乐观锁冲突、角色被引用、权限码 scope 不匹配 |
+| 500 | 服务端错误 | 未捕获异常 |
+
+> 409 的具体原因由 `message` 区分，前端不需要为每种冲突写一套分支。
 
 ---
 
-## 2. 认证与账号 `/api/auth`
+## 2. 认证与账号：会话与「我」
+
+登录是创建会话，登出是删除会话，刷新是替换会话凭证；「我」是当前主体下的资源集合。
 
 | 方法 | 路径 | 权限码 | 说明 |
 | --- | --- | --- | --- |
-| POST | `/api/auth/login` | — | 登录，返回双 Token + 我的团队 |
-| POST | `/api/auth/logout` | — | 拉黑 refresh token |
-| POST | `/api/auth/refresh` | — | 刷新 access token |
-| GET | `/api/auth/me` | — | 当前用户 + 团队角色 + 项目角色列表 |
-| GET | `/api/auth/teams` | — | 我加入的团队 |
-| PUT | `/api/auth/password` | — | 改密码，成功后强制下线 |
-| POST | `/api/auth/2fa/enable` | — | 开启双因子，返回 otpauth URL |
-| POST | `/api/auth/2fa/verify` | — | 校验 TOTP，完成绑定 |
+| POST | `/api/users` | — | 注册账号，`201`；邮箱/手机号需先过验证码 |
+| POST | `/api/sessions` | — | 登录，创建会话，`201` 返回双 Token + 我的团队 |
+| DELETE | `/api/sessions/current` | — | 登出，销毁 refresh token，返回 `204` |
+| PUT | `/api/sessions/current` | — | 用 refresh token 换新的 access token |
+| GET | `/api/users/me` | — | 当前用户 + 团队角色 + 项目角色列表 |
+| GET | `/api/users/me/teams` | — | 我加入的团队 |
+| GET | `/api/sessions` | — | 我的登录会话列表（设备 / IP / 最后活跃 / 是否当前） |
+| DELETE | `/api/sessions/{sessionId}` | — | 下线指定设备；`sessionId=current` 等同登出 |
+| PUT | `/api/users/me/password` | — | 改密码，校验原密码，成功后强制下线其他会话 |
+| POST | `/api/verification-codes` | — | 发送邮箱/手机号验证码，`201`；同目标 60 秒内限一次 |
+| POST | `/api/verification-code-checks` | — | 校验验证码是否正确且未过期 |
+| POST | `/api/users/me/totp-secret` | — | 生成 TOTP 密钥，`201` 返回 otpauth URL |
+| PUT | `/api/users/me/totp-secret` | — | 校验 TOTP，完成绑定 |
 
 ```json
-POST /api/auth/login
+POST /api/sessions
 { "account": "linzhiyuan@xingzhou.com", "password": "******", "loginType": "PASSWORD" }
 
-→ 200
-{ "code":0, "data":{
+→ 201
+{
   "accessToken":"eyJ...", "refreshToken":"eyJ...", "expiresIn":7200,
   "user":{"id":12,"name":"林知远","teamRole":"OWNER"},
   "teams":[{"tenantId":1,"name":"星舟科技","planCode":"BUSINESS"}]
-}}
+}
 ```
 
-平台账号走同一入口，用 `principalType=PLATFORM_ADMIN` 区分，登录后只返回平台菜单，不返回团队列表。
+平台账号走同一入口，请求体带 `principalType=PLATFORM_ADMIN`，登录后只返回平台菜单，`teams` 为空数组。
+
+```json
+POST /api/verification-codes
+{ "scene": "REGISTER", "channel": "EMAIL", "target": "newuser@xingzhou.com" }
+
+→ 201 { "expiresIn": 300, "resendAfter": 60 }
+```
+
+**会话跟踪规则**：
+- 每次登录写一条 `user_session`，`session_id` 写进 refresh token；Redis 只存当前有效 `session_id`，换设备登录不挤掉旧会话。
+- 会话列表按 `last_active_at` 倒序，标记 `current`（与请求携带的 session 一致）。
+- 改密码或管理员强制下线：把目标会话置 `REVOKED` 并删 Redis 键，旧 access token 到期自然失效。
+- 会话过期由 `expires_at` + 定时任务兜底，不依赖用户主动登出。
 
 ---
 
@@ -112,16 +141,16 @@ POST /api/auth/login
 
 | 方法 | 路径 | 权限码 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/api/rbac/me` | — | 当前主体的权限码集合 + 菜单树 + 数据范围 |
-| POST | `/api/rbac/check` | — | 批量校验权限码，供前端按钮级控制 |
-| GET | `/api/rbac/permissions` | 各域 `*:view` | 权限目录，按 `scope` 过滤 |
-| GET | `/api/rbac/menus` | 各域 `*:view` | 当前主体可见菜单树 |
+| GET | `/api/users/me/permissions` | — | 权限码集合 + 数据范围 + rbacVersion |
+| GET | `/api/users/me/menus` | — | 当前主体可见菜单树，按 `projectId` 裁剪 |
+| POST | `/api/users/me/permission-checks` | — | 批量校验权限码，供按钮级控制 |
+| GET | `/api/permissions?scope=PROJECT` | 各域 `*:view` | 权限目录，按 `scope` 过滤 |
 
 ```json
-GET /api/rbac/me?tenantId=1&projectId=3
+GET /api/users/me/permissions?projectId=3
 
 → 200
-{ "code":0, "data":{
+{
   "principalType":"TENANT_MEMBER",
   "tenantRoles":["TENANT_ADMIN"],
   "projectRoles":["PROJECT_LEAD"],
@@ -130,16 +159,15 @@ GET /api/rbac/me?tenantId=1&projectId=3
     "project:task:view","project:task:assign","project:task:verify"
   ],
   "dataScope":"PROJECT",
-  "menuTree":[{"code":"team:workbench","name":"工作台","children":[]}],
   "rbacVersion":18
-}}
+}
 ```
 
 ```json
-POST /api/rbac/check
-{ "perms":["project:task:verify","team:billing:pay"], "projectId":3 }
+POST /api/users/me/permission-checks
+{ "permissions":["project:task:verify","team:billing:pay"], "projectId":3 }
 
-→ 200 { "code":0, "data":{"project:task:verify":true,"team:billing:pay":false} }
+→ 200 { "project:task:verify":true, "team:billing:pay":false }
 ```
 
 > `permissions` 是**并集**：团队角色权限 ∪ 当前项目角色权限。切到另一个项目要重新取，不能复用。
@@ -159,6 +187,8 @@ POST /api/rbac/check
 | DELETE | `/api/platform/roles/{id}` | `platform:role:manage` | 停用；内置与已绑定角色拒绝 |
 | PUT | `/api/platform/roles/{id}/permissions` | `platform:role:manage` | 覆盖式绑定权限码 |
 | PUT | `/api/platform/roles/{id}/menus` | `platform:menu:manage` | 覆盖式绑定菜单 |
+| PATCH | `/api/platform/roles/{id}` | `platform:role:manage` | 局部改：`{"status":0}` 停用 / `{"status":1}` 启用 |
+| PATCH | `/api/platform/menus/{id}` | `platform:menu:manage` | 局部改：`{"visible":0}` 隐藏 / 改排序 |
 | GET | `/api/platform/permissions` | `platform:permission:view` | 权限目录（按 group 分组） |
 | POST | `/api/platform/permissions` | `platform:permission:manage` | 新增权限码，唯一校验 |
 | PUT | `/api/platform/permissions/{id}` | `platform:permission:manage` | 改名/停用；被引用时不能改码 |
@@ -171,8 +201,8 @@ POST /api/rbac/check
 PUT /api/platform/roles/2/permissions
 { "permissions":["platform:dashboard:view","platform:tenant:list"], "version":3 }
 
-→ 200 { "code":0, "data":{"roleId":2,"permCount":2,"rbacVersion":19} }
-→ 40909 { "code":40909, "message":"权限码 scope 不匹配：team:member:invite 属于 TENANT" }
+→ 200 { "roleId":2, "permCount":2, "rbacVersion":19 }
+→ 409 { "code":409, "message":"权限码 scope 不匹配：team:member:invite 属于 TENANT" }
 ```
 
 **平台侧硬规则**：
@@ -198,11 +228,11 @@ PUT /api/platform/roles/2/permissions
 PUT /api/teams/1/members/9/roles
 { "roles":["TENANT_MEMBER"] }
 
-→ 200 { "code":0, "data":{"memberId":9,"teamRole":"MEMBER","roles":["TENANT_MEMBER"]} }
+→ 200 { "memberId":9, "teamRole":"MEMBER", "roles":["TENANT_MEMBER"] }
 ```
 
 **租户侧硬规则**：
-- `TENANT_OWNER` 有且只有一个，改绑走 `POST /api/teams/{id}/transfer`；
+- `TENANT_OWNER` 有且只有一个，改绑走 `POST /api/teams/{id}/ownership-transfers`（创建一次转让）；
 - `team_role`（内置身份）与 `tenant_member_role` 必须同事务更新，前者供唯一约束与快速判定；
 - 自定义角色上限取套餐 `custom_role_limit`（Starter 2 / Team 5 / Business 10 / Enterprise 不限）；
 - 不能授予 `scope=PLATFORM` 或 `scope=PROJECT` 的权限码。
@@ -227,12 +257,12 @@ PUT /api/projects/3/members/18/roles
 { "roles":["PROJECT_LEAD"] }
 
 → 200
-{ "code":0, "data":{
+{
   "memberId":18, "projectId":3,
   "roles":["PROJECT_LEAD"],
   "permCount":12,
   "note":"权限仅在项目 3 内生效，不继承到其他项目"
-}}
+}
 ```
 
 **项目侧硬规则**：
@@ -436,6 +466,60 @@ POST /api/support/grants
 > 客服只能申请 `*:view` 类只读权限，申请写权限直接 40300。授权到期由 Redis TTL 生效，MySQL 状态由定时任务兜底置 `EXPIRED`。
 
 ---
+
+## 6.1 协作与内容：群聊 / 项目文件 / 知识库
+
+三块都挂在项目下，权限码走项目域（`project:chat:*`、`project:file:*`、`project:wiki:*`）。
+
+### 群聊
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/projects/{projectId}/channels` | `project:chat:view` | 项目下的频道列表，默认 `group` |
+| POST | `/api/projects/{projectId}/channels` | `project:chat:manage` | 新建话题群 |
+| GET | `/api/channels/{channelId}/messages?beforeId=&size=20` | `project:chat:view` | 游标分页，倒序拉取 |
+| POST | `/api/channels/{channelId}/messages` | `project:chat:send` | 发消息；`msgType=FILE` 时带 `attachmentId` |
+| DELETE | `/api/channels/{channelId}/messages/{messageId}` | `project:chat:send` | 撤回，仅本人或项目负责人 |
+| PUT | `/api/channels/{channelId}/read-cursor` | `project:chat:view` | 上报已读：`{"lastReadMessageId":1024}` |
+
+> 未读数 = `COUNT(message.id > cursor.last_read_message_id)`，不存冗余计数，避免并发写放大。
+
+### 项目文件
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/projects/{projectId}/folders` | `project:file:view` | 目录树，一次性返回 |
+| POST | `/api/projects/{projectId}/folders` | `project:file:manage` | 新建目录 |
+| GET | `/api/folders/{folderId}/files` | `project:file:view` | 目录下文件列表 |
+| POST | `/api/folders/{folderId}/files` | `project:file:upload` | 上传新文件，`201`；先取直传凭证再回填 |
+| PUT | `/api/files/{fileId}/content` | `project:file:upload` | 覆盖上传，生成新的 `version_no` |
+| GET | `/api/files/{fileId}/versions` | `project:file:view` | 历史版本列表，可下载任意版本 |
+| DELETE | `/api/files/{fileId}` | `project:file:manage` | 逻辑删除，历史版本保留 |
+
+### 知识库
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/projects/{projectId}/wiki/pages` | `project:wiki:view` | 页面树（不含正文，只给标题与状态） |
+| POST | `/api/projects/{projectId}/wiki/pages` | `project:wiki:edit` | 新建页面，`201` |
+| GET | `/api/wiki/pages/{pageId}` | `project:wiki:view` | 页面详情，含 Markdown 与渲染 HTML |
+| PUT | `/api/wiki/pages/{pageId}` | `project:wiki:edit` | 保存草稿，`version_no` 不变 |
+| POST | `/api/wiki/pages/{pageId}/versions` | `project:wiki:edit` | 发布：`version_no + 1` 并落历史版本 |
+| GET | `/api/wiki/pages/{pageId}/versions` | `project:wiki:view` | 历史版本，支持两版对比 |
+
+```json
+POST /api/channels/12/messages
+{ "msgType": "TEXT", "content": "测试验收阶段本周收口", "replyToId": null }
+
+→ 201 { "id": 4096, "senderId": 2, "msgType": "TEXT", "createTime": "2026-12-01 11:40:00" }
+```
+
+**五个硬规则**：
+1. 群成员 = 项目成员，不单独建群成员表；成员移出项目自动失去历史消息可见权（仍保留消息本身）。
+2. 消息只追加，撤回是 `is_deleted=1`，不物理删除，审计可查。
+3. 文件重名冲突按「同目录不重名」处理，覆盖上传走版本而非新建。
+4. 文件本体只存在对象存储，库里只留 `storage_key`；下载统一走签名 URL，不直连。
+5. 知识库页面发布才进历史版本，草稿保存只更新 `wiki_page`，避免版本膨胀。
 
 ## 7. 消息与通知
 

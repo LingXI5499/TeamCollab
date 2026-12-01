@@ -1,0 +1,67 @@
+# 线 1 · 平台与权限：开发任务与验收清单
+
+> 负责人：开发 A ｜ 后端独占包：`auth` `rbac` `platform` ｜ 前端独占目录：`views/auth` `views/platform`
+> 依据：`AGENTS.md` 1.7 编码顺序、1.8 文件归属、`docs/api-design.md` §1–§3
+
+## 0. 开工前置（阶段 0，三条线共同确认后再并行）
+
+- [ ] `common` 八个包就位：`Result`/`PageResult`、`ResultCode`、异常类、`UserContext`/`TenantContext`、`JwtUtil`、`IdGenerator`、`LongToStringSerializer`
+- [ ] `config` 就位：`SecurityConfig`、`MybatisPlusConfig`（租户拦截 + 分页）、`WebMvcConfig`（CORS）
+- [ ] `interceptor` 就位：`JwtAuthenticationFilter`、`TenantHeaderInterceptor`
+- [ ] `handler` 就位：`GlobalExceptionHandler`（400/401/403/404/409/500）
+- [ ] `aspect` 就位：`@RequirePerm` + 切面
+- [ ] 数据库 75 张表建好，`02-verify.sql` 全 PASS
+
+## 1. 任务清单
+
+| 编号 | 任务 | 涉及表 | 接口 | 前端页面 | 依赖 |
+| --- | --- | --- | --- | --- | --- |
+| T1-01 | 注册：邮箱/手机 + 验证码 | `sys_user` `verification_code` | `POST /api/users`、`POST /api/verification-codes`、`POST /api/verification-code-checks` | `RegisterPage.vue` | 阶段 0 |
+| T1-02 | 登录：双 Token + 我的团队 | `sys_user` `platform_admin` `tenant_member` `user_session` | `POST /api/sessions` | `LoginPage.vue` | T1-01 |
+| T1-03 | 会话跟踪：列表、单设备下线、刷新 | `user_session` | `GET /api/sessions`、`DELETE /api/sessions/{id}`、`PUT /api/sessions/current` | `SessionPanel.vue` | T1-02 |
+| T1-04 | 改密码：校验原密码，作废其他会话 | `sys_user` `user_session` | `PUT /api/users/me/password` | `ChangePasswordDialog.vue` | T1-03 |
+| T1-05 | 邮箱/手机绑定与认证 | `sys_user` `verification_code` | `PUT /api/users/me`（带 code） | `AccountSecurity.vue` | T1-01 |
+| T1-06 | 双因子：生成密钥、校验绑定 | `sys_user` | `POST /api/users/me/totp-secret`、`PUT /api/users/me/totp-secret` | `AccountSecurity.vue` | T1-05 |
+| T1-07 | 权限判定：并集 + 菜单树 + 批量校验 | 三域角色/权限/菜单关联表 | `GET /api/users/me/permissions`、`/menus`、`POST /api/users/me/permission-checks` | 全局 `permission.ts` store | T1-02 |
+| T1-08 | 权限目录：查询、新增、改码、启停 | `permission` | `GET/POST /api/permissions`、`PUT /api/permissions/{id}` | `PermissionCatalog.vue` | T1-07 |
+| T1-09 | 平台角色：CRUD、分配权限、分配菜单、启停 | `platform_role` `platform_role_permission` `platform_role_menu` | `/api/platform/roles*` | `PlatformRoleList.vue` | T1-08 |
+| T1-10 | 平台账号：CRUD、授角色、转让超管 | `platform_admin` `platform_admin_role` | `/api/platform/admins*` | `PlatformAdminList.vue` | T1-09 |
+| T1-11 | 平台菜单树：CRUD、排序、显隐 | `platform_menu` | `/api/platform/menus*` | `PlatformMenuTree.vue` | T1-09 |
+| T1-12 | 超管硬规则：权限恒等于 PLATFORM 全量、唯一不可增 | `platform_role_permission` `platform_admin_role` | — | — | T1-09 |
+
+## 2. 验收清单
+
+### 2.1 接口契约
+
+- [ ] 路径、方法、状态码与 `docs/api-design.md` §2/§3 完全一致；成功不套壳，失败返回 `{code,message}`
+- [ ] 创建返回 `201`，删除返回 `204`，校验失败返回 `400`，未登录 `401`，越权 `403`
+- [ ] 所有接口在 `@Valid` 上写清 message，错误可直接展示给用户
+
+### 2.2 权限与越权（必测）
+
+- [ ] 用租户 A 的 Token 请求租户 B 的数据 → `403`，且不泄露资源是否存在
+- [ ] 不传 `X-Tenant-Id` 访问 `/api/teams/**` → `403`
+- [ ] `X-Tenant-Id` 与 Token 内租户不一致 → `403`（不允许只改请求头切团队）
+- [ ] 传别人项目的 `projectId` 调 `/api/users/me/permissions` → `403`
+- [ ] 项目权限不跨项目叠加：同一人在 A 项目 LEAD、B 项目 MEMBER，B 项目下无 `project:task:verify`
+- [ ] 客服角色无法获得 `platform:role:manage` 等六项超管独有权限（服务端二次校验，不靠前端隐藏）
+
+### 2.3 会话与账号
+
+- [ ] 同一账号两设备登录，两条 `user_session` 并存，互不挤掉
+- [ ] 改密码后，除当前会话外的其他会话失效
+- [ ] 登出后 refresh token 立即失效，access token 到期自然失效
+- [ ] 验证码 60 秒内重复发送被拒；校验失败 5 次后该码作废
+
+### 2.4 数据与审计
+
+- [ ] 角色/权限/菜单变更写 `operation_log`，并 `INCR tc:rbac:ver:{tenantId}`
+- [ ] 前端拉到的 `rbacVersion` 与 Redis 一致，变更后重新拉取生效
+- [ ] 平台账号与租户成员两套体系互不越权（平台角色不能授予租户成员）
+
+### 2.5 交付定义（DoD）
+
+- [ ] Service 层单测覆盖正常与异常分支；Controller 用 `@WebMvcTest`
+- [ ] `mvn -q -DskipTests compile` 与 `mvn test` 通过
+- [ ] 前端 loading / empty / error / success 四态齐全
+- [ ] 本清单全部勾选，`docs/api-design.md` 已同步（如有改动）

@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS _check;
 DROP TABLE IF EXISTS _exp_table;
 DROP TABLE IF EXISTS _exp_col;
 DROP TABLE IF EXISTS _exp_index;
+DROP TABLE IF EXISTS _exp_normindex;
 DROP TABLE IF EXISTS _exp_check;
 
 CREATE TABLE _check (
@@ -120,6 +121,7 @@ INSERT INTO _exp_col (table_name, column_name) VALUES
 ('export_task','export_type'),('export_task','status'),('export_task','file_key'),
 ('notification_template','template_code'),('notification_template','content_tpl'),
 ('notification_preference','scene'),('notification_preference','enabled'),
+('outbox_event','event_id'),('outbox_event','routing_key'),('outbox_event','sent_at'),
 ('project_apply','member_count'),('project_apply_member','suggest_role_code'),
 ('project_member','join_status'),('project_role','role_code'),('project_role','source_role_code'),
 ('project_menu','menu_code'),
@@ -150,6 +152,45 @@ INSERT INTO _exp_col (table_name, column_name) VALUES
 ('operation_log','log_type'),('operation_log','actor_type'),('operation_log','action'),
 ('outbox_event','aggregate_type'),('outbox_event','status'),
 ('notification','event_id'),('notification','send_status');
+
+-- ---------------------------------------------------------------------------
+-- 期望清单 2.1：性能索引（普通索引，支撑确定查询路径，见 docs/index-design.md §2）
+-- ---------------------------------------------------------------------------
+CREATE TABLE _exp_normindex (
+    table_name varchar(64) NOT NULL,
+    index_name varchar(64) NOT NULL,
+    PRIMARY KEY (table_name, index_name)
+) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
+
+INSERT INTO _exp_normindex (table_name, index_name) VALUES
+-- 任务的六条查询路径：看板 / 项目内某人 / 我的任务 / 待我验收 / 阶段 / 租户逾期
+('task','idx_project_status_due'),
+('task','idx_project_assignee'),
+('task','idx_assignee_status'),
+('task','idx_verifier_status'),
+('task','idx_phase_status'),
+('task','idx_tenant_due'),
+-- 消息游标分页与项目检索
+('chat_message','idx_channel_id'),
+('chat_message','idx_project_time'),
+-- 审计四个视角
+('operation_log','idx_tenant_time'),
+('operation_log','idx_actor_time'),
+('operation_log','idx_action'),
+('operation_log','idx_trace'),
+-- 通知未读与重试
+('notification','idx_receiver_read'),
+('notification','idx_send_status'),
+-- outbox 投递扫描与聚合追溯
+('outbox_event','idx_status_retry'),
+('outbox_event','idx_aggregate'),
+-- 导出与催收的驱动索引
+('export_task','idx_tenant_status'),
+('export_task','idx_requester'),
+('dunning_task','idx_due'),
+-- 文件秒传与文档树
+('project_file','idx_hash'),
+('project_doc','idx_project_status');
 
 -- ---------------------------------------------------------------------------
 -- 期望清单 3：关键唯一约束（防重复、幂等、唯一超管、唯一 OWNER、在途退款）
@@ -202,14 +243,15 @@ INSERT INTO _exp_index (table_name, index_name) VALUES
 ('project_folder','uk_folder_name'),
 ('project_file','uk_file_name'),
 ('project_file_version','uk_file_version'),
-('project_doc','uk_wiki_title'),
+('project_doc','uk_doc_title'),
 ('project_doc_version','uk_doc_version'),
 ('chat_message','uk_client_msg'),
 ('tenant_offboarding','uk_request_no'),
 ('dunning_task','uk_order_stage'),
 ('export_task','uk_task_no'),
 ('notification_template','uk_template_code'),
-('notification_preference','uk_member_scene_channel');
+('notification_preference','uk_member_scene_channel'),
+('outbox_event','uk_event_id');
 
 -- ---------------------------------------------------------------------------
 -- 期望清单 4：CHECK 约束（职责分离、时间倒挂、金额非负）
@@ -365,6 +407,47 @@ SELECT 'D 类型', '生成列 · refund_order.active_slot', 'VIRTUAL GENERATED',
        IF(MAX(extra) LIKE '%GENERATED%', 'PASS', 'FAIL')
 FROM information_schema.columns
 WHERE table_schema = DATABASE() AND table_name = 'refund_order' AND column_name = 'active_slot';
+
+-- ===========================================================================
+-- D2. 性能索引（普通索引存在性 + 冗余检测）
+-- ===========================================================================
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'D 索引', CONCAT('缺失性能索引 · ', i.table_name, '.', i.index_name), '存在', '缺失', 'FAIL'
+FROM _exp_normindex i
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.statistics s
+                  WHERE s.table_schema = DATABASE() AND s.table_name = i.table_name
+                    AND s.index_name = i.index_name);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'D 索引', '性能索引齐全', CONCAT((SELECT COUNT(*) FROM _exp_normindex), ' 个全部存在'),
+       CONCAT(COUNT(*), ' 个缺失'), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM _exp_normindex i
+WHERE NOT EXISTS (SELECT 1 FROM information_schema.statistics s
+                  WHERE s.table_schema = DATABASE() AND s.table_name = i.table_name
+                    AND s.index_name = i.index_name);
+
+-- 冗余检测：某普通索引的列是另一索引的严格前缀（唯一键不参与，唯一键还承担约束）
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'D 索引', '冗余索引（前缀被覆盖）', '0 条', CONCAT(COUNT(*), ' 条：', IFNULL(GROUP_CONCAT(CONCAT(t.tbl, '.', t.idx, ' ⊂ ', t.cov) SEPARATOR '; '), '无')),
+       IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM (
+    SELECT DISTINCT a.table_name AS tbl, a.index_name AS idx, b.index_name AS cov
+    FROM (
+        SELECT table_name, index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS cols
+        FROM information_schema.statistics
+        WHERE table_schema = DATABASE() AND index_name <> 'PRIMARY' AND non_unique = 1
+        GROUP BY table_name, index_name
+    ) a
+    JOIN (
+        SELECT table_name, index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS cols
+        FROM information_schema.statistics
+        WHERE table_schema = DATABASE() AND index_name <> 'PRIMARY'
+        GROUP BY table_name, index_name
+    ) b
+      ON a.table_name = b.table_name
+     AND a.index_name <> b.index_name
+     AND b.cols LIKE CONCAT(a.cols, ',%')
+) t;
 
 -- ===========================================================================
 -- E. 唯一约束
@@ -856,4 +939,5 @@ DROP TABLE IF EXISTS _check;
 DROP TABLE IF EXISTS _exp_table;
 DROP TABLE IF EXISTS _exp_col;
 DROP TABLE IF EXISTS _exp_index;
+DROP TABLE IF EXISTS _exp_normindex;
 DROP TABLE IF EXISTS _exp_check;

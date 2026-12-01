@@ -65,6 +65,15 @@
 - [ ] 拿别的租户的 `projectId` 请求 → `403`
 - [ ] 同一人在两个项目角色不同，权限不叠加
 
+### 2.5.1 任务查询性能
+
+- [ ] 「我的任务」`GET /api/users/me/tasks` 在单人在办 500 条时 P99 < 100ms，`EXPLAIN` 命中 `idx_assignee_status`
+- [ ] 「待我验收」命中 `idx_verifier_status`，`type=ref`，无 filesort
+- [ ] 项目任务看板命中 `idx_project_status_due`，`ORDER BY due_date` 不产生 filesort
+- [ ] 逾期扫描任务命中 `idx_tenant_due`，不出现全表扫
+- [ ] 任务列表用游标分页，翻到第 100 页耗时不随页码增长
+- [ ] 新增查询若 `EXPLAIN` 出现 `type=ALL`，视为缺陷不算完成
+
 ### 2.6 阶段复盘
 
 - [ ] 阶段验收通过后自动生成复盘文档（骨架含：目标 / 实际 / 延期原因 / 改进项），回填 `project_phase.retro_doc_id`

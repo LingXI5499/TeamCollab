@@ -47,6 +47,8 @@
 
 **安全约定**：403 同时覆盖「无权限」与「资源不属于你」，不区分二者，避免探测资源是否存在。
 
+> 本文部分早期示例仍写成 `{ "code":0, "data":{...} }` 的旧壳，是为兼容已对接的前端联调分支；**新接口一律按上面「不套壳」实现**，两套不混用。
+
 ### 三层校验（每个写接口都要过）
 
 1. **菜单**：控导航可见，不作为授权依据
@@ -307,7 +309,7 @@ POST /api/teams/1/invitations
   "inviteId":18, "token":"iv_9f3a...", "expireTime":"2026-12-07T18:00:00",
   "inviteUrl":"https://app.teamcollab.cn/invite/iv_9f3a..."
 }}
-→ 40901 { "code":40901, "message":"席位已满（12/12），请先扩容或移除成员" }
+→ 409 { "code":409, "message":"席位已满（12/12），请先扩容或移除成员" }
 ```
 
 ### 4.2 项目与阶段 `/api/projects` `/api/phases`
@@ -326,36 +328,41 @@ POST /api/teams/1/invitations
 
 ### 4.3 任务 `/api/tasks`
 
+任务的状态迁移全部落成**子资源**，路径里不出现 `submit` / `verify` 这类动词。
+
 | 方法 | 路径 | 权限码 | 说明 |
 | --- | --- | --- | --- |
+| GET | `/api/users/me/tasks?status=&overdue=true` | — | **我的任务（跨项目）**，走 `idx_assignee_status` |
+| GET | `/api/users/me/task-verifications` | — | **待我验收**，走 `idx_verifier_status` |
 | POST | `/api/tasks` | `project:task:create` | 创建任务 + 完成条件（至少 1 条必选） |
 | GET | `/api/tasks/{id}` | `project:task:view` | 详情 + 完成条件 + 事件时间线 |
 | PUT | `/api/tasks/{id}` | `project:task:create` | 改内容（任务编排权含编辑） |
-| POST | `/api/tasks/{id}/assign` | `project:task:assign` | 改派负责人 |
-| POST | `/api/tasks/{id}/submit` | `project:task:submit` | 提交待确认，校验必选完成条件 |
-| POST | `/api/tasks/{id}/verify` | `project:task:verify` | **验收完成**（不可自验） |
-| POST | `/api/tasks/{id}/return` | `project:task:verify` | 退回，原因必填 |
-| POST | `/api/tasks/{id}/reopen` | `project:task:verify` | 重开，重置完成条件 |
-| POST | `/api/tasks/{id}/block` | `project:task:create` | 阻塞 / 解除 |
+| PUT | `/api/tasks/{id}/assignee` | `project:task:assign` | 改派负责人，`{"assigneeId":18}` |
+| POST | `/api/tasks/{id}/submission` | `project:task:submit` | 提交待确认，201；校验必选完成条件 |
+| POST | `/api/tasks/{id}/verification` | `project:task:verify` | **验收通过**（不可自验），`{"result":"PASS"}` |
+| POST | `/api/tasks/{id}/rejection` | `project:task:verify` | 退回，原因必填 |
+| POST | `/api/tasks/{id}/reopening` | `project:task:verify` | 重开，重置完成条件 |
+| POST | `/api/tasks/{id}/blockage` | `project:task:create` | 阻塞；`DELETE` 同一路径解除 |
+| GET | `/api/tasks/{id}/comments` | `project:task:view` | 评论列表 |
 | POST | `/api/tasks/{id}/comments` | `project:task:comment` | 评论 / @ |
-| POST | `/api/tasks/{id}/dependencies` | `project:task:assign` | 加前置任务，写 `task_dependency`；服务层 DFS 检测多跳成环 |
+| POST | `/api/tasks/{id}/dependencies` | `project:task:assign` | 加前置任务；服务层 DFS 检测多跳成环 |
 | DELETE | `/api/tasks/{id}/dependencies/{depId}` | `project:task:assign` | 移除依赖 |
 | GET | `/api/projects/{projectId}/gantt` | `project:task:view` | 甘特数据：任务 + 依赖边 + 关键路径 |
 
-> 规划 V1.2 里写的是 `/confirm`，本设计统一为 `/verify`（与原型规则页「验收」口径一致）。迁移期两个路径都保留。
-
 ```json
-POST /api/tasks/96/submit
+POST /api/tasks/96/submission
 { "conditionIds":[221,222,223], "version":3 }
 
-→ 200  { "code":0, "data":{"status":"SUBMITTED","submittedAt":"..."} }
-→ 40902 { "code":40902, "message":"必选完成条件未勾选：上传联调报告" }
+→ 201 { "status":"SUBMITTED", "submittedAt":"2026-12-01T12:08:14+08:00" }
+→ 409 { "code":409, "message":"必选完成条件未勾选：上传联调报告" }
 
-POST /api/tasks/96/verify
+POST /api/tasks/96/verification
 { "result":"PASS", "version":4 }
 
-→ 40905 { "code":40905, "message":"不能验收自己提交的任务" }
+→ 409 { "code":409, "message":"不能验收自己提交的任务" }
 ```
+
+**「我的任务」为什么单独开接口**：它跨项目、跨租户内的所有项目，`GET /api/tasks?assigneeId=me` 会让权限判断（用户能不能看别人的任务）混进列表接口。独立成 `/api/users/me/tasks` 后，主体恒为当前登录人，不需要传 `assigneeId`，也就没有越权空间。这也是 `task` 表需要 `(assignee_id, status, due_date)` 这条索引的原因——见 `docs/index-design.md` §2.1。
 
 ### 4.4 计划 `/api/plans`
 
@@ -393,7 +400,7 @@ POST /api/approvals/{approvalId}/approve
   "executed":{"type":"TASK_DELAY","taskId":96,"newDue":"2026-12-04"},
   "approverId":21
 }}
-→ 40905 { "code":40905, "message":"审批人不能与申请人相同" }
+→ 409 { "code":409, "message":"审批人不能与申请人相同" }
 ```
 
 服务端保证四件事：**① 申请人≠审批人 ② 权限码校验 ③ 本地事务内执行业务变更 ④ 写审计与事件历史**。前端不能自己改状态。
@@ -415,7 +422,7 @@ POST /api/tasks/96/delay-apply
 { "newDue":"2026-12-04", "reason":"接口联调阻塞", "remedyPlan":"增加一次联调" }
 
 → 200 { "code":0, "data":{"approvalId":12,"delayDays":2,"applyTimes":1} }
-→ 40906 { "code":40906, "message":"累计延期不得超过 2 次" }
+→ 409 { "code":409, "message":"累计延期不得超过 2 次" }
 ```
 
 ### 5.3 退款审批（客服初审 + 超管终审）
@@ -432,7 +439,7 @@ POST /api/platform/refunds/RF-20261201-001/review     # platform:order:refund:re
 
 POST /api/platform/refunds/RF-20261201-001/approve    # platform:order:refund:approve
 → 200 { "code":0, "data":{"status":"REFUNDING","refundTradeNo":"WXRF..."} }
-→ 40905 { "code":40905, "message":"终审人不能与初审人相同" }
+→ 409 { "code":409, "message":"终审人不能与初审人相同" }
 ```
 
 ---
@@ -461,10 +468,10 @@ POST /api/support/grants
   "grantId":38, "requestStatus":"REQUESTED",
   "tip":"需租户组长批准；生效后 24h 自动失效，全程写审计"
 }}
-→ 40906 { "code":40906, "message":"授权窗口不得超过 24 小时" }
+→ 409 { "code":409, "message":"授权窗口不得超过 24 小时" }
 ```
 
-> 客服只能申请 `*:view` 类只读权限，申请写权限直接 40300。授权到期由 Redis TTL 生效，MySQL 状态由定时任务兜底置 `EXPIRED`。
+> 客服只能申请 `*:view` 类只读权限，申请写权限直接 403。授权到期由 Redis TTL 生效，MySQL 状态由定时任务兜底置 `EXPIRED`。
 
 ---
 

@@ -10,15 +10,37 @@
 ```text
 docs/
 ├── README.md                              # 本文件：文档索引与维护约定
-├── TeamCollab-开发规划-V1.2.html           # 当前唯一基线（角色 + 功能清单 + 流程 + 设计 + 分工）
+├── TeamCollab-开发规划-V1.2.html           # 历史基线（角色 + 功能清单 + 流程 + 分工）
+│
+├── api-design.md                          # 接口契约（RESTful，10 组接口 + 7 个错误码）
+├── engineering-skeleton.md                # 工程骨架与包结构约定（不含代码）
+├── collaboration-design.md                # 协作域：群聊 / 上传制品 / 协作文档
+├── index-design.md                        # 索引设计：300 个索引的用途与实测
+├── dev-plan/                              # 三人并行开发的任务与验收清单（3 份）
+│   ├── line1-platform-rbac.md
+│   ├── line2-delivery-core.md
+│   └── line3-billing-collab.md
+├── adr/                                   # 架构决策记录
+├── v1.3/                                  # V1.3 修订包
+├── reviews/                               # 审查报告（只读）
 └── 99-archive/                            # 历史资料，只读
-    ├── README.md                          # 归档说明（含已移除原型清单）
-    ├── TeamCollab-开发规划-V1.1.html       # 上一版基线（13 模块 / 28 张规划表）
-    ├── asterway/
-    │   └── 01-prd/Asterway-Team-项目立项需求.md
-    └── nexus/
-        └── 01-prd/Project-Nexus-产品需求分析-V0.1.md
+    ├── README.md
+    ├── TeamCollab-开发规划-V1.1.html
+    ├── asterway/01-prd/Asterway-Team-项目立项需求.md
+    └── nexus/01-prd/Project-Nexus-产品需求分析-V0.1.md
 ```
+
+## 五份必读（按顺序）
+
+| 顺序 | 文档 | 回答什么问题 |
+| --- | --- | --- |
+| 1 | [engineering-skeleton.md](engineering-skeleton.md) | 代码放哪、分几层、谁能改哪些文件 |
+| 2 | [api-design.md](api-design.md) | 接口叫什么、怎么调、出错返回什么 |
+| 3 | [collaboration-design.md](collaboration-design.md) | 群聊怎么通、文件怎么存、文档怎么协同 |
+| 4 | [index-design.md](index-design.md) | 每条索引为哪条查询存在、怎么验证有效 |
+| 5 | [dev-plan/](dev-plan/) | 三个人各自做什么、怎么算做完了 |
+
+数据库侧对应 `../database/`：`01-schema.sql`（DDL 是唯一真相）、`02-verify.sql`（75 项自检）、`03-seed.sql`（星舟科技实例）、`04-nosql.md`（Redis / MQ / Mongo / ES / 对象存储）。
 
 > 旧版原型已于 2026-11-30 清理，当前原型统一以仓库根 `prototype/` 为准（四角色：登录 / 平台后台 / 团队后台 / 团队工作台）。
 
@@ -40,4 +62,6 @@ docs/
 - **版本号**：HTML 内维护“变更记录”；结构性变更 +0.1，纯文案修正不改版本。
 - **接口同步**：接口变更必须同时更新 HTML 的“接口设计”章节与 OpenAPI 契约。
 - **原型同步**：原型调整后在 HTML 的“页面地图 / 业务流程”对应位置补说明。
-- **历史资料只读**：`99-archive/` 不再修改；如需引用，在 HTML 里注明“历史参考”。
+- **历史资料只读**：`99-archive/`、`reviews/` 不再修改；如需引用，在文档里注明“历史参考”。
+- **索引同步**：新增或改动索引必须同时改 `database/01-schema.sql`（DDL）、`docs/index-design.md`（用途登记）、`database/02-verify.sql`（存在性检查）三处，缺一处视为未完成。
+- **消息同步**：新增事件必须同时改 `04-nosql.md` §3.2（队列清单）、§3.3（信封字段）与 `engineering-skeleton.md`（listener 归属），不允许只在代码里发一个没登记的事件。

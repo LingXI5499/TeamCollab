@@ -45,16 +45,23 @@ task/
 
 pojo 只依赖 `jakarta.validation-api`、`lombok`、`mybatis-plus-annotation`，不引 Spring。
 
-## 4. teamcollab-service：6 个横切包
+## 4. teamcollab-service：7 个横切包
 
 | 包 | 内容 |
 | --- | --- |
 | `aspect` | `@RequirePerm`、`@AuditLog`、`@RateLimit` 及其切面 |
-| `config` | `SecurityConfig`、`MybatisPlusConfig`、`TenantLineHandlerImpl`、`WebMvcConfig`、`JwtConfig`、线程池、WebSocket |
-| `handler` | `GlobalExceptionHandler`、WebSocket handler、MQ 监听 handler |
+| `config` | `SecurityConfig`、`MybatisPlusConfig`、`TenantLineHandlerImpl`、`WebMvcConfig`、`JwtConfig`、`RabbitConfig`（exchange/queue/binding 声明）、线程池、WebSocket |
+| `handler` | `GlobalExceptionHandler`、WebSocket handler |
 | `interceptor` | `JwtAuthenticationFilter`、`TenantHeaderInterceptor`、限流拦截器 |
-| `task` | `@Scheduled` 定时任务（会话过期清理、统计汇总） |
-| `websocket` | 群聊在线推送：`ChatWebSocketHandler`（握手鉴权、订阅校验）、`ChatSessionRegistry`（成员 → 连接）、`ChatPushService`（本地广播）；跨实例用 Redis Pub/Sub，不在本包放业务 SQL |
+| `job` | `@Scheduled` 定时任务：`OutboxRelayJob`（扫 `outbox_event` 投递，500ms）、`DunningScanJob`（催收扫描，1min）、`SessionCleanupJob`、`ExportCleanupJob`、`OverdueNotifyJob` |
+| `listener` | MQ 消费入口统一放这里，**只做反序列化 + 幂等校验 + 调 Service**，不写业务逻辑：`NotifyListener`、`SearchSyncListener`、`ChatPushListener`、`ExportRunListener` |
+| `websocket` | 群聊与协作文档推送：`ChatWebSocketHandler`（握手鉴权、订阅校验）、`DocCollabHandler`（Yjs 帧转发）、`ChatSessionRegistry`（成员 → 连接）、`ChatPushService`（本地广播） |
+
+**分工红线**：
+
+- `job.OutboxRelayJob` 是**唯一**能发 MQ 的地方，业务 Service 只写 `outbox_event` 表，不注入 `RabbitTemplate`。
+- `listener` 里禁止直接调 Mapper 改业务表，必须经 `service/XxxService`，否则幂等与审计会漏。
+- 消费者抛异常不吞：抛出去交给 §3.6 的退避队列，吞掉会让消息"成功消费但其实没处理"。
 
 ## 5. teamcollab-service：14 个功能模块
 

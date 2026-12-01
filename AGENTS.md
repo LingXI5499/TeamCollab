@@ -168,6 +168,15 @@ teamcollab-service/src/main/java/com/teamcollab/
 - 业务单号（订单号 / 退款单号 / 任务编号）与主键分离：主键不承载业务语义，单号按 `前缀-日期-序号` 规则由单号生成器产出。
 - 过渡说明：当前 `database/01-schema.sql` 仍用 `AUTO_INCREMENT`，落地编码前统一替换为雪花 ID；替换前自增主键只允许后端写入，禁止前端指定。
 
+### 1.6.3 数据库访问约定（强制）
+
+- **禁止 `SELECT *`**：列名显式写出，避免加列后影响序列化与索引覆盖判断。
+- **禁止在索引列上用函数**：`WHERE DATE(create_time) = ?`、`WHERE LEFT(name,2) = ?` 一律改写为范围条件或生成列。
+- **深分页用游标**：禁止 `LIMIT 100000, 20`；改用 `WHERE id < #{lastId} ORDER BY id DESC LIMIT 20`。
+- **批量操作分批**：单次 `IN` 不超过 500 个值，`INSERT` 批量不超过 500 行。
+- **新增查询必须核对索引**：写 SQL 前先看 `docs/index-design.md` §2 有没有对应索引；没有就在同一个提交里补索引并登记。
+- **慢查询阈值 200ms**：开发期开 `log_queries_not_using_indexes`，联调环境发现全表扫必须当缺陷处理。
+
 ### 1.7 后端编码顺序（强制）
 
 一个新接口按下面的顺序写，每一步都先编译通过再写下一步：
@@ -259,6 +268,10 @@ teamcollab-service/src/main/java/com/teamcollab/
 | 对象存储 | 后端**只签发预签名凭证**，二进制不经应用服务器；路径 `tenant/{tid}/project/{pid}/file/{hash前2}/uuid.ext`；下载走 5 分钟签名 URL；扩展名白名单 + MIME 魔数校验 + 异步病毒扫描 |
 | 协作文档 | 块结构 `content_json` 为唯一真相，`content_md` / `content_html` 都是派生可重建；协同编辑用 **Yjs（CRDT）**二进制帧，不用 OT；只有「发布」落历史版本 |
 | 检索 | ES 只做检索不做鉴权：查询先按 `tenant_id` / `project_id` 过滤，权限在应用层二次校验 |
+| 索引 | **一个新索引必须对应一条确定查询**，并在 `docs/index-design.md` §2 登记；加完必须 `EXPLAIN` 证明命中（`type` 不得为 `ALL`）；禁止给低区分度列建单列索引；发现前缀冗余立即删 |
+| 消息队列 | 异步一律「本地事务写 `outbox_event` → 投递器发 MQ」，**业务代码禁止直接发消息**；消费必须幂等（Redis `SETNX` + 业务唯一键）；重试 5 次进死信，不无限重投 |
+| Redis 定位 | Redis 只做加速，**任何"只在 Redis 里"的数据都不允许存在**；`maxmemory-policy` 是实例级，故拆两个实例：`cache`（`allkeys-lru`）与 `state`（`noeviction`）；Redis 挂了必须能回源 MySQL |
+| 事务边界 | 跨库不做 XA；金额、权限、审批只在 MySQL 内闭环；非关系型数据一律可重建 |
 
 ## 五、前端约定（强制）
 

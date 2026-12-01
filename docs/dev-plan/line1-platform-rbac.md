@@ -60,6 +60,14 @@
 - [ ] 前端拉到的 `rbacVersion` 与 Redis 一致，变更后重新拉取生效
 - [ ] 平台账号与租户成员两套体系互不越权（平台角色不能授予租户成员）
 
+### 2.4.1 权限查询性能
+
+- [ ] `GET /api/users/me/permissions` 在 5000 条成员关系下 P99 < 100ms
+- [ ] 三层权限查询的 SQL 全部命中索引：`tenant_member(tenant_id,user_id)`、`tenant_member_role(member_id)`、`tenant_role_permission(role_id)`
+- [ ] 缓存命中时不再查库（开 MyBatis SQL 日志验证，二次请求零 SQL）
+- [ ] 改角色后 1 秒内新权限生效（`tc:rbac:ver` 版本号失效验证）
+- [ ] Redis 停掉后接口仍可用（回源 MySQL），只是变慢
+
 ### 2.5 租户注销
 
 - [ ] 申请人必须是该租户 OWNER，审批人是平台账号，且两者不同（`chk_offboard_sep`）

@@ -868,7 +868,6 @@ CREATE TABLE phase_acceptance (
     PRIMARY KEY (id),
     UNIQUE KEY uk_phase_applicant_round (phase_id, applicant_id, round),
     KEY idx_tenant_result (tenant_id, result),
-    KEY idx_phase (phase_id),
     CONSTRAINT chk_phase_accept_sep CHECK (approver_id IS NULL OR approver_id <> applicant_id),
     CONSTRAINT chk_phase_round CHECK (round >= 1)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='阶段验收单';
@@ -905,17 +904,23 @@ CREATE TABLE task (
     is_deleted     tinyint         NOT NULL DEFAULT 0 COMMENT '逻辑删除',
     PRIMARY KEY (id),
     UNIQUE KEY uk_task_no (tenant_id, task_no),
-    KEY idx_project_status (project_id, status),
-    KEY idx_project_assignee_status (project_id, assignee_id, status),
-    KEY idx_phase (phase_id),
-    KEY idx_due_date (due_date),
+    -- 项目任务看板：项目 + 状态 + 截止日（覆盖排序，无需回表取 due_date）
+    KEY idx_project_status_due (project_id, status, due_date),
+    -- 项目内某人负责的任务（项目成员页）
+    KEY idx_project_assignee (project_id, assignee_id, status),
+    -- 「我的任务」跨项目：不带 project_id，走这条
+    KEY idx_assignee_status (assignee_id, status, due_date),
+    -- 「待我验收」：verifier 视角
+    KEY idx_verifier_status (verifier_id, status, submitted_at),
+    -- 阶段任务列表 + 逾期扫描
+    KEY idx_phase_status (phase_id, status),
+    KEY idx_tenant_due (tenant_id, status, due_date),
     CONSTRAINT chk_task_no_self_verify CHECK (
         verifier_id IS NULL OR verifier_id <> assignee_id
     ),
     CONSTRAINT chk_task_hours CHECK (
         (estimate_hours IS NULL OR estimate_hours >= 0) AND (actual_hours IS NULL OR actual_hours >= 0)
-    ),
-    KEY idx_tenant (tenant_id)
+    )
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务';
 
 -- C15 任务完成条件：至少 1 条必选，未勾选不能提交
@@ -1249,7 +1254,7 @@ CREATE TABLE payment_notify (
     PRIMARY KEY (id),
     UNIQUE KEY uk_channel_trade (channel, trade_no),
     KEY idx_processed (processed, create_time),
-    KEY idx_order (order_no)
+    KEY idx_order_time (order_no, create_time)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='支付回调流水';
 
 -- D7 退款单：申请≠初审≠终审；同单只能有一笔进行中
@@ -1361,7 +1366,6 @@ CREATE TABLE invoice (
     UNIQUE KEY uk_invoice_no (invoice_no),
     UNIQUE KEY uk_order_active (order_no, active_slot),
     KEY idx_tenant (tenant_id),
-    KEY idx_order (order_no),
     KEY idx_red_of (red_of_invoice_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='发票';
 
@@ -1574,8 +1578,7 @@ CREATE TABLE attachment (
     is_deleted  tinyint         NOT NULL DEFAULT 0 COMMENT '逻辑删除',
     PRIMARY KEY (id),
     UNIQUE KEY uk_object_key (object_key),
-    KEY idx_biz (tenant_id, biz_type, biz_id),
-    KEY idx_tenant (tenant_id)
+    KEY idx_biz (tenant_id, biz_type, biz_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='附件元数据';
 
 -- G9 文档评论：类飞书的行内评论，锚定到某个块，可回复、可解决
@@ -1633,18 +1636,23 @@ CREATE TABLE operation_log (
 -- F2 事务消息 outbox：与业务同库同事务，定时投递 MQ
 CREATE TABLE outbox_event (
     id             bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    event_id       varchar(64)     NOT NULL COMMENT '全局事件 ID（雪花），MQ 消息头与消费幂等键',
     tenant_id      bigint                   DEFAULT NULL COMMENT '租户',
-    aggregate_type varchar(32)     NOT NULL COMMENT '聚合类型 ORDER/TASK/TICKET',
-    aggregate_id   varchar(64)     NOT NULL COMMENT '聚合 ID',
-    event_type     varchar(64)     NOT NULL COMMENT '事件类型',
-    payload        json            NOT NULL COMMENT '事件负载',
-    status         varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/SENT/FAILED',
-    retry_count    int             NOT NULL DEFAULT 0 COMMENT '重试次数',
-    next_retry_at  datetime                 DEFAULT NULL COMMENT '下次重试时间',
+    aggregate_type varchar(32)     NOT NULL COMMENT '聚合类型 ORDER/TASK/TICKET/DOC/CHAT',
+    aggregate_id   varchar(64)     NOT NULL COMMENT '聚合 ID，同一聚合的事件按它保序',
+    event_type     varchar(64)     NOT NULL COMMENT '事件类型，如 TASK_SUBMITTED',
+    routing_key    varchar(96)     NOT NULL COMMENT '投递路由键 {domain}.{aggregate}.{event}',
+    payload        json            NOT NULL COMMENT '事件负载，不含大字段与二进制',
+    status         varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING 待投 / SENT 已投 / FAILED 可重试 / DEAD 重试耗尽进死信',
+    retry_count    int             NOT NULL DEFAULT 0 COMMENT '已重试次数，≥5 转 DEAD',
+    next_retry_at  datetime                 DEFAULT NULL COMMENT '下次重试时间，指数退避',
+    sent_at        datetime                 DEFAULT NULL COMMENT '成功投递时间',
     create_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
-    KEY idx_status_retry (status, next_retry_at)
+    UNIQUE KEY uk_event_id (event_id),
+    KEY idx_status_retry (status, next_retry_at),
+    KEY idx_aggregate (aggregate_type, aggregate_id, id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='事务消息 outbox';
 
 -- F3 站内通知：event_id 幂等，接收人维度去重
@@ -1874,7 +1882,7 @@ CREATE TABLE project_doc (
     update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     is_deleted  tinyint         NOT NULL DEFAULT 0 COMMENT '逻辑删除',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_wiki_title (project_id, parent_id, title),
+    UNIQUE KEY uk_doc_title (project_id, parent_id, title),
     KEY idx_project_status (project_id, status),
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目协作文档';

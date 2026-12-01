@@ -21,7 +21,7 @@
 | 原型 | **18 个单文件原型 + 1 个开发基线页**：五端（登录 / 平台后台 2 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引** + **业务实现与数据库设计** + **接口设计** + **真实业务模型（纠偏版）** + **平台角色与职责（两角色）** + **最终开发范围确认** + **协作与内容（群聊/文件/协作文档）**；index 双栏「原型介绍站」；各后台顶栏京东式双栏导航；客服助手可收成球并与导航互斥 |
 | 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 13 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
 | 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus，1 个占位页，无业务页面 |
-| 数据库 | **81 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（七模块）、`03-seed.sql` 种子、`02-verify.sql` 73 项校验、`04-nosql.md` 非关系型设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
+| 数据库 | **81 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（七模块）、`03-seed.sql` 种子、`02-verify.sql` 75 项校验、`04-nosql.md` 非关系型与消息设计、`docs/index-design.md` 索引设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
 | 接口契约 | `docs/api-design.md`（RESTful，10 组接口 + 7 个通用错误码 + 请求响应示例）|
 | 开发约定 | `AGENTS.md` + `skills/`（7 类技能）已就绪 |
 | 团队 | 6 人（3 全栈 + 1 测试 + 1 运维 + 1 文档原型） |
@@ -69,13 +69,14 @@ TeamCollab/
 │                                               #   plan/comment/notification/stats/platform/billing
 ├── frontend/                                   # 前端骨架（Vue 3.5 + Vite + Element Plus）
 │   └── src/{api,views,components,stores,router,composables,utils,types,styles}
-├── database/                                   # 数据库（四个文件，按序执行）
+├── database/                                   # 数据库（四个 SQL/MD 文件，按序执行）
 │   ├── 01-schema.sql                           # 建库建表：81 张，七模块
-│   ├── 02-verify.sql                           # 校验：73 项 PASS/FAIL
+│   ├── 02-verify.sql                           # 校验：75 项 PASS/FAIL
 │   ├── 03-seed.sql                             # 种子：权限目录 79 条 + 星舟科技实例
-│   └── 04-nosql.md                             # Redis / MongoDB / ES / 对象存储
+│   ├── 04-nosql.md                             # Redis 双实例 / RabbitMQ / MongoDB / ES / 对象存储
+│   └── README.md                               # 七个模块与执行顺序
 ├── skills/                                     # 项目技能库（7 类）
-├── prototype/                                  # 高保真原型（17 个单文件）
+├── prototype/                                  # 高保真原型（18 个单文件）
 │   ├── index.html                              # 聚合介绍站：左侧分类树 + 右侧数据/交互/操作/CRUD
 │   ├── mobile-index.html                       # 微信小程序独立原型索引（15 页 hash 深链）
 │   ├── login.html                              # 登录 / 注册 / 申请开通团队（4 种身份一键进入）
@@ -123,7 +124,7 @@ TeamCollab/
 | [prototype/truth.html](prototype/truth.html) | **真实业务模型（纠偏版 · 建议先读）** | 核心业务只有租户交付+商业闭环两条；平台收敛为超管+客服两角色，规模上来再拆岗；钱收退双向流与谁能管谁能看；管理员≠能看盈利，收入指标与成本净利分开授权 |
 | [prototype/roles.html](prototype/roles.html) | **平台角色与职责（两角色最小配置）** | 平台只设超管+客服两角色：客服扛注册到售后的整条链（登录/开通/订单/退款初审/工单/回访），超管=客服全部能力+权限/菜单/角色分配+员工管理+退款终审+兜底；讲清退款双人闭环、操作权vs知情权、规模上来怎么拆岗 |
 | [prototype/scope.html](prototype/scope.html) | **最终开发范围确认** | 先确认做什么/不做什么/分几期：两条核心业务做深做透、支撑能力做最小、一期最小角色一人兼多岗；明确六件不做的事、四期排期、6 个待拍板决策 |
-| [prototype/design.html](prototype/design.html) | **业务实现与数据库设计** | 全部实体归属清单 + 五维分库判据；81 张 MySQL 表（三域 RBAC + 群聊/文件/协作文档）、Redis/Mongo/ES/对象存储、物理 ER 与跨库一致性方案 |
+| [prototype/design.html](prototype/design.html) | **业务实现与数据库设计** | 全部实体归属清单 + 五维分库判据；81 张 MySQL 表（三域 RBAC + 群聊/文件/协作文档）、300 个索引、Redis 双实例、RabbitMQ、Mongo/ES/对象存储、物理 ER 与跨库一致性方案 |
 | [prototype/api.html](prototype/api.html) | **接口设计** | 工单/审批单/核心业务三概念分清；统一 /api 契约 + 三层校验；9 组接口含审批三段式、工单授权、消息推送 |
 
 ### 四种身份与落地页（平台两角色 + 团队两角色）

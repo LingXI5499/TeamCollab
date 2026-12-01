@@ -33,6 +33,8 @@
 | T3-11 | **导出中心**：项目报告 / 任务清单 / 成员负载 / 审计 / 文档打包，异步 + 签名下载 | `export_task` | `/api/exports*` | `ExportCenter.vue` | T3-02 |
 | T3-12 | **催收**：到期前 T7/T3/T1、逾期 O1/O7、停服；同一订单同阶段只催一次 | `dunning_task` | `/api/platform/dunning-tasks*` | `DunningBoard.vue` | T3-02 |
 | T3-13 | **通知模板与偏好**：模板 CRUD、按场景/渠道开关、退订 | `notification_template` `notification_preference` | `/api/platform/notification-templates*`、`/api/users/me/notification-preferences` | `NotificationSettings.vue` | T3-09 |
+| T3-14 | **MQ 基础设施**（阶段 0 交付）：`RabbitConfig` 声明 exchange/queue/binding、`OutboxRelayJob` 扫表投递、消费幂等拦截、退避与死信 | `outbox_event` | — | — | T3-01 |
+| T3-15 | **MQ 消费者**：通知、ES 同步、导出、群聊推送四个 listener，只做反序列化 + 幂等 + 调 Service | `notification` `export_task` | — | — | T3-14 |
 
 ## 2. 验收清单
 
@@ -109,6 +111,26 @@
 - [ ] 文案只走 `notification_template`，代码里不拼字符串；模板支持 `${var}`
 - [ ] 发送前查 `notification_preference`，已退订的渠道不发送（站内信不可退订）
 - [ ] 模板停用后新消息不再使用，历史消息不受影响
+
+### 2.9.1 消息队列
+
+- [ ] 业务代码里搜不到 `RabbitTemplate` 的注入，只有 `OutboxRelayJob` 持有（`grep` 可验证）
+- [ ] 业务事务回滚时 `outbox_event` 同事务回滚，不留幻影事件
+- [ ] 投递器多实例并发不重复发：`FOR UPDATE SKIP LOCKED` 生效（起两个实例投同一批，观察 MQ 只收到一份）
+- [ ] publish confirm 失败时 `retry_count` 递增、`next_retry_at` 按 2^n 退避，5 次后置 `DEAD`
+- [ ] 同一 `eventId` 重复投递，业务只执行一次（Redis `SETNX` + 唯一键双保险）
+- [ ] 消费抛异常不吞：消息进退避队列，30s 后重投，3 轮后进 DLQ
+- [ ] DLQ 里能看到消息体与异常栈，支持单条重放，无批量重放入口
+- [ ] 任务状态类事件保序：连发 SUBMITTED + VERIFIED，消费端按序处理（`x-single-active-consumer` 验证）
+- [ ] MQ 停掉 5 分钟再恢复：`outbox_event` 积压但不丢，恢复后自动补投，通知全部送达
+
+### 2.9.2 索引与查询
+
+- [ ] 本线新增的每条查询都在 `docs/index-design.md` §2 有对应索引，或说明为什么不建
+- [ ] 五个核心列表接口（工单、订单、导出、催收、消息流）`EXPLAIN` 的 `type` 均不为 `ALL`
+- [ ] 消息流用游标分页（`WHERE id < ?`），无 `LIMIT offset, n`
+- [ ] `tenant_id` 条件命中组合索引首列或单列 `idx_tenant`，不出现"全租户扫"
+- [ ] 跑一次 `02-verify.sql`，D 索引段（性能索引齐全 + 冗余检测）全 PASS
 
 ### 2.10 通知与审计
 

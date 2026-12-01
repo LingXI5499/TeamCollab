@@ -88,7 +88,7 @@
   <div class="eyebrow">IMPLEMENTATION DESIGN · V1.2</div>
   <h1>到底有哪些实体，谁存 MySQL，谁存 Mongo / Redis / ES。</h1>
   <p>这一页把「业务实现设计」讲清楚：先给全部实体的归属清单与判断依据，再给关系型表结构与非关系型集合/键设计，最后是跨库表关系。所有设计与 <span class="code">database/01-schema.sql</span>、<span class="code">database/03-seed.sql</span>、<span class="code">database/04-nosql.md</span> 一一对应，例子沿用星舟科技与 12 位具名成员。</p>
-  <div class="hero-chips"><span>65 张关系表</span><span>六个业务对象各一簇</span><span>3 个 Mongo 集合</span><span>7 类 Redis key</span><span>2 个 ES 索引</span><span>跨库一致性</span></div>
+  <div class="hero-chips"><span>81 张关系表</span><span>300 个索引</span><span>3 个 Mongo 集合</span><span>7 类 Redis key</span><span>6 个 MQ 队列</span><span>2 个 ES 索引</span></div>
 </div></section>
 
 <div class="wrap"><div class="layout">
@@ -107,7 +107,9 @@
       <button class="side-item" data-p="mongo">⑦ MongoDB 集合</button>
       <button class="side-item" data-p="redis">⑧ Redis 键设计</button>
       <button class="side-item" data-p="es">⑨ ES 与对象存储</button>
-      <button class="side-item" data-p="consistency">⑩ 跨库一致性</button>
+      <button class="side-item" data-p="mq">⑩ 消息队列</button>
+      <button class="side-item" data-p="index">⑪ 索引设计</button>
+      <button class="side-item" data-p="consistency">⑫ 跨库一致性</button>
     </div>
     <div class="side-card"><div class="side-title">配套</div>
       <div class="side-links"><a href="rules.html">业务决策权 ↗</a><a href="modules.html">M01–M16 模块 ↗</a><a href="members.html">成员实例 ↗</a></div>
@@ -120,7 +122,7 @@
 <script>
 var DATA = {
   overview: {
-    title:'① 全景与设计原则', tag:'4 类存储 · 68 个数据对象', head:'一套业务，四类存储：按「结构稳定性 / 事务需求 / 查询模式 / 生命周期」四件事决定实体放哪，不为了用 NoSQL 而用。',
+    title:'① 全景与设计原则', tag:'4 类存储 · 84 个数据对象', head:'一套业务，四类存储：按「结构稳定性 / 事务需求 / 查询模式 / 生命周期」四件事决定实体放哪，不为了用 NoSQL 而用。',
     body: function(){ return `
       <div class="kpi">
         <div><b style="color:#0284c7">41</b><span>MySQL 关系表</span></div>
@@ -130,13 +132,13 @@ var DATA = {
       </div>
       <div class="grid-2">
         <div class="card"><h3>核心判断原则</h3><p>• <b>要事务 / 要 JOIN / 要审计</b> → MySQL：订单、任务、角色、审批单<br/>• <b>跟着一个聚合根整体读写、结构多变</b> → MongoDB：会话与消息<br/>• <b>读多写多、允许丢失、要 TTL</b> → Redis：在线、未读、令牌、幂等键<br/>• <b>全文检索 / 冷归档分析</b> → ES：审计日志、任务搜索</p></div>
-        <div class="card"><h3>本轮补齐了什么</h3><p>上一版把「一个业务对象 = 一张表」，于是任务与计划之间没有边、任务之间也没有依赖。本轮按「一个对象一簇表」重排：模板 2 张、项目 9 张、阶段 2 张、任务 7 张、计划 3 张（周/日共用 <span class="code">plan_item</span>），模块 C 共 23 张，全库 65 张。</p></div>
+        <div class="card"><h3>本轮补齐了什么</h3><p>上一版把「一个业务对象 = 一张表」，于是任务与计划之间没有边、任务之间也没有依赖。本轮按「一个对象一簇表」重排：模板 2 张、项目 9 张、阶段 2 张、任务 7 张、计划 3 张（周/日共用 <span class="code">plan_item</span>），模块 C 共 23 张；再加上协作内容 9 张与闭环补口 5 张，全库 81 张。</p></div>
       </div>
       <div class="callout info"><b>为什么消息不放 MySQL：</b>一条会话里的消息字段随类型变（文本 / 文件卡片 / 系统消息 / @提及），且写入频繁、单次按会话整体读取。放关系型会让 message 表单表膨胀、JOIN 沉重；MongoDB 按 <span class="code">conversationId + createdAt</span> 分页天然合适。</div>
       <div class="callout warn"><b>当前后端已具备：</b>MySQL 8 + Redis + RabbitMQ（<span class="code">application.yml</span> 已配）。所以关系型表 + Redis 设计可直接落地；MongoDB 与 ES 属于第二阶段，引入时再加依赖，本页给出完整结构备用。</div>`; }
   },
   entities: {
-    title:'② 实体归属清单', tag:'全部 68 个数据对象', head:'按域列出所有实体及其存储归属。关系型 65 张表；文档型 3 集合；KV 7 类；ES 2 索引；对象存储 1 类。',
+    title:'② 实体归属清单', tag:'全部 84 个数据对象', head:'按域列出所有实体及其存储归属。关系型 81 张表；文档型 3 集合；KV 7 类；ES 2 索引；对象存储 1 类。',
     body: function(){ return `
       <div class="legend" style="font-size:9px;color:#94a3b8;margin-bottom:12px"><span class="pill r">R 关系型 MySQL</span><span class="pill d">D 文档型 MongoDB</span><span class="pill k">K KV Redis</span><span class="pill s">S 搜索 ES</span><span class="pill o">O 对象存储</span></div>
       <div class="table-wrap"><table>
@@ -178,7 +180,7 @@ var DATA = {
       <div class="callout info"><b>一句话原则：</b>要和其他实体一起事务提交、要 JOIN、要审计 → MySQL；跟着一个聚合根整体读写、结构多变 → MongoDB；读多写多、允许丢失、需要 TTL → Redis。</div>`; }
   },
   mysql: {
-    title:'④ MySQL 表结构（65 张）', tag:'单文件 · 六个模块 A→F', head:'一个 database/01-schema.sql 顺序建表，共享库 + tenant_id 行级隔离；平台级表不带 tenant_id，由租户拦截器忽略。',
+    title:'④ MySQL 表结构（81 张）', tag:'单文件 · 七个模块 A→G', head:'一个 database/01-schema.sql 顺序建表，共享库 + tenant_id 行级隔离；平台级表不带 tenant_id，由租户拦截器忽略。',
     body: function(){ return `
       <div class="table-wrap"><table>
         <thead><tr><th>模块</th><th>域</th><th>表数</th><th>代表表</th><th>隔离</th></tr></thead>
@@ -303,6 +305,43 @@ tc_audit_*  <- tenant_audit_log        tc_task_* <- task / task_comment（只读
       <div class="callout warn"><b>当前阶段可不引入 ES：</b>先用 MySQL LIKE + tenant_audit_log 索引。引入条件：单表超千万行、需要多字段模糊搜索或复杂聚合。ES 永远不作为数据源，只是可重建的只读投影。</div>
       <div class="callout info"><b>下一步加依赖：</b><span class="code">spring.data.mongodb.uri</span> 与 <span class="code">spring.data.elasticsearch.uris</span>，当前 application.yml 的 MySQL + Redis + RabbitMQ 已足够支撑关系型表与 Redis 设计全部落地。</div>`; }
   },
+  mq: {
+    title:'⑩ 消息队列（RabbitMQ）', tag:'上行 REST、下行 WS 之外的第三条链路', head:'异步一律「本地事务写 outbox_event → 投递器发 MQ」。业务代码禁止直接发消息，只有 OutboxRelayJob 持有 RabbitTemplate。',
+    body: function(){ return `
+      <div class="table-wrap"><table>
+        <thead><tr><th>队列</th><th>绑定 routing key</th><th>消费者做什么</th><th>幂等键</th></tr></thead>
+        <tbody>
+          <tr><td><span class="code">q.notify</span></td><td><span class="code">*.notification.*</span></td><td>渲染模板、查偏好、发站内信/邮件/SMS</td><td><span class="code">notification.uk_event_receiver</span></td></tr>
+          <tr><td><span class="code">q.search.sync</span></td><td><span class="code">task.*.*</span> / <span class="code">doc.*.*</span></td><td>写/更新 ES 文档</td><td>bizId 覆盖写</td></tr>
+          <tr><td><span class="code">q.audit.archive</span></td><td><span class="code">audit.*.*</span></td><td>按 audit_days 归档到 Mongo</td><td><span class="code">outbox_event.event_id</span></td></tr>
+          <tr><td><span class="code">q.chat.push</span></td><td><span class="code">chat.message.created</span></td><td>转 Redis Pub/Sub 广播到各实例</td><td><span class="code">chat_message.uk_client_msg</span></td></tr>
+          <tr><td><span class="code">q.export.run</span></td><td><span class="code">export.requested</span></td><td>执行导出、落 export_task</td><td>状态机</td></tr>
+          <tr><td><span class="code">q.webhook</span></td><td><span class="code">tenant.*.*</span></td><td>第三方回调（一期不启用）</td><td>外部系统自定</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout info"><b>为什么投递靠扫表不靠 CDC：</b>Debezium 要多一个 Kafka Connect 集群与 binlog 格式约束；日均 10 万事件，<span class="code">SELECT ... FOR UPDATE SKIP LOCKED</span> 每 500ms 扫 200 条完全够，多实例也安全。</div>
+      <div class="callout warn"><b>重试阶梯：</b>本地立即重试 3 次 → 退避队列 30s/5m/30m → 3 轮后进 DLQ（保留 7 天，只允许单条重放）。<b>催收不用延迟队列</b>：运营要能改期与跳过，<span class="code">dunning_task.next_run_at</span> 定时扫表更合适。</div>
+      <div class="callout teal"><b>群聊为什么两步走：</b>MQ 保证"消费组收到一次"，Redis Pub/Sub 保证"所有实例立刻知道"。只用 Pub/Sub，实例重启那几秒的消息会丢；只用 MQ，消息只被一个实例消费，其他实例上的用户收不到。</div>`; }
+  },
+
+  index: {
+    title:'⑪ 索引设计', tag:'81 表 · 300 个索引 · 实测 EXPLAIN', head:'索引只有两种存在理由：支撑一条确定查询，或承担一个唯一约束。不满足任一条件的删掉，缺查询支撑的补上。',
+    body: function(){ return `
+      <div class="table-wrap"><table>
+        <thead><tr><th>查询</th><th>索引</th><th>type</th><th>实测效果</th></tr></thead>
+        <tbody>
+          <tr><td>我的任务（跨项目）</td><td><span class="code">idx_assignee_status</span></td><td><span class="badge teal">range</span></td><td>全表扫 5029 行 → 1429 行</td></tr>
+          <tr><td>待我验收</td><td><span class="code">idx_verifier_status</span></td><td><span class="badge teal">ref</span></td><td>2 行，无 filesort</td></tr>
+          <tr><td>项目任务看板</td><td><span class="code">idx_project_status_due</span></td><td><span class="badge teal">ref</span></td><td>718 行，排序走索引</td></tr>
+          <tr><td>租户逾期扫描</td><td><span class="code">idx_tenant_due</span></td><td><span class="badge teal">range</span></td><td>2 行，覆盖索引</td></tr>
+          <tr><td>按任务编号查</td><td><span class="code">uk_task_no</span></td><td><span class="badge teal">const</span></td><td>1 行</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn"><b>删掉的 4 处冗余索引：</b>索引 A 的列是索引 B 的前缀时 A 冗余。<span class="code">phase_acceptance.idx_phase</span>、<span class="code">task.idx_tenant</span>、<span class="code">invoice.idx_order</span>、<span class="code">attachment.idx_tenant</span> 被各自的组合索引覆盖，已删——留着只增加写放大。</div>
+      <div class="callout info"><b>为什么不全表给 tenant_id 打头：</b>单租户独占库时 tenant_id 过滤不掉行，优化器本来就不选它。当前保留 31 张表的单列 <span class="code">idx_tenant</span> 作兜底；触发重构的条件是单表超 500 万行或某接口 P99 超 200ms 且 EXPLAIN 出现 <span class="code">type=ALL</span>。</div>
+      <div class="callout teal"><b>一个诚实的例外：</b>「我的任务」有 <span class="code">Using filesort</span> —— <span class="code">status IN (…)</span> 是多值等值，其后的 <span class="code">due_date</span> 无法保证全局有序。待排序集是"某人的在办任务"，通常 &lt; 50 行，内存排序在微秒级，不值得为它改索引顺序。</div>`; }
+  },
+
   consistency: {
     title:'⑩ 跨库一致性', tag:'本地事务 + 事件最终一致', head:'不做分布式事务（XA）。关键金额与审批只在 MySQL 内闭环；跨库一律「本地事务 + 事件最终一致」。',
     body: function(){ return `

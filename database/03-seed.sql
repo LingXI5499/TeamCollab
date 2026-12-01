@@ -286,23 +286,25 @@ SELECT m.tenant_id, m.id,
 FROM tenant_member m
 WHERE m.tenant_id = @tenant_id AND m.is_deleted = 0;
 
--- 团队菜单：15 项，与 team-admin 后台导航一致
+-- 团队菜单：route_path 必须与前端路由一致（前端 /workbench、/projects、/tasks…）
 INSERT INTO tenant_menu (tenant_id, menu_code, parent_id, menu_name, route_path, perm_code, sort_no, visible, default_visible) VALUES
-(@tenant_id, 'team:workbench',     0, '工作台',     '/team/workbench',      'team:workbench:view',      10, 1, 1),
-(@tenant_id, 'team:projects',      0, '项目',       '/team/projects',       'team:project:view',        20, 1, 1),
-(@tenant_id, 'team:project-apply', 0, '项目申请',   '/team/project-apply',  'team:project:apply',       30, 1, 1),
+(@tenant_id, 'team:workbench',     0, '工作台',     '/workbench',           'team:workbench:view',      10, 1, 1),
+(@tenant_id, 'team:projects',      0, '项目',       '/projects',            'team:project:view',        20, 1, 1),
+(@tenant_id, 'team:project-apply', 0, '项目申请',   '/team/project-apply',  'team:project:apply',       30, 0, 0),
 (@tenant_id, 'team:members',       0, '成员',       '/team/members',        'team:member:view',         40, 1, 1),
-(@tenant_id, 'team:roles',         0, '角色权限',   '/team/roles',          'team:role:view',           50, 1, 1),
-(@tenant_id, 'team:menus',         0, '菜单配置',   '/team/menus',          'team:menu:manage',         60, 1, 0),
-(@tenant_id, 'team:plans',         0, '计划总览',   '/team/plans',          'team:plan:view',           70, 1, 1),
-(@tenant_id, 'team:tasks',         0, '任务',       '/team/tasks',          'team:task:view',           80, 1, 1),
-(@tenant_id, 'team:templates',     0, '项目模板',   '/team/templates',      'team:project:view',        90, 1, 1),
-(@tenant_id, 'team:billing',       0, '账单与套餐', '/team/billing',        'team:billing:view',       100, 1, 1),
-(@tenant_id, 'team:audit',         0, '审计日志',   '/team/audit',          'team:audit:view',         110, 1, 1),
-(@tenant_id, 'team:settings',      0, '团队设置',   '/team/settings',       'team:settings:edit',      120, 1, 1),
-(@tenant_id, 'team:notifications', 0, '通知',       '/team/notifications',  'team:notification:view',  130, 0, 1),
-(@tenant_id, 'team:profile',       0, '个人资料',   '/team/profile',        NULL,                      140, 0, 1),
-(@tenant_id, 'team:help',          0, '帮助中心',   '/team/help',           NULL,                      150, 1, 1)
+(@tenant_id, 'team:roles',         0, '角色权限',   '/settings/roles',      'team:role:view',           50, 1, 1),
+(@tenant_id, 'team:menus',         0, '菜单配置',   '/team/menus',          'team:menu:manage',         60, 0, 0),
+(@tenant_id, 'team:plans',         0, '计划总览',   '/plans',               'team:plan:view',           70, 1, 1),
+(@tenant_id, 'team:tasks',         0, '任务',       '/tasks',               'team:task:view',           80, 1, 1),
+(@tenant_id, 'team:templates',     0, '项目模板',   '/team/templates',      'team:project:view',        90, 0, 0),
+(@tenant_id, 'team:billing',       0, '账单与套餐', '/billing',             'team:billing:view',       100, 1, 1),
+(@tenant_id, 'team:audit',         0, '审计日志',   '/audit',               'team:audit:view',         110, 1, 1),
+(@tenant_id, 'team:settings',      0, '团队设置',   '/team/settings',       'team:settings:edit',      120, 0, 0),
+(@tenant_id, 'team:notifications', 0, '通知中心',   '/notices',             'team:notification:view',  130, 1, 1),
+(@tenant_id, 'team:profile',       0, '个人资料',   '/team/profile',        NULL,                      140, 0, 0),
+(@tenant_id, 'team:help',          0, '帮助中心',   '/team/help',           NULL,                      150, 0, 0),
+(@tenant_id, 'team:support',       0, '客服工单',   '/support',             'team:support:ticket:view', 160, 1, 1),
+(@tenant_id, 'team:exports',       0, '导出中心',   '/exports',             'team:audit:view',         170, 1, 1)
 ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), route_path = VALUES(route_path),
     perm_code = VALUES(perm_code), sort_no = VALUES(sort_no), visible = VALUES(visible),
     default_visible = VALUES(default_visible);
@@ -329,24 +331,25 @@ SELECT @tenant_id, @role_viewer, p.perm_code FROM permission p
 WHERE p.scope = 'TENANT' AND p.perm_code IN
       ('team:workbench:view','team:project:view','team:plan:view');
 
--- 团队角色菜单
+-- 团队角色菜单：只授前端真实存在的页面
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
-SELECT @tenant_id, @role_owner, m.id, 1 FROM tenant_menu m WHERE m.tenant_id = @tenant_id;
+SELECT @tenant_id, @role_owner, m.id, 1 FROM tenant_menu m
+WHERE m.tenant_id = @tenant_id AND m.visible = 1;
 
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
 SELECT @tenant_id, @role_admin, m.id, 1 FROM tenant_menu m
-WHERE m.tenant_id = @tenant_id AND m.menu_code <> 'team:menus';
+WHERE m.tenant_id = @tenant_id AND m.visible = 1 AND m.menu_code <> 'team:menus';
 
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
 SELECT @tenant_id, @role_member, m.id, 1 FROM tenant_menu m
-WHERE m.tenant_id = @tenant_id AND m.menu_code IN
-      ('team:workbench','team:projects','team:project-apply','team:members','team:roles',
-       'team:plans','team:tasks','team:templates','team:notifications','team:profile','team:help');
+WHERE m.tenant_id = @tenant_id AND m.visible = 1 AND m.menu_code IN
+      ('team:workbench','team:projects','team:tasks','team:plans',
+       'team:members','team:notifications','team:support');
 
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
 SELECT @tenant_id, @role_viewer, m.id, 1 FROM tenant_menu m
-WHERE m.tenant_id = @tenant_id AND m.menu_code IN
-      ('team:workbench','team:projects','team:plans','team:tasks','team:profile','team:help');
+WHERE m.tenant_id = @tenant_id AND m.visible = 1 AND m.menu_code IN
+      ('team:workbench','team:projects','team:tasks','team:plans','team:notifications');
 
 -- 江宁的待接受邀请
 INSERT INTO tenant_invite (tenant_id, user_id, email, user_name, team_role, invite_code, inviter_id,

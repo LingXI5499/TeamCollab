@@ -40,7 +40,11 @@ public class TenantHeaderInterceptor implements HandlerInterceptor {
 
         Long effective = headerTenantId != null ? headerTenantId : tokenTenantId;
 
-        if (effective == null && properties.isRequired() && requiresTenant(request)) {
+        // 平台账号本身不属于任何租户：客服工单台、平台审计这类跨租户入口
+        // 不能强制要求 X-Tenant-Id，否则跨租户查询永远进不来。
+        // 数据范围由 Mapper 的跨租户 SQL 与平台权限码控制，不依赖租户头。
+        boolean platformAdmin = user != null && user.isPlatformAdmin();
+        if (effective == null && properties.isRequired() && requiresTenant(request) && !platformAdmin) {
             throw TenantException.missing();
         }
 

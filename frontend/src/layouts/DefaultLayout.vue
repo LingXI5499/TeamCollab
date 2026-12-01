@@ -90,8 +90,14 @@ const FALLBACK_NAV = [
   { name: '项目', path: '/projects' },
   { name: '任务看板', path: '/tasks' },
   { name: '周 / 日计划', path: '/plans' },
+  { name: '团队群聊', path: '/chat' },
+  { name: '项目文件', path: '/files' },
   { name: '成员与席位', path: '/team/members' },
   { name: '套餐与账单', path: '/billing' },
+  { name: '客服工单', path: '/support' },
+  { name: '通知中心', path: '/notices' },
+  { name: '审计日志', path: '/audit' },
+  { name: '导出中心', path: '/exports' },
   { name: '角色与权限', path: '/settings/roles' },
   { name: '登录设备', path: '/settings/sessions' }
 ]

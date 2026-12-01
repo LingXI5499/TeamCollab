@@ -310,29 +310,10 @@ export const planApi = {
 }
 
 // ==================== 商业化与协作（线 3） ====================
-export const billingApi = {
-  orders: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/billing/orders', { params }),
-  refunds: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/billing/refunds', { params })
-}
-
-export const chatApi = {
-  channels: (projectId: string) => http.get<unknown, unknown>(`/projects/${projectId}/channels`),
-  messages: (channelId: string, params?: Record<string, unknown>) =>
-    http.get<unknown, unknown>(`/channels/${channelId}/messages`, { params })
-}
-
-export const docApi = {
-  tree: (projectId: string) => http.get<unknown, unknown>(`/projects/${projectId}/docs`),
-  detail: (docId: string) => http.get<unknown, unknown>(`/docs/${docId}`)
-}
-
-// ==================== 通知与导出（线 3） ====================
-export const notificationApi = {
-  list: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/notifications', { params }),
-  markRead: (id: string) => http.put<unknown, void>(`/notifications/${id}/read-flag`, {})
-}
-
-export const exportApi = {
-  create: (payload: Record<string, unknown>) => http.post<unknown, { taskId: string }>('/exports', payload),
-  detail: (id: string) => http.get<unknown, unknown>(`/exports/${id}`)
-}
+// 线 3 的接口按模块拆到独立文件，这里只做统一出口：
+//   billing.ts  套餐/订单/退款/发票
+//   support.ts  工单与只读授权
+// （chat/doc/file/notice/audit 随后续页面陆续补齐）
+// 页面可以 `from '@/api'`，也可以 `from '@/api/billing'`，两者等价。
+export { billingApi } from './billing'
+export { supportApi } from './support'

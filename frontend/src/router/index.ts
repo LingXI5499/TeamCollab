@@ -129,6 +129,97 @@ const routes: RouteRecordRaw[] = [
         name: 'Support',
         component: () => import('@/views/support/SupportHome.vue'),
         meta: { title: '客服工单' }
+      },
+      {
+        path: 'chat',
+        name: 'ChatRoom',
+        component: () => import('@/views/chat/ChatRoom.vue'),
+        meta: { title: '团队群聊', perm: 'project:chat:view' }
+      },
+      {
+        path: 'files',
+        name: 'FileLibrary',
+        component: () => import('@/views/file/FileLibrary.vue'),
+        meta: { title: '项目文件', perm: 'project:file:view' }
+      },
+      {
+        path: 'docs',
+        name: 'DocLibrary',
+        component: () => import('@/views/doc/DocLibrary.vue'),
+        meta: { title: '协作文档', perm: 'project:doc:view' }
+      },
+      {
+        path: 'notices',
+        name: 'NoticeCenter',
+        component: () => import('@/views/notification/NoticeCenter.vue'),
+        meta: { title: '通知中心' }
+      },
+
+      // ===== 线 3：平台运营（仅平台账号可见） =====
+      {
+        path: 'platform/refunds',
+        name: 'PlatformRefundWorkbench',
+        component: () => import('@/views/platform/RefundWorkbench.vue'),
+        meta: { title: '退款工作台', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/plans',
+        name: 'PlatformPlans',
+        component: () => import('@/views/platform/PlansManage.vue'),
+        meta: { title: '套餐与价格', perm: 'platform:plan:view' }
+      },
+      {
+        path: 'platform/orders',
+        name: 'PlatformOrders',
+        component: () => import('@/views/platform/OrdersManage.vue'),
+        meta: { title: '订单运营', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/invoices',
+        name: 'PlatformInvoices',
+        component: () => import('@/views/platform/InvoicesManage.vue'),
+        meta: { title: '发票管理', perm: 'platform:finance:invoice:view' }
+      },
+      {
+        path: 'platform/reconcile',
+        name: 'PlatformReconcile',
+        component: () => import('@/views/platform/ReconcileWorkbench.vue'),
+        meta: { title: '对账', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/dunning',
+        name: 'PlatformDunning',
+        component: () => import('@/views/platform/DunningBoard.vue'),
+        meta: { title: '催收看板', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/tickets',
+        name: 'PlatformTickets',
+        component: () => import('@/views/platform/PlatformTicketWorkbench.vue'),
+        meta: { title: '客服工单台', perm: 'platform:ticket:view' }
+      },
+      {
+        path: 'platform/audit',
+        name: 'PlatformAuditLogList',
+        component: () => import('@/views/audit/AuditLogList.vue'),
+        // 同一个组件两种数据范围：props 决定调租户接口还是平台接口
+        props: { platform: true },
+        meta: { title: '平台审计', perm: 'platform:audit:view' }
+      },
+
+      // ===== 线 3：审计与导出（租户） =====
+      {
+        path: 'audit',
+        name: 'AuditLogList',
+        component: () => import('@/views/audit/AuditLogList.vue'),
+        props: { platform: false },
+        meta: { title: '团队审计', perm: 'team:audit:view' }
+      },
+      {
+        path: 'exports',
+        name: 'ExportCenter',
+        component: () => import('@/views/export/ExportCenter.vue'),
+        meta: { title: '导出中心', perm: 'team:audit:view' }
       }
     ]
   },

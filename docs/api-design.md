@@ -307,6 +307,9 @@ POST /api/teams/1/invitations
 | POST | `/api/tasks/{id}/reopen` | `project:task:verify` | 重开，重置完成条件 |
 | POST | `/api/tasks/{id}/block` | `project:task:create` | 阻塞 / 解除 |
 | POST | `/api/tasks/{id}/comments` | `project:task:comment` | 评论 / @ |
+| POST | `/api/tasks/{id}/dependencies` | `project:task:assign` | 加前置任务，写 `task_dependency`；服务层 DFS 检测多跳成环 |
+| DELETE | `/api/tasks/{id}/dependencies/{depId}` | `project:task:assign` | 移除依赖 |
+| GET | `/api/projects/{projectId}/gantt` | `project:task:view` | 甘特数据：任务 + 依赖边 + 关键路径 |
 
 > 规划 V1.2 里写的是 `/confirm`，本设计统一为 `/verify`（与原型规则页「验收」口径一致）。迁移期两个路径都保留。
 
@@ -328,7 +331,9 @@ POST /api/tasks/96/verify
 | 方法 | 路径 | 权限码 | 说明 |
 | --- | --- | --- | --- |
 | POST | `/api/plans/weeks` | `project:plan:manage` | 新建周计划 |
-| POST | `/api/plans/weeks/{id}/tasks` | `project:plan:manage` | 任务排入本周（一个任务同一时间只在一个周计划） |
+| POST | `/api/plans/weeks/{id}/tasks` | `project:plan:manage` | 任务排入本周，写 `plan_item(plan_level='WEEK')`；唯一键挡住重复排入 |
+| DELETE | `/api/plans/weeks/{id}/tasks/{taskId}` | `project:plan:manage` | 移出本周 |
+| POST | `/api/plans/daily/{id}/tasks` | `project:plan:manage` | 任务排入某日，写 `plan_item(plan_level='DAY')` |
 | POST | `/api/plans/weeks/{id}/publish` | `project:plan:manage` | 发布，同步成员日计划 |
 | POST | `/api/plans/daily/generate` | `project:plan:manage` | 从周计划生成本人日计划 |
 | POST | `/api/plans/daily/{id}/submit` | `project:plan:manage` | 提交日报，当天锁定 |

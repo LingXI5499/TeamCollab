@@ -52,7 +52,9 @@ DROP TABLE IF EXISTS tenant_usage_snapshot;
 DROP TABLE IF EXISTS tenant_subscription;
 DROP TABLE IF EXISTS package_plan;
 DROP TABLE IF EXISTS daily_plan;
+DROP TABLE IF EXISTS plan_item;
 DROP TABLE IF EXISTS week_plan;
+DROP TABLE IF EXISTS task_dependency;
 DROP TABLE IF EXISTS task_delay_apply;
 DROP TABLE IF EXISTS task_event;
 DROP TABLE IF EXISTS task_comment;
@@ -67,9 +69,10 @@ DROP TABLE IF EXISTS project_role_permission;
 DROP TABLE IF EXISTS project_menu;
 DROP TABLE IF EXISTS project_role;
 DROP TABLE IF EXISTS project_member;
+DROP TABLE IF EXISTS project_apply_member;
 DROP TABLE IF EXISTS project_apply;
 DROP TABLE IF EXISTS project;
-DROP TABLE IF EXISTS template_role;
+DROP TABLE IF EXISTS project_template_role;
 DROP TABLE IF EXISTS project_template;
 DROP TABLE IF EXISTS tenant_role_template;
 DROP TABLE IF EXISTS role_template;
@@ -488,6 +491,34 @@ CREATE TABLE tenant_role_template (
 -- ----------------------------------------------------------------------------
 -- 项目是权限的第二层容器：项目内角色独立于团队身份，同一人在不同项目可不同角色。
 -- 项目由 OWNER/ADMIN 直建，或 MEMBER 申请后审批建；项目内再分阶段、任务、计划。
+--
+-- 【六个业务对象 → 各自占几张表】（一个对象不是一张表，而是一簇）
+--   模板   2 张  project_template + project_template_role
+--                权限定义不在本模块，而在 B 模块 role_template.permissions_json，
+--                通过 project_template.default_role_template_code 关联
+--   项目   9 张  project / project_apply / project_apply_member / project_member
+--                / project_role / project_menu / project_role_permission
+--                / project_role_menu / project_member_role
+--   阶段   2 张  project_phase + phase_acceptance
+--   任务   7 张  task / task_condition / task_collaborator / task_comment
+--                / task_event / task_delay_apply / task_dependency
+--                （任务附件复用 E 模块 attachment，biz_type='TASK'，不另建表）
+--   周计划 2 张  week_plan + plan_item(plan_level='WEEK')
+--   日计划 2 张  daily_plan + plan_item(plan_level='DAY')
+--   去重合计 23 张（plan_item 被周/日两种计划共用，上面两行各计了一次）
+--
+-- 【与角色体系的连接点】业务表不存任何权限字段，只存主体 ID
+--   project.owner_member_id      → tenant_member.id
+--                                  → tenant_member_role → tenant_role（团队身份）
+--   project_member.member_id     → tenant_member.id（同一人跨项目多角色，权限不叠加）
+--   project_member_role.role_id  → project_role.id
+--                                  → project_role_permission → permission(scope='PROJECT')
+--   task.assignee_id / creator_id / verifier_id → tenant_member.id
+--   plan_item.member_id          → tenant_member.id
+--   谁能建项目   tenant_role 持有 team:project:create
+--   谁能派任务   project_role 持有 project:task:assign
+--   谁能验收     project_role 持有 project:task:verify，且 verifier ≠ assignee（库内 CHECK 兜底）
+--   谁能管计划   project_role 持有 project:plan:manage
 -- ============================================================================
 
 -- C1 项目模板：平台维护，团队建项目时选用，版本化下发
@@ -513,17 +544,20 @@ CREATE TABLE project_template (
     KEY idx_publish_status (publish_status)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目模板';
 
--- C2 模板预置角色：项目创建时复制成 project_role
-CREATE TABLE template_role (
+-- C2 模板预置角色清单：项目创建时据此复制成 project_role
+-- 注意命名：本表是「项目模板里预置了哪几个角色」（清单）；
+--           B12 role_template 才是「角色有哪些权限」（定义）。两者顺序不同，勿混。
+CREATE TABLE project_template_role (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
-    template_id bigint unsigned NOT NULL COMMENT '模板',
+    template_id bigint unsigned NOT NULL COMMENT '项目模板',
     role_code   varchar(64)     NOT NULL COMMENT '角色编码 PROJECT_LEAD/PROJECT_MEMBER/PROJECT_VIEWER',
     role_name   varchar(64)     NOT NULL COMMENT '角色名称',
     remark      varchar(255)             DEFAULT NULL COMMENT '职责说明',
     create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_tmpl_role (template_id, role_code)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='模板预置角色';
+    UNIQUE KEY uk_tmpl_role (template_id, role_code),
+    KEY idx_role_code (role_code)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目模板预置角色清单';
 
 -- C3 项目：tenant_id 行级隔离，project_code 租户内唯一
 CREATE TABLE project (
@@ -560,7 +594,7 @@ CREATE TABLE project_apply (
     project_name  varchar(128)    NOT NULL COMMENT '拟建项目名称',
     goal          varchar(512)    NOT NULL COMMENT '项目目标，必填',
     template_id   bigint unsigned          DEFAULT NULL COMMENT '选用模板',
-    member_ids    varchar(512)             DEFAULT NULL COMMENT '预招募成员 ID，逗号分隔',
+    member_count  int             NOT NULL DEFAULT 0 COMMENT '预招募人数，明细见 project_apply_member',
     applicant_id  bigint unsigned NOT NULL COMMENT '申请人 tenant_member',
     approver_id   bigint unsigned          DEFAULT NULL COMMENT '审批人 tenant_member',
     status        varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED/CANCELLED',
@@ -576,7 +610,22 @@ CREATE TABLE project_apply (
     CONSTRAINT chk_project_apply_sep CHECK (approver_id IS NULL OR approver_id <> applicant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目申请单';
 
--- C5 项目成员：加入/退出状态独立于角色，可先入项目后授角色
+-- C5 项目申请预招募成员：替代原来的 member_ids 逗号串
+-- 好处：可校验成员真实存在、成员离职能级联清理、可记录每人建议角色
+CREATE TABLE project_apply_member (
+    id              bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id       bigint          NOT NULL COMMENT '租户',
+    apply_id        bigint unsigned NOT NULL COMMENT '项目申请',
+    member_id       bigint unsigned NOT NULL COMMENT '拟招募的团队成员',
+    suggest_role_code varchar(64)            DEFAULT NULL COMMENT '建议角色编码，审批时可改',
+    create_time     datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_apply_member (apply_id, member_id),
+    KEY idx_member (member_id),
+    KEY idx_tenant (tenant_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目申请预招募成员';
+
+-- C6 项目成员：加入/退出状态独立于角色，可先入项目后授角色
 CREATE TABLE project_member (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id   bigint          NOT NULL COMMENT '租户',
@@ -593,7 +642,7 @@ CREATE TABLE project_member (
     KEY idx_project_status (project_id, join_status)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目成员';
 
--- C6 项目角色：从模板复制，项目内可裁剪；编码在项目内唯一
+-- C7 项目角色：从模板复制，项目内可裁剪；编码在项目内唯一
 CREATE TABLE project_role (
     id                      bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id               bigint          NOT NULL COMMENT '租户',
@@ -616,7 +665,7 @@ CREATE TABLE project_role (
     KEY idx_project (project_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目角色';
 
--- C7 项目菜单：项目内导航，模板下发后可裁剪
+-- C8 项目菜单：项目内导航，模板下发后可裁剪
 CREATE TABLE project_menu (
     id                 bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id          bigint          NOT NULL COMMENT '租户',
@@ -637,7 +686,7 @@ CREATE TABLE project_menu (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目菜单';
 
--- C8 项目角色 ⇄ 权限
+-- C9 项目角色 ⇄ 权限
 CREATE TABLE project_role_permission (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id   bigint          NOT NULL COMMENT '租户',
@@ -651,7 +700,7 @@ CREATE TABLE project_role_permission (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目角色权限关联';
 
--- C9 项目角色 ⇄ 菜单
+-- C10 项目角色 ⇄ 菜单
 CREATE TABLE project_role_menu (
     id         bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id  bigint          NOT NULL COMMENT '租户',
@@ -666,7 +715,7 @@ CREATE TABLE project_role_menu (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目角色菜单关联';
 
--- C10 成员 ⇄ 项目角色：一人多项目多角色，权限不跨项目叠加
+-- C11 成员 ⇄ 项目角色：一人多项目多角色，权限不跨项目叠加
 CREATE TABLE project_member_role (
     id         bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id  bigint          NOT NULL COMMENT '租户',
@@ -681,7 +730,7 @@ CREATE TABLE project_member_role (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='成员项目角色关联';
 
--- C11 项目阶段：由项目负责人拆分，阶段负责人可验收该阶段任务
+-- C12 项目阶段：由项目负责人拆分，阶段负责人可验收该阶段任务
 CREATE TABLE project_phase (
     id             bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id      bigint          NOT NULL COMMENT '租户',
@@ -700,16 +749,19 @@ CREATE TABLE project_phase (
     is_deleted     tinyint         NOT NULL DEFAULT 0 COMMENT '逻辑删除',
     PRIMARY KEY (id),
     UNIQUE KEY uk_project_phase (project_id, phase_name),
+    UNIQUE KEY uk_project_phase_id (project_id, id) COMMENT '供 task(project_id, phase_id) 复合校验/外键引用',
     KEY idx_project_sort (project_id, sort_no),
     KEY idx_phase_owner (owner_member_id),
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目阶段';
 
--- C12 阶段验收单：阶段负责人提交，项目负责人/管理员验收
+-- C13 阶段验收单：阶段负责人提交，项目负责人/管理员验收
+-- 同一人对同一阶段可多轮提交（驳回后重提），用 round 区分，历史轮次不覆盖
 CREATE TABLE phase_acceptance (
     id           bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id    bigint          NOT NULL COMMENT '租户',
     phase_id     bigint unsigned NOT NULL COMMENT '阶段',
+    round        int             NOT NULL DEFAULT 1 COMMENT '第几轮提交，驳回后重提递增',
     applicant_id bigint unsigned NOT NULL COMMENT '提交人',
     approver_id  bigint unsigned          DEFAULT NULL COMMENT '验收人',
     result       varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED',
@@ -718,12 +770,14 @@ CREATE TABLE phase_acceptance (
     approved_at  datetime                 DEFAULT NULL COMMENT '验收时间',
     create_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_phase_applicant (phase_id, applicant_id),
+    UNIQUE KEY uk_phase_applicant_round (phase_id, applicant_id, round),
     KEY idx_tenant_result (tenant_id, result),
-    CONSTRAINT chk_phase_accept_sep CHECK (approver_id IS NULL OR approver_id <> applicant_id)
+    KEY idx_phase (phase_id),
+    CONSTRAINT chk_phase_accept_sep CHECK (approver_id IS NULL OR approver_id <> applicant_id),
+    CONSTRAINT chk_phase_round CHECK (round >= 1)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='阶段验收单';
 
--- C13 任务：唯一负责人 + 至少 1 条完成条件；提交与验收分离
+-- C14 任务：唯一负责人 + 至少 1 条完成条件；提交与验收分离
 -- 数据库兜底：验收人不能是任务负责人本人（负责人提交、他人验收）
 -- 说明：创建人可以是验收人——项目负责人派任务并验收是正常流程
 CREATE TABLE task (
@@ -768,7 +822,7 @@ CREATE TABLE task (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务';
 
--- C14 任务完成条件：至少 1 条必选，未勾选不能提交
+-- C15 任务完成条件：至少 1 条必选，未勾选不能提交
 CREATE TABLE task_condition (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id   bigint          NOT NULL COMMENT '租户',
@@ -785,7 +839,7 @@ CREATE TABLE task_condition (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务完成条件';
 
--- C15 任务协作者：可参与、可评论，但验收职责仍以负责人为准
+-- C16 任务协作者：可参与、可评论，但验收职责仍以负责人为准
 CREATE TABLE task_collaborator (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id   bigint          NOT NULL COMMENT '租户',
@@ -798,7 +852,7 @@ CREATE TABLE task_collaborator (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务协作者';
 
--- C16 任务评论
+-- C17 任务评论
 CREATE TABLE task_comment (
     id           bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id    bigint          NOT NULL COMMENT '租户',
@@ -813,7 +867,7 @@ CREATE TABLE task_comment (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务评论';
 
--- C17 任务事件流：状态/负责人/截止日变更时间线，考核与追溯依据
+-- C18 任务事件流：状态/负责人/截止日变更时间线，考核与追溯依据
 CREATE TABLE task_event (
     id           bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id    bigint          NOT NULL COMMENT '租户',
@@ -829,7 +883,7 @@ CREATE TABLE task_event (
     KEY idx_tenant_type (tenant_id, event_type)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务事件流';
 
--- C18 任务延期申请：负责人申请，审批人不能是自己
+-- C19 任务延期申请：负责人申请，审批人不能是自己
 -- 单次≤7 天、累计≤2 次由服务层校验，库内先兜住"新截止必须晚于原截止"
 CREATE TABLE task_delay_apply (
     id            bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
@@ -852,14 +906,34 @@ CREATE TABLE task_delay_apply (
     update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_apply_no (apply_no),
-    KEY idx_task (task_id),
+    UNIQUE KEY uk_task_times (task_id, apply_times) COMMENT '同一任务第 N 次唯一，并发下也超不过累计上限',
     KEY idx_tenant_status (tenant_id, status),
     CONSTRAINT chk_delay_separation CHECK (approver_id IS NULL OR approver_id <> applicant_id),
     CONSTRAINT chk_delay_forward CHECK (new_due > original_due),
     CONSTRAINT chk_delay_days CHECK (delay_days > 0 AND delay_days <= 7)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务延期申请';
 
--- C19 周计划：项目维度，成员一周一条
+-- C20 任务依赖：A 完成后才能开始 B，用于甘特图与关键路径
+-- 只能防自依赖；多跳成环（A→B→C→A）由服务层 DFS 检测，库内无法表达
+CREATE TABLE task_dependency (
+    id                bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id         bigint          NOT NULL COMMENT '租户',
+    project_id        bigint unsigned NOT NULL COMMENT '项目，冗余用于范围校验与整图拉取',
+    task_id           bigint unsigned NOT NULL COMMENT '后置任务（依赖方）',
+    depends_on_task_id bigint unsigned NOT NULL COMMENT '前置任务（被依赖方）',
+    dependency_type   varchar(8)      NOT NULL DEFAULT 'FS' COMMENT 'FS 完成-开始 / SS 开始-开始 / FF 完成-完成',
+    lag_days          int             NOT NULL DEFAULT 0 COMMENT '滞后天数，负数表示可提前',
+    create_time       datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_task_dep (task_id, depends_on_task_id),
+    KEY idx_dep (depends_on_task_id),
+    KEY idx_project (project_id),
+    KEY idx_tenant (tenant_id),
+    CONSTRAINT chk_dep_not_self CHECK (task_id <> depends_on_task_id),
+    CONSTRAINT chk_dep_type CHECK (dependency_type IN ('FS', 'SS', 'FF'))
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='任务依赖（甘特/关键路径）';
+
+-- C21 周计划：项目维度，成员一周一条
 CREATE TABLE week_plan (
     id             bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id      bigint          NOT NULL COMMENT '租户',
@@ -881,7 +955,7 @@ CREATE TABLE week_plan (
     CONSTRAINT chk_week_hours CHECK (planned_hours >= 0 AND capacity_hours >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='周计划';
 
--- C20 日计划：成员一天一条，可回写日报
+-- C22 日计划：成员一天一条，可回写日报
 CREATE TABLE daily_plan (
     id            bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id     bigint          NOT NULL COMMENT '租户',
@@ -902,6 +976,33 @@ CREATE TABLE daily_plan (
     KEY idx_tenant_date (tenant_id, plan_date),
     CONSTRAINT chk_daily_hours CHECK (planned_hours >= 0 AND actual_hours >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='日计划';
+
+-- C23 计划条目：把任务挂进周计划或日计划，补齐"任务 ↔ 计划"这条边
+-- 设计取舍：不用 week_plan_id + daily_plan_id 两个可空外键，因为 MySQL 唯一索引
+--           不约束 NULL，同一任务能重复排进同一计划；改用 plan_level + plan_id，
+--           唯一键 (plan_level, plan_id, task_id) 才能真正去重。
+CREATE TABLE plan_item (
+    id            bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id     bigint          NOT NULL COMMENT '租户',
+    project_id    bigint unsigned NOT NULL COMMENT '项目，冗余用于按项目汇总工时',
+    plan_level    varchar(8)      NOT NULL DEFAULT 'WEEK' COMMENT 'WEEK 周计划 / DAY 日计划',
+    plan_id       bigint unsigned NOT NULL COMMENT '按 plan_level 解释：week_plan.id 或 daily_plan.id',
+    task_id       bigint unsigned NOT NULL COMMENT '排入的任务',
+    member_id     bigint unsigned NOT NULL COMMENT '承接人，须等于计划成员，服务层校验',
+    planned_hours decimal(6, 2)   NOT NULL DEFAULT 0 COMMENT '本条目计划工时',
+    actual_hours  decimal(6, 2)   NOT NULL DEFAULT 0 COMMENT '本条目实际工时',
+    sort_no       int             NOT NULL DEFAULT 100 COMMENT '同日/同周内排序',
+    create_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time   datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_plan_task (plan_level, plan_id, task_id) COMMENT '同一任务不可重复排进同一计划',
+    KEY idx_task (task_id),
+    KEY idx_member (member_id),
+    KEY idx_project (project_id),
+    KEY idx_tenant (tenant_id),
+    CONSTRAINT chk_plan_level CHECK (plan_level IN ('WEEK', 'DAY')),
+    CONSTRAINT chk_plan_item_hours CHECK (planned_hours >= 0 AND actual_hours >= 0)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='计划条目：任务与周/日计划的关联';
 
 -- ============================================================================
 -- 模块 D · 商业化
@@ -1427,8 +1528,8 @@ CREATE TABLE notification (
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ============================================================================
--- 建表完成：共 62 张表
---   模块 A 7 张 / 模块 B 13 张 / 模块 C 20 张 / 模块 D 15 张 / 模块 E 4 张 / 模块 F 3 张
+-- 建表完成：共 65 张表
+--   模块 A 7 张 / 模块 B 13 张 / 模块 C 23 张 / 模块 D 15 张 / 模块 E 4 张 / 模块 F 3 张
 -- 下一步：
 --   1) 执行 03-seed.sql 灌入权限目录、角色、菜单与演示数据
 --   2) 执行 02-verify.sql 逐项校验（期望全部 PASS）

@@ -376,7 +376,7 @@ ON DUPLICATE KEY UPDATE tmpl_name = VALUES(tmpl_name), status = VALUES(status),
     content_json = VALUES(content_json), publish_status = VALUES(publish_status),
     plan_scope = VALUES(plan_scope), changelog = VALUES(changelog);
 
-INSERT IGNORE INTO template_role (template_id, role_code, role_name, remark)
+INSERT IGNORE INTO project_template_role (template_id, role_code, role_name, remark)
 SELECT t.id, r.code, r.name, r.remark
 FROM project_template t
 JOIN (
@@ -478,6 +478,49 @@ SET @p_legal    = (SELECT id FROM project WHERE tenant_id = @tenant_id AND proje
 SET @p_thesis   = (SELECT id FROM project WHERE tenant_id = @tenant_id AND project_code = 'PRJ-2026-007');
 SET @p_road     = (SELECT id FROM project WHERE tenant_id = @tenant_id AND project_code = 'PRJ-2026-008');
 SET @p_contract = (SELECT id FROM project WHERE tenant_id = @tenant_id AND project_code = 'PRJ-2026-009');
+
+-- ============================================================================
+-- 7.1 项目申请单：MEMBER 发起、OWNER/ADMIN 审批；通过后回填 project_id
+-- 放在项目之后，因为已通过的申请要指回真实项目；申请人必须 ≠ 审批人
+-- ============================================================================
+INSERT INTO project_apply (tenant_id, apply_no, project_name, goal, template_id, member_count,
+                           applicant_id, approver_id, status, reject_reason, project_id,
+                           apply_time, approve_time)
+SELECT @tenant_id, v.apply_no, v.project_name, v.goal,
+       (SELECT id FROM project_template WHERE tmpl_code = 'SOFTWARE' AND version = 1),
+       v.member_count,
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = v.applicant_email),
+       (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = v.approver_email),
+       v.status, v.reject_reason, v.project_id, v.apply_time, v.approve_time
+FROM (
+    SELECT 'PA-2026-001' AS apply_no, '官网二期：案例中心与线索转化' AS project_name,
+           '把官网从展示型升级为线索型：案例库、白皮书下载、表单留资进 CRM' AS goal,
+           3 AS member_count, 'chen.fang@xingzhou.com' AS applicant_email,
+           'lin.zhiyuan@xingzhou.com' AS approver_email, 'APPROVED' AS status,
+           NULL AS reject_reason, @p_web AS project_id,
+           '2026-10-09 10:12:00' AS apply_time, '2026-10-09 14:30:00' AS approve_time
+    UNION ALL
+    SELECT 'PA-2026-002', '客户成功运营台', '把续费预警、健康度评分、回访记录收敛到一个工作台',
+           2, 'zhao.ming@xingzhou.com', NULL, 'PENDING', NULL, NULL,
+           '2026-11-29 16:40:00', NULL
+) v
+ON DUPLICATE KEY UPDATE project_name = VALUES(project_name), goal = VALUES(goal),
+    member_count = VALUES(member_count), status = VALUES(status), project_id = VALUES(project_id),
+    approver_id = VALUES(approver_id), approve_time = VALUES(approve_time);
+
+-- 申请单预招募成员（替代原 member_ids 逗号串），可校验成员真实存在
+INSERT IGNORE INTO project_apply_member (tenant_id, apply_id, member_id, suggest_role_code)
+SELECT @tenant_id, a.id, m.id, v.suggest_role
+FROM project_apply a
+JOIN (
+    SELECT 'PA-2026-001' AS apply_no, 'chen.fang@xingzhou.com' AS email, 'PROJECT_LEAD'   AS suggest_role
+    UNION ALL SELECT 'PA-2026-001', 'tang.tang@xingzhou.com',  'PROJECT_MEMBER'
+    UNION ALL SELECT 'PA-2026-001', 'li.ke@xingzhou.com',      'PROJECT_MEMBER'
+    UNION ALL SELECT 'PA-2026-002', 'zhao.ming@xingzhou.com',  'PROJECT_LEAD'
+    UNION ALL SELECT 'PA-2026-002', 'chen.yinuo@xingzhou.com', 'PROJECT_MEMBER'
+) v ON v.apply_no = a.apply_no
+JOIN tenant_member m ON m.tenant_id = @tenant_id AND m.email = v.email
+WHERE a.tenant_id = @tenant_id;
 
 -- 项目成员：按 members.html 的项目矩阵（江宁待接受邀请，暂不入项目）
 INSERT IGNORE INTO project_member (tenant_id, project_id, member_id, join_status, joined_at)
@@ -853,6 +896,53 @@ WHERE w.tenant_id = @tenant_id AND p.project_code = 'PRJ-2026-001'
   AND w.member_id = (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='zhou.yuan@xingzhou.com')
 ON DUPLICATE KEY UPDATE content = VALUES(content), report = VALUES(report),
     planned_hours = VALUES(planned_hours), actual_hours = VALUES(actual_hours), status = VALUES(status);
+
+-- ============================================================================
+-- 9.1 任务依赖：甘特与关键路径的数据基础
+-- 只能挡自依赖与两跳成环，多跳（A→B→C→A）由服务层 DFS 检测
+-- ============================================================================
+INSERT IGNORE INTO task_dependency (tenant_id, project_id, task_id, depends_on_task_id, dependency_type, lag_days)
+SELECT @tenant_id, t.project_id, t.id, d.id, v.dep_type, v.lag_days
+FROM (
+    SELECT 'TSK-2026-002' AS task_no, 'TSK-2026-001' AS dep_no, 'FS' AS dep_type, 0 AS lag_days
+    UNION ALL SELECT 'TSK-2026-007', 'TSK-2026-008', 'FS', 0
+    UNION ALL SELECT 'TSK-2026-007', 'TSK-2026-006', 'FS', 1
+    UNION ALL SELECT 'TSK-2026-014', 'TSK-2026-013', 'FS', 0
+) v
+JOIN task t ON t.tenant_id = @tenant_id AND t.task_no = v.task_no AND t.is_deleted = 0
+JOIN task d ON d.tenant_id = @tenant_id AND d.task_no = v.dep_no AND d.is_deleted = 0;
+
+-- ============================================================================
+-- 9.2 计划条目：把任务真正挂进周/日计划
+-- 此前"本周做哪几个任务"只能写在 week_plan.content 文本里，无法按任务汇总工时
+-- 周计划按 (成员, 项目, 周一) 定位；日计划按 (成员, 日期) 定位
+-- 约束：条目工时合计不得超过计划本身的 planned_hours（02-verify.sql 有校验）
+-- ============================================================================
+INSERT IGNORE INTO plan_item (tenant_id, project_id, plan_level, plan_id, task_id, member_id, planned_hours, sort_no)
+SELECT @tenant_id, t.project_id, 'WEEK', w.id, t.id, w.member_id, v.hours, v.sort_no
+FROM (
+    SELECT 'lin.zhiyuan@xingzhou.com' AS email, 'PRJ-2026-001' AS project_code, 'TSK-2026-002' AS task_no, 6.0 AS hours, 10 AS sort_no
+    UNION ALL SELECT 'zhou.yuan@xingzhou.com', 'PRJ-2026-001', 'TSK-2026-003', 12.0, 10
+    UNION ALL SELECT 'zhou.yuan@xingzhou.com', 'PRJ-2026-001', 'TSK-2026-004',  8.0, 20
+    UNION ALL SELECT 'zhao.ming@xingzhou.com', 'PRJ-2026-001', 'TSK-2026-006', 10.0, 10
+    UNION ALL SELECT 'zhao.ming@xingzhou.com', 'PRJ-2026-001', 'TSK-2026-007', 12.0, 20
+    UNION ALL SELECT 'chen.fang@xingzhou.com', 'PRJ-2026-002', 'TSK-2026-010',  8.0, 10
+    UNION ALL SELECT 'su.wan@xingzhou.com',    'PRJ-2026-004', 'TSK-2026-013',  6.0, 10
+) v
+JOIN project p ON p.tenant_id = @tenant_id AND p.project_code = v.project_code
+JOIN week_plan w ON w.tenant_id = @tenant_id AND w.project_id = p.id AND w.week_start = '2026-11-30'
+                AND w.member_id = (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = v.email)
+JOIN task t ON t.tenant_id = @tenant_id AND t.task_no = v.task_no AND t.is_deleted = 0;
+
+INSERT IGNORE INTO plan_item (tenant_id, project_id, plan_level, plan_id, task_id, member_id, planned_hours, sort_no)
+SELECT @tenant_id, t.project_id, 'DAY', d.id, t.id, d.member_id, v.hours, v.sort_no
+FROM (
+    SELECT 'TSK-2026-003' AS task_no, 4.0 AS hours, 10 AS sort_no
+    UNION ALL SELECT 'TSK-2026-005', 3.0, 20
+) v
+JOIN daily_plan d ON d.tenant_id = @tenant_id AND d.plan_date = '2026-12-01'
+                 AND d.member_id = (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'zhou.yuan@xingzhou.com')
+JOIN task t ON t.tenant_id = @tenant_id AND t.task_no = v.task_no AND t.is_deleted = 0;
 
 -- ============================================================================
 -- 10. 商业化：订单、支付回调、退款、发票、优惠券

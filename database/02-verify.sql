@@ -29,7 +29,7 @@ CREATE TABLE _check (
 ) ENGINE = MEMORY DEFAULT CHARSET = utf8mb4;
 
 -- ---------------------------------------------------------------------------
--- 期望清单 1：62 张表，need_tenant=1 表示该表必须带 tenant_id 且有索引
+-- 期望清单 1：65 张表，need_tenant=1 表示该表必须带 tenant_id 且有索引
 -- ---------------------------------------------------------------------------
 CREATE TABLE _exp_table (
     module      char(1)     NOT NULL,
@@ -47,13 +47,15 @@ INSERT INTO _exp_table (module, table_name, need_tenant) VALUES
 ('B','platform_role_permission',0),('B','platform_role_menu',0),('B','tenant_role',1),
 ('B','tenant_menu',1),('B','tenant_member_role',1),('B','tenant_role_permission',1),
 ('B','tenant_role_menu',1),('B','role_template',0),('B','tenant_role_template',1),
--- C 项目与执行 20
-('C','project_template',0),('C','template_role',0),('C','project',1),('C','project_apply',1),
+-- C 项目与执行 23
+('C','project_template',0),('C','project_template_role',0),('C','project',1),('C','project_apply',1),
+('C','project_apply_member',1),
 ('C','project_member',1),('C','project_role',1),('C','project_menu',1),
 ('C','project_role_permission',1),('C','project_role_menu',1),('C','project_member_role',1),
 ('C','project_phase',1),('C','phase_acceptance',1),('C','task',1),('C','task_condition',1),
 ('C','task_collaborator',1),('C','task_comment',1),('C','task_event',1),
-('C','task_delay_apply',1),('C','week_plan',1),('C','daily_plan',1),
+('C','task_delay_apply',1),('C','task_dependency',1),
+('C','week_plan',1),('C','daily_plan',1),('C','plan_item',1),
 -- D 商业化 15
 ('D','package_plan',0),('D','tenant_subscription',1),('D','tenant_usage_snapshot',1),
 ('D','subscription_order',1),('D','order_event',1),('D','payment_notify',0),
@@ -93,13 +95,20 @@ INSERT INTO _exp_col (table_name, column_name) VALUES
 ('role_template','role_code'),('role_template','version'),('role_template','permissions_json'),
 ('role_template','publish_status'),
 ('project','project_code'),('project','goal'),('project','owner_member_id'),('project','status'),
+('project_apply','member_count'),('project_apply_member','suggest_role_code'),
 ('project_member','join_status'),('project_role','role_code'),('project_role','source_role_code'),
 ('project_menu','menu_code'),
+('project_phase','owner_member_id'),('project_phase','accept_status'),
+('phase_acceptance','round'),('phase_acceptance','applicant_id'),('phase_acceptance','result'),
 ('task','assignee_id'),('task','creator_id'),('task','verifier_id'),('task','status'),('task','version'),
 ('task_condition','required'),('task_condition','checked'),
 ('task_delay_apply','original_due'),('task_delay_apply','new_due'),('task_delay_apply','delay_days'),
+('task_delay_apply','apply_times'),
+('task_dependency','depends_on_task_id'),('task_dependency','dependency_type'),('task_dependency','lag_days'),
 ('week_plan','planned_hours'),('week_plan','capacity_hours'),
 ('daily_plan','planned_hours'),('daily_plan','actual_hours'),
+('plan_item','plan_level'),('plan_item','plan_id'),('plan_item','task_id'),
+('plan_item','member_id'),('plan_item','planned_hours'),
 ('package_plan','seat_price'),('package_plan','project_limit'),('package_plan','custom_role_limit'),
 ('tenant_subscription','seq'),('tenant_subscription','plan_code'),('tenant_subscription','period_start'),
 ('tenant_subscription','period_end'),('tenant_subscription','status'),
@@ -141,9 +150,15 @@ INSERT INTO _exp_index (table_name, index_name) VALUES
 ('tenant_role','uk_tenant_role_code'),
 ('tenant_menu','uk_tenant_menu'),
 ('project','uk_tenant_code'),
+('project_apply_member','uk_apply_member'),
+('project_phase','uk_project_phase_id'),
+('phase_acceptance','uk_phase_applicant_round'),
 ('project_role','uk_project_role_code'),
 ('project_menu','uk_project_menu_code'),
 ('task_delay_apply','uk_apply_no'),
+('task_delay_apply','uk_task_times'),
+('task_dependency','uk_task_dep'),
+('plan_item','uk_plan_task'),
 ('package_plan','uk_plan_code'),
 ('tenant_subscription','uk_tenant_seq'),
 ('subscription_order','uk_order_no'),
@@ -168,11 +183,16 @@ INSERT INTO _exp_check (table_name, constraint_name) VALUES
 ('tenant_apply','chk_tenant_apply_sep'),
 ('project_apply','chk_project_apply_sep'),
 ('phase_acceptance','chk_phase_accept_sep'),
+('phase_acceptance','chk_phase_round'),
 ('task','chk_task_no_self_verify'),
 ('task','chk_task_hours'),
 ('task_delay_apply','chk_delay_separation'),
 ('task_delay_apply','chk_delay_forward'),
 ('task_delay_apply','chk_delay_days'),
+('task_dependency','chk_dep_not_self'),
+('task_dependency','chk_dep_type'),
+('plan_item','chk_plan_level'),
+('plan_item','chk_plan_item_hours'),
 ('week_plan','chk_week_hours'),
 ('daily_plan','chk_daily_hours'),
 ('subscription_order','chk_order_amount'),
@@ -184,8 +204,8 @@ INSERT INTO _exp_check (table_name, constraint_name) VALUES
 -- A. 基础配置
 -- ===========================================================================
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'A 基础', '表数量（BASE TABLE）', '62',
-       COUNT(*), IF(COUNT(*) = 62, 'PASS', 'FAIL')
+SELECT 'A 基础', '表数量（BASE TABLE）', '65',
+       COUNT(*), IF(COUNT(*) = 65, 'PASS', 'FAIL')
 FROM information_schema.tables
 WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name NOT LIKE '\_%';
 
@@ -233,7 +253,7 @@ WHERE t.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' AND t.table_na
   AND NOT EXISTS (SELECT 1 FROM _exp_table e WHERE e.table_name = t.table_name);
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'B 表清单', '表清单与期望一致（62 张）', '无缺失且无多余',
+SELECT 'B 表清单', '表清单与期望一致（65 张）', '无缺失且无多余',
        CONCAT('缺失 ', (SELECT COUNT(*) FROM _exp_table e WHERE NOT EXISTS (
                    SELECT 1 FROM information_schema.tables t WHERE t.table_schema = DATABASE()
                      AND t.table_name = e.table_name AND t.table_type = 'BASE TABLE' AND t.table_name NOT LIKE '\_%')),
@@ -522,6 +542,25 @@ SELECT 'I 种子', '项目模板', '6', COUNT(*), IF(COUNT(*) = 6, 'PASS', 'FAIL
 FROM project_template;
 
 INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '项目模板预置角色（6 模板 × 3 角色）', '18',
+       COUNT(*), IF(COUNT(*) = 18, 'PASS', 'FAIL')
+FROM project_template_role;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '项目申请单（含 1 待审 + 1 已通过）', '2',
+       COUNT(*), IF(COUNT(*) = 2, 'PASS', 'FAIL')
+FROM project_apply;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '任务依赖', '>= 2', COUNT(*), IF(COUNT(*) >= 2, 'PASS', 'FAIL')
+FROM task_dependency;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '计划条目（任务挂进周/日计划）', '>= 4',
+       COUNT(*), IF(COUNT(*) >= 4, 'PASS', 'FAIL')
+FROM plan_item;
+
+INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'I 种子', '订单', '5', COUNT(*), IF(COUNT(*) = 5, 'PASS', 'FAIL')
 FROM subscription_order WHERE is_deleted = 0;
 
@@ -602,6 +641,70 @@ SELECT 'J 业务', '退款金额超过订单实付', '0',
 FROM refund_order r
 JOIN subscription_order o ON o.order_no = r.order_no
 WHERE r.refund_amount > o.payable_amount;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '任务所属阶段不属于该任务的项目', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM task t
+JOIN project_phase p ON p.id = t.phase_id
+WHERE t.is_deleted = 0 AND t.phase_id IS NOT NULL AND p.project_id <> t.project_id;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '计划条目指向不存在的任务', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM plan_item pi
+WHERE NOT EXISTS (SELECT 1 FROM task t WHERE t.id = pi.task_id);
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '计划条目指向不存在的周/日计划', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM plan_item pi
+WHERE (pi.plan_level = 'WEEK' AND NOT EXISTS (SELECT 1 FROM week_plan w WHERE w.id = pi.plan_id))
+   OR (pi.plan_level = 'DAY'  AND NOT EXISTS (SELECT 1 FROM daily_plan d WHERE d.id = pi.plan_id));
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '计划条目承接人与计划成员不一致', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM plan_item pi
+WHERE (pi.plan_level = 'WEEK' AND NOT EXISTS (
+          SELECT 1 FROM week_plan w WHERE w.id = pi.plan_id AND w.member_id = pi.member_id))
+   OR (pi.plan_level = 'DAY' AND NOT EXISTS (
+          SELECT 1 FROM daily_plan d WHERE d.id = pi.plan_id AND d.member_id = pi.member_id));
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '计划条目所属项目与任务所属项目不一致', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM plan_item pi
+JOIN task t ON t.id = pi.task_id
+WHERE pi.project_id <> t.project_id;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '计划条目工时合计超过计划工时', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM (
+    SELECT pi.plan_level, pi.plan_id, SUM(pi.planned_hours) AS item_hours,
+           MAX(CASE WHEN pi.plan_level = 'WEEK' THEN wk.planned_hours ELSE dp.planned_hours END) AS plan_hours
+    FROM plan_item pi
+    LEFT JOIN week_plan wk ON pi.plan_level = 'WEEK' AND wk.id = pi.plan_id
+    LEFT JOIN daily_plan dp ON pi.plan_level = 'DAY' AND dp.id = pi.plan_id
+    GROUP BY pi.plan_level, pi.plan_id
+) s
+WHERE s.plan_hours IS NOT NULL AND s.item_hours > s.plan_hours;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '任务依赖两跳成环（A→B 且 B→A）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM task_dependency a
+JOIN task_dependency b
+  ON b.task_id = a.depends_on_task_id AND b.depends_on_task_id = a.task_id
+WHERE a.task_id < b.task_id;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '项目申请预招募成员指向不存在的主体', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM project_apply_member am
+WHERE NOT EXISTS (SELECT 1 FROM project_apply a WHERE a.id = am.apply_id)
+   OR NOT EXISTS (SELECT 1 FROM tenant_member m WHERE m.id = am.member_id);
 
 -- ===========================================================================
 -- 汇总输出

@@ -87,8 +87,8 @@
 <section class="hero"><div class="hero-inner">
   <div class="eyebrow">IMPLEMENTATION DESIGN · V1.2</div>
   <h1>到底有哪些实体，谁存 MySQL，谁存 Mongo / Redis / ES。</h1>
-  <p>这一页把「业务实现设计」讲清楚：先给全部实体的归属清单与判断依据，再给关系型表结构与非关系型集合/键设计，最后是跨库表关系。所有设计与 <span class="code">database/schema/*.sql</span>、<span class="code">database/nosql-design.md</span> 一一对应，例子沿用星舟科技与 12 位具名成员。</p>
-  <div class="hero-chips"><span>41 张关系表</span><span>3 个 Mongo 集合</span><span>7 类 Redis key</span><span>2 个 ES 索引</span><span>对象存储</span><span>跨库一致性</span></div>
+  <p>这一页把「业务实现设计」讲清楚：先给全部实体的归属清单与判断依据，再给关系型表结构与非关系型集合/键设计，最后是跨库表关系。所有设计与 <span class="code">database/01-schema.sql</span>、<span class="code">database/03-seed.sql</span>、<span class="code">database/04-nosql.md</span> 一一对应，例子沿用星舟科技与 12 位具名成员。</p>
+  <div class="hero-chips"><span>65 张关系表</span><span>六个业务对象各一簇</span><span>3 个 Mongo 集合</span><span>7 类 Redis key</span><span>2 个 ES 索引</span><span>跨库一致性</span></div>
 </div></section>
 
 <div class="wrap"><div class="layout">
@@ -120,7 +120,7 @@
 <script>
 var DATA = {
   overview: {
-    title:'① 全景与设计原则', tag:'4 类存储 · 51 个数据对象', head:'一套业务，四类存储：按「结构稳定性 / 事务需求 / 查询模式 / 生命周期」四件事决定实体放哪，不为了用 NoSQL 而用。',
+    title:'① 全景与设计原则', tag:'4 类存储 · 68 个数据对象', head:'一套业务，四类存储：按「结构稳定性 / 事务需求 / 查询模式 / 生命周期」四件事决定实体放哪，不为了用 NoSQL 而用。',
     body: function(){ return `
       <div class="kpi">
         <div><b style="color:#0284c7">41</b><span>MySQL 关系表</span></div>
@@ -130,13 +130,13 @@ var DATA = {
       </div>
       <div class="grid-2">
         <div class="card"><h3>核心判断原则</h3><p>• <b>要事务 / 要 JOIN / 要审计</b> → MySQL：订单、任务、角色、审批单<br/>• <b>跟着一个聚合根整体读写、结构多变</b> → MongoDB：会话与消息<br/>• <b>读多写多、允许丢失、要 TTL</b> → Redis：在线、未读、令牌、幂等键<br/>• <b>全文检索 / 冷归档分析</b> → ES：审计日志、任务搜索</p></div>
-        <div class="card"><h3>本轮补齐了什么</h3><p>原有 34 张表覆盖平台/租户/项目/RBAC/业务主线，但原型里还有 7 类实体没落表。本轮新增 <span class="code">05-collaboration.sql</span>：邀请激活、延期申请、客服工单/回复、只读授权、附件元数据、任务事件——共 7 张，合计 41 张。</p></div>
+        <div class="card"><h3>本轮补齐了什么</h3><p>上一版把「一个业务对象 = 一张表」，于是任务与计划之间没有边、任务之间也没有依赖。本轮按「一个对象一簇表」重排：模板 2 张、项目 9 张、阶段 2 张、任务 7 张、计划 3 张（周/日共用 <span class="code">plan_item</span>），模块 C 共 23 张，全库 65 张。</p></div>
       </div>
       <div class="callout info"><b>为什么消息不放 MySQL：</b>一条会话里的消息字段随类型变（文本 / 文件卡片 / 系统消息 / @提及），且写入频繁、单次按会话整体读取。放关系型会让 message 表单表膨胀、JOIN 沉重；MongoDB 按 <span class="code">conversationId + createdAt</span> 分页天然合适。</div>
       <div class="callout warn"><b>当前后端已具备：</b>MySQL 8 + Redis + RabbitMQ（<span class="code">application.yml</span> 已配）。所以关系型表 + Redis 设计可直接落地；MongoDB 与 ES 属于第二阶段，引入时再加依赖，本页给出完整结构备用。</div>`; }
   },
   entities: {
-    title:'② 实体归属清单', tag:'全部 51 个数据对象', head:'按域列出所有实体及其存储归属。关系型 41 张表；文档型 3 集合；KV 7 类；ES 2 索引；对象存储 1 类。',
+    title:'② 实体归属清单', tag:'全部 68 个数据对象', head:'按域列出所有实体及其存储归属。关系型 65 张表；文档型 3 集合；KV 7 类；ES 2 索引；对象存储 1 类。',
     body: function(){ return `
       <div class="legend" style="font-size:9px;color:#94a3b8;margin-bottom:12px"><span class="pill r">R 关系型 MySQL</span><span class="pill d">D 文档型 MongoDB</span><span class="pill k">K KV Redis</span><span class="pill s">S 搜索 ES</span><span class="pill o">O 对象存储</span></div>
       <div class="table-wrap"><table>
@@ -145,8 +145,8 @@ var DATA = {
           <tr><td>平台</td><td>账号 / 角色 / 权限 / 菜单 / 三种关联</td><td><span class="code">platform_admin</span> 等 7 张</td><td><span class="pill r">R</span></td></tr>
           <tr><td>平台</td><td>套餐 / 订单 / 支付回调 / 退款 / 发票</td><td><span class="code">subscription_order</span> 等 6 张</td><td><span class="pill r">R</span></td></tr>
           <tr><td>租户</td><td>团队 / 成员 / 邀请激活</td><td><span class="code">tenant</span> <span class="code">tenant_member</span> <span class="code">tenant_invite</span></td><td><span class="pill r">R</span></td></tr>
-          <tr><td>项目</td><td>项目 / 申请 / 模板 / 角色 / 权限 / 菜单 / 三种关联</td><td><span class="code">project</span> 等 10 张</td><td><span class="pill r">R</span></td></tr>
-          <tr><td>业务</td><td>阶段 / 任务 / 协作者 / 完成条件 / 周日月计划</td><td><span class="code">task</span> 等 6 张</td><td><span class="pill r">R</span></td></tr>
+          <tr><td>项目</td><td>项目 / 申请 / 预招募成员 / 模板 / 角色 / 权限 / 菜单 / 三种关联</td><td><span class="code">project</span> 等 11 张</td><td><span class="pill r">R</span></td></tr>
+          <tr><td>业务</td><td>阶段 / 验收单 / 任务 / 条件 / 协作者 / 评论 / 事件 / 延期 / 依赖 / 周日月计划 / 计划条目</td><td><span class="code">task</span> 等 12 张</td><td><span class="pill r">R</span></td></tr>
           <tr><td>业务</td><td>任务事件 / 评论 / 通知 / 延期申请 / 审计</td><td><span class="code">task_event</span> 等 5 张</td><td><span class="pill r">R</span></td></tr>
           <tr><td>客服</td><td>工单 / 工单回复 / 只读授权</td><td><span class="code">support_ticket</span> 等 3 张</td><td><span class="pill r">R</span></td></tr>
           <tr><td>文件</td><td>附件元数据</td><td><span class="code">attachment</span></td><td><span class="pill r">R</span></td></tr>
@@ -178,28 +178,32 @@ var DATA = {
       <div class="callout info"><b>一句话原则：</b>要和其他实体一起事务提交、要 JOIN、要审计 → MySQL；跟着一个聚合根整体读写、结构多变 → MongoDB；读多写多、允许丢失、需要 TTL → Redis。</div>`; }
   },
   mysql: {
-    title:'④ MySQL 表结构（41 张）', tag:'按 6 个分域文件组织', head:'分域执行顺序 01→05，共享库 + tenant_id 行级隔离；平台级表不带 tenant_id，由租户拦截器忽略。',
+    title:'④ MySQL 表结构（65 张）', tag:'单文件 · 六个模块 A→F', head:'一个 database/01-schema.sql 顺序建表，共享库 + tenant_id 行级隔离；平台级表不带 tenant_id，由租户拦截器忽略。',
     body: function(){ return `
       <div class="table-wrap"><table>
-        <thead><tr><th>文件</th><th>域</th><th>表数</th><th>代表表</th><th>隔离</th></tr></thead>
+        <thead><tr><th>模块</th><th>域</th><th>表数</th><th>代表表</th><th>隔离</th></tr></thead>
         <tbody>
-          <tr><td><span class="code">01-platform.sql</span></td><td>平台域</td><td>13</td><td>platform_admin / subscription_order / refund_order</td><td>无 tenant_id</td></tr>
-          <tr><td><span class="code">02-tenant.sql</span></td><td>租户域</td><td>2</td><td>tenant / tenant_member</td><td>tenant_id</td></tr>
-          <tr><td><span class="code">03-project-rbac.sql</span></td><td>项目域</td><td>10</td><td>project / project_role / project_member_role</td><td>tenant_id</td></tr>
-          <tr><td><span class="code">04-business.sql</span></td><td>业务域</td><td>9</td><td>task / task_condition / week_plan / notification</td><td>tenant_id</td></tr>
-          <tr><td><span class="code">05-collaboration.sql</span></td><td>协作客服域</td><td>7</td><td>task_delay_apply / support_ticket / support_grant</td><td>tenant_id</td></tr>
+          <tr><td><span class="code">A</span></td><td>身份与账号</td><td>7</td><td>sys_user / tenant_member / tenant_invite</td><td>混合</td></tr>
+          <tr><td><span class="code">B</span></td><td>权限与 RBAC</td><td>13</td><td>permission / 三域角色菜单 / 6 张关联表</td><td>混合</td></tr>
+          <tr><td><span class="code">C</span></td><td>项目与执行</td><td>23</td><td>project / task / task_dependency / plan_item</td><td>tenant_id</td></tr>
+          <tr><td><span class="code">D</span></td><td>商业化</td><td>15</td><td>package_plan / subscription_order / refund_order</td><td>混合</td></tr>
+          <tr><td><span class="code">E</span></td><td>客服与协作</td><td>4</td><td>support_ticket / support_grant / attachment</td><td>tenant_id</td></tr>
+          <tr><td><span class="code">F</span></td><td>治理与基础设施</td><td>3</td><td>operation_log / outbox_event / notification</td><td>混合</td></tr>
         </tbody>
       </table></div>
       <div class="callout warn"><b>统一字段约定：</b><span class="code">id</span> 自增主键、<span class="code">tenant_id</span> 隔离键、<span class="code">create_time / update_time</span> 时间戳、<span class="code">is_deleted</span> 逻辑删除、<span class="code">version</span> 乐观锁（任务/计划/席位）。索引命名 pk_/uk_/idx_，所有字段写 COMMENT。</div>
       <div class="callout teal"><b>唯一约束兜底：</b>平台唯一超管、团队唯一 OWNER（生成列 owner_slot + 唯一索引）、项目角色编码在 (tenant_id, project_id) 内唯一、退款/延期/项目申请的「申请人与审批人不同」用 CHECK 约束。</div>
-      <div class="deep-links"><a href="../database/schema/01-platform.sql">查看 01 SQL</a><a href="../database/README.md">数据库 README</a><a href="rules.html">CRUD 权限矩阵</a></div>`; }
+      <div class="deep-links"><a href="../database/01-schema.sql">查看建表 SQL</a><a href="../database/README.md">数据库 README</a><a href="rules.html">CRUD 权限矩阵</a></div>`; }
   },
   newtables: {
-    title:'⑤ 本次新增 7 张表', tag:'05-collaboration.sql', head:'这 7 张表把原型里「讲了但没落表」的业务闭环补齐：邀请、延期、工单、授权、附件、事件。',
+    title:'⑤ 本轮补充 3 张表', tag:'补齐「任务 ↔ 计划」与任务依赖', head:'上一版业务对象与表是一对一，"本周做哪几个任务"只能写成一段文字。本轮新增 3 张表，把边补上。',
     body: function(){ return `
       <div class="table-wrap"><table>
         <thead><tr><th>表</th><th>解决的原型场景</th><th>关键设计</th></tr></thead>
         <tbody>
+          <tr><td><span class="code">plan_item</span></td><td>计划页把任务排进本周/今日</td><td>用 plan_level + plan_id 而非两个可空外键；唯一索引不约束 NULL，否则同一任务能重复排入</td></tr>
+          <tr><td><span class="code">task_dependency</span></td><td>甘特图、关键路径、级联延期</td><td>只防自依赖与两跳成环，多跳（A→B→C→A）由服务层 DFS 检测</td></tr>
+          <tr><td><span class="code">project_apply_member</span></td><td>项目申请时预招募成员</td><td>替代 member_ids 逗号串：可校验成员存在、可级联清理、可记建议角色</td></tr>
           <tr><td><span class="code">tenant_invite</span></td><td>激活邀请 / 成员邀请 / 重发邀请</td><td>邀请码唯一、7 天有效、接受时与席位同事务</td></tr>
           <tr><td><span class="code">task_delay_apply</span></td><td>PC 任务详情「申请延期」弹窗</td><td>审批人≠申请人、单次≤7天、累计≤2次、新日期>原日期</td></tr>
           <tr><td><span class="code">support_ticket</span></td><td>客服工单台 / 租户客服助手</td><td>状态机 OPEN→PROCESSING→RESOLVED→CLOSED、内部备注隔离</td></tr>
@@ -211,7 +215,7 @@ var DATA = {
       </table></div>
       <div class="callout rose"><b>具体例子 · 延期：</b>赵明把「搜索筛选接口」申请延期到本周五（原截止今天），写 <span class="code">delay_days=2, apply_times=1, reason=接口联调阻塞</span>；因为申请人就是负责人，审批人自动落到管理员唐悦而非赵明自己（CHECK 约束拦截自批）；通过后同一事务更新 task.due_date 并写一条 task_event。</div>
       <div class="callout info"><b>具体例子 · 授权：</b>客服顾棠处理工单需要看任务正文，组长林知远授予 <span class="code">task:read</span>，窗口 14:00–次日 14:00（≤24h）。Redis <span class="code">tc:grant:{id}</span> TTL 到点即失效，MySQL status 由定时任务兜底置 EXPIRED，全程写审计。</div>
-      <div class="deep-links"><a href="../database/schema/05-collaboration.sql">查看 05 SQL</a><a href="pc.html#task">PC 任务详情</a><a href="support.html">客服工单台</a></div>`; }
+      <div class="deep-links"><a href="../database/01-schema.sql">查看建表 SQL</a><a href="pc.html#task">PC 任务详情</a><a href="support.html">客服工单台</a></div>`; }
   },
   er: {
     title:'⑥ 表关系 ER 图', tag:'关系型 + 非关系型', head:'实线为关系型外键逻辑（一对多用 ─<，多对多用关联表），虚线为非关系型逻辑引用。所有实体以 tenant_id 隔离。',
@@ -236,8 +240,11 @@ tenant ──< tenant_member ──< tenant_invite
           │              │             ├─< task_delay_apply ── tenant_member（审批人）
           │              │             ├─< task_event
           │              │             └─< task_comment ──< attachment
-          │              └─< week_plan ──< daily_plan
-          └─ project_apply（审批通过→生成 project，申请人→负责人）
+          │              ├─< task_dependency（前置任务 → 后置任务，甘特用）
+          │              ├─< week_plan ──< plan_item >── task
+          │              ├─< daily_plan ──< plan_item >── task
+          │              └─ plan_item.member_id ──> tenant_member
+          └─ project_apply ──< project_apply_member >── tenant_member（审批通过→生成 project）
 
 <b>客服域（跨域引用）</b>
 support_ticket ──< support_ticket_reply
@@ -264,7 +271,7 @@ tc_audit_*  <- tenant_audit_log        tc_task_* <- task / task_comment（只读
       <div class="store mongo"><h4>conversation_state · 会话私有状态</h4><div class="meta">每人在每会话的私有状态 · 索引 tenantId+memberId+updatedAt</div>
         <p><span class="code">_id, tenantId, conversationId, memberId, lastReadAt, pinned, muted, updatedAt</span><br/>持久化 lastReadAt 作为未读基准，实时未读数由 Redis 算；pinned/muted 是个人的会话偏好。</p></div>
       <div class="callout warn"><b>为什么未读数不放这里的字段：</b>未读数是「读多写多、多端并发更新」的临时状态，放 Redis 原子 INCR/DEL 更合适；MongoDB 只保留 lastReadAt 作为可恢复的基准。</div>
-      <div class="deep-links"><a href="mobile.html#chatroom">小程序工作群聊</a><a href="../database/nosql-design.md">完整文档设计</a></div>`; }
+      <div class="deep-links"><a href="mobile.html#chatroom">小程序工作群聊</a><a href="../database/04-nosql.md">完整文档设计</a></div>`; }
   },
   redis: {
     title:'⑧ Redis 键设计', tag:'7 类 key · 当前即可落地', head:'后端已引入 spring-boot-starter-data-redis，无需新增依赖。统一前缀 tc:{env}:，按 tenant_id 隔离。',
@@ -312,7 +319,7 @@ tc_audit_*  <- tenant_audit_log        tc_task_* <- task / task_comment（只读
       </table></div>
       <div class="callout rose"><b>底线：</b>凡是钱、审批、权限授予这类「不能错」的操作，全部关在 MySQL 本地事务里；Mongo / Redis / ES 只做体验与检索增强，丢了不影响业务事实。</div>
       <div class="callout teal"><b>具体例子：</b>林知远验收任务「邀请邮件模板定稿」——MySQL 事务内把 task 置 DONE、写 task_event、通知负责人；事务提交后发事件，异步让 ES 更新任务索引、让看板缓存失效。即使 ES 同步失败，任务完成的事实已落库，不影响业务。</div>
-      <div class="deep-links"><a href="rules.html">业务决策权</a><a href="modules.html">模块与数据表映射</a><a href="../database/nosql-design.md">非关系型完整设计</a></div>`; }
+      <div class="deep-links"><a href="rules.html">业务决策权</a><a href="modules.html">模块与数据表映射</a><a href="../database/04-nosql.md">非关系型完整设计</a></div>`; }
   }
 };
 

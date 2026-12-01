@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目文档：阶段复盘文档的幂等键是 (project_id, title) -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectDocMapper">
+
+    <select id="selectByProjectAndTitle" resultType="com.teamcollab.pojo.entity.ProjectDocEntity">
+        SELECT id, tenant_id, project_id, parent_id, title, content_json, content_md,
+               content_html, status, version_no, editor_id, sort_no, create_time, update_time
+        FROM project_doc
+        WHERE project_id = #{projectId}
+          AND title = #{title}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

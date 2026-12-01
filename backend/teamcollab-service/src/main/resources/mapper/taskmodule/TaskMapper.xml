@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  任务查询。
+  三类高频列表各自命中专属索引：
+    我的任务 idx_assignee_status(assignee_id, status, due_date)
+    待我验收 idx_verifier_status(verifier_id, status, submitted_at)
+    项目看板 idx_project_status_due(project_id, status, due_date)
+  列表一律游标分页（id < cursorId），不用 LIMIT offset。
+-->
+<mapper namespace="com.teamcollab.mapper.taskmodule.TaskMapper">
+
+    <sql id="TaskColumns">
+        t.id,
+        t.project_id,
+        (SELECT p.project_name FROM project p WHERE p.id = t.project_id) AS project_name,
+        t.task_no,
+        t.phase_id,
+        (SELECT ph.phase_name FROM project_phase ph WHERE ph.id = t.phase_id) AS phase_name,
+        t.task_title,
+        t.assignee_id,
+        (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = t.assignee_id) AS assignee_name,
+        t.verifier_id,
+        (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = t.verifier_id) AS verifier_name,
+        t.priority,
+        t.status,
+        t.due_date,
+        t.estimate_hours,
+        t.actual_hours,
+        t.blocked_reason,
+        t.submitted_at,
+        t.completed_at,
+        t.version,
+        t.create_time
+    </sql>
+
+    <select id="selectMyTasks" resultType="com.teamcollab.vo.TaskVO">
+        SELECT
+        <include refid="TaskColumns"/>
+        FROM task t
+        WHERE t.is_deleted = 0
+          AND t.assignee_id = #{assigneeId}
+        <if test="status != null and status != ''">
+            AND t.status = #{status}
+        </if>
+        <if test="overdue">
+            AND t.due_date IS NOT NULL
+            AND t.due_date &lt; #{today}
+            AND t.status &lt;&gt; 'DONE'
+        </if>
+        <if test="cursorId != null">
+            AND t.id &lt; #{cursorId}
+        </if>
+        ORDER BY t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectVerifierTasks" resultType="com.teamcollab.vo.TaskVO">
+        SELECT
+        <include refid="TaskColumns"/>
+        FROM task t
+        WHERE t.is_deleted = 0
+          AND t.verifier_id = #{verifierId}
+          AND t.status = 'SUBMITTED'
+        <if test="cursorId != null">
+            AND t.id &lt; #{cursorId}
+        </if>
+        ORDER BY t.submitted_at DESC, t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectProjectTasks" resultType="com.teamcollab.vo.TaskVO">
+        SELECT
+        <include refid="TaskColumns"/>
+        FROM task t
+        WHERE t.is_deleted = 0
+          AND t.project_id = #{projectId}
+        <if test="status != null and status != ''">
+            AND t.status = #{status}
+        </if>
+        <if test="phaseId != null">
+            AND t.phase_id = #{phaseId}
+        </if>
+        <if test="cursorId != null">
+            AND t.id &lt; #{cursorId}
+        </if>
+        ORDER BY t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectTaskDetail" resultType="com.teamcollab.vo.TaskDetailVO">
+        SELECT
+        <include refid="TaskColumns"/>,
+        t.task_desc,
+        t.labels,
+        t.creator_id,
+        (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = t.creator_id) AS creator_name,
+        t.reject_reason
+        FROM task t
+        WHERE t.id = #{id}
+          AND t.is_deleted = 0
+    </select>
+
+    <select id="selectOverdueTasks" resultType="com.teamcollab.vo.TaskVO">
+        SELECT
+        <include refid="TaskColumns"/>
+        FROM task t
+        WHERE t.is_deleted = 0
+          AND t.due_date IS NOT NULL
+          AND t.due_date &lt; #{today}
+          AND t.status &lt;&gt; 'DONE'
+        <if test="assigneeId != null">
+            AND t.assignee_id = #{assigneeId}
+        </if>
+        <if test="projectId != null">
+            AND t.project_id = #{projectId}
+        </if>
+        ORDER BY t.due_date, t.id
+        LIMIT #{limit}
+    </select>
+
+    <!-- 甘特节点：任务无起始日，用创建日兜底，保证每根条都有起点 -->
+    <select id="selectGanttTasks" resultType="com.teamcollab.vo.GanttVO$GanttTaskVO">
+        SELECT t.id,
+               t.task_title AS title,
+               DATE(t.create_time) AS start_date,
+               COALESCE(t.due_date, DATE(t.create_time)) AS end_date,
+               t.status,
+               t.assignee_id
+        FROM task t
+        WHERE t.project_id = #{projectId}
+          AND t.is_deleted = 0
+        ORDER BY t.id
+    </select>
+
+    <!--
+      统一带版本更新：version 是 WHERE 条件，影响行数 0 即并发冲突。
+      所有字段都写，调用方只改需要的字段，其余原样带回。
+    -->
+    <update id="updateTask" parameterType="com.teamcollab.pojo.entity.TaskEntity">
+        UPDATE task
+        SET task_title      = #{taskTitle},
+            task_desc       = #{taskDesc},
+            phase_id        = #{phaseId},
+            assignee_id     = #{assigneeId},
+            verifier_id     = #{verifierId},
+            priority        = #{priority},
+            status          = #{status},
+            due_date        = #{dueDate},
+            submitted_at    = #{submittedAt},
+            verified_at     = #{verifiedAt},
+            reject_reason   = #{rejectReason},
+            estimate_hours  = #{estimateHours},
+            actual_hours    = #{actualHours},
+            blocked_reason  = #{blockedReason},
+            blocked_at      = #{blockedAt},
+            completed_at    = #{completedAt},
+            labels          = #{labels},
+            version         = version + 1,
+            update_time     = NOW()
+        WHERE id = #{id}
+          AND version = #{version}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

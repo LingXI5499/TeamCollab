@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 日计划：成员 × 天唯一 -->
+<mapper namespace="com.teamcollab.mapper.plan.DailyPlanMapper">
+
+    <sql id="DailyPlanColumns">
+        dp.id,
+        dp.week_plan_id,
+        dp.member_id,
+        (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = dp.member_id) AS member_name,
+        dp.plan_date,
+        dp.content,
+        dp.report,
+        dp.planned_hours,
+        dp.actual_hours,
+        dp.status,
+        dp.version
+    </sql>
+
+    <select id="selectDailyPlans" resultType="com.teamcollab.vo.DailyPlanVO">
+        SELECT
+        <include refid="DailyPlanColumns"/>
+        FROM daily_plan dp
+        WHERE dp.is_deleted = 0
+          AND dp.member_id = #{memberId}
+        <if test="from != null">
+            AND dp.plan_date &gt;= #{from}
+        </if>
+        <if test="to != null">
+            AND dp.plan_date &lt;= #{to}
+        </if>
+        ORDER BY dp.plan_date DESC, dp.id DESC
+        LIMIT 100
+    </select>
+
+    <select id="selectDailyPlan" resultType="com.teamcollab.vo.DailyPlanVO">
+        SELECT
+        <include refid="DailyPlanColumns"/>
+        FROM daily_plan dp
+        WHERE dp.id = #{id}
+          AND dp.is_deleted = 0
+    </select>
+
+    <select id="selectByMemberAndDate" resultType="com.teamcollab.pojo.entity.DailyPlanEntity">
+        SELECT id, tenant_id, week_plan_id, member_id, plan_date, content, report,
+               planned_hours, actual_hours, status, version, create_time, update_time
+        FROM daily_plan
+        WHERE member_id = #{memberId}
+          AND plan_date = #{planDate}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <update id="updateDailyPlan" parameterType="com.teamcollab.pojo.entity.DailyPlanEntity">
+        UPDATE daily_plan
+        SET week_plan_id  = #{weekPlanId},
+            content       = #{content},
+            report        = #{report},
+            planned_hours = #{plannedHours},
+            actual_hours  = #{actualHours},
+            status        = #{status},
+            version       = version + 1,
+            update_time   = NOW()
+        WHERE id = #{id}
+          AND version = #{version}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

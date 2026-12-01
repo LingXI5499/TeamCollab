@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 任务事件流：只追加，按时间正序展示 -->
+<mapper namespace="com.teamcollab.mapper.taskmodule.TaskEventMapper">
+
+    <select id="selectByTaskId" resultType="com.teamcollab.vo.TaskEventVO">
+        SELECT e.id,
+               e.event_type,
+               e.operator_id,
+               (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = e.operator_id) AS operator_name,
+               e.before_value,
+               e.after_value,
+               e.detail,
+               e.create_time
+        FROM task_event e
+        WHERE e.task_id = #{taskId}
+        ORDER BY e.id
+    </select>
+
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目阶段：任务数与完成数在列表里一次带出 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectPhaseMapper">
+
+    <select id="selectPhaseList" resultType="com.teamcollab.vo.PhaseVO">
+        SELECT ph.id,
+               ph.project_id,
+               ph.phase_name,
+               ph.sort_no,
+               ph.start_date,
+               ph.end_date,
+               ph.status,
+               ph.owner_member_id,
+               (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = ph.owner_member_id) AS owner_name,
+               ph.accept_status,
+               ph.retro_project_doc_id,
+               ph.accepted_by,
+               ph.accepted_at,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.phase_id = ph.id AND t.is_deleted = 0) AS task_total,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.phase_id = ph.id AND t.is_deleted = 0 AND t.status = 'DONE') AS task_done
+        FROM project_phase ph
+        WHERE ph.project_id = #{projectId}
+          AND ph.is_deleted = 0
+        ORDER BY ph.sort_no, ph.id
+    </select>
+
+</mapper>

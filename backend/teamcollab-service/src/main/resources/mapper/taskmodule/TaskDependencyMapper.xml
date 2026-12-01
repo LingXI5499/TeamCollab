@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 任务依赖边 -->
+<mapper namespace="com.teamcollab.mapper.taskmodule.TaskDependencyMapper">
+
+    <select id="selectByProject" resultType="com.teamcollab.pojo.entity.TaskDependencyEntity">
+        SELECT id, tenant_id, project_id, task_id, depends_on_task_id, dependency_type,
+               lag_days, create_time
+        FROM task_dependency
+        WHERE project_id = #{projectId}
+        ORDER BY id
+    </select>
+
+    <select id="selectByTaskId" resultType="com.teamcollab.pojo.entity.TaskDependencyEntity">
+        SELECT id, tenant_id, project_id, task_id, depends_on_task_id, dependency_type,
+               lag_days, create_time
+        FROM task_dependency
+        WHERE task_id = #{taskId}
+        ORDER BY id
+    </select>
+
+</mapper>

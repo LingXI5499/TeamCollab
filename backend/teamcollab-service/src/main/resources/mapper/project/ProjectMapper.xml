@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目列表与详情。租户隔离由拦截器追加 p.tenant_id。 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectMapper">
+
+    <sql id="ProjectColumns">
+        p.id,
+        p.project_code,
+        p.project_name,
+        p.goal,
+        p.description,
+        p.template_id,
+        p.industry,
+        p.owner_member_id,
+        (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = p.owner_member_id) AS owner_name,
+        p.start_date,
+        p.end_date,
+        p.verifier_policy,
+        p.default_verifier_member_id,
+        p.status,
+        (SELECT COUNT(*) FROM project_phase ph
+         WHERE ph.project_id = p.id AND ph.is_deleted = 0) AS phase_count,
+        (SELECT COUNT(*) FROM task t
+         WHERE t.project_id = p.id AND t.is_deleted = 0) AS task_count,
+        (SELECT COUNT(*) FROM task t
+         WHERE t.project_id = p.id AND t.is_deleted = 0 AND t.status = 'DONE') AS done_task_count
+    </sql>
+
+    <!-- 游标分页：id < cursorId，翻页代价恒定；列表上限 100 -->
+    <select id="selectProjectPage" resultType="com.teamcollab.vo.ProjectVO">
+        SELECT
+        <include refid="ProjectColumns"/>
+        FROM project p
+        WHERE p.is_deleted = 0
+        <if test="cursorId != null">
+            AND p.id &lt; #{cursorId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND p.project_name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND p.status = #{status}
+        </if>
+        ORDER BY p.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectProjectDetail" resultType="com.teamcollab.vo.ProjectVO">
+        SELECT
+        <include refid="ProjectColumns"/>
+        FROM project p
+        WHERE p.id = #{id}
+          AND p.is_deleted = 0
+    </select>
+
+    <select id="countByOwner" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM project
+        WHERE owner_member_id = #{memberId}
+          AND is_deleted = 0
+          AND status = 'ACTIVE'
+    </select>
+
+</mapper>

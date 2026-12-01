@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 任务完成条件 -->
+<mapper namespace="com.teamcollab.mapper.taskmodule.TaskConditionMapper">
+
+    <select id="selectByTaskId" resultType="com.teamcollab.pojo.entity.TaskConditionEntity">
+        SELECT id, tenant_id, task_id, content, required, checked, sort_no, create_time, update_time
+        FROM task_condition
+        WHERE task_id = #{taskId}
+        ORDER BY sort_no, id
+    </select>
+
+    <delete id="deleteByTaskId">
+        DELETE FROM task_condition
+        WHERE task_id = #{taskId}
+    </delete>
+
+</mapper>

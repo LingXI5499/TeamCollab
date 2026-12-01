@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 周计划：成员 × 项目 × 周一唯一 -->
+<mapper namespace="com.teamcollab.mapper.plan.WeekPlanMapper">
+
+    <sql id="WeekPlanColumns">
+        wp.id,
+        wp.project_id,
+        (SELECT p.project_name FROM project p WHERE p.id = wp.project_id) AS project_name,
+        wp.member_id,
+        (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = wp.member_id) AS member_name,
+        wp.week_start,
+        DATE_ADD(wp.week_start, INTERVAL 6 DAY) AS week_end,
+        wp.content,
+        wp.planned_hours,
+        wp.capacity_hours,
+        wp.status,
+        wp.version
+    </sql>
+
+    <select id="selectWeekPlans" resultType="com.teamcollab.vo.WeekPlanVO">
+        SELECT
+        <include refid="WeekPlanColumns"/>
+        FROM week_plan wp
+        WHERE wp.is_deleted = 0
+        <if test="projectId != null">
+            AND wp.project_id = #{projectId}
+        </if>
+        <if test="memberId != null">
+            AND wp.member_id = #{memberId}
+        </if>
+        <if test="weekStart != null">
+            AND wp.week_start = #{weekStart}
+        </if>
+        ORDER BY wp.week_start DESC, wp.id DESC
+        LIMIT 100
+    </select>
+
+    <select id="selectWeekPlan" resultType="com.teamcollab.vo.WeekPlanVO">
+        SELECT
+        <include refid="WeekPlanColumns"/>
+        FROM week_plan wp
+        WHERE wp.id = #{id}
+          AND wp.is_deleted = 0
+    </select>
+
+    <select id="selectByUnique" resultType="com.teamcollab.pojo.entity.WeekPlanEntity">
+        SELECT id, tenant_id, project_id, phase_id, member_id, week_start, content,
+               planned_hours, capacity_hours, status, version, create_time, update_time
+        FROM week_plan
+        WHERE member_id = #{memberId}
+          AND project_id = #{projectId}
+          AND week_start = #{weekStart}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

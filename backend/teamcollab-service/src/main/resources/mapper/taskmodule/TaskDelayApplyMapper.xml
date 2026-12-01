@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 任务延期申请 -->
+<mapper namespace="com.teamcollab.mapper.taskmodule.TaskDelayApplyMapper">
+
+    <select id="selectByTaskId" resultType="com.teamcollab.pojo.entity.TaskDelayApplyEntity">
+        SELECT id, tenant_id, apply_no, task_id, applicant_id, original_due, new_due,
+               delay_days, apply_times, reason, remedy_plan, approver_id, status,
+               reject_reason, applied_time, approved_time, create_time, update_time
+        FROM task_delay_apply
+        WHERE task_id = #{taskId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="countApproved" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM task_delay_apply
+        WHERE task_id = #{taskId}
+          AND status = 'APPROVED'
+    </select>
+
+</mapper>

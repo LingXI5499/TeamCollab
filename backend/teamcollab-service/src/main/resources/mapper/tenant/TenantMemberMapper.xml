@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 团队成员查询。tenant_id 由拦截器自动追加，此处不手写。 -->
+<mapper namespace="com.teamcollab.mapper.tenant.TenantMemberMapper">
+
+    <!-- 成员列表：团队身份 + 参与项目数 -->
+    <select id="selectMemberList" resultType="com.teamcollab.vo.TeamMemberVO">
+        SELECT m.id,
+               m.user_id,
+               m.user_name,
+               m.email,
+               m.phone,
+               m.dept,
+               m.team_role,
+               m.seat_status,
+               m.joined_at,
+               (SELECT COUNT(DISTINCT pm.project_id)
+                FROM project_member pm
+                WHERE pm.member_id = m.id
+                  AND pm.join_status = 'ACTIVE') AS project_count
+        FROM tenant_member m
+        WHERE m.is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (m.user_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR m.email LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY m.id DESC
+        LIMIT 200
+    </select>
+
+    <!-- 成员的项目角色汇总：一次查完，避免列表 N+1 -->
+    <select id="selectMemberProjectRoles" resultType="java.util.Map">
+        SELECT pmr.member_id AS memberId,
+               pr.role_code  AS roleCode
+        FROM project_member_role pmr
+        JOIN project_role pr ON pr.id = pmr.role_id
+        WHERE pr.is_deleted = 0
+          AND pmr.member_id IN
+        <foreach collection="memberIds" item="memberId" open="(" separator="," close=")">
+            #{memberId}
+        </foreach>
+    </select>
+
+    <select id="selectByUserId" resultType="com.teamcollab.pojo.entity.TenantMemberEntity">
+        SELECT id, tenant_id, user_id, user_name, email, phone, dept, team_role,
+               seat_status, joined_at, last_active, create_time, update_time, is_deleted
+        FROM tenant_member
+        WHERE user_id = #{userId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

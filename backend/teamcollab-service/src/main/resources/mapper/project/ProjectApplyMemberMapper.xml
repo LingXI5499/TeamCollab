@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目申请预招募成员 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectApplyMemberMapper">
+
+    <select id="selectByApplyId" resultType="com.teamcollab.pojo.entity.ProjectApplyMemberEntity">
+        SELECT id, tenant_id, apply_id, member_id, suggest_role_code, create_time
+        FROM project_apply_member
+        WHERE apply_id = #{applyId}
+        ORDER BY id
+    </select>
+
+</mapper>

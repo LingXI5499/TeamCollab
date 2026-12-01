@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目模板：平台级表，不参与租户隔离 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectTemplateMapper">
+
+    <select id="selectAvailable" resultType="com.teamcollab.pojo.entity.ProjectTemplateEntity">
+        SELECT id, tmpl_code, tmpl_name, version, status, content_json, publish_status,
+               plan_scope, content_hash, published_by, published_at, changelog,
+               source_version, default_role_template_code, create_time, update_time
+        FROM project_template
+        WHERE status = 1
+          AND publish_status = 'PUBLISHED'
+        ORDER BY id
+    </select>
+
+</mapper>

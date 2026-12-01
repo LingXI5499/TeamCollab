@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 任务协作者 -->
+<mapper namespace="com.teamcollab.mapper.taskmodule.TaskCollaboratorMapper">
+
+    <select id="selectMemberIds" resultType="java.lang.Long">
+        SELECT member_id
+        FROM task_collaborator
+        WHERE task_id = #{taskId}
+        ORDER BY id
+    </select>
+
+    <delete id="deleteByTaskId">
+        DELETE FROM task_collaborator
+        WHERE task_id = #{taskId}
+    </delete>
+
+</mapper>

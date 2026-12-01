@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 邀请查询。邀请码全局唯一。 -->
+<mapper namespace="com.teamcollab.mapper.tenant.TenantInviteMapper">
+
+    <select id="selectByCode" resultType="com.teamcollab.pojo.entity.TenantInviteEntity">
+        SELECT id, tenant_id, user_id, email, user_name, team_role, invite_code,
+               inviter_id, source, status, expire_time, accepted_time,
+               accept_member_id, accepted_user_id, create_time, update_time
+        FROM tenant_invite
+        WHERE invite_code = #{code}
+    </select>
+
+</mapper>

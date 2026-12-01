@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目成员：角色由 ProjectMemberRoleMapper 另行填充 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectMemberMapper">
+
+    <select id="selectProjectMembers" resultType="com.teamcollab.vo.ProjectMemberVO">
+        SELECT pm.member_id,
+               tm.user_name,
+               tm.email,
+               tm.dept,
+               pm.join_status
+        FROM project_member pm
+        JOIN tenant_member tm ON tm.id = pm.member_id
+        WHERE pm.project_id = #{projectId}
+          AND pm.join_status = 'ACTIVE'
+        ORDER BY pm.id
+    </select>
+
+    <select id="selectMember" resultType="com.teamcollab.pojo.entity.ProjectMemberEntity">
+        SELECT id, tenant_id, project_id, member_id, join_status, joined_at, left_at,
+               create_time, update_time
+        FROM project_member
+        WHERE project_id = #{projectId}
+          AND member_id = #{memberId}
+          AND join_status = 'ACTIVE'
+        LIMIT 1
+    </select>
+
+    <select id="selectByMember" resultType="com.teamcollab.pojo.entity.ProjectMemberEntity">
+        SELECT id, tenant_id, project_id, member_id, join_status, joined_at, left_at,
+               create_time, update_time
+        FROM project_member
+        WHERE member_id = #{memberId}
+          AND join_status = 'ACTIVE'
+    </select>
+
+</mapper>

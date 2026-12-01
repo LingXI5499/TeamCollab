@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 统计与工作台：只读聚合 -->
+<mapper namespace="com.teamcollab.mapper.stats.StatsMapper">
+
+    <select id="selectProjectOverview" resultType="com.teamcollab.vo.ProjectOverviewVO">
+        SELECT p.id AS project_id,
+               p.project_name,
+               (SELECT COUNT(*) FROM project_phase ph
+                WHERE ph.project_id = p.id AND ph.is_deleted = 0) AS phase_total,
+               (SELECT COUNT(*) FROM project_phase ph
+                WHERE ph.project_id = p.id AND ph.is_deleted = 0
+                  AND ph.accept_status = 'DONE') AS phase_done,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.project_id = p.id AND t.is_deleted = 0) AS task_total,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.project_id = p.id AND t.is_deleted = 0
+                  AND t.status = 'DONE') AS task_done,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.project_id = p.id AND t.is_deleted = 0
+                  AND t.due_date IS NOT NULL AND t.due_date &lt; CURDATE()
+                  AND t.status &lt;&gt; 'DONE') AS overdue_count,
+               (SELECT COUNT(*) FROM project_member pm
+                WHERE pm.project_id = p.id AND pm.join_status = 'ACTIVE') AS member_count
+        FROM project p
+        WHERE p.id = #{projectId}
+          AND p.is_deleted = 0
+    </select>
+
+    <!-- 成员负载：计划工时取周计划，实际工时取挂在该周下的日计划 -->
+    <select id="selectMemberLoads" resultType="com.teamcollab.vo.MemberLoadVO">
+        SELECT pm.member_id,
+               tm.user_name AS member_name,
+               COALESCE((SELECT SUM(wp.planned_hours)
+                         FROM week_plan wp
+                         WHERE wp.member_id = pm.member_id
+                           AND wp.project_id = pm.project_id
+                           AND wp.week_start = #{weekStart}
+                           AND wp.is_deleted = 0), 0) AS planned_hours,
+               COALESCE((SELECT SUM(dp.actual_hours)
+                         FROM daily_plan dp
+                         JOIN week_plan wp2 ON wp2.id = dp.week_plan_id
+                         WHERE wp2.member_id = pm.member_id
+                           AND wp2.project_id = pm.project_id
+                           AND wp2.week_start = #{weekStart}
+                           AND dp.is_deleted = 0), 0) AS actual_hours,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.assignee_id = pm.member_id
+                  AND t.project_id = pm.project_id
+                  AND t.is_deleted = 0) AS task_count,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.assignee_id = pm.member_id
+                  AND t.project_id = pm.project_id
+                  AND t.is_deleted = 0 AND t.status = 'DONE') AS done_count,
+               (SELECT COUNT(*) FROM task t
+                WHERE t.assignee_id = pm.member_id
+                  AND t.project_id = pm.project_id
+                  AND t.is_deleted = 0
+                  AND t.due_date IS NOT NULL AND t.due_date &lt; CURDATE()
+                  AND t.status &lt;&gt; 'DONE') AS overdue_count
+        FROM project_member pm
+        JOIN tenant_member tm ON tm.id = pm.member_id
+        WHERE pm.project_id = #{projectId}
+          AND pm.join_status = 'ACTIVE'
+        ORDER BY pm.member_id
+    </select>
+
+    <select id="selectCompletionTrend" resultType="java.util.Map">
+        SELECT DATE(t.completed_at) AS day,
+               COUNT(*) AS doneCount
+        FROM task t
+        WHERE t.project_id = #{projectId}
+          AND t.is_deleted = 0
+          AND t.status = 'DONE'
+          AND t.completed_at IS NOT NULL
+          AND t.completed_at &gt;= #{from}
+          AND t.completed_at &lt; DATE_ADD(#{to}, INTERVAL 1 DAY)
+        GROUP BY DATE(t.completed_at)
+        ORDER BY day
+    </select>
+
+    <!-- 延期分布：每个任务已批准延期次数分桶 0/1/2/3+ -->
+    <select id="selectDelayDistribution" resultType="java.util.Map">
+        SELECT CASE cnt
+                   WHEN 0 THEN '0'
+                   WHEN 1 THEN '1'
+                   WHEN 2 THEN '2'
+                   ELSE '3+'
+               END AS bucket,
+               COUNT(*) AS taskCount
+        FROM (
+            SELECT t.id, COUNT(d.id) AS cnt
+            FROM task t
+            LEFT JOIN task_delay_apply d ON d.task_id = t.id AND d.status = 'APPROVED'
+            WHERE t.project_id = #{projectId}
+              AND t.is_deleted = 0
+            GROUP BY t.id
+        ) x
+        GROUP BY bucket
+        ORDER BY bucket
+    </select>
+
+    <select id="selectOverdueByProject" resultType="com.teamcollab.vo.OverdueTaskVO">
+        SELECT t.id AS task_id,
+               t.task_no,
+               t.task_title,
+               t.project_id,
+               (SELECT p.project_name FROM project p WHERE p.id = t.project_id) AS project_name,
+               t.assignee_id,
+               (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = t.assignee_id) AS assignee_name,
+               t.due_date,
+               DATEDIFF(#{today}, t.due_date) AS overdue_days,
+               t.status
+        FROM task t
+        WHERE t.project_id = #{projectId}
+          AND t.is_deleted = 0
+          AND t.due_date IS NOT NULL
+          AND t.due_date &lt; #{today}
+          AND t.status &lt;&gt; 'DONE'
+        ORDER BY t.due_date, t.id
+        LIMIT 200
+    </select>
+
+</mapper>

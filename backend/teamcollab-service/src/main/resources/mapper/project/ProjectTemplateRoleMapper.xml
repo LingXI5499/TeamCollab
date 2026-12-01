@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目模板预置角色：平台级表 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectTemplateRoleMapper">
+
+    <select id="selectByTemplateId" resultType="com.teamcollab.pojo.entity.ProjectTemplateRoleEntity">
+        SELECT id, template_id, role_code, role_name, remark, create_time
+        FROM project_template_role
+        WHERE template_id = #{templateId}
+        ORDER BY id
+    </select>
+
+</mapper>

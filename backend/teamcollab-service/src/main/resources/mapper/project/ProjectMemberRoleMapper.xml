@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 成员与项目角色关联 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectMemberRoleMapper">
+
+    <select id="selectRoleCodes" resultType="java.lang.String">
+        SELECT r.role_code
+        FROM project_member_role mr
+        JOIN project_role r ON r.id = mr.role_id
+        WHERE mr.project_id = #{projectId}
+          AND mr.member_id = #{memberId}
+          AND r.is_deleted = 0
+        ORDER BY r.id
+    </select>
+
+    <!-- 一次查出项目内全部成员角色，Service 按 memberId 聚合 -->
+    <select id="selectMemberRoles" resultType="java.util.Map">
+        SELECT mr.member_id AS memberId,
+               r.role_code   AS roleCode,
+               r.role_name   AS roleName
+        FROM project_member_role mr
+        JOIN project_role r ON r.id = mr.role_id
+        WHERE mr.project_id = #{projectId}
+          AND r.is_deleted = 0
+        ORDER BY mr.member_id, r.id
+    </select>
+
+    <select id="selectByProjectAndMember" resultType="com.teamcollab.pojo.entity.ProjectMemberRoleEntity">
+        SELECT id, tenant_id, project_id, member_id, role_id, create_time
+        FROM project_member_role
+        WHERE project_id = #{projectId}
+          AND member_id = #{memberId}
+    </select>
+
+    <delete id="deleteByProjectAndMember">
+        DELETE FROM project_member_role
+        WHERE project_id = #{projectId}
+          AND member_id = #{memberId}
+    </delete>
+
+</mapper>

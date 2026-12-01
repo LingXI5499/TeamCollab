@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 计划条目：plan_level + plan_id 唯一去重 -->
+<mapper namespace="com.teamcollab.mapper.plan.PlanItemMapper">
+
+    <select id="selectByPlan" resultType="com.teamcollab.vo.PlanItemVO">
+        SELECT pi.id,
+               pi.plan_level,
+               pi.plan_id,
+               pi.task_id,
+               t.task_title,
+               t.status AS task_status,
+               pi.member_id,
+               (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = pi.member_id) AS member_name,
+               pi.planned_hours,
+               pi.actual_hours,
+               pi.sort_no
+        FROM plan_item pi
+        JOIN task t ON t.id = pi.task_id
+        WHERE pi.plan_level = #{planLevel}
+          AND pi.plan_id = #{planId}
+        ORDER BY pi.sort_no, pi.id
+    </select>
+
+    <select id="sumPlannedHours" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(planned_hours), 0)
+        FROM plan_item
+        WHERE plan_level = #{planLevel}
+          AND plan_id = #{planId}
+    </select>
+
+    <delete id="deleteByPlanAndTask">
+        DELETE FROM plan_item
+        WHERE plan_level = #{planLevel}
+          AND plan_id = #{planId}
+          AND task_id = #{taskId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,61 @@
+package com.teamcollab.service.taskmodule;
+
+import com.teamcollab.dto.TaskAssignDTO;
+import com.teamcollab.dto.TaskCreateDTO;
+import com.teamcollab.dto.TaskReasonDTO;
+import com.teamcollab.dto.TaskSubmitDTO;
+import com.teamcollab.dto.TaskUpdateDTO;
+import com.teamcollab.dto.TaskVerifyDTO;
+import com.teamcollab.vo.TaskDetailVO;
+import com.teamcollab.vo.TaskVO;
+
+import java.util.List;
+
+// 任务主流程：创建、编辑、改派、状态机流转与多维度列表
+public interface TaskService {
+
+    // 创建任务：至少 1 条必选完成条件，验收人按项目策略计算
+    TaskDetailVO create(TaskCreateDTO dto);
+
+    // 任务详情：条件 + 事件时间线 + 协作者
+    TaskDetailVO detail(Long id);
+
+    // 修改任务内容，条件整体覆盖
+    TaskDetailVO update(Long id, TaskUpdateDTO dto);
+
+    // 改派负责人，同时按项目策略重算验收人
+    TaskDetailVO assign(Long id, TaskAssignDTO dto);
+
+    // TODO / REOPENED -> DOING
+    TaskDetailVO start(Long id);
+
+    // DOING -> SUBMITTED，校验必选完成条件
+    TaskDetailVO submit(Long id, TaskSubmitDTO dto);
+
+    // SUBMITTED -> DONE，验收通过
+    TaskDetailVO verify(Long id, TaskVerifyDTO dto);
+
+    // SUBMITTED -> REJECTED，退回原因必填
+    TaskDetailVO reject(Long id, TaskReasonDTO dto);
+
+    // REJECTED -> REOPENED，重置完成条件
+    TaskDetailVO reopen(Long id);
+
+    // TODO / DOING -> BLOCKED，阻塞原因必填
+    TaskDetailVO block(Long id, TaskReasonDTO dto);
+
+    // BLOCKED -> 阻塞前状态
+    TaskDetailVO unblock(Long id);
+
+    // 我的任务（跨项目）
+    List<TaskVO> listMyTasks(String status, Boolean overdue, Long cursorId, Integer limit);
+
+    // 待我验收
+    List<TaskVO> listVerifierTasks(Long cursorId, Integer limit);
+
+    // 项目任务看板
+    List<TaskVO> listProjectTasks(Long projectId, String status, Long phaseId, Long cursorId, Integer limit);
+
+    // 逾期任务
+    List<TaskVO> listOverdueTasks(Long assigneeId, Long projectId, Integer limit);
+}

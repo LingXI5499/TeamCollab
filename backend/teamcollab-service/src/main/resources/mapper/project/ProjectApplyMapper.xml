@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目申请单 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectApplyMapper">
+
+    <select id="selectApplyList" resultType="com.teamcollab.vo.ProjectApplyVO">
+        SELECT a.id,
+               a.apply_no,
+               a.project_name,
+               a.goal,
+               a.template_id,
+               a.member_count,
+               a.applicant_id,
+               (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = a.applicant_id) AS applicant_name,
+               a.status,
+               a.reject_reason,
+               a.project_id,
+               a.apply_time
+        FROM project_apply a
+        <where>
+            <if test="status != null and status != ''">
+                a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.id DESC
+        LIMIT 100
+    </select>
+
+</mapper>

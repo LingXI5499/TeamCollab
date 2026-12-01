@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 阶段验收单：多轮提交，round 递增，历史轮次不覆盖 -->
+<mapper namespace="com.teamcollab.mapper.project.PhaseAcceptanceMapper">
+
+    <select id="selectMaxRound" resultType="java.lang.Integer">
+        SELECT COALESCE(MAX(round), 0)
+        FROM phase_acceptance
+        WHERE phase_id = #{phaseId}
+    </select>
+
+    <select id="selectByPhase" resultType="com.teamcollab.vo.PhaseAcceptanceVO">
+        SELECT pa.id,
+               pa.phase_id,
+               pa.round,
+               pa.applicant_id,
+               (SELECT tm.user_name FROM tenant_member tm WHERE tm.id = pa.applicant_id) AS applicant_name,
+               pa.approver_id,
+               pa.result,
+               pa.reason,
+               pa.applied_at,
+               pa.approved_at
+        FROM phase_acceptance pa
+        WHERE pa.phase_id = #{phaseId}
+        ORDER BY pa.round DESC
+    </select>
+
+</mapper>

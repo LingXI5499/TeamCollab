@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 项目角色 -->
+<mapper namespace="com.teamcollab.mapper.project.ProjectRoleMapper">
+
+    <select id="selectRoleList" resultType="com.teamcollab.vo.ProjectRoleVO">
+        SELECT r.id,
+               r.role_code,
+               r.role_name,
+               r.role_type,
+               r.data_scope,
+               (SELECT COUNT(*) FROM project_role_permission rp WHERE rp.role_id = r.id) AS perm_count,
+               (SELECT COUNT(*) FROM project_member_role mr WHERE mr.role_id = r.id) AS member_count
+        FROM project_role r
+        WHERE r.project_id = #{projectId}
+          AND r.is_deleted = 0
+        ORDER BY r.id
+    </select>
+
+    <!-- 角色治理模板：取最新已发布版本的权限/菜单 JSON，由 Service 解析后落项目内副本 -->
+    <select id="selectTemplatePermissionsJson" resultType="java.lang.String">
+        SELECT permissions_json
+        FROM role_template
+        WHERE role_code = #{roleCode}
+          AND scope = 'PROJECT'
+          AND publish_status = 'PUBLISHED'
+        ORDER BY version DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectTemplateMenusJson" resultType="java.lang.String">
+        SELECT menus_json
+        FROM role_template
+        WHERE role_code = #{roleCode}
+          AND scope = 'PROJECT'
+          AND publish_status = 'PUBLISHED'
+        ORDER BY version DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertRolePermission">
+        INSERT INTO project_role_permission (id, tenant_id, project_id, role_id, perm_code, create_time)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{roleId}, #{permCode}, NOW())
+    </insert>
+
+    <insert id="insertProjectMenu">
+        INSERT INTO project_menu (id, tenant_id, project_id, menu_code, parent_id, menu_name,
+                                  route_path, perm_code, sort_no, visible, create_time, update_time)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{menuCode}, 0, #{menuName},
+                #{routePath}, #{permCode}, #{sortNo}, 1, NOW(), NOW())
+    </insert>
+
+    <insert id="insertRoleMenu">
+        INSERT INTO project_role_menu (id, tenant_id, project_id, role_id, menu_id, visible, create_time)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{roleId}, #{menuId}, 1, NOW())
+    </insert>
+
+</mapper>

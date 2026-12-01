@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi, meApi } from '@/api'
 import { tokenStore } from '@/api/http'
+import { usePermissionStore } from '@/stores/permission'
 import type { CurrentUser, TeamBrief, LoginPayload } from '@/types/api'
 
 /**
@@ -24,6 +25,9 @@ export const useUserStore = defineStore('user', () => {
 
   /** 登录：成功后写入 token 与团队，并选定默认团队 */
   async function login(payload: LoginPayload) {
+    const permissionStore = usePermissionStore()
+    // 防止从其他角色退出后残留旧权限，平台账号也必须重新装载平台菜单。
+    permissionStore.reset()
     const result = await authApi.login(payload)
     tokenStore.save(result.accessToken, result.refreshToken)
     accessToken.value = result.accessToken
@@ -37,6 +41,8 @@ export const useUserStore = defineStore('user', () => {
 
     if (tenantId) {
       await switchTenant(tenantId)
+    } else {
+      await permissionStore.load()
     }
     await fetchProfile()
     return result
@@ -46,7 +52,6 @@ export const useUserStore = defineStore('user', () => {
   async function switchTenant(tenantId: string) {
     currentTenantId.value = tenantId
     tokenStore.saveTenant(tenantId)
-    const { usePermissionStore } = await import('./permission')
     await usePermissionStore().load()
   }
 
@@ -77,6 +82,7 @@ export const useUserStore = defineStore('user', () => {
     user.value = null
     teams.value = []
     currentTenantId.value = ''
+    usePermissionStore().reset()
   }
 
   return {

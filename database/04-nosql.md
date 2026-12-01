@@ -1,6 +1,6 @@
 # TeamCollab 非关系型存储设计
 
-> 关系型是唯一真相源（75 张表，见 `01-schema.sql`）。本文件只说明**哪些数据不该放 MySQL、放哪里、怎么保证一致**。
+> 关系型是唯一真相源（81 张表，见 `01-schema.sql`）。本文件只说明**哪些数据不该放 MySQL、放哪里、怎么保证一致**。
 > 原则：钱、权限、审批、审计只在 MySQL 内闭环；非关系型只承担「临时态、消息、检索、大对象」。
 
 ## 一、分库判据
@@ -187,7 +187,7 @@ spring:
     uris: ${ES_URIS:http://localhost:9200}
 ```
 
-## 群聊与知识库的存储分工（G 模块）
+## 群聊与协作文档的存储分工（G 模块）
 
 | 数据 | 主存 | 说明 |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ spring:
 | 消息全文检索 | ES 索引 `chat_message_idx` | 只索引 `content` + `channel_id` + `create_time`，不存附件本体 |
 | 已读游标 | MySQL `chat_read_cursor` | 单行更新，热点高时可搬到 Redis `tc:chat:cursor:{channelId}:{memberId}` |
 | 文件元数据 | MySQL `project_file` / `project_file_version` | 只存 `storage_key`、大小、版本；文件本体在对象存储 |
-| 知识库正文 | MySQL `wiki_page.content_md` | 正文与版本必须与权限、审计同库；HTML 渲染结果是缓存，可重建 |
-| 知识库检索 | ES 索引 `wiki_page_idx` | 按 `project_id` 过滤后全文检索，权限在应用层二次校验 |
+| 文档正文 | MySQL `project_doc.content_json` | 块结构与版本必须与权限、审计同库；`content_md` / `content_html` 是派生，可重建 |
+| 文档检索 | ES 索引 `project_doc_idx` | 按 `project_id` 过滤后全文检索，权限在应用层二次校验 |
 
 原则不变：**能重建的放缓存/搜索，不能重建的放 MySQL**。文件本体永远不进数据库。

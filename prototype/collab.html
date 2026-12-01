@@ -108,9 +108,9 @@
 <div class="hero">
   <div class="hero-inner">
     <div class="eyebrow">COLLABORATION · FILES · WIKI</div>
-    <h1>群聊是过程，文件是产物，知识库是结论。</h1>
-    <p>三块都挂在项目下，权限都归项目域，谁也不能跨项目读。<b style="color:#c7d2fe">真正的分歧只有一处：知识库到底是不是文件库？</b>不是——文件库存"原料"（二进制、不可编辑、按目录找），知识库存"结论"（文本、可编辑、有发布态、可全文检索）。这一页把三块的界面、通信方式与存储方案都摊开。</p>
-    <div class="hero-chips"><span>上行 REST · 下行 WebSocket</span><span>秒传 + 分片 + 版本</span><span>Markdown 为源文</span><span>项目内隔离</span><span>对象存储只存 key</span></div>
+    <h1>群聊是过程，上传制品是交付物，协作文档是共识。</h1>
+    <p>三块都挂在项目下，权限都归项目域，谁也不能跨项目读。<b style="color:#c7d2fe">关键区分不是"库 vs 库"，而是两种编辑模型：</b>上传制品（Word/Excel/图纸）传上来就只读，只能覆盖新版本；协作文档是类飞书的共享文档，多人同时编辑、行内评论、发布留版本。这一页把三块的界面、通信方式与存储方案都摊开。</p>
+    <div class="hero-chips"><span>上行 REST · 下行 WebSocket</span><span>秒传 + 分片 + 版本</span><span>Yjs 协同编辑</span><span>项目内隔离</span><span>对象存储只存 key</span></div>
   </div>
 </div>
 
@@ -121,8 +121,8 @@
         <div class="side-title">本页目录</div>
         <button class="side-item active" data-view="chat">群聊</button>
         <button class="side-item" data-view="files">项目文件</button>
-        <button class="side-item" data-view="wiki">知识库</button>
-        <button class="side-item" data-view="boundary">知识库 ≠ 文件库</button>
+        <button class="side-item" data-view="wiki">协作文档</button>
+        <button class="side-item" data-view="boundary">两类文件资产</button>
         <button class="side-item" data-view="loop">闭环检查</button>
       </div>
       <div class="side-card side-links">
@@ -237,13 +237,13 @@
       <!-- 知识库 -->
       <section id="view-wiki" hidden>
         <div class="panel-head">
-          <div><h2>知识库：写结论，不写进度</h2><p>项目规范、SOP、决策记录、环境清单、复盘。正文以 Markdown 为唯一真相，HTML 只是渲染缓存；只有「发布」才落历史版本。</p></div>
-          <span class="badge amber">project:wiki:*</span>
+          <div><h2>协作文档：类飞书的共享文档</h2><p>在系统里直接写、多人同时改。块结构 <span class="code">content_json</span> 是唯一真相，Markdown 与 HTML 都是派生；只有「发布」才落历史版本。</p></div>
+          <span class="badge amber">project:doc:*</span>
         </div>
 
         <div class="wiki">
           <div class="chat-col">
-            <div class="chat-hd">目录</div>
+            <div class="chat-hd">文档树</div>
             <div style="padding:8px 12px;font-size:10px;line-height:2.2;color:#475569">
               <b>项目交付规范</b><br/>
               &nbsp;&nbsp;<span class="cur">验收标准</span><br/>
@@ -251,29 +251,42 @@
               操作手册 / SOP<br/>
               决策记录 ADR<br/>
               环境与账号清单<br/>
-              <span style="color:#94a3b8">＋ 新建页面</span>
+              <span style="color:#94a3b8">＋ 新建文档</span>
             </div>
           </div>
           <div class="wiki-body">
-            <h3>验收标准 <span class="badge teal">PUBLISHED</span> <span class="badge">v2</span></h3>
-            <p style="color:#94a3b8">最后编辑：林知远 · 10-20 15:10</p>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <h3 style="margin:0">验收标准</h3>
+              <span class="badge teal">PUBLISHED</span><span class="badge">v2</span>
+              <span style="margin-left:auto;display:flex;gap:4px">
+                <span class="av" style="width:20px;height:20px;font-size:8px">林</span>
+                <span class="av" style="width:20px;height:20px;font-size:8px;background:#ecfdf5;color:#047857">周</span>
+                <span class="av" style="width:20px;height:20px;font-size:8px;background:#fffbeb;color:#b45309">柯</span>
+              </span>
+            </div>
+            <p style="color:#94a3b8">3 人正在编辑 · 光标带昵称色 · 自动保存每 30 秒</p>
             <h4>一、任务验收</h4>
             <ul>
-              <li>必选完成条件全部勾选，未勾完不能提交</li>
-              <li><b>验收人不能是任务负责人本人</b>，由阶段负责人或指定验收人验收</li>
+              <li>必选完成条件全部勾选，未勾完不能提交 <span class="badge rose">💬 2</span></li>
+              <li><b>验收人不能是任务负责人本人</b>，由阶段负责人或指定验收人验收 <span class="badge rose">💬 1</span></li>
               <li>驳回必须填原因，重提后 <code>round + 1</code>，历史轮次保留</li>
             </ul>
             <h4>二、阶段验收</h4>
             <ul><li>阶段负责人提交，项目负责人验收；提交人 ≠ 验收人</li></ul>
-            <div class="md-src">## 一、任务验收
-- 必选完成条件全部勾选
-- **验收人不能是任务负责人本人**
-- 驳回必须填原因，重提后 `round + 1`</div>
+            <div class="md-src">{"type":"doc","content":[
+  {"type":"heading","attrs":{"level":2},
+   "content":[{"type":"text","text":"一、任务验收"}]},
+  {"type":"bulletList","content":[{"type":"listItem","content":[
+    {"type":"paragraph","content":[
+      {"type":"text","text":"必选完成条件全部勾选"}]}]}]}
+]}</div>
           </div>
           <div class="chat-col" style="border-right:0">
-            <div class="chat-hd">大纲 / 版本</div>
-            <div style="padding:10px 12px;font-size:10px;color:#475569;line-height:2.1">
-              一、任务验收<br/>二、阶段验收<br/>三、命名规范
+            <div class="chat-hd">评论 / 版本</div>
+            <div style="padding:10px 12px;font-size:10px;color:#475569;line-height:1.9">
+              <b style="color:#1e293b">评论 3</b><br/>
+              <span style="color:#94a3b8">周砚</span> 第 2 段：<br/>验收人要不要提前指定？<span class="badge amber">未解决</span><br/><br/>
+              <span style="color:#94a3b8">林知远</span> 回复：<br/>按项目策略，DESIGNATED 时指定 <span class="badge teal">已解决</span>
               <div style="margin-top:10px;color:#94a3b8;font-size:9px">版本</div>
               v2 10-20 补充回避规则<br/>v1 09-18 首版
               <div style="margin-top:10px"><a href="#" style="color:#4338ca">对比两版</a></div>
@@ -281,55 +294,60 @@
           </div>
         </div>
 
-        <div class="grid-2" style="margin-top:14px">
-          <div class="card"><h3>Markdown 是什么</h3><p>用纯文本写格式：<span class="code"># 标题</span>、<span class="code">- 列表</span>、<span class="code">**加粗**</span>，存成 .md。好处是能看清哪一行被改过、能版本对比、能渲染成网页、能导出 PDF/Word。</p></div>
-          <div class="card"><h3>状态机只有三态</h3><ul><li>DRAFT 草稿：只有编辑者可见</li><li>PUBLISHED 发布：项目成员可读，落历史版本</li><li>ARCHIVED 归档：不再维护，仍可读</li></ul></div>
+        <div class="grid-3" style="margin-top:14px">
+          <div class="card"><h3>块结构为准</h3><p><span class="code">content_json</span> 存块模型；<span class="code">content_md</span> 供检索与导出，<span class="code">content_html</span> 是缓存，都能重建。</p></div>
+          <div class="card"><h3>协同用 CRDT</h3><p>Yjs + WebSocket 二进制帧；离线改动重连自动合并，不弹"文件已被修改"，服务端只转发与落盘。</p></div>
+          <div class="card"><h3>评论锚定到块</h3><p>锚 <span class="code">block_id</span> 而不是字符位置，块被编辑后锚点仍在；解决后折叠不删除。</p></div>
         </div>
-        <div class="callout info"><b>不写进度：</b>进度是任务与计划系统的实时数据，去工作台看板看。知识库只沉淀"已经想明白的结论"；<b>不全局共享</b>——默认项目内可见，跨项目复用的规范属于租户级知识库，列为二期。</div>
+        <div class="callout info"><b>不写进度：</b>进度是任务与计划系统的实时数据，去工作台看板看。文档只沉淀"已经想明白的结论"；<b>项目内可见</b>，跨项目复用的规范属于租户级文档，列为二期。</div>
       </section>
 
       <!-- 边界 -->
       <section id="view-boundary" hidden>
         <div class="panel-head">
-          <div><h2>知识库 ≠ 文件库</h2><p>两者都放"文档"，但生命周期、编辑方式、检索方式完全不同。判断标准一句话：文件库存原料，知识库存结论。</p></div>
+          <div><h2>两类"文件"资产，别混</h2><p>项目里的文件有两种：传上来的成品，和在系统里协作写出来的文档。都叫文件，但编辑模型完全不同。</p></div>
           <span class="badge rose">最容易混的地方</span>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>维度</th><th>项目文件 project_file</th><th>知识库 wiki_page</th></tr></thead>
+          <thead><tr><th>维度</th><th>上传制品 project_file</th><th>在线协作文档 project_doc</th></tr></thead>
           <tbody>
-            <tr><td>存什么</td><td>外部产出的二进制：docx / xlsx / 图纸</td><td>系统内写出来的文本：规范 / SOP / 决策</td></tr>
-            <tr><td>怎么产生</td><td>上传，内容在系统外已定稿</td><td>在系统内编辑，随讨论迭代</td></tr>
-            <tr><td>能不能改</td><td class="no">不能改内容，只能覆盖新版本</td><td class="ok">直接改，改完发布</td></tr>
-            <tr><td>检索</td><td>目录 + 文件名 + 后缀</td><td>正文全文检索 + 标题树</td></tr>
-            <tr><td>典型动作</td><td>下载、预览、回滚版本</td><td>阅读、编辑、对比版本、导出</td></tr>
-            <tr><td>举例</td><td>校园助手需求规格说明书.docx</td><td>需求评审怎么开、验收标准怎么写</td></tr>
+            <tr><td>是什么</td><td>Word/Excel/图纸做完再传上来的成品</td><td>在系统里写、多人同时改的文档</td></tr>
+            <tr><td>形态</td><td class="no">二进制，系统读不懂内容</td><td class="ok">块结构 JSON，系统完全理解</td></tr>
+            <tr><td>能否在线改</td><td class="no">不能，只能覆盖上传新版本</td><td class="ok">能，多人实时协同</td></tr>
+            <tr><td>版本怎么来</td><td>每次上传一个新文件</td><td>每次发布留内容快照，可 diff 到行</td></tr>
+            <tr><td>检索</td><td>只能搜文件名</td><td>能搜正文，定位到段落</td></tr>
+            <tr><td>典型内容</td><td>需求规格说明书.docx、验收报告.xlsx</td><td>项目规范、SOP、决策记录、复盘</td></tr>
           </tbody>
         </table></div>
-        <div class="callout warn"><b>判定口诀：</b>如果有人说"把这份 Word 传到知识库"，先问一句——他是想<b>归档</b>（该进文件库），还是想让它<b>被搜到</b>（该把内容写成页面）。</div>
+        <div class="callout warn"><b>判定口诀：</b>要<b>交给客户归档</b>的，走上传制品；要<b>边写边对齐</b>的，走协作文档。同一份内容两边都可能有——定稿前在文档里协作，定稿后导出 PDF 传成制品。</div>
       </section>
 
       <!-- 闭环 -->
       <section id="view-loop" hidden>
         <div class="panel-head">
-          <div><h2>业务闭环检查</h2><p>核心链路已闭环：注册 → 开通 → 付费 → 初始化 → 建项目 → 拆阶段 → 派任务 → 提交 → 验收 → 阶段验收 → 交付 → 续费/退款 → 工单。下面是仍未覆盖的六处。</p></div>
-          <span class="badge slate">6 个缺口</span>
+          <div><h2>业务闭环检查</h2><p>从注册到退租的完整链路，每一环都有表、有接口、有验收点。本页补齐的是原先缺的四处：搜索、导出、催收、复盘；注销与通知触达也已落表。</p></div>
+          <span class="badge teal">12 环全覆盖</span>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>闭环环节</th><th>状态</th><th>缺口与影响</th><th>建议排期</th></tr></thead>
+          <thead><tr><th>环节</th><th>承载</th><th>表 / 接口</th><th>状态</th></tr></thead>
           <tbody>
-            <tr><td>注册 / 登录 / 会话跟踪</td><td class="ok">已设计</td><td>—</td><td>一期</td></tr>
-            <tr><td>开通 / 付费 / 退款 / 对账</td><td class="ok">已设计</td><td>缺催收流程（PAST_DUE 有字段没流程）</td><td>二期</td></tr>
-            <tr><td>建项目 → 阶段 → 任务 → 验收</td><td class="ok">已设计</td><td>—</td><td>一期</td></tr>
-            <tr><td>周计划 → 日计划</td><td class="ok">已设计</td><td>—</td><td>一期</td></tr>
-            <tr><td>群聊 / 文件 / 知识库</td><td class="ok">本页补齐</td><td>—</td><td>二期</td></tr>
-            <tr><td>全局搜索（任务/文件/知识库一个框）</td><td class="no">缺</td><td>项目大了找不到东西</td><td>二期（ES 统一索引）</td></tr>
-            <tr><td>数据导出（项目报告 / 任务清单）</td><td class="no">缺</td><td>交付要交材料只能手工截屏</td><td>二期（异步导出）</td></tr>
-            <tr><td>复盘归档（阶段结束自动生成骨架）</td><td class="no">缺</td><td>复盘靠自觉，容易不写</td><td>二期（模板 + 定时任务）</td></tr>
-            <tr><td>通知触达（邮件 / SMS 模板与重试）</td><td class="no">缺</td><td>有 notification 表，没有投递流程</td><td>二期</td></tr>
-            <tr><td>租户注销与数据导出</td><td class="no">缺</td><td>客户退租时无法交付数据</td><td>三期（合规）</td></tr>
+            <tr><td>注册 · 邮箱/手机认证</td><td>认证</td><td>`sys_user` `verification_code`</td><td class="ok">已设计</td></tr>
+            <tr><td>登录 · 会话跟踪 · 改密</td><td>认证</td><td>`user_session` · `/api/sessions*`</td><td class="ok">已设计</td></tr>
+            <tr><td>开通 · 付费 · 开票</td><td>商业化</td><td>`subscription_order` `invoice`</td><td class="ok">已设计</td></tr>
+            <tr><td><b>续费催收</b>（T7/T3/T1 · O1/O7 · 停服）</td><td>商业化</td><td>`dunning_task` · `/api/platform/dunning-tasks*`</td><td class="ok">本轮补齐</td></tr>
+            <tr><td>退款（客服初审 + 超管终审）</td><td>商业化</td><td>`refund_order` · `active_slot` 唯一在途</td><td class="ok">已设计</td></tr>
+            <tr><td>建项目 · 阶段 · 任务 · 验收</td><td>交付主线</td><td>`project` `task` · `chk_task_no_self_verify`</td><td class="ok">已设计</td></tr>
+            <tr><td><b>阶段复盘归档</b></td><td>交付主线</td><td>`project_phase.retro_doc_id` · `POST /api/phases/{id}/retrospective`</td><td class="ok">本轮补齐</td></tr>
+            <tr><td>周计划 → 日计划</td><td>交付主线</td><td>`week_plan` `daily_plan` `plan_item`</td><td class="ok">已设计</td></tr>
+            <tr><td>群聊 · 上传制品 · 协作文档</td><td>协作</td><td>`chat_*` `project_file*` `project_doc*`</td><td class="ok">本轮补齐</td></tr>
+            <tr><td><b>全局搜索</b>（任务/文件/文档）</td><td>协作</td><td>ES `project_doc_idx` · `GET /api/search`</td><td class="ok">本轮补齐</td></tr>
+            <tr><td><b>异步导出</b>（报告/清单/审计/打包）</td><td>治理</td><td>`export_task` · `POST /api/exports`</td><td class="ok">本轮补齐</td></tr>
+            <tr><td><b>通知触达</b>（模板 + 偏好 + 重试）</td><td>治理</td><td>`notification_template` `notification_preference`</td><td class="ok">本轮补齐</td></tr>
+            <tr><td><b>租户注销与数据交付</b></td><td>平台</td><td>`tenant_offboarding` · `/api/teams/{id}/offboarding-requests*`</td><td class="ok">本轮补齐</td></tr>
           </tbody>
         </table></div>
-        <div class="deep-links"><a href="pc.html#workbench">工作台看板</a><a href="rules.html">业务规则</a><a href="scope.html">开发范围</a><a href="../docs/collaboration-design.md">协作域设计文档</a></div>
+        <div class="callout teal"><b>闭环口径：</b>每一环都要能回答四个问题——谁发起、写哪张表、接口是什么、失败怎么退。答不全的一律不算闭环，宁可标"未做"也不写"已支持"。</div>
+        <div class="callout warn"><b>仍未做（明确不做，不是漏）：</b>对外分享链接（需 <span class="code">project_doc_share</span>）、租户级文档库、多维表格视图。这三项目前不在一期范围。</div>
       </section>
     </main>
   </div>

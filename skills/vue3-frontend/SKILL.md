@@ -96,3 +96,12 @@ src/
 - 颜色取 CSS 变量，同一页面不超过 5 个色系；禁用 3D 与默认花哨动效。
 - 超过 500 点开 `dataZoom` 或 `sampling: 'lttb'`；空数据渲染空态而非空画布。
 - 用 `ResizeObserver` 自适应，`onUnmounted` 里 `dispose()`。
+
+## 协作文档与导出
+
+- 文档编辑器用 **Tiptap**（ProseMirror），协同接入 **Yjs**：`useDocCollab.ts` 负责 WS 连接、awareness、断线重发。
+- 块组件按类型拆分（`blocks/HeadingBlock.vue`、`blocks/TableBlock.vue`），禁止一个组件里 if-else 铺十种块。
+- 评论面板锚定 `blockId`，解决后折叠不删除；@ 复用通知通道。
+- 阅读态与编辑态分开路由或分栏，只读成员不渲染编辑器工具栏。
+- 导出中心四态齐全：排队（PENDING）、生成中（RUNNING）、可下载（SUCCESS）、已过期（EXPIRED）；下载用签名 URL，不使用 <a download> 直链。
+- 大列表与搜索结果分页加载，禁止一次渲染上千条。

@@ -1,7 +1,7 @@
 # 线 3 · 商业与协作：开发任务与验收清单
 
-> 负责人：开发 C ｜ 后端独占包：`billing` `support` `chat` `file` `wiki` `notification` `audit`
-> 前端独占目录：`views/billing` `views/support` `views/chat` `views/file` `views/wiki`
+> 负责人：开发 C ｜ 后端独占包：`billing` `support` `chat` `file` `doc` `notification` `audit`
+> 前端独占目录：`views/billing` `views/support` `views/chat` `views/file` `views/doc`
 > 依据：`docs/api-design.md` §6.1/§6/§7/§8，`database/01-schema.sql` 模块 D/E/G（27 张表）
 
 ## 0. 开工前置
@@ -24,10 +24,15 @@
 | T3-07 | 项目文件：目录树、上传、覆盖版本、签名下载 | `project_folder` `project_file` `project_file_version` | `/api/projects/{id}/folders*`、`/api/folders/{id}/files`、`/api/files/*` | `ProjectFileExplorer.vue` | T2-04 |
 | T3-07a | **分片上传与秒传**：预签名凭证、init/part/complete、SHA-256 秒传 | `project_file.file_hash` | `/api/files/check-hash`、`/upload-tickets` | `FileUploader.vue` | T3-07 |
 | T3-07b | **预览与安全**：Office 转 PDF 缓存、图片缩略图、ClamAV 异步扫描 | `project_file` | `/download-url`、`/preview-url` | `FilePreviewDrawer.vue` | T3-07 |
-| T3-08 | 知识库：页面树、Markdown 编辑、发布、版本对比 | `wiki_page` `wiki_page_version` | `/api/projects/{id}/wiki/pages*`、`/api/wiki/pages*` | `WikiSpace.vue` `WikiEditor.vue` | T2-04 |
-| T3-08a | **知识库检索与导出**：ES 索引、按项目过滤、单页/整库导出 | `wiki_page` + ES | `/wiki/search`、`/export` | `WikiSearchBar.vue` | T3-08 |
+| T3-08 | 协作文档：文档树、块编辑器、发布、版本 diff | `project_doc` `project_doc_version` | `/api/projects/{id}/docs*`、`/api/docs*` | `DocSpace.vue` `BlockDocEditor.vue` | T2-04 |
+| T3-08b | **协同编辑**：Yjs CRDT、WS 二进制帧、在线光标、断线补发、定时落盘 | `project_doc.content_json` | `ws://host/ws/docs/{docId}` | `useDocCollab.ts` | T3-08 |
+| T3-08c | **行内评论**：块锚定、回复、解决、@ 通知 | `project_doc_comment` | `/api/docs/{id}/comments*` | `DocCommentPanel.vue` | T3-08 |
+| T3-08a | **文档检索与导出**：ES 索引、按项目过滤、单篇/整库导出 | `project_doc` + ES | `/docs/search`、`/export` | `DocSearchBar.vue` | T3-08 |
 | T3-09 | 通知：站内信、已读、邮件/SMS 触达 | `notification` `outbox_event` | `/api/notifications*` | `NotificationCenter.vue` | 阶段 0 |
 | T3-10 | 审计：查询、筛选、导出 | `operation_log` | `/api/audit-logs*` | `AuditLogList.vue` | T1-09 |
+| T3-11 | **导出中心**：项目报告 / 任务清单 / 成员负载 / 审计 / 文档打包，异步 + 签名下载 | `export_task` | `/api/exports*` | `ExportCenter.vue` | T3-02 |
+| T3-12 | **催收**：到期前 T7/T3/T1、逾期 O1/O7、停服；同一订单同阶段只催一次 | `dunning_task` | `/api/platform/dunning-tasks*` | `DunningBoard.vue` | T3-02 |
+| T3-13 | **通知模板与偏好**：模板 CRUD、按场景/渠道开关、退订 | `notification_template` `notification_preference` | `/api/platform/notification-templates*`、`/api/users/me/notification-preferences` | `NotificationSettings.vue` | T3-09 |
 
 ## 2. 验收清单
 
@@ -75,21 +80,43 @@
 - [ ] 扩展名白名单 + MIME 魔数校验，伪装扩展名被拒；病毒扫描未通过的文件禁止下载
 - [ ] Office 预览异步转 PDF，未就绪返回 `202`，前端显示"转换中"
 
-### 2.6 知识库
+### 2.6 协作文档
 
-- [ ] 知识库只有「发布」才写入历史版本，草稿保存不膨胀版本
-- [ ] 正文以 `content_md` 为准，`content_html` 可重建（清空后能重新渲染）
+- [ ] 只有「发布」才写入历史版本，草稿保存不膨胀版本
+- [ ] 块结构 `content_json` 为唯一真相，`content_md` / `content_html` 可重建（清空后能重新生成）
+- [ ] 两人同时编辑同一段不冲突：CRDT 合并，刷新后内容一致，不出现「文件已被修改」
+- [ ] 只读成员能实时看到内容但不能提交更新（服务端拒绝）
+- [ ] 行内评论锚定到块，块被编辑后锚点仍在；解决后折叠不删除
 - [ ] 全文检索先按 `project_id` 过滤，再校验项目成员，ES 不承担鉴权
 - [ ] 跨项目引用同一页面被拒（页面不可跨项目移动）
 - [ ] 整库导出 zip 保留目录结构，导出动作写审计
 
-### 2.7 通知与审计
+### 2.7 导出
+
+- [ ] 导出全部异步：`POST /api/exports` 返回 202 + taskId，完成后写通知，前端轮询或收推送
+- [ ] 文件 7 天过期；下载走签名 URL；导出动作写 `operation_log`
+- [ ] 大导出分页生成，单次上限 10 万行，超限提示缩小范围
+
+### 2.8 催收
+
+- [ ] 按「订单 + 阶段」唯一（`uk_order_stage`），同一阶段不重复催
+- [ ] 待执行任务必须有 `next_run_at`；发送后置 SENT，失败重试 3 次后置 SKIPPED 并记原因
+- [ ] 逾期 O7 仍失败则停服（`tenant.status=SUSPENDED`），停服写审计并通知客服
+- [ ] 客户完成支付后，未执行的催收任务全部置 DONE
+
+### 2.9 通知模板与偏好
+
+- [ ] 文案只走 `notification_template`，代码里不拼字符串；模板支持 `${var}`
+- [ ] 发送前查 `notification_preference`，已退订的渠道不发送（站内信不可退订）
+- [ ] 模板停用后新消息不再使用，历史消息不受影响
+
+### 2.10 通知与审计
 
 - [ ] `notification` 按 `(event_id, receiver_id)` 去重，重复消费不重复发
 - [ ] `outbox_event` 与业务同事务写入，投递失败可重试
 - [ ] `operation_log` 只追加，任何接口都不提供物理删改；导出需二次确认并写审计
 
-### 2.8 交付定义（DoD）
+### 2.11 交付定义（DoD）
 
 - [ ] 金额相关单测覆盖：折扣、券、部分退、跨期退、红冲
 - [ ] 对象存储异常有降级提示，不吞异常

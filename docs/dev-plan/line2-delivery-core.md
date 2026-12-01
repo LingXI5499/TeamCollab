@@ -26,6 +26,7 @@
 | T2-10 | 日计划（周下拆分）：生成、编辑、提交锁定、解锁 | `daily_plan` `plan_item` | `/api/plans/daily*` | `DailyPlanList.vue` | T2-09 |
 | T2-11 | 工作台看板：以周计划为主线的进度视图 | `week_plan` `daily_plan` `task` | `GET /api/reports/workbench` | `WorkbenchBoard.vue` | T2-09 |
 | T2-12 | 统计报表：完成率趋势、成员负载、延期分布 | 聚合查询 | `GET /api/reports/*` | `components/charts/*`（ECharts） | T2-11 |
+| T2-13 | **阶段复盘归档**：验收通过自动生成文档骨架并回填 `retro_doc_id` | `project_phase.retro_doc_id` `project_doc` | `POST /api/phases/{id}/retrospective` | `PhaseRetroPanel.vue` | T2-05 |
 
 ## 2. 验收清单
 
@@ -64,7 +65,13 @@
 - [ ] 拿别的租户的 `projectId` 请求 → `403`
 - [ ] 同一人在两个项目角色不同，权限不叠加
 
-### 2.6 交付定义（DoD）
+### 2.6 阶段复盘
+
+- [ ] 阶段验收通过后自动生成复盘文档（骨架含：目标 / 实际 / 延期原因 / 改进项），回填 `project_phase.retro_doc_id`
+- [ ] 幂等：重复触发返回同一篇文档，不重复创建
+- [ ] 文档归项目文档库，权限与项目一致；生成后给阶段负责人发通知
+
+### 2.7 交付定义（DoD）
 
 - [ ] 状态机集中在单一 Service 方法：校验状态 → 校验条件 → 变更 → 写审计 → 发事件
 - [ ] 列表接口分页上限 100，禁止全表返回

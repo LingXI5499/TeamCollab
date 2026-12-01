@@ -85,7 +85,7 @@ resources/mapper/<模块>/XxxMapper.xml      SQL 全部写在 XML
 | `support` | 工单、客服只读授权 | 线 3 |
 | `chat` | 项目群聊、消息、已读游标（WS 接入层在 `service/websocket`，本模块只管落库与查询） | 线 3 |
 | `file` | 项目目录、文件、历史版本 | 线 3 |
-| `wiki` | 知识库页面与发布版本 | 线 3 |
+| `doc` | 项目协作文档：块结构、协同编辑接入、行内评论、发布版本 | 线 3 |
 | `notification` | 站内信、邮件/SMS 触达 | 线 3 |
 | `audit` | 操作审计查询与导出 | 线 3 |
 
@@ -97,7 +97,7 @@ resources/mapper/<模块>/XxxMapper.xml      SQL 全部写在 XML
 frontend/src/
 ├── api/            按后端模块分文件：auth.ts / rbac.ts / project.ts / billing.ts ...
 ├── views/          与后端模块同名目录：auth / platform / team / project / task / plan
-│                   / workbench / billing / support / chat / file / wiki
+│                   / workbench / billing / support / chat / file / doc
 ├── components/     跨页复用组件；图表统一放 components/charts/
 ├── stores/         Pinia：permission.ts（权限与菜单）、user.ts、team.ts
 ├── router/         index.ts + 按模块拆分的路由表
@@ -128,4 +128,4 @@ frontend/src/
 | --- | --- | --- | --- |
 | 线 1 平台与权限 | `auth` `rbac` `platform` `dict` | `views/auth` `views/platform` | `docs/dev-plan/line1-platform-rbac.md` |
 | 线 2 交付主线 | `tenant` `project` `taskmodule` `plan` `comment` `stats` | `views/team` `views/project` `views/task` `views/plan` `views/workbench` | `docs/dev-plan/line2-delivery-core.md` |
-| 线 3 商业与协作 | `billing` `support` `chat` `file` `wiki` `notification` `audit` | `views/billing` `views/support` `views/chat` `views/file` `views/wiki` | `docs/dev-plan/line3-billing-collab.md` |
+| 线 3 商业与协作 | `billing` `support` `chat` `file` `doc` `notification` `audit` | `views/billing` `views/support` `views/chat` `views/file` `views/doc` | `docs/dev-plan/line3-billing-collab.md` |

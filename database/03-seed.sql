@@ -945,7 +945,7 @@ JOIN daily_plan d ON d.tenant_id = @tenant_id AND d.plan_date = '2026-12-01'
 JOIN task t ON t.tenant_id = @tenant_id AND t.task_no = v.task_no AND t.is_deleted = 0;
 
 -- ============================================================================
--- 9.3 协作与内容：项目群、项目文件、知识库
+-- 9.3 协作与内容：项目群、项目文件、项目文档
 -- 只灌演示所需的最小集；会话与验证码属于运行时数据，不预置
 -- ============================================================================
 INSERT IGNORE INTO chat_channel (tenant_id, project_id, channel_code, channel_name, channel_type, status, created_by)
@@ -1012,22 +1012,24 @@ SELECT @tenant_id, @file_acc, 1, 'tenant/1/project/1/file/accept-report-v1.xlsx'
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'li.ke@xingzhou.com'),
        '阶段验收首版', '2026-11-30 18:20:00';
 
-INSERT IGNORE INTO wiki_page (tenant_id, project_id, parent_id, title, content_md, content_html,
+INSERT IGNORE INTO project_doc (tenant_id, project_id, parent_id, title, content_json, content_md, content_html,
                               status, version_no, editor_id, sort_no)
 SELECT @tenant_id, @p_campus, 0, '项目交付规范',
+       '{"type":"doc","content":[{"type":"heading","attrs":{"level":1},"content":[{"type":"text","text":"项目交付规范"}]},{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"验收标准"}]},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"必选完成条件全部勾选"}]}]},{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"验收人不能是任务负责人本人"}]}]}]}]}',
        '# 项目交付规范\n\n## 验收标准\n- 必选完成条件全部勾选\n- 验收人不能是任务负责人本人\n',
        '<h1>项目交付规范</h1>', 'PUBLISHED', 2,
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'), 10
 UNION ALL
 SELECT @tenant_id, @p_campus, 0, '环境与账号清单',
+       '{"type":"doc","content":[{"type":"heading","attrs":{"level":1},"content":[{"type":"text","text":"环境与账号清单"}]},{"type":"paragraph","content":[{"type":"text","text":"测试环境：test.xingzhou.local"}]}]}',
        '# 环境与账号清单\n\n| 环境 | 地址 |\n| --- | --- |\n| 测试 | test.xingzhou.local |\n',
        '<h1>环境与账号清单</h1>', 'DRAFT', 1,
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'zhou.yuan@xingzhou.com'), 20;
 
-SET @wiki_spec = (SELECT id FROM wiki_page WHERE project_id = @p_campus AND parent_id = 0 AND title = '项目交付规范');
-SET @wiki_env = (SELECT id FROM wiki_page WHERE project_id = @p_campus AND parent_id = 0 AND title = '环境与账号清单');
+SET @wiki_spec = (SELECT id FROM project_doc WHERE project_id = @p_campus AND parent_id = 0 AND title = '项目交付规范');
+SET @wiki_env = (SELECT id FROM project_doc WHERE project_id = @p_campus AND parent_id = 0 AND title = '环境与账号清单');
 
-INSERT IGNORE INTO wiki_page_version (tenant_id, page_id, version_no, title, content_md, editor_id, change_note, create_time)
+INSERT IGNORE INTO project_doc_version (tenant_id, doc_id, version_no, title, content_md, editor_id, change_note, create_time)
 SELECT @tenant_id, @wiki_spec, 1, '项目交付规范',
        '# 项目交付规范\n\n## 验收标准\n- 必选完成条件全部勾选\n',
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'),
@@ -1042,6 +1044,32 @@ SELECT @tenant_id, @wiki_env, 1, '环境与账号清单',
        '# 环境与账号清单\n\n| 环境 | 地址 |\n| --- | --- |\n| 测试 | test.xingzhou.local |\n',
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'zhou.yuan@xingzhou.com'),
        '首版', '2026-11-28 09:30:00';
+
+-- ============================================================================
+-- 9.4 通知模板：邮件/站内信文案统一走模板，代码里不拼文案
+-- ============================================================================
+INSERT IGNORE INTO notification_template (template_code, template_name, scene, channel,
+                                          title_tpl, content_tpl, variables_json, status)
+VALUES ('TASK_ASSIGNED', '任务指派通知', 'TASK', 'IN_APP',
+        '任务指派给你：${taskTitle}',
+        '${assignerName} 把「${taskTitle}」指派给你，截止 ${dueDate}。',
+        '{"taskTitle":"任务标题","assignerName":"指派人","dueDate":"截止日期"}', 1),
+       ('TASK_VERIFY_REJECTED', '任务退回通知', 'TASK', 'IN_APP',
+        '任务被退回：${taskTitle}',
+        '验收人 ${verifierName} 退回了「${taskTitle}」，原因：${reason}。',
+        '{"taskTitle":"任务标题","verifierName":"验收人","reason":"退回原因"}', 1),
+       ('PHASE_RETRO_READY', '阶段复盘已生成', 'PHASE', 'IN_APP',
+        '阶段「${phaseName}」复盘页已生成',
+        '「${phaseName}」验收通过，系统已按模板生成复盘页，请补充结论。',
+        '{"phaseName":"阶段名称"}', 1),
+       ('DUNNING_T3', '续费提醒（到期前 3 天）', 'BILLING', 'EMAIL',
+        '【TeamCollab】${tenantName} 的订阅将于 ${periodEnd} 到期',
+        '${tenantName} 的 ${planName} 将于 ${periodEnd} 到期，席位 ${seatCount}，应付 ${amount} 元。',
+        '{"tenantName":"团队名称","planName":"套餐","periodEnd":"到期日","seatCount":"席位数","amount":"金额"}', 1),
+       ('OFFBOARD_READY', '数据包已就绪', 'OFFBOARD', 'EMAIL',
+        '【TeamCollab】${tenantName} 的数据包已生成',
+        '数据包已生成，${expireAt} 前可下载，逾期将自动删除。',
+        '{"tenantName":"团队名称","expireAt":"过期时间"}', 1);
 
 -- ============================================================================
 -- 10. 商业化：订单、支付回调、退款、发票、优惠券

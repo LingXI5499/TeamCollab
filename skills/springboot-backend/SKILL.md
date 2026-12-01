@@ -175,3 +175,38 @@ teamcollab-service/src/main/java/com/teamcollab/
 - Long 型 ID 返回前端用 `common/json` 的序列化器转字符串，避免精度丢失。
 - 批量接口限制条数；导出走异步 + 分页。
 - 横切包 `task` 与业务模块 `task` 同名，业务模块统一叫 `taskmodule`。
+
+## 九、协作与闭环能力的固定写法
+
+### 协同编辑（文档）
+
+- 文档正文以块结构 `content_json` 为唯一真相，`content_md` / `content_html` 都是派生，服务端保存时生成。
+- 协同用 **Yjs（CRDT）**，不用 OT；WS 走**二进制帧**（`y-protocols`），与群聊共用网关但 path 不同（`/ws/docs/{docId}`）。
+- 服务端只转发与持久化：每 30 秒或每 200 次更新落一次库，静止 5 秒强制落盘；`awareness`（光标/昵称色）不落库。
+- 提交更新前校验 `project:doc:edit`；只读成员可订阅不可提交。冲突由 CRDT 合并，**不返回 409**。
+
+### 群聊
+
+- **上行 REST、下行 WebSocket**：发送必须落库、幂等、写审计，WS 只推已落库消息；多实例用 Redis Pub/Sub。
+- 客户端 `clientMsgId` + 唯一键去重；排序只认落库 id；断线用 `afterId` 补齐；WS 不可用降级 15s 轮询。
+
+### 文件
+
+- 后端只签预签名凭证，二进制不经应用服务器；路径 `tenant/{tid}/project/{pid}/file/{hash前2}/uuid.ext`。
+- 秒传靠 `(project_id, file_hash)`；>20MB 走分片 init/part/complete；下载走 5 分钟签名 URL。
+
+### 导出
+
+- 一律异步：`POST /api/exports` 返回 `202` + taskId，落 `export_task`，完成后写通知；文件 7 天过期。
+- 单次上限 10 万行，超限提示缩小范围；导出动作写 `operation_log`。
+
+### 通知
+
+- 文案只走 `notification_template`（支持 `${var}`），代码里不拼字符串。
+- 发送前查 `notification_preference`；站内信不可退订，邮件/短信可退。
+- 发送失败重试 3 次，仍失败置 `SKIPPED` 并记原因，不无限重试。
+
+### 催收
+
+- 按「订单 + 阶段」唯一（`uk_order_stage`），同一阶段只催一次；`PENDING/RUNNING` 必须有 `next_run_at`。
+- 逾期 7 天仍失败则停服并通知客服；客户付款后未执行任务全部置 `DONE`。

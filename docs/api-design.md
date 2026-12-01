@@ -468,11 +468,11 @@ POST /api/support/grants
 
 ---
 
-## 6.1 协作与内容：群聊 / 项目文件 / 知识库
+## 6.1 协作与内容：群聊 / 项目文件 / 协作文档
 
-三块都挂在项目下，权限码走项目域（`project:chat:*`、`project:file:*`、`project:wiki:*`）。
+三块都挂在项目下，权限码走项目域（`project:chat:*`、`project:file:*`、`project:doc:*`）。文档是**在线协作编辑**，不是上传附件。
 
-> 架构选型、通信链路、存储方案、知识库与文件库的边界，见 `docs/collaboration-design.md`；本节只给接口契约。
+> 架构选型、通信链路、存储方案、上传制品与协作文档的边界，见 `docs/collaboration-design.md`；本节只给接口契约。
 
 ### 群聊
 
@@ -516,19 +516,40 @@ POST /api/support/grants
 | GET | `/api/files/{fileId}/versions` | `project:file:view` | 历史版本列表，可下载任意版本 |
 | DELETE | `/api/files/{fileId}` | `project:file:manage` | 逻辑删除，历史版本保留 |
 
-### 知识库
+### 项目协作文档（类飞书文档）
 
 | 方法 | 路径 | 权限码 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/api/projects/{projectId}/wiki/pages` | `project:wiki:view` | 页面树（不含正文，只给标题与状态） |
-| POST | `/api/projects/{projectId}/wiki/pages` | `project:wiki:edit` | 新建页面，`201` |
-| GET | `/api/wiki/pages/{pageId}` | `project:wiki:view` | 页面详情，含 Markdown 与渲染 HTML |
-| PUT | `/api/wiki/pages/{pageId}` | `project:wiki:edit` | 保存草稿，`version_no` 不变 |
-| POST | `/api/wiki/pages/{pageId}/versions` | `project:wiki:edit` | 发布：`version_no + 1` 并落历史版本 |
-| GET | `/api/wiki/pages/{pageId}/versions` | `project:wiki:view` | 历史版本，支持两版对比 |
-| GET | `/api/projects/{projectId}/wiki/search?q=` | `project:wiki:view` | 全文检索，按项目隔离 |
-| GET | `/api/wiki/pages/{pageId}/export?format=md\|pdf` | `project:wiki:view` | 单页导出 |
-| GET | `/api/projects/{projectId}/wiki/export` | `project:wiki:view` | 整库导出 zip，异步任务，完成发通知 |
+| GET | `/api/projects/{projectId}/docs` | `project:doc:view` | 文档树，只给标题/状态/更新时间，不含正文 |
+| POST | `/api/projects/{projectId}/docs` | `project:doc:edit` | 新建文档，`201` |
+| GET | `/api/docs/{docId}` | `project:doc:view` | 详情：块结构 `contentJson` + 渲染 HTML + 协作者 |
+| PUT | `/api/docs/{docId}/content` | `project:doc:edit` | 保存草稿（整篇覆盖，带 `version` 乐观锁） |
+| POST | `/api/docs/{docId}/versions` | `project:doc:edit` | 发布：落 `content_json` 快照，`version_no + 1` |
+| GET | `/api/docs/{docId}/versions?from=&to=` | `project:doc:view` | 历史版本；带 from/to 时返回行级 diff |
+| GET | `/api/docs/{docId}/comments` | `project:doc:view` | 行内评论，按 `blockId` 分组，含已解决 |
+| POST | `/api/docs/{docId}/comments` | `project:doc:view` | 新建评论，可带 `blockId` / `replyToId` |
+| PUT | `/api/docs/{docId}/comments/{commentId}` | `project:doc:view` | 标记解决 / 重新打开 |
+| GET | `/api/projects/{projectId}/docs/search?q=` | `project:doc:view` | 全文检索，按项目隔离 |
+| GET | `/api/docs/{docId}/export?format=md\|pdf\|docx` | `project:doc:view` | 单篇导出 |
+| GET | `/api/projects/{projectId}/docs/export` | `project:doc:view` | 整库导出 zip，异步任务，完成发通知 |
+
+**协同编辑通道（二进制帧，不走 JSON）**：
+
+| 项 | 约定 |
+| --- | --- |
+| 连接 | `ws://host/ws/docs/{docId}?token={accessToken}`，与群聊共网关、不同 path |
+| 协议 | Yjs `y-protocols`（sync / awareness 两类帧），服务端只转发与持久化 |
+| 持久化 | 每 30 秒或每 200 次更新落一次 `content_json`；静止 5 秒强制落盘 |
+| 在线状态 | `awareness` 广播光标、选区、昵称色，**不落库** |
+| 权限 | 只读成员可订阅、不可提交；提交时服务端校验 `project:doc:edit` |
+| 冲突 | CRDT 自动合并，**不返回 409**；断线期间的本地更新重连后补发 |
+
+```json
+PUT /api/docs/7/content
+{ "contentJson": {"type":"doc","content":[...]}, "version": 12 }
+
+→ 200 { "version": 13, "savedAt": "2026-12-01 12:05:33" }
+```
 
 ```json
 POST /api/channels/12/messages
@@ -542,7 +563,66 @@ POST /api/channels/12/messages
 2. 消息只追加，撤回是 `is_deleted=1`，不物理删除，审计可查。
 3. 文件重名冲突按「同目录不重名」处理，覆盖上传走版本而非新建。
 4. 文件本体只存在对象存储，库里只留 `storage_key`；下载统一走签名 URL，不直连。
-5. 知识库页面发布才进历史版本，草稿保存只更新 `wiki_page`，避免版本膨胀。
+5. 文档只有「发布」才落历史版本，草稿保存只更新 `project_doc.content_json`，避免版本膨胀。
+
+## 6.2 搜索、导出与运营处置（闭环补口）
+
+### 全局搜索
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/search?q=&types=task,file,doc&projectId=` | 各域 `*:view` | 跨类型搜索，先按租户/项目过滤再校验成员 |
+
+```json
+GET /api/search?q=验收&types=task,doc&projectId=1
+
+→ 200 {
+  "total": 6,
+  "items": [
+    {"type":"TASK","id":96,"title":"整理阶段验收材料","highlight":"…阶段<b>验收</b>材料…","projectId":1},
+    {"type":"DOC","id":7,"title":"验收标准","highlight":"…<b>验收</b>人不能是负责人…","projectId":1}
+  ]
+}
+```
+
+> 搜索只返回**当前主体有权看的对象**；ES 只做检索，权限在应用层二次校验，不能靠索引字段过滤当授权。
+
+### 导出
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/exports` | 各域 `*:view` | 创建导出任务，`202` 返回 taskId |
+| GET | `/api/exports` | 各域 `*:view` | 我的导出记录 |
+| GET | `/api/exports/{id}` | 各域 `*:view` | 任务状态与进度 |
+| GET | `/api/exports/{id}/download-url` | 各域 `*:view` | 签发 5 分钟下载 URL；文件 7 天过期 |
+
+### 催收（平台域）
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/platform/dunning-tasks?status=&stage=` | `platform:order:view` | 催收任务列表 |
+| POST | `/api/platform/dunning-tasks/{id}/reminders` | `platform:order:manage` | 立即催一次，写 `remind_count` |
+| PATCH | `/api/platform/dunning-tasks/{id}` | `platform:order:manage` | 跳过 / 恢复，需填 `note` |
+
+### 通知模板与偏好
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET/POST | `/api/platform/notification-templates` | `platform:menu:manage` | 模板列表 / 新建 |
+| PUT | `/api/platform/notification-templates/{id}` | `platform:menu:manage` | 改模板 / 启停 |
+| GET | `/api/users/me/notification-preferences` | — | 我的偏好（场景 × 渠道） |
+| PUT | `/api/users/me/notification-preferences` | — | 批量更新开关；站内信不可退订 |
+
+### 租户注销与数据交付
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/teams/{teamId}/offboarding-requests` | — | OWNER 发起注销，`201` |
+| GET | `/api/teams/{teamId}/offboarding-requests` | — | 查询进度 |
+| PUT | `/api/teams/{teamId}/offboarding-requests/{id}` | `platform:tenant:manage` | 平台审批：驳回或同意 |
+| GET | `/api/teams/{teamId}/offboarding-requests/{id}/data-package` | — | 数据包下载 URL，7 天有效 |
+
+> 注销期间租户只读；物理删除有 30 天窗口，窗口内可撤回；全过程写 `operation_log`。
 
 ## 7. 消息与通知
 

@@ -52,8 +52,14 @@ DROP TABLE IF EXISTS tenant_usage_snapshot;
 DROP TABLE IF EXISTS tenant_subscription;
 DROP TABLE IF EXISTS package_plan;
 DROP TABLE IF EXISTS daily_plan;
-DROP TABLE IF EXISTS wiki_page_version;
-DROP TABLE IF EXISTS wiki_page;
+DROP TABLE IF EXISTS notification_preference;
+DROP TABLE IF EXISTS notification_template;
+DROP TABLE IF EXISTS export_task;
+DROP TABLE IF EXISTS dunning_task;
+DROP TABLE IF EXISTS tenant_offboarding;
+DROP TABLE IF EXISTS project_doc_comment;
+DROP TABLE IF EXISTS project_doc_version;
+DROP TABLE IF EXISTS project_doc;
 DROP TABLE IF EXISTS project_file_version;
 DROP TABLE IF EXISTS project_file;
 DROP TABLE IF EXISTS project_folder;
@@ -328,6 +334,30 @@ CREATE TABLE verification_code (
     KEY idx_target_scene (target, scene, create_time),
     KEY idx_expire (expire_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='验证码（邮箱/手机号）';
+
+-- A10 租户注销与数据交付：申请 → 审批 → 打包 → 交付 → 到期删除
+-- 合规要求：客户退租必须能拿走自己的数据，且删除要有窗口期和审批留痕
+CREATE TABLE tenant_offboarding (
+    id                 bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id          bigint          NOT NULL COMMENT '申请注销的租户',
+    request_no         varchar(64)     NOT NULL COMMENT '注销申请单号',
+    reason             varchar(512)    NOT NULL COMMENT '注销原因，必填',
+    applicant_id       bigint unsigned NOT NULL COMMENT '申请人 tenant_member（须为 OWNER）',
+    approver_id        bigint unsigned          DEFAULT NULL COMMENT '审批人 platform_admin',
+    status             varchar(16)     NOT NULL DEFAULT 'APPLIED' COMMENT 'APPLIED/APPROVED/PACKING/READY/COMPLETED/REJECTED',
+    data_package_key   varchar(255)             DEFAULT NULL COMMENT '数据包对象存储 key',
+    package_size       bigint          NOT NULL DEFAULT 0 COMMENT '数据包字节数',
+    package_expire_at  datetime                 DEFAULT NULL COMMENT '下载链接过期时间',
+    scheduled_delete_at datetime                DEFAULT NULL COMMENT '计划物理删除时间，默认 30 天后',
+    reject_reason      varchar(255)             DEFAULT NULL COMMENT '驳回原因',
+    completed_at       datetime                 DEFAULT NULL COMMENT '完成注销时间',
+    create_time        datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time        datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_request_no (request_no),
+    KEY idx_tenant_status (tenant_id, status),
+    CONSTRAINT chk_offboard_sep CHECK (approver_id IS NULL OR approver_id <> applicant_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='租户注销与数据交付';
 
 -- ============================================================================
 -- 模块 B · 权限与 RBAC
@@ -806,6 +836,7 @@ CREATE TABLE project_phase (
     status         varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/DOING/DONE',
     owner_member_id bigint unsigned         DEFAULT NULL COMMENT '阶段负责人',
     accept_status  varchar(16)     NOT NULL DEFAULT 'NONE' COMMENT 'NONE/SUBMITTED/DONE/REJECTED',
+    retro_project_doc_id bigint unsigned     DEFAULT NULL COMMENT '阶段复盘页，验收通过后自动生成并回填',
     accepted_by    bigint unsigned          DEFAULT NULL COMMENT '验收人',
     accepted_at    datetime                 DEFAULT NULL COMMENT '验收时间',
     create_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -816,6 +847,7 @@ CREATE TABLE project_phase (
     UNIQUE KEY uk_project_phase_id (project_id, id) COMMENT '供 task(project_id, phase_id) 复合校验/外键引用',
     KEY idx_project_sort (project_id, sort_no),
     KEY idx_phase_owner (owner_member_id),
+    KEY idx_retro_page (retro_project_doc_id),
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目阶段';
 
@@ -1423,6 +1455,27 @@ CREATE TABLE platform_cost_record (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='平台成本记录';
 
+-- D16 催收任务：到期前提醒与逾期停服，按「订单 + 阶段」唯一，避免重复催
+-- 阶段：T7 到期前 7 天 / T3 / T1 / O1 逾期 1 天 / O7 逾期 7 天 / SUSPEND 停服
+CREATE TABLE dunning_task (
+    id             bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id      bigint          NOT NULL COMMENT '租户',
+    order_no       varchar(64)     NOT NULL COMMENT '关联订单',
+    stage          varchar(16)     NOT NULL COMMENT 'T7/T3/T1/O1/O7/SUSPEND',
+    channel        varchar(16)     NOT NULL DEFAULT 'BOTH' COMMENT 'EMAIL/SMS/IN_APP/BOTH',
+    remind_count   int             NOT NULL DEFAULT 0 COMMENT '已提醒次数',
+    next_run_at    datetime                 DEFAULT NULL COMMENT '下次执行时间',
+    last_remind_at datetime                 DEFAULT NULL COMMENT '最近提醒时间',
+    status         varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/RUNNING/SENT/SKIPPED/DONE',
+    note           varchar(255)             DEFAULT NULL COMMENT '跳过或备注原因',
+    create_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_order_stage (order_no, stage),
+    KEY idx_due (status, next_run_at),
+    KEY idx_tenant (tenant_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='催收任务（续费提醒与停服）';
+
 -- ============================================================================
 -- 模块 E · 客服与协作
 -- ----------------------------------------------------------------------------
@@ -1525,6 +1578,27 @@ CREATE TABLE attachment (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='附件元数据';
 
+-- G9 文档评论：类飞书的行内评论，锚定到某个块，可回复、可解决
+-- 与 task_comment 的区别：这里评论的是文档内容（block_id），不推进任何状态机
+CREATE TABLE project_doc_comment (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id   bigint          NOT NULL COMMENT '租户',
+    doc_id      bigint unsigned NOT NULL COMMENT '文档',
+    block_id    varchar(64)              DEFAULT NULL COMMENT '锚定的块 ID，为空表示整篇评论',
+    author_id   bigint unsigned NOT NULL COMMENT '评论人 tenant_member',
+    content     varchar(1000)   NOT NULL COMMENT '评论内容',
+    reply_to_id bigint unsigned          DEFAULT NULL COMMENT '回复的评论',
+    resolved    tinyint         NOT NULL DEFAULT 0 COMMENT '1 已解决，行内标记折叠',
+    resolved_by bigint unsigned          DEFAULT NULL COMMENT '解决人',
+    resolved_at datetime                 DEFAULT NULL COMMENT '解决时间',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    is_deleted  tinyint         NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+    PRIMARY KEY (id),
+    KEY idx_doc_time (doc_id, create_time),
+    KEY idx_doc_block (doc_id, block_id),
+    KEY idx_tenant (tenant_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='文档行内评论';
+
 -- ============================================================================
 -- 模块 F · 治理与基础设施
 -- ----------------------------------------------------------------------------
@@ -1598,13 +1672,74 @@ CREATE TABLE notification (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='站内通知';
 
+-- F4 导出任务：报表、任务清单、审计、文档库打包、租户数据都走异步导出
+-- 大导出不能在请求线程里做，统一落任务表，完成后写通知
+CREATE TABLE export_task (
+    id           bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id    bigint                   DEFAULT NULL COMMENT '租户，平台级导出为空',
+    task_no      varchar(64)     NOT NULL COMMENT '导出单号',
+    export_type  varchar(32)     NOT NULL COMMENT 'PROJECT_REPORT/TASK_LIST/MEMBER_LOAD/AUDIT_LOG/WIKI_PACKAGE/TENANT_DATA',
+    biz_id       bigint unsigned          DEFAULT NULL COMMENT '业务对象 ID，如 project_id',
+    params_json  json                     DEFAULT NULL COMMENT '导出筛选条件',
+    format       varchar(16)     NOT NULL DEFAULT 'XLSX' COMMENT 'XLSX/CSV/PDF/ZIP/MD',
+    status       varchar(16)     NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/RUNNING/SUCCESS/FAILED/EXPIRED',
+    file_key     varchar(255)             DEFAULT NULL COMMENT '导出文件对象存储 key',
+    file_size    bigint          NOT NULL DEFAULT 0 COMMENT '文件字节数',
+    row_count    int             NOT NULL DEFAULT 0 COMMENT '导出行数',
+    error_msg    varchar(512)             DEFAULT NULL COMMENT '失败原因',
+    requested_by varchar(32)     NOT NULL COMMENT 'PLATFORM_ADMIN/TENANT_MEMBER',
+    requester_id bigint unsigned NOT NULL COMMENT '发起人 ID',
+    requested_at datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发起时间',
+    finished_at  datetime                 DEFAULT NULL COMMENT '完成时间',
+    expire_at    datetime                 DEFAULT NULL COMMENT '文件过期时间，默认 7 天',
+    create_time  datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_task_no (task_no),
+    KEY idx_tenant_status (tenant_id, status),
+    KEY idx_requester (requested_by, requester_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='导出任务';
+
+-- F5 通知模板：邮件/SMS/站内信统一走模板，禁止在代码里拼文案
+CREATE TABLE notification_template (
+    id             bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    template_code  varchar(64)     NOT NULL COMMENT '模板编码，如 TASK_ASSIGNED/DUNNING_T3/OFFBOARD_READY',
+    template_name  varchar(128)    NOT NULL COMMENT '模板名称',
+    scene          varchar(32)     NOT NULL COMMENT '业务场景',
+    channel        varchar(16)     NOT NULL DEFAULT 'IN_APP' COMMENT 'IN_APP/EMAIL/SMS',
+    title_tpl      varchar(255)    NOT NULL COMMENT '标题模板，支持 ${var}',
+    content_tpl    text            NOT NULL COMMENT '正文模板，支持 ${var}',
+    variables_json json                     DEFAULT NULL COMMENT '变量说明',
+    status         tinyint         NOT NULL DEFAULT 1 COMMENT '1 启用 0 停用',
+    create_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_template_code (template_code, channel),
+    KEY idx_scene (scene)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='通知模板';
+
+-- F6 通知偏好：按「成员 × 场景 × 渠道」控制是否接收，退订就落在这里
+CREATE TABLE notification_preference (
+    id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+    tenant_id   bigint          NOT NULL COMMENT '租户',
+    member_id   bigint unsigned NOT NULL COMMENT '成员',
+    scene       varchar(32)     NOT NULL COMMENT '场景，与模板 scene 对应',
+    channel     varchar(16)     NOT NULL COMMENT 'IN_APP/EMAIL/SMS',
+    enabled     tinyint         NOT NULL DEFAULT 1 COMMENT '1 接收 0 退订',
+    create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_member_scene_channel (member_id, scene, channel),
+    KEY idx_tenant (tenant_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='通知偏好与退订';
+
 -- ============================================================================
--- 模块 G · 协作与内容：群聊、项目文件、知识库
+-- 模块 G · 协作与内容：群聊、上传制品、协作文档
 -- ----------------------------------------------------------------------------
--- 与 E 模块 attachment 的边界（容易混）：
---   attachment     业务附件：挂在任务/评论/工单/发票上，随业务对象生死
---   project_file   项目文件库：有目录树、版本链、独立权限，不随某个任务删除
---   两者都只存对象存储 key，文件本体在 OSS/MinIO，库内不留二进制
+-- 两类"文件"资产，别混：
+--   project_file  上传制品：Word/Excel/图纸等二进制，不可在线改，版本靠覆盖上传
+--   project_doc   在线文档：块结构、多人协同编辑、行内评论，类飞书共享文档
+--   attachment    业务附件：挂在任务/评论/工单/发票上，随业务对象生死
+-- 前两者都体现为"文件"，但编辑模型与版本语义完全不同
 -- ============================================================================
 
 -- G1 项目群聊频道：每个项目一个默认群，可再建话题群
@@ -1721,15 +1856,16 @@ CREATE TABLE project_file_version (
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目文件历史版本';
 
--- G7 知识库页面：树形，Markdown 存源文，HTML 为渲染缓存
-CREATE TABLE wiki_page (
+-- G7 项目文档：树形，块结构为主存；Markdown/HTML 都是派生，可重建
+CREATE TABLE project_doc (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id   bigint          NOT NULL COMMENT '租户',
-    project_id  bigint unsigned NOT NULL COMMENT '项目，一个项目一个知识库',
+    project_id  bigint unsigned NOT NULL COMMENT '项目，一个项目一套文档库',
     parent_id   bigint unsigned NOT NULL DEFAULT 0 COMMENT '父页面，0 为根',
-    title       varchar(200)    NOT NULL COMMENT '页面标题',
-    content_md  mediumtext                COMMENT 'Markdown 源文',
-    content_html mediumtext               COMMENT '渲染后的 HTML，缓存用',
+    title       varchar(200)    NOT NULL COMMENT '文档标题',
+    content_json json                     COMMENT '块结构（ProseMirror/Tiptap 文档模型），协同编辑的唯一真相',
+    content_md  mediumtext                COMMENT '纯文本派生：供全文检索、导出 Markdown 与版本 diff，由服务端生成',
+    content_html mediumtext               COMMENT '渲染后的 HTML，缓存用，可重建',
     status      varchar(16)     NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/PUBLISHED/ARCHIVED',
     version_no  int             NOT NULL DEFAULT 1 COMMENT '当前版本号',
     editor_id   bigint unsigned          DEFAULT NULL COMMENT '最后编辑人',
@@ -1741,30 +1877,31 @@ CREATE TABLE wiki_page (
     UNIQUE KEY uk_wiki_title (project_id, parent_id, title),
     KEY idx_project_status (project_id, status),
     KEY idx_tenant (tenant_id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='知识库页面';
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目协作文档';
 
--- G8 知识库历史版本：每次发布/保存留一版，支持对比与回滚
-CREATE TABLE wiki_page_version (
+-- G8 文档历史版本：发布时留一版，支持行级 diff 与回滚
+CREATE TABLE project_doc_version (
     id          bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
     tenant_id   bigint          NOT NULL COMMENT '租户',
-    page_id     bigint unsigned NOT NULL COMMENT '页面',
+    doc_id      bigint unsigned NOT NULL COMMENT '文档',
     version_no  int             NOT NULL COMMENT '版本号',
     title       varchar(200)    NOT NULL COMMENT '当时的标题',
-    content_md  mediumtext                COMMENT '当时的 Markdown 源文',
+    content_json json                    COMMENT '当时的块结构，回滚与 diff 的依据',
+    content_md  mediumtext                COMMENT '当时的纯文本派生，供导出与检索',
     editor_id   bigint unsigned          DEFAULT NULL COMMENT '编辑人',
     change_note varchar(255)             DEFAULT NULL COMMENT '变更说明',
     create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '保存时间',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_page_version (page_id, version_no),
+    UNIQUE KEY uk_doc_version (doc_id, version_no),
     KEY idx_tenant (tenant_id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='知识库历史版本';
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目文档历史版本';
 
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ============================================================================
--- 建表完成：共 75 张表
---   模块 A 9 张 / 模块 B 13 张 / 模块 C 23 张 / 模块 D 15 张
---   模块 E 4 张 / 模块 F 3 张 / 模块 G 8 张
+-- 建表完成：共 81 张表
+--   模块 A 10 张 / 模块 B 13 张 / 模块 C 23 张 / 模块 D 16 张
+--   模块 E 4 张 / 模块 F 6 张 / 模块 G 9 张
 -- 下一步：
 --   1) 执行 03-seed.sql 灌入权限目录、角色、菜单与演示数据
 --   2) 执行 02-verify.sql 逐项校验（期望全部 PASS）

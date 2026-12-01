@@ -28,6 +28,7 @@
 | T1-10 | 平台账号：CRUD、授角色、转让超管 | `platform_admin` `platform_admin_role` | `/api/platform/admins*` | `PlatformAdminList.vue` | T1-09 |
 | T1-11 | 平台菜单树：CRUD、排序、显隐 | `platform_menu` | `/api/platform/menus*` | `PlatformMenuTree.vue` | T1-09 |
 | T1-12 | 超管硬规则：权限恒等于 PLATFORM 全量、唯一不可增 | `platform_role_permission` `platform_admin_role` | — | — | T1-09 |
+| T1-13 | **租户注销与数据交付**：申请、审批、打包、下载、到期删除 | `tenant_offboarding` `export_task` | `/api/teams/{id}/offboarding-requests*` | `OffboardingPanel.vue` | T1-10 |
 
 ## 2. 验收清单
 
@@ -59,7 +60,15 @@
 - [ ] 前端拉到的 `rbacVersion` 与 Redis 一致，变更后重新拉取生效
 - [ ] 平台账号与租户成员两套体系互不越权（平台角色不能授予租户成员）
 
-### 2.5 交付定义（DoD）
+### 2.5 租户注销
+
+- [ ] 申请人必须是该租户 OWNER，审批人是平台账号，且两者不同（`chk_offboard_sep`）
+- [ ] 状态流转 APPLIED → APPROVED → PACKING → READY → COMPLETED 或 REJECTED，跳步返回 `409`
+- [ ] READY 状态必须已有 `data_package_key`，否则校验不通过
+- [ ] 数据包 7 天过期，过期后文件删除但注销单保留；物理删除有 30 天窗口且写审计
+- [ ] 注销期间租户只读：不能建项目、不能加成员
+
+### 2.6 交付定义（DoD）
 
 - [ ] Service 层单测覆盖正常与异常分支；Controller 用 `@WebMvcTest`
 - [ ] `mvn -q -DskipTests compile` 与 `mvn test` 通过

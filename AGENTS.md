@@ -123,7 +123,7 @@ teamcollab-service/src/main/java/com/teamcollab/
 ├── support/                   # 【功能模块】工单、客服只读授权
 ├── chat/                      # 【功能模块】项目群聊、消息、已读游标
 ├── file/                      # 【功能模块】项目目录、文件、历史版本（对象存储元数据）
-├── wiki/                      # 【功能模块】知识库页面、发布版本
+├── doc/                       # 【功能模块】项目协作文档（块结构、协同编辑、行内评论、发布版本）
 ├── audit/                     # 【功能模块】操作审计查询与导出
 └── dict/                      # 【功能模块】数据字典（枚举口径统一出口）
 ```
@@ -192,7 +192,7 @@ teamcollab-service/src/main/java/com/teamcollab/
 | --- | --- | --- | --- | --- |
 | 线 1 平台与权限 | 开发 A | `auth` `rbac` `platform` `dict` | `views/auth` `views/platform` | `resources/mapper/auth` `mapper/rbac` `mapper/platform` |
 | 线 2 交付主线 | 开发 B | `tenant` `project` `taskmodule` `plan` `comment` `stats` | `views/team` `views/project` `views/task` `views/plan` `views/workbench` | `resources/mapper/tenant` `mapper/project` `mapper/taskmodule` `mapper/plan` |
-| 线 3 商业与协作 | 开发 C | `billing` `support` `chat` `file` `wiki` `notification` `audit` | `views/billing` `views/support` `views/chat` `views/file` `views/wiki` | `resources/mapper/billing` `mapper/support` `mapper/chat` `mapper/file` `mapper/wiki` |
+| 线 3 商业与协作 | 开发 C | `billing` `support` `chat` `file` `doc` `notification` `audit` | `views/billing` `views/support` `views/chat` `views/file` `views/doc` | `resources/mapper/billing` `mapper/support` `mapper/chat` `mapper/file` `mapper/doc` |
 
 **共用文件（改动必须走 PR 评审，且同一时刻只有一人动手）**：
 `teamcollab-common/**`、`teamcollab-pojo/**`、`service/config/**`、`service/handler/**`、`service/aspect/**`、`service/interceptor/**`、`database/**`、`AGENTS.md`、`docs/api-design.md`。
@@ -257,7 +257,7 @@ teamcollab-service/src/main/java/com/teamcollab/
 | 分页 | 统一分页参数与返回结构，后端设置条数上限（MyBatis-Plus maxLimit=100） |
 | 实时通信 | **上行 REST、下行 WebSocket**：发送消息走 REST 落库，WS 只推已落库的消息；握手校验 JWT 与租户上下文；心跳 30s；多实例用 Redis Pub/Sub `tc:chat:ch:{channelId}`；连不上时降级为 15s 轮询 |
 | 对象存储 | 后端**只签发预签名凭证**，二进制不经应用服务器；路径 `tenant/{tid}/project/{pid}/file/{hash前2}/uuid.ext`；下载走 5 分钟签名 URL；扩展名白名单 + MIME 魔数校验 + 异步病毒扫描 |
-| 知识库 | 正文以 **Markdown 为唯一真相**（`content_md`），`content_html` 只是渲染缓存；只有「发布」写历史版本，草稿保存不落版本 |
+| 协作文档 | 块结构 `content_json` 为唯一真相，`content_md` / `content_html` 都是派生可重建；协同编辑用 **Yjs（CRDT）**二进制帧，不用 OT；只有「发布」落历史版本 |
 | 检索 | ES 只做检索不做鉴权：查询先按 `tenant_id` / `project_id` 过滤，权限在应用层二次校验 |
 
 ## 五、前端约定（强制）

@@ -4,8 +4,8 @@ MySQL 8.0.16+ / InnoDB / utf8mb4。四个文件，按顺序执行。
 
 | 文件 | 作用 | 说明 |
 | --- | --- | --- |
-| `01-schema.sql` | 初始化建库建表 | 建库 `teamcollab` + 75 张表，分 7 模块；可重复执行（先 DROP 同名表） |
-| `02-verify.sql` | 校验表是否正确 | 67 项检查，逐项输出 PASS/FAIL；含表/列/索引/约束/RBAC/租户隔离/种子/计划与依赖/发票与授权窗口/协作内容一致性 |
+| `01-schema.sql` | 初始化建库建表 | 建库 `teamcollab` + 81 张表，分 7 模块；可重复执行（先 DROP 同名表） |
+| `02-verify.sql` | 校验表是否正确 | 73 项检查，逐项输出 PASS/FAIL；含表/列/索引/约束/RBAC/租户隔离/种子/计划与依赖/发票与授权窗口/协作内容一致性 |
 | `03-seed.sql` | 种子数据 | 权限目录 76 条、平台 2 角色 2 账号、星舟科技 12 人 9 项目、订单退款工单；幂等可重跑 |
 | `04-nosql.md` | 非关系型设计 | Redis 键空间、MongoDB 集合、ES 索引、对象存储、跨库一致性 |
 
@@ -19,17 +19,17 @@ mysql -u root -p teamcollab < database/02-verify.sql
 
 `02-verify.sql` 最后一行输出 `ALL PASS · 建表与种子数据全部合规` 即为正确。它会临时创建 `_check`、`_exp_*` 五张校验表，执行完自动删除，不影响业务表。
 
-## 七个模块（75 张表）
+## 七个模块（81 张表）
 
 | 模块 | 表数 | 核心表 |
 | --- | --- | --- |
-| A 身份与账号 | 9 | `sys_user` `platform_admin` `tenant` `tenant_member` `tenant_invite` `tenant_apply` `login_log` `user_session` `verification_code` |
+| A 身份与账号 | 10 | `sys_user` `platform_admin` `tenant` `tenant_member` `tenant_invite` `tenant_apply` `login_log` `user_session` `verification_code` |
 | B 权限与 RBAC | 13 | `permission` `platform_role` `platform_menu` `tenant_role` `tenant_menu` `role_template` + 6 张关联表 |
 | C 项目与执行 | 23 | 六个业务对象各一簇：模板 `project_template`+`project_template_role`；项目 `project`+`project_apply`+`project_apply_member`+`project_member`+`project_role`+`project_menu`+3 张关联表；阶段 `project_phase`+`phase_acceptance`；任务 `task`+`task_condition`+`task_collaborator`+`task_comment`+`task_event`+`task_delay_apply`+`task_dependency`；周计划 `week_plan`+`plan_item`；日计划 `daily_plan`+`plan_item` |
-| D 商业化 | 15 | `package_plan` `tenant_subscription` `subscription_order` `payment_notify` `refund_order` `invoice` `coupon` `recon_diff` |
+| D 商业化 | 16 | `package_plan` `tenant_subscription` `subscription_order` `payment_notify` `refund_order` `invoice` `coupon` `recon_diff` |
 | E 客服与协作 | 4 | `support_ticket` `support_ticket_reply` `support_grant` `attachment` |
-| F 治理与基础设施 | 3 | `operation_log` `outbox_event` `notification` |
-| G 协作与内容 | 8 | `chat_channel` `chat_message` `chat_read_cursor` `project_folder` `project_file` `project_file_version` `wiki_page` `wiki_page_version` |
+| F 治理与基础设施 | 6 | `operation_log` `outbox_event` `notification` |
+| G 协作与内容 | 9 | `chat_channel` `chat_message` `chat_read_cursor` `project_folder` `project_file` `project_file_version` `project_doc` `project_doc_version` `project_doc_comment` |
 
 ## RBAC 三域
 

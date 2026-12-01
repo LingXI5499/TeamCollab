@@ -85,4 +85,33 @@ public abstract class AbstractIdempotentListener implements ChannelAwareMessageL
         Object header = props.getHeader("eventId");
         return header == null ? null : String.valueOf(header);
     }
+
+    /**
+     * 进程内投递入口（memory 模式用）。
+     * <p>
+     * 与 {@link #onMessage} 保持同一套语义：先判幂等再执行业务，失败释放幂等键并抛出，
+     * 由调用方（OutboxRelayJob）把事件标记为待重试。
+     * 差别只有 ack：内存模式没有 broker，自然也没有 deliveryTag。
+     */
+    public void deliver(String body) {
+        String eventId = null;
+        try {
+            JsonNode envelope = objectMapper.readTree(body);
+            eventId = envelope.hasNonNull("eventId") ? envelope.get("eventId").asText() : null;
+            if (eventId != null
+                    && !idempotentService.tryAcquire("mq:" + consumerName(), eventId, CONSUMED_TTL)) {
+                log.debug("[{}] 重复事件已跳过 eventId={}", consumerName(), eventId);
+                return;
+            }
+            JsonNode payload = envelope.has("payload") ? envelope.get("payload") : envelope;
+            handle(eventId, payload);
+        } catch (Exception e) {
+            // 释放幂等键后再抛：否则重试时会被当成"已处理"直接跳过，事件就真的丢了
+            if (eventId != null) {
+                idempotentService.release("mq:" + consumerName(), eventId);
+            }
+            throw new IllegalStateException(
+                    "[" + consumerName() + "] 本地投递处理失败 eventId=" + eventId, e);
+        }
+    }
 }

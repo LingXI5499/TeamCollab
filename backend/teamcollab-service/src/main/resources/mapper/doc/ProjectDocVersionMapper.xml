@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  文档历史版本 SQL。
+  索引：uk_doc_version(doc_id, version_no)。
+  列表查询刻意不取 content_json：它可能有几十 KB，列表页只需要标题与时间。
+-->
+<mapper namespace="com.teamcollab.mapper.doc.ProjectDocVersionMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ProjectDocVersionEntity">
+        INSERT INTO project_doc_version (id, tenant_id, doc_id, version_no, title, content_json,
+                                         content_md, editor_id, change_note, create_time)
+        VALUES (#{id}, #{tenantId}, #{docId}, #{versionNo}, #{title}, #{contentJson},
+                #{contentMd}, #{editorId}, #{changeNote}, NOW())
+    </insert>
+
+    <select id="selectByDocAndVersion" resultType="com.teamcollab.pojo.entity.ProjectDocVersionEntity">
+        SELECT id, tenant_id, doc_id, version_no, title, content_json, content_md,
+               editor_id, change_note, create_time
+        FROM project_doc_version
+        WHERE doc_id = #{docId}
+          AND version_no = #{versionNo}
+    </select>
+
+    <select id="selectList" resultType="com.teamcollab.pojo.entity.ProjectDocVersionEntity">
+        SELECT id, tenant_id, doc_id, version_no, title, content_md, editor_id, change_note, create_time
+        FROM project_doc_version
+        WHERE doc_id = #{docId}
+        ORDER BY version_no DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectMaxVersion" resultType="java.lang.Integer">
+        SELECT MAX(version_no)
+        FROM project_doc_version
+        WHERE doc_id = #{docId}
+    </select>
+
+</mapper>

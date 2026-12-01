@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  导出任务 SQL。
+  export_task.tenant_id 可为空，已在 ignore-tables 中声明，条件全部手工拼。
+  索引：uk_task_no、idx_tenant_status(tenant_id, status)、idx_requester(requested_by, requester_id)。
+-->
+<mapper namespace="com.teamcollab.mapper.audit.ExportTaskMapper">
+
+    <sql id="Columns">
+        id, tenant_id, task_no, export_type, biz_id, params_json, format, status, file_key,
+        file_size, row_count, error_msg, requested_by, requester_id, requested_at,
+        finished_at, expire_at, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ExportTaskEntity">
+        INSERT INTO export_task (id, tenant_id, task_no, export_type, biz_id, params_json, format,
+                                 status, file_key, file_size, row_count, error_msg, requested_by,
+                                 requester_id, requested_at, finished_at, expire_at, create_time)
+        VALUES (#{id}, #{tenantId}, #{taskNo}, #{exportType}, #{bizId}, #{paramsJson}, #{format},
+                #{status}, #{fileKey}, #{fileSize}, #{rowCount}, #{errorMsg}, #{requestedBy},
+                #{requesterId}, NOW(), #{finishedAt}, #{expireAt}, NOW())
+    </insert>
+
+    <select id="selectByTaskNo" resultType="com.teamcollab.pojo.entity.ExportTaskEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM export_task
+        WHERE task_no = #{taskNo}
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ExportTaskEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM export_task
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByRequester" resultType="com.teamcollab.pojo.entity.ExportTaskEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM export_task
+        WHERE requested_by = #{requesterType}
+          AND requester_id = #{requesterId}
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByRequester" resultType="long">
+        SELECT COUNT(1)
+        FROM export_task
+        WHERE requested_by = #{requesterType}
+          AND requester_id = #{requesterId}
+    </select>
+
+    <!-- 抢占：同一任务只会被执行一次（本表没有 update_time 列，只改 status） -->
+    <update id="claim">
+        UPDATE export_task
+        SET status = 'RUNNING'
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
+
+    <update id="markSuccess">
+        UPDATE export_task
+        SET status = 'SUCCESS',
+            file_key = #{fileKey},
+            file_size = #{fileSize},
+            row_count = #{rowCount},
+            finished_at = NOW(),
+            expire_at = #{expireAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markFailed">
+        UPDATE export_task
+        SET status = 'FAILED',
+            error_msg = #{errorMsg},
+            finished_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="markExpired">
+        UPDATE export_task
+        SET status = 'EXPIRED'
+        WHERE status = 'SUCCESS'
+          AND expire_at IS NOT NULL
+          AND expire_at &lt;= #{now}
+        LIMIT 500
+    </update>
+
+</mapper>

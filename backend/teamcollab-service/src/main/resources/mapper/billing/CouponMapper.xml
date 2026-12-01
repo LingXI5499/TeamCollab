@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  优惠券 SQL。
+  coupon 无 tenant_id，属平台级表（ignore-tables）。
+  额度扣减用条件更新而不是"先查再改"：并发下先查再改会超发。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.CouponMapper">
+
+    <sql id="Columns">
+        id, code, coupon_type, discount_value, min_amount, max_discount, applies_to,
+        quota, used, start_time, end_time, status, create_time, update_time
+    </sql>
+
+    <select id="selectByCode" resultType="com.teamcollab.pojo.entity.CouponEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM coupon
+        WHERE code = #{code}
+        LIMIT 1
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.CouponEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM coupon
+        WHERE id = #{id}
+    </select>
+
+    <!-- quota = 0 表示不限量；限量时 used 必须小于 quota 才允许占用 -->
+    <update id="occupyQuota">
+        UPDATE coupon
+        SET used = used + 1, update_time = NOW()
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+          AND (quota = 0 OR used &lt; quota)
+    </update>
+
+    <update id="releaseQuota">
+        UPDATE coupon
+        SET used = IF(used &gt; 0, used - 1, 0), update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.CouponEntity">
+        INSERT INTO coupon (id, code, coupon_type, discount_value, min_amount, max_discount,
+                            applies_to, quota, used, start_time, end_time, status, create_time, update_time)
+        VALUES (#{id}, #{code}, #{couponType}, #{discountValue}, #{minAmount}, #{maxDiscount},
+                #{appliesTo}, #{quota}, #{used}, #{startTime}, #{endTime}, #{status}, NOW(), NOW())
+    </insert>
+
+</mapper>

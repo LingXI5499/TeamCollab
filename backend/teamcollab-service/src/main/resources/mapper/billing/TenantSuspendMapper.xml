@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  租户停服 SQL（只读状态 + 一条状态更新）。
+  tenant 表属于租户模块，这里只做催收停服所需的最小改动，
+  不读任何业务数据；线 2 的 TenantService 就位后本文件应删除。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.TenantSuspendMapper">
+
+    <!-- 已注销（CANCELLED）的租户不再停服，停服是"催费"手段不是"销户"手段 -->
+    <update id="suspendTenant">
+        UPDATE tenant
+        SET status = 'SUSPENDED',
+            billing_status = 'SUSPENDED',
+            update_time = NOW()
+        WHERE id = #{tenantId}
+          AND status &lt;&gt; 'CANCELLED'
+          AND is_deleted = 0
+    </update>
+
+    <select id="selectStatus" resultType="java.lang.String">
+        SELECT status
+        FROM tenant
+        WHERE id = #{tenantId}
+          AND is_deleted = 0
+    </select>
+
+</mapper>

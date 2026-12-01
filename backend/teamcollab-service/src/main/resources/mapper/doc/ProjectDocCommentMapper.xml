@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  文档行内评论 SQL。
+  索引：idx_doc_time(doc_id, create_time)、idx_doc_block(doc_id, block_id)。
+  解决不删除：resolved=1 后前端折叠，历史讨论仍可追溯。
+-->
+<mapper namespace="com.teamcollab.mapper.doc.ProjectDocCommentMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ProjectDocCommentEntity">
+        INSERT INTO project_doc_comment (id, tenant_id, doc_id, block_id, author_id, content,
+                                         reply_to_id, resolved, resolved_by, resolved_at,
+                                         create_time, is_deleted)
+        VALUES (#{id}, #{tenantId}, #{docId}, #{blockId}, #{authorId}, #{content},
+                #{replyToId}, #{resolved}, #{resolvedBy}, #{resolvedAt}, NOW(), 0)
+    </insert>
+
+    <select id="selectByDoc" resultType="com.teamcollab.pojo.entity.ProjectDocCommentEntity">
+        SELECT id, tenant_id, doc_id, block_id, author_id, content, reply_to_id, resolved,
+               resolved_by, resolved_at, create_time
+        FROM project_doc_comment
+        WHERE doc_id = #{docId}
+          AND is_deleted = 0
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ProjectDocCommentEntity">
+        SELECT id, tenant_id, doc_id, block_id, author_id, content, reply_to_id, resolved,
+               resolved_by, resolved_at, create_time
+        FROM project_doc_comment
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </select>
+
+    <update id="updateResolved">
+        UPDATE project_doc_comment
+        SET resolved = #{resolved},
+            resolved_by = #{resolvedBy},
+            resolved_at = IF(#{resolved} = 1, NOW(), NULL)
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <select id="countOpen" resultType="int">
+        SELECT COUNT(1)
+        FROM project_doc_comment
+        WHERE doc_id = #{docId}
+          AND resolved = 0
+          AND is_deleted = 0
+    </select>
+
+</mapper>

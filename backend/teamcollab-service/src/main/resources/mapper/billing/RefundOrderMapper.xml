@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  退款单 SQL。
+  注意：active_slot 是数据库生成列（VIRTUAL），只参与唯一键，不参与读写，
+  所以列清单里没有它。
+  索引：uk_refund_no、uk_order_active(order_no, active_slot)、idx_status、idx_tenant。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.RefundOrderMapper">
+
+    <sql id="Columns">
+        id, refund_no, order_no, tenant_id, subscription_id, invoice_id, amount, refund_amount,
+        used_amount, discount_back, coupon_amount, fee, reason, reason_code, note, evidence,
+        way, status, applicant_type, applicant_id, reviewer_id, approver_id, refund_trade_no,
+        retry_count, version, applied_time, reviewed_time, approved_time, refunded_time,
+        reject_reason, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        INSERT INTO refund_order (id, refund_no, order_no, tenant_id, subscription_id, invoice_id,
+                                  amount, refund_amount, used_amount, discount_back, coupon_amount, fee,
+                                  reason, reason_code, note, evidence, way, status, applicant_type,
+                                  applicant_id, reviewer_id, approver_id, refund_trade_no, retry_count,
+                                  version, applied_time, reviewed_time, approved_time, refunded_time,
+                                  reject_reason, create_time, update_time)
+        VALUES (#{id}, #{refundNo}, #{orderNo}, #{tenantId}, #{subscriptionId}, #{invoiceId},
+                #{amount}, #{refundAmount}, #{usedAmount}, #{discountBack}, #{couponAmount}, #{fee},
+                #{reason}, #{reasonCode}, #{note}, #{evidence}, #{way}, #{status}, #{applicantType},
+                #{applicantId}, #{reviewerId}, #{approverId}, #{refundTradeNo}, #{retryCount},
+                #{version}, #{appliedTime}, #{reviewedTime}, #{approvedTime}, #{refundedTime},
+                #{rejectReason}, NOW(), NOW())
+    </insert>
+
+    <select id="selectByRefundNo" resultType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM refund_order
+        WHERE refund_no = #{refundNo}
+    </select>
+
+    <select id="selectByRefundNoAcrossTenant" resultType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM refund_order
+        WHERE refund_no = #{refundNo}
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM refund_order
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByRefundTradeNoAcrossTenant" resultType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM refund_order
+        WHERE refund_trade_no = #{refundTradeNo}
+        LIMIT 1
+    </select>
+
+    <select id="selectPage" resultType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM refund_order
+        <where>
+            <if test="status != null and status != ''">
+                status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(1)
+        FROM refund_order
+        <where>
+            <if test="status != null and status != ''">
+                status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPlatformPage" resultType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM refund_order
+        <where>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPlatformPage" resultType="long">
+        SELECT COUNT(1)
+        FROM refund_order
+        <where>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 在途退款：状态集合与生成列 active_slot 的口径保持一致 -->
+    <select id="selectActiveByOrderNo" resultType="com.teamcollab.pojo.entity.RefundOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM refund_order
+        WHERE order_no = #{orderNo}
+          AND status IN ('APPLIED', 'REVIEWING', 'APPROVED', 'REFUNDING')
+        ORDER BY id DESC
+    </select>
+
+    <!-- 已退 + 在途合计：退款金额校验用它，防止分多次退超实付 -->
+    <select id="sumRefundedByOrder" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(refund_amount), 0)
+        FROM refund_order
+        WHERE order_no = #{orderNo}
+          AND status IN ('APPROVED', 'REFUNDING', 'REFUNDED')
+    </select>
+
+    <update id="finishReview">
+        UPDATE refund_order
+        SET status = #{toStatus},
+            reviewer_id = #{reviewerId},
+            reviewed_time = NOW(),
+            reject_reason = #{rejectReason},
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('APPLIED', 'REVIEWING')
+    </update>
+
+    <update id="finishApprove">
+        UPDATE refund_order
+        SET status = #{toStatus},
+            approver_id = #{approverId},
+            refund_amount = #{refundAmount},
+            approved_time = NOW(),
+            reject_reason = #{rejectReason},
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('REVIEWING', 'APPROVED')
+    </update>
+
+    <update id="markRefunding">
+        UPDATE refund_order
+        SET status = 'REFUNDING',
+            refund_trade_no = #{refundTradeNo},
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('APPROVED', 'REFUNDING')
+    </update>
+
+    <update id="markRefunded">
+        UPDATE refund_order
+        SET status = 'REFUNDED',
+            refund_trade_no = #{refundTradeNo},
+            refunded_time = NOW(),
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('APPROVED', 'REFUNDING')
+    </update>
+
+    <update id="markFailed">
+        UPDATE refund_order
+        SET status = 'FAILED',
+            reject_reason = #{reason},
+            retry_count = retry_count + 1,
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('APPROVED', 'REFUNDING')
+    </update>
+
+    <update id="increaseVersion">
+        UPDATE refund_order
+        SET version = version + 1, update_time = NOW()
+        WHERE id = #{id}
+          AND version = #{version}
+    </update>
+
+</mapper>

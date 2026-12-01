@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  站内通知 SQL。
+  本表有 tenant_id 且不在 ignore-tables，租户条件由拦截器注入。
+  索引：uk_event_receiver(event_id, receiver_id)、idx_receiver_read(receiver_id, read_flag)。
+-->
+<mapper namespace="com.teamcollab.mapper.notification.NotificationMapper">
+
+    <sql id="Columns">
+        id, tenant_id, event_id, receiver_id, title, content, channel, template_code,
+        biz_type, biz_id, link_url, read_flag, send_status, sent_at, retry_count, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.NotificationEntity">
+        INSERT INTO notification (id, tenant_id, event_id, receiver_id, title, content, channel,
+                                  template_code, biz_type, biz_id, link_url, read_flag,
+                                  send_status, sent_at, retry_count, create_time)
+        VALUES (#{id}, #{tenantId}, #{eventId}, #{receiverId}, #{title}, #{content}, #{channel},
+                #{templateCode}, #{bizType}, #{bizId}, #{linkUrl}, #{readFlag},
+                #{sendStatus}, #{sentAt}, #{retryCount}, NOW())
+    </insert>
+
+    <select id="selectPageByReceiver" resultType="com.teamcollab.pojo.entity.NotificationEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification
+        WHERE receiver_id = #{receiverId}
+        <if test="readFlag != null">
+            AND read_flag = #{readFlag}
+        </if>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByReceiver" resultType="long">
+        SELECT COUNT(1)
+        FROM notification
+        WHERE receiver_id = #{receiverId}
+        <if test="readFlag != null">
+            AND read_flag = #{readFlag}
+        </if>
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.NotificationEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification
+        WHERE id = #{id}
+    </select>
+
+    <update id="markRead">
+        UPDATE notification
+        SET read_flag = 1, send_status = 'READ'
+        WHERE id = #{id}
+          AND receiver_id = #{receiverId}
+          AND read_flag = 0
+    </update>
+
+    <update id="markAllRead">
+        UPDATE notification
+        SET read_flag = 1, send_status = 'READ'
+        WHERE receiver_id = #{receiverId}
+          AND read_flag = 0
+    </update>
+
+    <select id="countUnread" resultType="long">
+        SELECT COUNT(1)
+        FROM notification
+        WHERE receiver_id = #{receiverId}
+          AND read_flag = 0
+    </select>
+
+</mapper>

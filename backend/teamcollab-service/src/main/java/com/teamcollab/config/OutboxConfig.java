@@ -3,10 +3,12 @@ package com.teamcollab.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamcollab.job.OutboxRelayJob;
 import com.teamcollab.mapper.outbox.OutboxEventMapper;
+import com.teamcollab.mq.LocalEventBus;
 import com.teamcollab.service.outbox.OutboxService;
 import com.teamcollab.properties.MqProperties;
 import com.teamcollab.utils.IdGenerator;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -34,7 +36,8 @@ public class OutboxConfig {
     public OutboxRelayJob outboxRelayJob(OutboxEventMapper mapper,
                                          OutboxService outboxService,
                                          RabbitTemplate rabbitTemplate,
-                                         MqProperties mqProperties) {
-        return new OutboxRelayJob(mapper, outboxService, rabbitTemplate, mqProperties);
+                                         MqProperties mqProperties,
+                                         ObjectProvider<LocalEventBus> localEventBus) {
+        return new OutboxRelayJob(mapper, outboxService, rabbitTemplate, mqProperties, localEventBus);
     }
 }

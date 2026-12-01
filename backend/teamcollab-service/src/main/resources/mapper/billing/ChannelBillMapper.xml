@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  渠道账单 SQL。
+  channel_bill 无 tenant_id，属平台级表（ignore-tables）。
+  导入用 INSERT IGNORE：渠道账单经常重导整个月份，唯一键挡住重复即可，不必报错。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.ChannelBillMapper">
+
+    <insert id="batchInsert">
+        INSERT IGNORE INTO channel_bill (id, channel, trade_no, bill_type, amount, fee,
+                                         bill_time, raw_body, create_time)
+        VALUES
+        <foreach collection="bills" item="bill" separator=",">
+            (#{bill.id}, #{bill.channel}, #{bill.tradeNo}, #{bill.billType}, #{bill.amount},
+             #{bill.fee}, #{bill.billTime}, #{bill.rawBody}, NOW())
+        </foreach>
+    </insert>
+
+    <select id="selectByTrade" resultType="com.teamcollab.pojo.entity.ChannelBillEntity">
+        SELECT id, channel, trade_no, bill_type, amount, fee, bill_time, raw_body, create_time
+        FROM channel_bill
+        WHERE channel = #{channel}
+          AND trade_no = #{tradeNo}
+          AND bill_type = #{billType}
+        LIMIT 1
+    </select>
+
+    <select id="selectByChannelAndTime" resultType="com.teamcollab.pojo.entity.ChannelBillEntity">
+        SELECT id, channel, trade_no, bill_type, amount, fee, bill_time, raw_body, create_time
+        FROM channel_bill
+        WHERE channel = #{channel}
+          AND bill_time &gt;= #{from}
+          AND bill_time &lt; #{to}
+        ORDER BY bill_time ASC
+    </select>
+
+</mapper>

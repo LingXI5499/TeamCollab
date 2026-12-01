@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  项目目录 SQL。
+  索引：uk_folder_name(project_id, parent_id, folder_name)。
+-->
+<mapper namespace="com.teamcollab.mapper.file.ProjectFolderMapper">
+
+    <sql id="Columns">
+        id, tenant_id, project_id, parent_id, folder_name, sort_no, created_by,
+        create_time, update_time, is_deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ProjectFolderEntity">
+        INSERT INTO project_folder (id, tenant_id, project_id, parent_id, folder_name, sort_no,
+                                    created_by, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{parentId}, #{folderName}, #{sortNo},
+                #{createdBy}, NOW(), NOW(), 0)
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ProjectFolderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM project_folder
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectByProject" resultType="com.teamcollab.pojo.entity.ProjectFolderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM project_folder
+        WHERE project_id = #{projectId}
+          AND is_deleted = 0
+        ORDER BY parent_id ASC, sort_no ASC, id ASC
+    </select>
+
+    <select id="countByName" resultType="int">
+        SELECT COUNT(1)
+        FROM project_folder
+        WHERE project_id = #{projectId}
+          AND parent_id = #{parentId}
+          AND folder_name = #{folderName}
+          AND is_deleted = 0
+        <if test="excludeId != null">
+            AND id &lt;&gt; #{excludeId}
+        </if>
+    </select>
+
+    <update id="logicDelete">
+        UPDATE project_folder
+        SET is_deleted = 1, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

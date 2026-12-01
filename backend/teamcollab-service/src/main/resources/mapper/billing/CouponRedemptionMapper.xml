@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  券核销 SQL。
+  本表有 tenant_id 且不在 ignore-tables，租户条件由拦截器注入。
+  状态只允许 LOCKED → USED / RELEASED 单向流转，重复置位影响 0 行，天然幂等。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.CouponRedemptionMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.CouponRedemptionEntity">
+        INSERT INTO coupon_redemption (id, coupon_id, tenant_id, order_no, status,
+                                       locked_at, used_at, create_time)
+        VALUES (#{id}, #{couponId}, #{tenantId}, #{orderNo}, #{status},
+                #{lockedAt}, #{usedAt}, NOW())
+    </insert>
+
+    <select id="selectByCouponOrder" resultType="com.teamcollab.pojo.entity.CouponRedemptionEntity">
+        SELECT id, coupon_id, tenant_id, order_no, status, locked_at, used_at, create_time
+        FROM coupon_redemption
+        WHERE coupon_id = #{couponId}
+          AND order_no = #{orderNo}
+        LIMIT 1
+    </select>
+
+    <update id="markUsed">
+        UPDATE coupon_redemption
+        SET status = 'USED', used_at = NOW()
+        WHERE order_no = #{orderNo}
+          AND status = 'LOCKED'
+    </update>
+
+    <update id="release">
+        UPDATE coupon_redemption
+        SET status = 'RELEASED'
+        WHERE order_no = #{orderNo}
+          AND status = 'LOCKED'
+    </update>
+
+</mapper>

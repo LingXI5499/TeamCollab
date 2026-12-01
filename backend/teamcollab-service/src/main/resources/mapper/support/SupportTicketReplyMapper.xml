@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  工单回复 SQL。
+  本表有 tenant_id 且不在 ignore-tables，租户条件由拦截器注入。
+  idx_ticket_time(ticket_id, create_time) 支撑按工单正序取回复。
+-->
+<mapper namespace="com.teamcollab.mapper.support.SupportTicketReplyMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.SupportTicketReplyEntity">
+        INSERT INTO support_ticket_reply (id, tenant_id, ticket_id, sender_id, sender_type,
+                                          content, is_internal, create_time)
+        VALUES (#{id}, #{tenantId}, #{ticketId}, #{senderId}, #{senderType},
+                #{content}, #{isInternal}, NOW())
+    </insert>
+
+    <select id="selectByTicket" resultType="com.teamcollab.pojo.entity.SupportTicketReplyEntity">
+        SELECT id, tenant_id, ticket_id, sender_id, sender_type, content, is_internal, create_time
+        FROM support_ticket_reply
+        WHERE ticket_id = #{ticketId}
+        <if test="!includeInternal">
+            AND is_internal = 0
+        </if>
+        ORDER BY id ASC
+    </select>
+
+</mapper>

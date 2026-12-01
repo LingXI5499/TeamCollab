@@ -37,6 +37,23 @@ public class MqProperties {
     /** 队列名映射：逻辑名 → 实际队列名 */
     private Map<String, String> queues = new LinkedHashMap<>();
 
+    /**
+     * 投递方式：rabbit（默认）| memory。
+     * <p>
+     * memory 是给"本机没有 RabbitMQ"的开发/联调场景用的：outbox 仍然照常落库，
+     * 由 OutboxRelayJob 直接分发给进程内的消费者，跳过 AMQP 传输。
+     * 语义差异只有一条：没有 broker 的持久化与 prefetch，进程挂掉时"已取出未处理"的事件会重投。
+     */
+    private String mode = "rabbit";
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
+    }
+
     public String getExchange() {
         return exchange;
     }

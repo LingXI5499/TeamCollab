@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  套餐 SQL。
+  package_plan 无 tenant_id，属平台级表，已在 tenant.ignore-tables 中声明。
+  禁止 SELECT *：列名显式写出，加列时不会意外改变序列化结果。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.PackagePlanMapper">
+
+    <sql id="Columns">
+        id, plan_code, plan_name, monthly_price, year_discount, seat_limit, seat_price,
+        project_limit, audit_days, custom_role_limit, storage_gb, api_limit, trial_days,
+        feature_json, plan_version, effective_from, effective_to, status, create_time, update_time
+    </sql>
+
+    <!-- 最新版本：版本号最大那条；同版本只可能有一条（uk_plan_code_version） -->
+    <select id="selectLatestByCode" resultType="com.teamcollab.pojo.entity.PackagePlanEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM package_plan
+        WHERE plan_code = #{planCode}
+        ORDER BY plan_version DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectByCodeAndVersion" resultType="com.teamcollab.pojo.entity.PackagePlanEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM package_plan
+        WHERE plan_code = #{planCode}
+          AND plan_version = #{planVersion}
+        LIMIT 1
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.PackagePlanEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM package_plan
+        WHERE id = #{id}
+    </select>
+
+    <!--
+      每个编码只取版本号最大的那条。
+      用相关子查询而不是窗口函数：套餐量级只有几十条，子查询更直观；
+      走 uk_plan_code_version(plan_code, plan_version) 做覆盖扫描，不会全表扫。
+    -->
+    <select id="selectLatestList" resultType="com.teamcollab.pojo.entity.PackagePlanEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM package_plan p
+        WHERE p.plan_version = (
+            SELECT MAX(x.plan_version)
+            FROM package_plan x
+            WHERE x.plan_code = p.plan_code
+        )
+        ORDER BY p.monthly_price ASC, p.plan_code ASC
+    </select>
+
+    <select id="selectMaxVersion" resultType="java.lang.Integer">
+        SELECT MAX(plan_version)
+        FROM package_plan
+        WHERE plan_code = #{planCode}
+    </select>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.PackagePlanEntity">
+        INSERT INTO package_plan (id, plan_code, plan_name, monthly_price, year_discount,
+                                  seat_limit, seat_price, project_limit, audit_days, custom_role_limit,
+                                  storage_gb, api_limit, trial_days, feature_json, plan_version,
+                                  effective_from, effective_to, status, create_time, update_time)
+        VALUES (#{id}, #{planCode}, #{planName}, #{monthlyPrice}, #{yearDiscount},
+                #{seatLimit}, #{seatPrice}, #{projectLimit}, #{auditDays}, #{customRoleLimit},
+                #{storageGb}, #{apiLimit}, #{trialDays}, #{featureJson}, #{planVersion},
+                #{effectiveFrom}, #{effectiveTo}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 只改权益：价格、版本号、编码都不动，避免历史订单对不上账 -->
+    <update id="updateContent" parameterType="com.teamcollab.pojo.entity.PackagePlanEntity">
+        UPDATE package_plan
+        SET plan_name = #{planName},
+            seat_limit = #{seatLimit},
+            seat_price = #{seatPrice},
+            project_limit = #{projectLimit},
+            audit_days = #{auditDays},
+            custom_role_limit = #{customRoleLimit},
+            storage_gb = #{storageGb},
+            api_limit = #{apiLimit},
+            trial_days = #{trialDays},
+            feature_json = #{featureJson},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="offlineOthers">
+        UPDATE package_plan
+        SET status = 0, update_time = NOW()
+        WHERE plan_code = #{planCode}
+          AND id &lt;&gt; #{keepId}
+          AND status = 1
+    </update>
+
+</mapper>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  项目文件 SQL。
+  索引：uk_file_name(project_id, folder_id, file_name)、idx_hash(project_id, file_hash)、
+        idx_project_status(project_id, status)。
+  文件本体只在对象存储，这里只存 storage_key。
+-->
+<mapper namespace="com.teamcollab.mapper.file.ProjectFileMapper">
+
+    <sql id="Columns">
+        id, tenant_id, project_id, folder_id, file_name, file_ext, mime_type, file_size,
+        file_hash, storage_key, version_no, uploader_id, status, create_time, update_time, is_deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ProjectFileEntity">
+        INSERT INTO project_file (id, tenant_id, project_id, folder_id, file_name, file_ext,
+                                  mime_type, file_size, file_hash, storage_key, version_no,
+                                  uploader_id, status, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{folderId}, #{fileName}, #{fileExt},
+                #{mimeType}, #{fileSize}, #{fileHash}, #{storageKey}, #{versionNo},
+                #{uploaderId}, #{status}, NOW(), NOW(), 0)
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ProjectFileEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM project_file
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectByProjectFolderName" resultType="com.teamcollab.pojo.entity.ProjectFileEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM project_file
+        WHERE project_id = #{projectId}
+          AND folder_id = #{folderId}
+          AND file_name = #{fileName}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 秒传命中：同项目内已有同哈希文件，直接复用它的 storage_key -->
+    <select id="selectByProjectAndHash" resultType="com.teamcollab.pojo.entity.ProjectFileEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM project_file
+        WHERE project_id = #{projectId}
+          AND file_hash = #{fileHash}
+          AND is_deleted = 0
+          AND storage_key IS NOT NULL
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
+    <select id="selectByFolder" resultType="com.teamcollab.pojo.entity.ProjectFileEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM project_file
+        WHERE project_id = #{projectId}
+          AND folder_id = #{folderId}
+          AND is_deleted = 0
+        ORDER BY update_time DESC
+    </select>
+
+    <update id="updateCurrent">
+        UPDATE project_file
+        SET storage_key = #{storageKey},
+            file_size = #{fileSize},
+            file_hash = #{fileHash},
+            mime_type = #{mimeType},
+            version_no = #{versionNo},
+            uploader_id = #{uploaderId},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="rollbackCurrent">
+        UPDATE project_file
+        SET storage_key = #{storageKey},
+            file_size = #{fileSize},
+            file_hash = #{fileHash},
+            version_no = #{versionNo},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="logicDelete">
+        UPDATE project_file
+        SET is_deleted = 1, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByFolder" resultType="int">
+        SELECT COUNT(1)
+        FROM project_file
+        WHERE project_id = #{projectId}
+          AND folder_id = #{folderId}
+          AND is_deleted = 0
+    </select>
+
+</mapper>

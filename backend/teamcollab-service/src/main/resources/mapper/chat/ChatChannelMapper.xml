@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  群聊频道 SQL。
+  索引：uk_project_channel(project_id, channel_code)。
+  本表有 tenant_id 且不在 ignore-tables，租户条件由拦截器注入。
+-->
+<mapper namespace="com.teamcollab.mapper.chat.ChatChannelMapper">
+
+    <sql id="Columns">
+        id, tenant_id, project_id, channel_code, channel_name, channel_type, status,
+        created_by, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ChatChannelEntity">
+        INSERT INTO chat_channel (id, tenant_id, project_id, channel_code, channel_name,
+                                  channel_type, status, created_by, create_time, update_time)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{channelCode}, #{channelName},
+                #{channelType}, #{status}, #{createdBy}, NOW(), NOW())
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ChatChannelEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_channel
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByProjectAndCode" resultType="com.teamcollab.pojo.entity.ChatChannelEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_channel
+        WHERE project_id = #{projectId}
+          AND channel_code = #{channelCode}
+        LIMIT 1
+    </select>
+
+    <select id="selectByProject" resultType="com.teamcollab.pojo.entity.ChatChannelEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_channel
+        WHERE project_id = #{projectId}
+          AND status = 'ACTIVE'
+        ORDER BY id ASC
+    </select>
+
+    <update id="archive">
+        UPDATE chat_channel
+        SET status = 'ARCHIVED', update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

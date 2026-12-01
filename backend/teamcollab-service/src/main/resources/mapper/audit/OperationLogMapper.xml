@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  操作/审计日志 SQL（只追加）。
+  operation_log.tenant_id 可为空，已在 ignore-tables 中声明，条件全部手工拼。
+  索引：idx_tenant_time(tenant_id, create_time)、idx_actor_time(actor_type, actor_id, create_time)、
+        idx_action(action, create_time)、idx_trace(trace_id)。
+-->
+<mapper namespace="com.teamcollab.mapper.audit.OperationLogMapper">
+
+    <sql id="Columns">
+        id, log_type, tenant_id, actor_type, actor_id, action, object_type, object_id,
+        before_json, after_json, result, ip, trace_id, remark, create_time
+    </sql>
+
+    <sql id="PageWhere">
+        <where>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="logType != null and logType != ''">
+                AND log_type = #{logType}
+            </if>
+            <if test="action != null and action != ''">
+                AND action = #{action}
+            </if>
+            <if test="actorType != null and actorType != ''">
+                AND actor_type = #{actorType}
+            </if>
+            <if test="actorId != null">
+                AND actor_id = #{actorId}
+            </if>
+            <if test="from != null">
+                AND create_time &gt;= #{from}
+            </if>
+            <if test="to != null">
+                AND create_time &lt; #{to}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.OperationLogEntity">
+        INSERT INTO operation_log (id, log_type, tenant_id, actor_type, actor_id, action,
+                                   object_type, object_id, before_json, after_json, result,
+                                   ip, trace_id, remark, create_time)
+        VALUES (#{id}, #{logType}, #{tenantId}, #{actorType}, #{actorId}, #{action},
+                #{objectType}, #{objectId}, #{beforeJson}, #{afterJson}, #{result},
+                #{ip}, #{traceId}, #{remark}, NOW())
+    </insert>
+
+    <select id="selectPage" resultType="com.teamcollab.pojo.entity.OperationLogEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM operation_log
+        <include refid="PageWhere"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(1)
+        FROM operation_log
+        <include refid="PageWhere"/>
+    </select>
+
+</mapper>

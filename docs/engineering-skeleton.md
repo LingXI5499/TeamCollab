@@ -54,7 +54,7 @@ pojo 只依赖 `jakarta.validation-api`、`lombok`、`mybatis-plus-annotation`�
 | `handler` | `GlobalExceptionHandler`、WebSocket handler、MQ 监听 handler |
 | `interceptor` | `JwtAuthenticationFilter`、`TenantHeaderInterceptor`、限流拦截器 |
 | `task` | `@Scheduled` 定时任务（会话过期清理、统计汇总） |
-| `websocket` | 群聊在线推送、会话管理 |
+| `websocket` | 群聊在线推送：`ChatWebSocketHandler`（握手鉴权、订阅校验）、`ChatSessionRegistry`（成员 → 连接）、`ChatPushService`（本地广播）；跨实例用 Redis Pub/Sub，不在本包放业务 SQL |
 
 ## 5. teamcollab-service：14 个功能模块
 
@@ -83,7 +83,7 @@ resources/mapper/<模块>/XxxMapper.xml      SQL 全部写在 XML
 | `stats` | 工作台看板、统计报表（只读聚合） | 线 2 |
 | `billing` | 订单、支付回调、退款、发票、对账、成本 | 线 3 |
 | `support` | 工单、客服只读授权 | 线 3 |
-| `chat` | 项目群聊、消息、已读游标 | 线 3 |
+| `chat` | 项目群聊、消息、已读游标（WS 接入层在 `service/websocket`，本模块只管落库与查询） | 线 3 |
 | `file` | 项目目录、文件、历史版本 | 线 3 |
 | `wiki` | 知识库页面与发布版本 | 线 3 |
 | `notification` | 站内信、邮件/SMS 触达 | 线 3 |

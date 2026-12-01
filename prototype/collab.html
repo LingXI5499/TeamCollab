@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamCollab · 协作与内容（群聊 / 项目文件 / 知识库）</title>
+<style>
+  :root{--bg:#f6f8fc;--card:#fff;--line:#e6ebf4;--ink:#0f172a;--muted:#64748b;--indigo:#5b5bf7;--teal:#14b8a6;--amber:#f59e0b;--rose:#f43f5e}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);font-size:13px}
+  a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:10px}.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#5b5bf7,#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:700}
+  .brand b{font-size:13px}.brand span{display:block;font-size:8px;color:#94a3b8;margin-top:2px;letter-spacing:.6px}
+  .top-tag{font-size:9px;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;padding:5px 9px;border-radius:99px}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 12px;font-size:10px;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c7d2fe;color:#4338ca}
+  .hero{background:linear-gradient(135deg,#111b34,#1b2450);color:#fff;padding:34px 26px 30px}
+  .hero-inner{max-width:1440px;margin:0 auto}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#a5b4fc;margin-bottom:12px}
+  .hero h1{font-size:28px;margin:0 0 12px;letter-spacing:-1px;line-height:1.35}
+  .hero p{font-size:13px;color:#b6c2d9;line-height:1.8;max-width:1000px;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .hero-chips span{font-size:10px;color:#dbeafe;border:1px solid rgba(165,180,252,.25);background:rgba(99,102,241,.14);padding:6px 11px;border-radius:99px}
+  .wrap{max-width:1440px;margin:0 auto;padding:24px 26px 60px}
+  .layout{display:grid;grid-template-columns:228px 1fr;gap:22px}
+  .side{position:sticky;top:80px;align-self:start}
+  .side-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:12px}
+  .side-title{font-size:9px;color:#94a3b8;letter-spacing:1px;padding:6px 8px 8px}
+  .side-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 9px;border-radius:8px;font-size:10px;color:#64748b;margin-bottom:2px}
+  .side-item:hover{background:#f6f7ff;color:#4338ca}.side-item.active{background:#eef2ff;color:#4338ca;font-weight:600}
+  .side-links a{display:flex;justify-content:space-between;font-size:10px;color:#64748b;padding:7px 9px;border-radius:7px}
+  .side-links a:hover{background:#f6f7ff;color:#4338ca}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;min-height:660px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:20px}
+  .panel h2{font-size:19px;margin:0 0 6px;letter-spacing:-.4px}
+  .panel-head p{font-size:10px;color:var(--muted);line-height:1.75;margin:0;max-width:820px}
+  .badge{font-size:8px;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;white-space:nowrap}
+  .badge.indigo{background:#eef2ff;color:#4338ca}.badge.teal{background:#ecfdf5;color:#047857}.badge.amber{background:#fffbeb;color:#b45309}.badge.rose{background:#fff1f2;color:#be123c}.badge.slate{background:#f1f5f9;color:#475569}
+  .card{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px;background:#fff}
+  .card h3{font-size:12px;margin:0 0 8px;color:#1e293b}
+  .card p{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 8px}
+  .card ul{margin:6px 0 0;padding-left:16px}.card li{font-size:10px;color:var(--muted);line-height:1.85;margin-bottom:2px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .callout{border-radius:10px;padding:12px 14px;font-size:10px;line-height:1.85;margin:14px 0}
+  .callout.info{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .callout.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .callout.teal{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:10px}
+  th{color:#94a3b8;text-align:left;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;line-height:1.6}
+  tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcff}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#4338ca;background:#f6f7ff;border:1px solid #e0e7ff;padding:2px 5px;border-radius:4px}
+  .ok{color:#047857}.no{color:#be123c}
+  /* 群聊界面 */
+  .chat{display:grid;grid-template-columns:150px 1fr 168px;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:420px}
+  .chat-col{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+  .chat-col:last-child{border-right:0}
+  .chat-hd{padding:10px 12px;border-bottom:1px solid var(--line);font-size:10px;color:#334155;font-weight:600;background:#f8fafc}
+  .chan{padding:8px 12px;font-size:10px;color:#64748b;border-left:2px solid transparent}
+  .chan.active{background:#eef2ff;color:#4338ca;border-left-color:#5b5bf7;font-weight:600}
+  .msgs{flex:1;overflow:auto;padding:12px}
+  .msg{display:flex;gap:8px;margin-bottom:12px}
+  .av{width:24px;height:24px;border-radius:7px;background:#e0e7ff;color:#4338ca;display:grid;place-items:center;font-size:9px;font-weight:600;flex:none}
+  .msg-b{background:#f8fafc;border:1px solid #eef2f7;border-radius:9px;padding:7px 10px;font-size:10px;line-height:1.7;max-width:88%}
+  .msg-m{font-size:8px;color:#94a3b8;margin-bottom:3px}
+  .msg.sys .msg-b{background:#fffbeb;border-color:#fde68a;color:#92400e}
+  .composer{border-top:1px solid var(--line);padding:8px;display:flex;gap:6px;background:#fff}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:10px;font-family:inherit;outline:none}
+  .composer input:focus{border-color:#c7d2fe}
+  .composer button{border:1px solid #c7d2fe;background:#5b5bf7;color:#fff;border-radius:8px;padding:7px 12px;font-size:10px}
+  /* 文件树 */
+  .tree{font-size:10px;color:#475569;line-height:2.1}
+  .tree b{color:#1e293b}
+  .tree span{color:#94a3b8}
+  .tree .cur{background:#eef2ff;color:#4338ca;border-radius:5px;padding:2px 6px}
+  /* 知识库 */
+  .wiki{display:grid;grid-template-columns:150px 1fr 140px;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:400px}
+  .wiki-body{padding:16px 18px;overflow:auto;border-right:1px solid var(--line)}
+  .wiki-body h3{font-size:15px;margin:0 0 10px}
+  .wiki-body h4{font-size:12px;margin:14px 0 6px;color:#1e293b}
+  .wiki-body p,.wiki-body li{font-size:10px;color:#475569;line-height:1.9;margin:0 0 6px}
+  .wiki-body ul{padding-left:16px;margin:0 0 10px}
+  .wiki-body code{font-family:ui-monospace,Consolas,monospace;font-size:9px;background:#f6f7ff;color:#4338ca;padding:1px 4px;border-radius:3px}
+  .md-src{font-family:ui-monospace,Consolas,monospace;font-size:9px;color:#475569;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;padding:10px;line-height:1.8;white-space:pre-wrap}
+  .deep-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .deep-links a{font-size:9px;color:#4338ca;border:1px solid #c7d2fe;background:#f6f7ff;padding:6px 9px;border-radius:7px}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.side{position:static}.chat,.wiki{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><div class="brand-mark">T</div><div><b>TeamCollab</b><span>COLLABORATION &amp; CONTENT</span></div></div>
+  <span class="top-tag">协作与内容域</span>
+  <div class="top-actions">
+    <a class="btn" href="index.html">原型介绍站</a>
+    <a class="btn" href="team-admin.html">团队后台</a>
+    <a class="btn" href="api.html">接口设计</a>
+    <a class="btn" href="design.html">数据库设计</a>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">COLLABORATION · FILES · WIKI</div>
+    <h1>群聊是过程，文件是产物，知识库是结论。</h1>
+    <p>三块都挂在项目下，权限都归项目域，谁也不能跨项目读。<b style="color:#c7d2fe">真正的分歧只有一处：知识库到底是不是文件库？</b>不是——文件库存"原料"（二进制、不可编辑、按目录找），知识库存"结论"（文本、可编辑、有发布态、可全文检索）。这一页把三块的界面、通信方式与存储方案都摊开。</p>
+    <div class="hero-chips"><span>上行 REST · 下行 WebSocket</span><span>秒传 + 分片 + 版本</span><span>Markdown 为源文</span><span>项目内隔离</span><span>对象存储只存 key</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="layout">
+    <aside class="side">
+      <div class="side-card">
+        <div class="side-title">本页目录</div>
+        <button class="side-item active" data-view="chat">群聊</button>
+        <button class="side-item" data-view="files">项目文件</button>
+        <button class="side-item" data-view="wiki">知识库</button>
+        <button class="side-item" data-view="boundary">知识库 ≠ 文件库</button>
+        <button class="side-item" data-view="loop">闭环检查</button>
+      </div>
+      <div class="side-card side-links">
+        <div class="side-title">相关设计</div>
+        <a href="../docs/collaboration-design.md">协作域设计 ↗</a>
+        <a href="../docs/api-design.md">接口契约 ↗</a>
+        <a href="../docs/dev-plan/line3-billing-collab.md">线 3 任务清单 ↗</a>
+        <a href="../database/01-schema.sql">模块 G 建表 ↗</a>
+      </div>
+    </aside>
+
+    <main class="panel">
+      <!-- 群聊 -->
+      <section id="view-chat">
+        <div class="panel-head">
+          <div><h2>群聊：实时靠推送，可靠靠 REST</h2><p>一个项目一个默认群，可再建话题群。发送走 REST（要落库、要幂等、要审计），WebSocket 只负责把已落库的消息推给在线成员；连不上就自动降级成 15 秒轮询。</p></div>
+          <span class="badge indigo">project:chat:*</span>
+        </div>
+
+        <div class="chat">
+          <div class="chat-col">
+            <div class="chat-hd">频道</div>
+            <div class="chan active"># 项目群</div>
+            <div class="chan"># 验收讨论</div>
+            <div class="chan"># 发版公告</div>
+            <div class="chan" style="color:#94a3b8">＋ 新建话题群</div>
+          </div>
+          <div class="chat-col">
+            <div class="chat-hd"># 项目群 · 4 人</div>
+            <div class="msgs" id="msgList">
+              <div class="msg sys"><div class="av">系</div><div><div class="msg-m">系统 · 11-30 09:00</div><div class="msg-b">群聊已创建，项目成员自动入群</div></div></div>
+              <div class="msg"><div class="av">周</div><div><div class="msg-m">周砚 · 11-30 09:15</div><div class="msg-b">首页信息流改版今天进联调，先同步一版</div></div></div>
+              <div class="msg"><div class="av">柯</div><div><div class="msg-m">柯力 · 11-30 09:42</div><div class="msg-b">收到，验收用例我下午补齐</div></div></div>
+              <div class="msg"><div class="av">林</div><div><div class="msg-m">林知远 · 11-30 10:05</div><div class="msg-b">测试验收阶段本周收口，延期申请走审批</div></div></div>
+            </div>
+            <div class="composer">
+              <input id="msgInput" placeholder="回车发送（演示：走 REST 落库，再由 WS 推送）" />
+              <button id="sendBtn">发送</button>
+            </div>
+          </div>
+          <div class="chat-col">
+            <div class="chat-hd">成员 / 最近文件</div>
+            <div style="padding:10px 12px;font-size:10px;color:#475569;line-height:2.1">
+              林知远 <span class="badge indigo">LEAD</span><br/>
+              周砚 <span class="badge slate">MEMBER</span><br/>
+              柯力 <span class="badge slate">MEMBER</span><br/>
+              苏晚 <span class="badge slate">MEMBER</span>
+              <div style="margin-top:10px;color:#94a3b8;font-size:9px">最近文件</div>
+              需求规格说明书.docx<br/>测试验收报告.xlsx
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px">
+          <div class="card"><h3>上行与下行分开</h3><p>发送：<span class="code">POST /channels/{id}/messages</span> 落库后返回 id；服务端再发到 Redis Pub/Sub <span class="code">tc:chat:ch:{id}</span>，各实例推给本地订阅者。</p></div>
+          <div class="card"><h3>不重复、不乱序</h3><p>客户端带 <span class="code">clientMsgId</span>，库内唯一键去重；排序只认落库后的 id，不认本地时间。</p></div>
+          <div class="card"><h3>断线不丢</h3><p>重连后 <span class="code">GET /messages?afterId=</span> 拉增量；每 60s 比对本地与服务端最大 id。</p></div>
+        </div>
+        <div class="callout warn"><b>已知的坑：</b>WebSocket 在企业网关常被拦，必须保留轮询降级；成员被移出项目要立刻断开其订阅，否则历史消息还能继续读。</div>
+      </section>
+
+      <!-- 项目文件 -->
+      <section id="view-files" hidden>
+        <div class="panel-head">
+          <div><h2>项目文件：只管元数据，二进制直传对象存储</h2><p>后端只签发预签名凭证，文件不经过应用服务器。覆盖上传生成新版本，旧版本可下载回滚；同项目同哈希命中即秒传。</p></div>
+          <span class="badge teal">project:file:*</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>目录树</h3>
+            <div class="tree">
+              <b>校园助手</b><br/>
+              &nbsp;├ <span class="cur">需求文档</span><br/>
+              &nbsp;├ 验收材料<br/>
+              &nbsp;├ 设计稿<br/>
+              &nbsp;└ <span>＋ 新建目录</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>三种上传路径</h3>
+            <ul>
+              <li><b>普通</b>：≤20MB，单次 PUT 预签名地址</li>
+              <li><b>分片</b>：>20MB，init → part（5MB/片）→ complete</li>
+              <li><b>秒传</b>：前端算 SHA-256，命中 <span class="code">(project_id, file_hash)</span> 直接建记录</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-wrap"><table>
+          <thead><tr><th>文件名</th><th>格式</th><th>大小</th><th>版本</th><th>上传人</th><th>预览</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td>校园助手需求规格说明书.docx</td><td><span class="badge indigo">docx</span></td><td>1.0 MB</td><td>v2</td><td>林知远</td><td>转 PDF 预览</td><td>下载 · 版本 · 覆盖</td></tr>
+            <tr><td>测试验收报告.xlsx</td><td><span class="badge teal">xlsx</span></td><td>256 KB</td><td>v1</td><td>柯力</td><td>转 PDF 预览</td><td>下载 · 版本</td></tr>
+            <tr><td>首页信息流-设计稿.fig</td><td><span class="badge amber">fig</span></td><td>18.4 MB</td><td>v3</td><td>唐棠</td><td class="no">不支持</td><td>下载 · 版本</td></tr>
+            <tr><td>接口对接说明.md</td><td><span class="badge slate">md</span></td><td>12 KB</td><td>v1</td><td>周砚</td><td>直接渲染</td><td>下载 · 版本</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="table-wrap"><table>
+          <thead><tr><th>类别</th><th>扩展名</th><th>上限</th><th>预览方式</th></tr></thead>
+          <tbody>
+            <tr><td>文档</td><td>doc docx pdf txt md</td><td>200 MB</td><td>PDF 直出 / Office 转 PDF / md 渲染</td></tr>
+            <tr><td>表格</td><td>xls xlsx csv</td><td>200 MB</td><td>转 PDF</td></tr>
+            <tr><td>图片</td><td>jpg png gif webp</td><td>20 MB</td><td>直接显示 + 缩略图</td></tr>
+            <tr><td>压缩 / 工程</td><td>zip rar 7z psd ai dwg</td><td>2 GB（分片）</td><td>不预览，只下载</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout teal"><b>存储路径：</b><span class="code">tenant/{tid}/project/{pid}/file/{hash前2}/uuid.ext</span>；下载统一 5 分钟签名 URL，不暴露对象存储地址；扩展名白名单 + MIME 魔数校验 + 异步病毒扫描。</div>
+      </section>
+
+      <!-- 知识库 -->
+      <section id="view-wiki" hidden>
+        <div class="panel-head">
+          <div><h2>知识库：写结论，不写进度</h2><p>项目规范、SOP、决策记录、环境清单、复盘。正文以 Markdown 为唯一真相，HTML 只是渲染缓存；只有「发布」才落历史版本。</p></div>
+          <span class="badge amber">project:wiki:*</span>
+        </div>
+
+        <div class="wiki">
+          <div class="chat-col">
+            <div class="chat-hd">目录</div>
+            <div style="padding:8px 12px;font-size:10px;line-height:2.2;color:#475569">
+              <b>项目交付规范</b><br/>
+              &nbsp;&nbsp;<span class="cur">验收标准</span><br/>
+              &nbsp;&nbsp;命名规范<br/>
+              操作手册 / SOP<br/>
+              决策记录 ADR<br/>
+              环境与账号清单<br/>
+              <span style="color:#94a3b8">＋ 新建页面</span>
+            </div>
+          </div>
+          <div class="wiki-body">
+            <h3>验收标准 <span class="badge teal">PUBLISHED</span> <span class="badge">v2</span></h3>
+            <p style="color:#94a3b8">最后编辑：林知远 · 10-20 15:10</p>
+            <h4>一、任务验收</h4>
+            <ul>
+              <li>必选完成条件全部勾选，未勾完不能提交</li>
+              <li><b>验收人不能是任务负责人本人</b>，由阶段负责人或指定验收人验收</li>
+              <li>驳回必须填原因，重提后 <code>round + 1</code>，历史轮次保留</li>
+            </ul>
+            <h4>二、阶段验收</h4>
+            <ul><li>阶段负责人提交，项目负责人验收；提交人 ≠ 验收人</li></ul>
+            <div class="md-src">## 一、任务验收
+- 必选完成条件全部勾选
+- **验收人不能是任务负责人本人**
+- 驳回必须填原因，重提后 `round + 1`</div>
+          </div>
+          <div class="chat-col" style="border-right:0">
+            <div class="chat-hd">大纲 / 版本</div>
+            <div style="padding:10px 12px;font-size:10px;color:#475569;line-height:2.1">
+              一、任务验收<br/>二、阶段验收<br/>三、命名规范
+              <div style="margin-top:10px;color:#94a3b8;font-size:9px">版本</div>
+              v2 10-20 补充回避规则<br/>v1 09-18 首版
+              <div style="margin-top:10px"><a href="#" style="color:#4338ca">对比两版</a></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px">
+          <div class="card"><h3>Markdown 是什么</h3><p>用纯文本写格式：<span class="code"># 标题</span>、<span class="code">- 列表</span>、<span class="code">**加粗**</span>，存成 .md。好处是能看清哪一行被改过、能版本对比、能渲染成网页、能导出 PDF/Word。</p></div>
+          <div class="card"><h3>状态机只有三态</h3><ul><li>DRAFT 草稿：只有编辑者可见</li><li>PUBLISHED 发布：项目成员可读，落历史版本</li><li>ARCHIVED 归档：不再维护，仍可读</li></ul></div>
+        </div>
+        <div class="callout info"><b>不写进度：</b>进度是任务与计划系统的实时数据，去工作台看板看。知识库只沉淀"已经想明白的结论"；<b>不全局共享</b>——默认项目内可见，跨项目复用的规范属于租户级知识库，列为二期。</div>
+      </section>
+
+      <!-- 边界 -->
+      <section id="view-boundary" hidden>
+        <div class="panel-head">
+          <div><h2>知识库 ≠ 文件库</h2><p>两者都放"文档"，但生命周期、编辑方式、检索方式完全不同。判断标准一句话：文件库存原料，知识库存结论。</p></div>
+          <span class="badge rose">最容易混的地方</span>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>维度</th><th>项目文件 project_file</th><th>知识库 wiki_page</th></tr></thead>
+          <tbody>
+            <tr><td>存什么</td><td>外部产出的二进制：docx / xlsx / 图纸</td><td>系统内写出来的文本：规范 / SOP / 决策</td></tr>
+            <tr><td>怎么产生</td><td>上传，内容在系统外已定稿</td><td>在系统内编辑，随讨论迭代</td></tr>
+            <tr><td>能不能改</td><td class="no">不能改内容，只能覆盖新版本</td><td class="ok">直接改，改完发布</td></tr>
+            <tr><td>检索</td><td>目录 + 文件名 + 后缀</td><td>正文全文检索 + 标题树</td></tr>
+            <tr><td>典型动作</td><td>下载、预览、回滚版本</td><td>阅读、编辑、对比版本、导出</td></tr>
+            <tr><td>举例</td><td>校园助手需求规格说明书.docx</td><td>需求评审怎么开、验收标准怎么写</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout warn"><b>判定口诀：</b>如果有人说"把这份 Word 传到知识库"，先问一句——他是想<b>归档</b>（该进文件库），还是想让它<b>被搜到</b>（该把内容写成页面）。</div>
+      </section>
+
+      <!-- 闭环 -->
+      <section id="view-loop" hidden>
+        <div class="panel-head">
+          <div><h2>业务闭环检查</h2><p>核心链路已闭环：注册 → 开通 → 付费 → 初始化 → 建项目 → 拆阶段 → 派任务 → 提交 → 验收 → 阶段验收 → 交付 → 续费/退款 → 工单。下面是仍未覆盖的六处。</p></div>
+          <span class="badge slate">6 个缺口</span>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>闭环环节</th><th>状态</th><th>缺口与影响</th><th>建议排期</th></tr></thead>
+          <tbody>
+            <tr><td>注册 / 登录 / 会话跟踪</td><td class="ok">已设计</td><td>—</td><td>一期</td></tr>
+            <tr><td>开通 / 付费 / 退款 / 对账</td><td class="ok">已设计</td><td>缺催收流程（PAST_DUE 有字段没流程）</td><td>二期</td></tr>
+            <tr><td>建项目 → 阶段 → 任务 → 验收</td><td class="ok">已设计</td><td>—</td><td>一期</td></tr>
+            <tr><td>周计划 → 日计划</td><td class="ok">已设计</td><td>—</td><td>一期</td></tr>
+            <tr><td>群聊 / 文件 / 知识库</td><td class="ok">本页补齐</td><td>—</td><td>二期</td></tr>
+            <tr><td>全局搜索（任务/文件/知识库一个框）</td><td class="no">缺</td><td>项目大了找不到东西</td><td>二期（ES 统一索引）</td></tr>
+            <tr><td>数据导出（项目报告 / 任务清单）</td><td class="no">缺</td><td>交付要交材料只能手工截屏</td><td>二期（异步导出）</td></tr>
+            <tr><td>复盘归档（阶段结束自动生成骨架）</td><td class="no">缺</td><td>复盘靠自觉，容易不写</td><td>二期（模板 + 定时任务）</td></tr>
+            <tr><td>通知触达（邮件 / SMS 模板与重试）</td><td class="no">缺</td><td>有 notification 表，没有投递流程</td><td>二期</td></tr>
+            <tr><td>租户注销与数据导出</td><td class="no">缺</td><td>客户退租时无法交付数据</td><td>三期（合规）</td></tr>
+          </tbody>
+        </table></div>
+        <div class="deep-links"><a href="pc.html#workbench">工作台看板</a><a href="rules.html">业务规则</a><a href="scope.html">开发范围</a><a href="../docs/collaboration-design.md">协作域设计文档</a></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  // 左侧目录切换
+  document.querySelectorAll('.side-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('.side-item').forEach(function (x) { x.classList.remove('active'); });
+      item.classList.add('active');
+      ['chat', 'files', 'wiki', 'boundary', 'loop'].forEach(function (key) {
+        document.getElementById('view-' + key).hidden = key !== item.dataset.view;
+      });
+    });
+  });
+
+  // 演示：发送消息，模拟「REST 落库 → WS 推送」的往返
+  var input = document.getElementById('msgInput');
+  var sendBtn = document.getElementById('sendBtn');
+  var list = document.getElementById('msgList');
+  function send() {
+    var text = input.value.trim();
+    if (!text) { return; }
+    var now = new Date();
+    var hh = ('0' + now.getHours()).slice(-2);
+    var mm = ('0' + now.getMinutes()).slice(-2);
+    var wrap = document.createElement('div');
+    wrap.className = 'msg';
+    wrap.innerHTML = '<div class="av">我</div><div><div class="msg-m">我 · ' + hh + ':' + mm +
+      '（已落库，WS 回推）</div><div class="msg-b"></div></div>';
+    wrap.querySelector('.msg-b').textContent = text;
+    list.appendChild(wrap);
+    list.scrollTop = list.scrollHeight;
+    input.value = '';
+  }
+  sendBtn.addEventListener('click', send);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { send(); } });
+</script>
+</body>
+</html>

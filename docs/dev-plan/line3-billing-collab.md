@@ -20,8 +20,12 @@
 | T3-04 | 对账与成本：渠道账单、差异池、毛利 | `channel_bill` `recon_diff` `platform_cost_record` | `/api/reconciliation*` | `ReconcilePanel.vue` | T3-02 |
 | T3-05 | 工单与客服授权：受理、回复、≤24h 只读授权 | `support_ticket` `support_ticket_reply` `support_grant` | `/api/support/tickets*`、`/grants*` | `TicketBoard.vue` | T1-09 |
 | T3-06 | 群聊：频道、消息、引用、撤回、已读游标 | `chat_channel` `chat_message` `chat_read_cursor` | `/api/projects/{id}/channels*`、`/api/channels/{id}/messages*` | `ProjectChatPanel.vue` | T2-04 |
+| T3-06a | **实时通道**：WS 握手鉴权、订阅校验、心跳、Redis Pub/Sub、断线补齐、降级轮询 | — | `ws://host/ws/chat` | `useChatSocket.ts` | T3-06 |
 | T3-07 | 项目文件：目录树、上传、覆盖版本、签名下载 | `project_folder` `project_file` `project_file_version` | `/api/projects/{id}/folders*`、`/api/folders/{id}/files`、`/api/files/*` | `ProjectFileExplorer.vue` | T2-04 |
+| T3-07a | **分片上传与秒传**：预签名凭证、init/part/complete、SHA-256 秒传 | `project_file.file_hash` | `/api/files/check-hash`、`/upload-tickets` | `FileUploader.vue` | T3-07 |
+| T3-07b | **预览与安全**：Office 转 PDF 缓存、图片缩略图、ClamAV 异步扫描 | `project_file` | `/download-url`、`/preview-url` | `FilePreviewDrawer.vue` | T3-07 |
 | T3-08 | 知识库：页面树、Markdown 编辑、发布、版本对比 | `wiki_page` `wiki_page_version` | `/api/projects/{id}/wiki/pages*`、`/api/wiki/pages*` | `WikiSpace.vue` `WikiEditor.vue` | T2-04 |
+| T3-08a | **知识库检索与导出**：ES 索引、按项目过滤、单页/整库导出 | `wiki_page` + ES | `/wiki/search`、`/export` | `WikiSearchBar.vue` | T3-08 |
 | T3-09 | 通知：站内信、已读、邮件/SMS 触达 | `notification` `outbox_event` | `/api/notifications*` | `NotificationCenter.vue` | 阶段 0 |
 | T3-10 | 审计：查询、筛选、导出 | `operation_log` | `/api/audit-logs*` | `AuditLogList.vue` | T1-09 |
 
@@ -54,17 +58,38 @@
 - [ ] 群成员 = 项目成员，不单独建群成员表；成员移出项目后不能再看新消息
 - [ ] 消息只追加，撤回是 `is_deleted`，不物理删除
 - [ ] 未读数实时按游标算，不做冗余计数
+- [ ] 群聊上行只走 REST 落库，WS 只做下行推送；弱网重发靠 `client_msg_id` 去重，不产生重复消息
+- [ ] WS 握手校验 JWT 与项目成员身份；被移出项目后连接被主动关闭
+- [ ] 断线重连后用 `afterId` 补齐增量，不丢消息也不重复渲染
+- [ ] 多实例部署时，A 实例收到的消息能推给 B 实例上的成员（Redis Pub/Sub 验证）
+- [ ] WS 不可用时自动降级 15s 轮询，界面有"实时性降低"提示
+- [ ] 单用户 10 秒 20 条上限，超限返回 `429`
+
+### 2.5 项目文件
+
 - [ ] 文件同目录不重名；覆盖上传生成新版本，旧版本可下载回滚
 - [ ] 文件本体只在对象存储，库里只存 `storage_key`，下载走签名 URL
-- [ ] 知识库只有「发布」才写入历史版本，草稿保存不膨胀版本
+- [ ] 上传不经过应用服务器（前端直传预签名地址），后端只签凭证与落元数据
+- [ ] 秒传：同项目同 `file_hash` 命中后 0 字节传输，直接建记录
+- [ ] 分片上传：>20MB 走 init/part/complete，单片失败只重传该片
+- [ ] 扩展名白名单 + MIME 魔数校验，伪装扩展名被拒；病毒扫描未通过的文件禁止下载
+- [ ] Office 预览异步转 PDF，未就绪返回 `202`，前端显示"转换中"
 
-### 2.5 通知与审计
+### 2.6 知识库
+
+- [ ] 知识库只有「发布」才写入历史版本，草稿保存不膨胀版本
+- [ ] 正文以 `content_md` 为准，`content_html` 可重建（清空后能重新渲染）
+- [ ] 全文检索先按 `project_id` 过滤，再校验项目成员，ES 不承担鉴权
+- [ ] 跨项目引用同一页面被拒（页面不可跨项目移动）
+- [ ] 整库导出 zip 保留目录结构，导出动作写审计
+
+### 2.7 通知与审计
 
 - [ ] `notification` 按 `(event_id, receiver_id)` 去重，重复消费不重复发
 - [ ] `outbox_event` 与业务同事务写入，投递失败可重试
 - [ ] `operation_log` 只追加，任何接口都不提供物理删改；导出需二次确认并写审计
 
-### 2.6 交付定义（DoD）
+### 2.8 交付定义（DoD）
 
 - [ ] 金额相关单测覆盖：折扣、券、部分退、跨期退、红冲
 - [ ] 对象存储异常有降级提示，不吞异常

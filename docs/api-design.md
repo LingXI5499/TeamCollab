@@ -78,6 +78,7 @@
 | 403 | 无权限，或资源不属于当前租户 | 越权访问、未带 `X-Tenant-Id`、跨租户访问 |
 | 404 | 资源不存在 | 项目 ID 不存在 |
 | 409 | 与当前状态冲突 | 席位已满、条件未满足、日计划已锁定、审批人=申请人、延期超次数、乐观锁冲突、角色被引用、权限码 scope 不匹配 |
+| 429 | 请求过于频繁 | 群聊刷屏、验证码连发、接口限流 |
 | 500 | 服务端错误 | 未捕获异常 |
 
 > 409 的具体原因由 `message` 区分，前端不需要为每种冲突写一套分支。
@@ -471,6 +472,8 @@ POST /api/support/grants
 
 三块都挂在项目下，权限码走项目域（`project:chat:*`、`project:file:*`、`project:wiki:*`）。
 
+> 架构选型、通信链路、存储方案、知识库与文件库的边界，见 `docs/collaboration-design.md`；本节只给接口契约。
+
 ### 群聊
 
 | 方法 | 路径 | 权限码 | 说明 |
@@ -484,6 +487,19 @@ POST /api/support/grants
 
 > 未读数 = `COUNT(message.id > cursor.last_read_message_id)`，不存冗余计数，避免并发写放大。
 
+**实时通道（上行 REST、下行 WebSocket）**：
+
+| 项 | 约定 |
+| --- | --- |
+| 连接 | `ws://host/ws/chat?token={accessToken}`，握手即校验 JWT 与租户上下文 |
+| 订阅 | 客户端发 `{"type":"SUBSCRIBE","channelId":12}`；服务端校验项目成员后加入房间 |
+| 帧格式 | `{"type":"MESSAGE|RECALL|READ|KICK|PING","channelId":12,"payload":{...}}` |
+| 心跳 | 服务端 30s ping，60s 无 pong 断开；客户端退避重连（1/2/4/8s，最多 5 次） |
+| 补齐 | 重连后 `GET /messages?afterId={本地最大 id}` 拉增量，再恢复订阅 |
+| 降级 | WS 升级失败时前端切 15s 轮询，界面提示"实时性降低" |
+
+> 发送**不走** WS：必须落库、幂等、鉴权、写审计，走 REST 更可靠；WS 只负责把已落库的消息推给本地订阅者。多实例广播靠 Redis Pub/Sub `tc:chat:ch:{channelId}`，详见 `docs/collaboration-design.md` §2。
+
 ### 项目文件
 
 | 方法 | 路径 | 权限码 | 说明 |
@@ -491,7 +507,11 @@ POST /api/support/grants
 | GET | `/api/projects/{projectId}/folders` | `project:file:view` | 目录树，一次性返回 |
 | POST | `/api/projects/{projectId}/folders` | `project:file:manage` | 新建目录 |
 | GET | `/api/folders/{folderId}/files` | `project:file:view` | 目录下文件列表 |
-| POST | `/api/folders/{folderId}/files` | `project:file:upload` | 上传新文件，`201`；先取直传凭证再回填 |
+| POST | `/api/files/check-hash` | `project:file:upload` | 秒传预检：`{"fileHash":"..."}`，命中则直接建记录 |
+| POST | `/api/folders/{folderId}/files` | `project:file:upload` | 上传确认：传完回调，写 `project_file` + 首个版本，`201` |
+| POST | `/api/files/{fileId}/upload-tickets` | `project:file:upload` | 取预签名直传地址；>20MB 走分片（init/part/complete） |
+| GET | `/api/files/{fileId}/download-url` | `project:file:view` | 签发 5 分钟有效的下载 URL |
+| GET | `/api/files/{fileId}/preview-url` | `project:file:view` | 预览地址；Office 需异步转 PDF，未就绪返回 `202` |
 | PUT | `/api/files/{fileId}/content` | `project:file:upload` | 覆盖上传，生成新的 `version_no` |
 | GET | `/api/files/{fileId}/versions` | `project:file:view` | 历史版本列表，可下载任意版本 |
 | DELETE | `/api/files/{fileId}` | `project:file:manage` | 逻辑删除，历史版本保留 |
@@ -506,6 +526,9 @@ POST /api/support/grants
 | PUT | `/api/wiki/pages/{pageId}` | `project:wiki:edit` | 保存草稿，`version_no` 不变 |
 | POST | `/api/wiki/pages/{pageId}/versions` | `project:wiki:edit` | 发布：`version_no + 1` 并落历史版本 |
 | GET | `/api/wiki/pages/{pageId}/versions` | `project:wiki:view` | 历史版本，支持两版对比 |
+| GET | `/api/projects/{projectId}/wiki/search?q=` | `project:wiki:view` | 全文检索，按项目隔离 |
+| GET | `/api/wiki/pages/{pageId}/export?format=md\|pdf` | `project:wiki:view` | 单页导出 |
+| GET | `/api/projects/{projectId}/wiki/export` | `project:wiki:view` | 整库导出 zip，异步任务，完成发通知 |
 
 ```json
 POST /api/channels/12/messages

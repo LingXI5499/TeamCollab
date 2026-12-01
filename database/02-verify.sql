@@ -105,6 +105,8 @@ INSERT INTO _exp_col (table_name, column_name) VALUES
 ('user_session','session_id'),('user_session','expires_at'),('user_session','status'),
 ('verification_code','scene'),('verification_code','target'),('verification_code','code_hash'),
 ('chat_channel','channel_code'),('chat_message','msg_type'),('chat_message','sender_id'),
+('chat_message','client_msg_id'),
+('project_file','file_hash'),('project_file_version','file_hash'),
 ('chat_read_cursor','last_read_message_id'),
 ('project_folder','parent_id'),('project_file','storage_key'),('project_file','version_no'),
 ('project_file_version','storage_key'),('wiki_page','content_md'),('wiki_page','status'),
@@ -192,7 +194,8 @@ INSERT INTO _exp_index (table_name, index_name) VALUES
 ('project_file','uk_file_name'),
 ('project_file_version','uk_file_version'),
 ('wiki_page','uk_wiki_title'),
-('wiki_page_version','uk_page_version');
+('wiki_page_version','uk_page_version'),
+('chat_message','uk_client_msg');
 
 -- ---------------------------------------------------------------------------
 -- 期望清单 4：CHECK 约束（职责分离、时间倒挂、金额非负）
@@ -769,6 +772,12 @@ SELECT 'J 业务', '群聊频道与消息的项目不一致', '0',
 FROM chat_message m
 JOIN chat_channel c ON c.id = m.channel_id
 WHERE m.project_id <> c.project_id;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'J 业务', '用户消息缺少客户端幂等键', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM chat_message
+WHERE msg_type <> 'SYSTEM' AND (client_msg_id IS NULL OR client_msg_id = '');
 
 INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'J 业务', '文件当前版本号与最新历史版本不一致', '0',

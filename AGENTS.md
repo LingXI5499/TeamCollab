@@ -255,6 +255,10 @@ teamcollab-service/src/main/java/com/teamcollab/
 | 消息 | RabbitMQ 用于通知与异步解耦，消息体带唯一业务 ID 做幂等；生产端 outbox 保证一致性 |
 | 上下文 | `common/context` 的 ThreadLocal 用完必须 remove，配合线程池尤其注意 |
 | 分页 | 统一分页参数与返回结构，后端设置条数上限（MyBatis-Plus maxLimit=100） |
+| 实时通信 | **上行 REST、下行 WebSocket**：发送消息走 REST 落库，WS 只推已落库的消息；握手校验 JWT 与租户上下文；心跳 30s；多实例用 Redis Pub/Sub `tc:chat:ch:{channelId}`；连不上时降级为 15s 轮询 |
+| 对象存储 | 后端**只签发预签名凭证**，二进制不经应用服务器；路径 `tenant/{tid}/project/{pid}/file/{hash前2}/uuid.ext`；下载走 5 分钟签名 URL；扩展名白名单 + MIME 魔数校验 + 异步病毒扫描 |
+| 知识库 | 正文以 **Markdown 为唯一真相**（`content_md`），`content_html` 只是渲染缓存；只有「发布」写历史版本，草稿保存不落版本 |
+| 检索 | ES 只做检索不做鉴权：查询先按 `tenant_id` / `project_id` 过滤，权限在应用层二次校验 |
 
 ## 五、前端约定（强制）
 

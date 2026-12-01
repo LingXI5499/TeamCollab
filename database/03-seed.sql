@@ -955,13 +955,13 @@ SELECT @tenant_id, @p_campus, 'group', '校园助手 · 项目群', 'PROJECT', '
 SET @campus_channel = (SELECT id FROM chat_channel WHERE project_id = @p_campus AND channel_code = 'group');
 SET @chat_seeded = (SELECT COUNT(*) FROM chat_message WHERE channel_id = @campus_channel);
 
-INSERT INTO chat_message (tenant_id, project_id, channel_id, sender_id, msg_type, content, create_time)
-SELECT @tenant_id, @p_campus, @campus_channel, m.id, v.msg_type, v.content, v.create_time
+INSERT INTO chat_message (tenant_id, project_id, channel_id, sender_id, msg_type, content, client_msg_id, create_time)
+SELECT @tenant_id, @p_campus, @campus_channel, m.id, v.msg_type, v.content, v.client_msg_id, v.create_time
 FROM (
-    SELECT 'zhou.yuan@xingzhou.com' AS email, 'SYSTEM' AS msg_type, '群聊已创建，项目成员自动入群' AS content, '2026-11-30 09:00:00' AS create_time
-    UNION ALL SELECT 'zhou.yuan@xingzhou.com', 'TEXT', '首页信息流改版今天进联调，先同步一版', '2026-11-30 09:15:00'
-    UNION ALL SELECT 'li.ke@xingzhou.com',   'TEXT', '收到，验收用例我下午补齐', '2026-11-30 09:42:00'
-    UNION ALL SELECT 'lin.zhiyuan@xingzhou.com', 'TEXT', '测试验收阶段本周收口，延期申请走审批', '2026-11-30 10:05:00'
+    SELECT 'zhou.yuan@xingzhou.com' AS email, 'SYSTEM' AS msg_type, '群聊已创建，项目成员自动入群' AS content, NULL AS client_msg_id, '2026-11-30 09:00:00' AS create_time
+    UNION ALL SELECT 'zhou.yuan@xingzhou.com', 'TEXT', '首页信息流改版今天进联调，先同步一版', 'SEED-MSG-001', '2026-11-30 09:15:00'
+    UNION ALL SELECT 'li.ke@xingzhou.com',   'TEXT', '收到，验收用例我下午补齐', 'SEED-MSG-002', '2026-11-30 09:42:00'
+    UNION ALL SELECT 'lin.zhiyuan@xingzhou.com', 'TEXT', '测试验收阶段本周收口，延期申请走审批', 'SEED-MSG-003', '2026-11-30 10:05:00'
 ) v
 JOIN tenant_member m ON m.tenant_id = @tenant_id AND m.email = v.email
 WHERE @chat_seeded = 0;
@@ -983,14 +983,16 @@ SET @folder_req = (SELECT id FROM project_folder WHERE project_id = @p_campus AN
 SET @folder_acc = (SELECT id FROM project_folder WHERE project_id = @p_campus AND parent_id = 0 AND folder_name = '验收材料');
 
 INSERT IGNORE INTO project_file (tenant_id, project_id, folder_id, file_name, file_ext, mime_type,
-                                 file_size, storage_key, version_no, uploader_id, status)
+                                 file_size, file_hash, storage_key, version_no, uploader_id, status)
 SELECT @tenant_id, @p_campus, @folder_req, '校园助手需求规格说明书.docx', 'docx',
        'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 1048576,
+       '9f2c1d7e4b8a6503c1e9f7a2b4d6c8e0f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1',
        'tenant/1/project/1/file/req-spec-v2.docx', 2,
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'), 'ACTIVE'
 UNION ALL
 SELECT @tenant_id, @p_campus, @folder_acc, '测试验收报告.xlsx', 'xlsx',
        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 262144,
+       '3a7e9c1b5d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c',
        'tenant/1/project/1/file/accept-report-v1.xlsx', 1,
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'li.ke@xingzhou.com'), 'ACTIVE';
 

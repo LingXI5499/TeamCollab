@@ -1637,9 +1637,11 @@ CREATE TABLE chat_message (
     attachment_id  bigint unsigned          DEFAULT NULL COMMENT '附件，指向 attachment',
     reply_to_id    bigint unsigned          DEFAULT NULL COMMENT '引用回复的消息',
     mention_json   json                     DEFAULT NULL COMMENT '@ 的成员 ID 数组',
+    client_msg_id  varchar(64)              DEFAULT NULL COMMENT '客户端生成的幂等键，弱网重发靠它去重',
     create_time    datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发送时间',
     is_deleted     tinyint         NOT NULL DEFAULT 0 COMMENT '1 已撤回',
     PRIMARY KEY (id),
+    UNIQUE KEY uk_client_msg (channel_id, client_msg_id) COMMENT '同一频道内客户端消息 ID 唯一，重复投递被挡',
     KEY idx_channel_id (channel_id, id),
     KEY idx_project_time (project_id, create_time),
     KEY idx_tenant (tenant_id)
@@ -1687,6 +1689,7 @@ CREATE TABLE project_file (
     file_ext    varchar(32)              DEFAULT NULL COMMENT '扩展名，小写',
     mime_type   varchar(128)             DEFAULT NULL COMMENT 'MIME 类型',
     file_size   bigint          NOT NULL DEFAULT 0 COMMENT '字节数',
+    file_hash   char(64)                 DEFAULT NULL COMMENT '内容 SHA-256，秒传与去重依据',
     storage_key varchar(255)             DEFAULT NULL COMMENT '当前版本对象存储 key',
     version_no  int             NOT NULL DEFAULT 1 COMMENT '当前版本号',
     uploader_id bigint unsigned          DEFAULT NULL COMMENT '最后上传人',
@@ -1697,6 +1700,7 @@ CREATE TABLE project_file (
     PRIMARY KEY (id),
     UNIQUE KEY uk_file_name (project_id, folder_id, file_name),
     KEY idx_project_status (project_id, status),
+    KEY idx_hash (project_id, file_hash) COMMENT '秒传：同项目内同哈希直接复用对象',
     KEY idx_tenant (tenant_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='项目文件（当前版本）';
 
@@ -1708,6 +1712,7 @@ CREATE TABLE project_file_version (
     version_no  int             NOT NULL COMMENT '版本号，从 1 递增',
     storage_key varchar(255)    NOT NULL COMMENT '该版本对象存储 key',
     file_size   bigint          NOT NULL DEFAULT 0 COMMENT '该版本字节数',
+    file_hash   char(64)                 DEFAULT NULL COMMENT '该版本内容 SHA-256',
     uploader_id bigint unsigned          DEFAULT NULL COMMENT '上传人',
     change_note varchar(255)             DEFAULT NULL COMMENT '本次变更说明',
     create_time datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间',

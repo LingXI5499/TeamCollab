@@ -11,7 +11,7 @@ task/
 │   ├── pom.xml                  # 父 POM：聚合 + dependencyManagement
 │   ├── teamcollab-common/       # 公共层：8 个包
 │   ├── teamcollab-pojo/         # 实体层：3 个包，纯数据
-│   └── teamcollab-service/      # 业务层：6 横切包 + 14 功能模块
+│   └── teamcollab-service/      # 业务层：8 横切包 + 18 业务模块（三层各一处）
 ├── frontend/                    # Vue 3.5 + TS + Vite + Element Plus
 │   └── src/{api,views,components,stores,router,composables,utils,types,styles}
 ├── database/                    # 01-schema / 02-verify / 03-seed / 04-nosql
@@ -45,58 +45,90 @@ task/
 
 pojo 只依赖 `jakarta.validation-api`、`lombok`、`mybatis-plus-annotation`，不引 Spring。
 
-## 4. teamcollab-service：7 个横切包
+## 4. teamcollab-service：三层 + 横切包
 
-| 包 | 内容 |
-| --- | --- |
-| `aspect` | `@RequirePerm`、`@AuditLog`、`@RateLimit` 及其切面 |
-| `config` | `SecurityConfig`、`MybatisPlusConfig`、`TenantLineHandlerImpl`、`WebMvcConfig`、`JwtConfig`、`RabbitConfig`（exchange/queue/binding 声明）、线程池、WebSocket |
-| `handler` | `GlobalExceptionHandler`、WebSocket handler |
-| `interceptor` | `JwtAuthenticationFilter`、`TenantHeaderInterceptor`、限流拦截器 |
-| `job` | `@Scheduled` 定时任务：`OutboxRelayJob`（扫 `outbox_event` 投递，500ms）、`DunningScanJob`（催收扫描，1min）、`SessionCleanupJob`、`ExportCleanupJob`、`OverdueNotifyJob` |
-| `listener` | MQ 消费入口统一放这里，**只做反序列化 + 幂等校验 + 调 Service**，不写业务逻辑：`NotifyListener`、`SearchSyncListener`、`ChatPushListener`、`ExportRunListener` |
-| `websocket` | 群聊与协作文档推送：`ChatWebSocketHandler`（握手鉴权、订阅校验）、`DocCollabHandler`（Yjs 帧转发）、`ChatSessionRegistry`（成员 → 连接）、`ChatPushService`（本地广播） |
-
-**分工红线**：
-
-- `job.OutboxRelayJob` 是**唯一**能发 MQ 的地方，业务 Service 只写 `outbox_event` 表，不注入 `RabbitTemplate`。
-- `listener` 里禁止直接调 Mapper 改业务表，必须经 `service/XxxService`，否则幂等与审计会漏。
-- 消费者抛异常不吞：抛出去交给 §3.6 的退避队列，吞掉会让消息"成功消费但其实没处理"。
-
-## 5. teamcollab-service：14 个功能模块
-
-每个模块内部固定三层，Service 必须接口 + 实现类：
+**包结构是"先分层、再分模块"**，不是"先分模块、再分三层"。
 
 ```
-<模块>/
-├── controller/     XxxController.java     只做参数校验与 DTO/VO 转换
-├── service/        XxxService.java        接口，按用例定义方法
-├── service/impl/   XxxServiceImpl.java    实现，事务在这一层
-└── mapper/         XxxMapper.java         只声明方法签名
-resources/mapper/<模块>/XxxMapper.xml      SQL 全部写在 XML
+com/teamcollab/
+├── controller/                    ← 第一层
+│   ├── auth/AuthController.java
+│   ├── rbac/  project/  billing/  …
+│   └── （18 个模块子包，名字与 service、mapper 下的一致）
+├── service/                       ← 第二层
+│   ├── auth/AuthService.java
+│   ├── auth/impl/AuthServiceImpl.java
+│   ├── common/IdempotentService.java       公共能力
+│   ├── outbox/OutboxService.java
+│   └── …
+├── mapper/                        ← 第三层
+│   ├── auth/AuthMapper.java
+│   ├── outbox/OutboxEventMapper.java
+│   └── …
+│
+├── aspect/       @RequirePerm、@AuditLog 及切面
+├── config/       Security / MyBatis-Plus / Rabbit / CORS / Bean 装配 / outbox 装配
+├── handler/      GlobalExceptionHandler
+├── interceptor/  JwtAuthenticationFilter、TenantHeaderInterceptor
+├── job/          OutboxRelayJob（500ms 扫表投递）、DunningScanJob、SessionCleanupJob…
+├── listener/     MQ 消费入口（AbstractIdempotentListener 为基类）
+├── security/     PermissionLoader 接口（线 1 提供实现）
+└── websocket/    ChatWebSocketHandler、DocCollabHandler、ChatSessionRegistry
+```
+
+**为什么这么分**（对比另一种常见的"模块在上"）：
+
+| | 分层在上（当前） | 模块在上（不采用） |
+| --- | --- | --- |
+| 找同类代码 | 打开 `controller/` 就看到所有接口 | 要翻 18 个模块目录 |
+| 看一个模块 | 三层各翻一次 | 一个目录全看完 |
+| 新人上手 | 先理解三层，再看模块 | 容易只懂自己那块 |
+| 三线并行 | 一个模块占三处目录，归属清晰 | 一个目录一锅端，冲突集中 |
+
+代价要说清：**改一个模块要跨三个顶层目录**。所以每个模块包的 `package-info.java` 必须写清职责与归属线，否则新人打开 `controller/billing` 不知道它和 `service/billing` 是什么关系。
+
+### 4.1 横切包的分工红线
+
+- `job.OutboxRelayJob` 是**唯一**能发 MQ 的地方，业务 Service 只写 `outbox_event`，不注入 `RabbitTemplate`。
+- `listener` 里禁止直接调 Mapper 改业务表，必须经 `service/XxxService`，否则幂等与审计会漏。
+- 消费者抛异常不吞：交给退避队列，吞掉会变成"消费成功但其实没处理"。
+- `security.PermissionLoader` 只是接口，实现由线 1 放在 `service/rbac`；其它线不实现它。
+- `websocket` 只管连接、订阅、推送，业务落库与查询回 `service/chat`、`service/doc`。
+
+## 5. 18 个业务模块
+
+一个模块 = **三处同名子包 + 一处 XML 目录**，四处缺一不可：
+
+```
+controller/{模块}/XxxController.java
+service/{模块}/XxxService.java
+service/{模块}/impl/XxxServiceImpl.java
+mapper/{模块}/XxxMapper.java
+resources/mapper/{模块}/XxxMapper.xml
 ```
 
 | 模块 | 职责 | 归属线 |
 | --- | --- | --- |
 | `auth` | 注册、登录、登出、刷新、改密、验证码、双因子、会话跟踪 | 线 1 |
-| `rbac` | 三域权限判定、权限目录、角色授权 | 线 1 |
+| `rbac` | 三域权限判定、权限目录、角色授权、菜单树 | 线 1 |
 | `platform` | 平台账号、租户运营、套餐维护 | 线 1 |
 | `dict` | 数据字典与枚举口径出口 | 线 1 |
-| `tenant` | 团队、成员、邀请、席位 | 线 2 |
+| `tenant` | 团队、成员、邀请、席位、租户注销 | 线 2 |
 | `project` | 项目、模板、阶段、项目角色与菜单 | 线 2 |
-| `taskmodule` | 任务、完成条件、延期、依赖 | 线 2 |
+| `taskmodule` | 任务、完成条件、协作者、事件、延期、依赖、验收 | 线 2 |
 | `plan` | 周计划（主线）、日计划、计划条目 | 线 2 |
 | `comment` | 任务评论与 @ 提醒 | 线 2 |
 | `stats` | 工作台看板、统计报表（只读聚合） | 线 2 |
-| `billing` | 订单、支付回调、退款、发票、对账、成本 | 线 3 |
-| `support` | 工单、客服只读授权 | 线 3 |
-| `chat` | 项目群聊、消息、已读游标（WS 接入层在 `service/websocket`，本模块只管落库与查询） | 线 3 |
-| `file` | 项目目录、文件、历史版本 | 线 3 |
-| `doc` | 项目协作文档：块结构、协同编辑接入、行内评论、发布版本 | 线 3 |
-| `notification` | 站内信、邮件/SMS 触达 | 线 3 |
+| `billing` | 订单、支付回调、退款、发票、对账、催收、成本 | 线 3 |
+| `support` | 工单、客服只读授权、SLA | 线 3 |
+| `chat` | 频道、消息、已读游标（WS 接入在 `websocket`） | 线 3 |
+| `file` | 目录、文件、历史版本、秒传与分片 | 线 3 |
+| `doc` | 协作文档：块结构、协同编辑接入、行内评论、发布版本 | 线 3 |
 | `audit` | 操作审计查询与导出 | 线 3 |
+| `notification` | 站内信、模板渲染、渠道偏好与退订 | 线 3 |
+| `outbox` | 事务消息写入与投递 | 阶段 0 |
 
-> `taskmodule` 命名是为了避开横切包 `task`（定时任务），不是笔误。
+> `taskmodule` 命名是为了避开横切包曾经用过的 `task`，不是笔误。
 
 ## 6. 前端骨架
 

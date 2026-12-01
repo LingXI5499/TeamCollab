@@ -1,6 +1,8 @@
 # 线 1 · 平台与权限：开发任务与验收清单
 
-> 负责人：开发 A ｜ 后端独占包：`auth` `rbac` `platform` ｜ 前端独占目录：`views/auth` `views/platform`
+> 负责人：开发 A ｜ 后端独占模块（三层各一处）：`auth` `rbac` `platform` `dict`<br>
+> 即 `controller/{模块}/`、`service/{模块}/`（含 `impl`）、`mapper/{模块}/`、`resources/mapper/{模块}/`<br>
+> 前端独占目录：`frontend/src/views/auth` `frontend/src/views/platform`
 > 依据：`AGENTS.md` 1.7 编码顺序、1.8 文件归属、`docs/api-design.md` §1–§3
 
 ## 0. 开工前置（阶段 0，三条线共同确认后再并行）

@@ -1,6 +1,7 @@
 # 线 3 · 商业与协作：开发任务与验收清单
 
-> 负责人：开发 C ｜ 后端独占包：`billing` `support` `chat` `file` `doc` `notification` `audit`
+> 负责人：开发 C ｜ 后端独占模块（三层各一处）：`billing` `support` `chat` `file` `doc` `audit` `notification`<br>
+> 即 `controller/{模块}/`、`service/{模块}/`（含 `impl`）、`mapper/{模块}/`、`resources/mapper/{模块}/`
 > 前端独占目录：`views/billing` `views/support` `views/chat` `views/file` `views/doc`
 > 依据：`docs/api-design.md` §6.1/§6/§7/§8，`database/01-schema.sql` 模块 D/E/G（27 张表）
 

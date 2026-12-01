@@ -1,25 +1,58 @@
 server:
   port: 8080
+  shutdown: graceful
 
 spring:
   application:
     name: teamcollab
+
   # 数据库：共享库 + tenant_id 行级隔离
   datasource:
     url: jdbc:mysql://localhost:3306/teamcollab?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
+
   data:
+    # 阶段 0 只接一个实例。双实例（cache / state）见 database/04-nosql.md §2.5：
+    # state 实例不可淘汰，需另配 RedisConnectionFactory，接入时再启用。
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       database: 0
+      timeout: 3s
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+
   rabbitmq:
     host: ${MQ_HOST:localhost}
     port: ${MQ_PORT:5672}
     username: ${MQ_USERNAME:guest}
     password: ${MQ_PASSWORD:guest}
+    # 投递确认：OutboxRelayJob 收到 confirm 才把事件置 SENT
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        # 手动 ack：消费成功才确认，异常交给退避队列，不吞消息
+        acknowledge-mode: manual
+        prefetch: 20
+        # 关闭 Spring 内建重试，重试阶梯由业务侧退避队列控制（04-nosql.md §3.6）
+        retry:
+          enabled: false
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 210MB
 
 mybatis-plus:
   # XML 按业务模块分目录存放
@@ -27,6 +60,7 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
   global-config:
+    banner: false
     db-config:
       # 逻辑删除字段与数据库 is_deleted 对应
       logic-delete-field: isDeleted
@@ -35,17 +69,93 @@ mybatis-plus:
 
 teamcollab:
   jwt:
-    secret: ${JWT_SECRET:change-me-in-production}
-    access-token-minutes: 120
-    refresh-token-days: 30
+    # 必须 ≥32 字节，HMAC-SHA256 会拒绝更短的密钥；生产用环境变量注入
+    secret: ${JWT_SECRET:teamcollab-dev-only-secret-key-32bytes-min}
+    access-ttl: 2h
+    refresh-ttl: 30d
+    issuer: teamcollab
+
+  id:
+    # 多实例部署时必须互不相同，否则会生成重复 ID
+    worker-id: ${WORKER_ID:1}
+    datacenter-id: ${DATACENTER_ID:1}
+
   tenant:
-    # 平台级元数据表不参与租户隔离
+    header-name: X-Tenant-Id
+    required: true
+    # ----------------------------------------------------------------------
+    # 不参与自动租户隔离的表，两类：
+    #   ① 没有 tenant_id 列（平台级元数据）
+    #   ② tenant_id 可为空（平台视角要查 tenant_id IS NULL 的记录）
+    # ② 类漏一个，平台超管就查不到自己的数据（被强制加上 tenant_id = 当前团队）。
+    # 这 29 张表在 Service 层必须显式带租户条件，不能依赖拦截器。
+    # 新增平台级表必须同步加到这里，否则报 Unknown column 'tenant_id'。
+    # ----------------------------------------------------------------------
     ignore-tables:
+      # ① 无 tenant_id
+      - sys_user
       - platform_admin
+      - tenant
+      - verification_code
+      - permission
       - platform_role
       - platform_menu
-      - package_plan
-      - subscription_order
-      - invoice
-      - platform_audit_log
+      - platform_admin_role
+      - platform_role_permission
+      - platform_role_menu
+      - role_template
       - project_template
+      - project_template_role
+      - package_plan
+      - payment_notify
+      - refund_notify
+      - coupon
+      - channel_bill
+      - recon_diff
+      - notification_template
+      # ② tenant_id 可为空
+      - tenant_apply
+      - login_log
+      - user_session
+      - order_event
+      - refund_event
+      - platform_cost_record
+      - operation_log
+      - outbox_event
+      - export_task
+
+  # 分页上限：前端传再大也不会查全表
+  page:
+    max-size: 100
+
+  # MQ 拓扑名称，与 database/04-nosql.md §3.2 一致
+  mq:
+    exchange: tc.biz
+    retry-exchange: tc.retry
+    dlq-exchange: tc.dlq
+    queues:
+      notify: q.notify
+      search-sync: q.search.sync
+      audit-archive: q.audit.archive
+      chat-push: q.chat.push
+      export-run: q.export.run
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    # 开发环境常没有 RabbitMQ，默认不把它的状态算进整体 health，
+    # 否则 /actuator/health 一直是 DOWN，探活会误判应用挂了。
+    # 生产部署时设 MQ_HEALTH_ENABLED=true 打开。
+    rabbit:
+      enabled: ${MQ_HEALTH_ENABLED:false}
+
+logging:
+  level:
+    root: info
+    com.teamcollab: debug

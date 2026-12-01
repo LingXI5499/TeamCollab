@@ -3,6 +3,20 @@
 本文件是本仓库的最高优先级开发约定，所有 AI 助手与开发者在修改本仓库代码时必须遵守。
 技术基线：JDK 17 + Spring Boot 3.5.16 + Spring Security 6.5 + MyBatis-Plus 3.5.7 + MySQL 8 + Redis 7 + RabbitMQ 3.13 + Vue 3.5 + Element Plus + Docker Compose。
 
+## 零、全局开发纪律（先拉后改，强制）
+
+所有参与本仓库开发的成员（含 AI 助手）在写第一行业务代码前，必须遵守以下顺序：
+
+1. **先拉取**：开工前 `git checkout main && git pull origin main`，再建自己的 `feat/lineX-*` 分支；本地有未提交改动时先 `git stash` 或先提交到自己的分支，不许直接 pull。
+2. **先编译**：拉取后先跑 `cd backend && mvn -q -DskipTests compile`；基线不通立刻在群里说明，禁止自己改公共类绕过。
+3. **开发中同步**：至少每 2 小时 `git fetch origin && git rebase origin/main`，不要攒到最后一次性解决冲突。
+4. **提交前再拉一次**：`git fetch origin && git rebase origin/main`，解决冲突并重新编译通过后，才能 `git add` / `git commit`。
+5. **只提交自己的文件**：禁止 `git add -A` / `git commit -a`；只 add 自己模块的 `controller/{模块}`、`service/{模块}`、`mapper/{模块}`、`resources/mapper/{模块}`，以及本次确实改动的共用文件。
+6. **冲突处理**：自己的业务文件自己解决；对方独占的文件找对方确认；共用文件由后提交者解决。禁止 `git checkout --theirs .` / `--ours .` 一把梭；禁止删除看不懂的冲突代码，先问再改。
+7. **提交后**：推送自己的 `feat/lineX-*` 分支并开 PR；禁止直接推 `main`，禁止 `git push -f` 到 `main` 或别人的分支。
+
+详细操作与冲突处理表见 [1.9 Git 纪律](#19-git-纪律先拉再改后提交强制)。本节与 1.9 冲突时，以更严格者为准。
+
 ## 一、总体架构：模块化单体 + 三 Maven 模块
 
 本项目不是微服务，是**模块化单体 + 多 Maven 模块**。模块划分固定为三个，不增不减：
@@ -11,9 +25,9 @@
 teamcollab/
 ├── backend/                         # 后端（Spring Boot 3.5.16 + JDK 17）
 │   ├── pom.xml                      # 父 POM：聚合三模块 + dependencyManagement
-│   ├── teamcollab-common/           # 公共层：constant/context/enum/exception/json/properties/result/utils
+│   ├── teamcollab-common/           # 公共层：constant/context/enums/exception/json/properties/result/utils
 │   ├── teamcollab-pojo/             # 实体层：entity/dto/vo（纯数据，不依赖 common）
-│   └── teamcollab-service/          # 业务层：6 个横切包 + 13 个功能模块包
+│   └── teamcollab-service/          # 业务层：8 个横切包 + 18 个业务模块（三层各一处）
 ├── frontend/                        # 前端（Vue 3.5 + Vite + Element Plus）
 │   └── src/{api,views,components,stores,router,composables,utils,types,styles}
 ├── database/                        # 数据库
@@ -34,7 +48,9 @@ teamcollab/
 
 ```
 平台域（Platform）—— TeamCollab 自己运营 SaaS
-  平台超级管理员（唯一）→ 运营/财务/客服/审计/技术运维
+  平台超级管理员（唯一，最终 BOSS）→ 平台客服（当前 1 人，按服务量可增配）
+  超管：管员工、分配权限/菜单/角色、退款终审、兜底裁决
+  客服：租户注册/登录协助、开通初始化、订单查询、退款初审、工单回访
   管：租户、套餐、订单、发票、平台账号、平台菜单
   管不到：租户内的项目、任务、成员隐私
 
@@ -59,9 +75,9 @@ teamcollab/
 
 | 模块 | 固定包结构（只允许这些，不增不减） | 明确禁止 |
 | --- | --- | --- |
-| `teamcollab-common` | `constant`、`context`、`enum`、`exception`、`json`、`properties`、`result`、`utils`（共 8 个包，职责见 1.2） | 任何业务 Bean、业务 SQL、Controller、Mapper、业务 DTO/VO |
+| `teamcollab-common` | `constant`、`context`、`enums`、`exception`、`json`、`properties`、`result`、`utils`（共 8 个包，职责见 1.2） | 任何业务 Bean、业务 SQL、Controller、Mapper、业务 DTO/VO |
 | `teamcollab-pojo` | `entity`（与表对应）、`dto`（入参/跨层传输）、`vo`（出参/视图） | 任何 Spring Bean、@Service/@Controller、业务方法、依赖其他业务模块 |
-| `teamcollab-service` | **横切包**：`aspect`、`config`、`handler`、`interceptor`、`task`、`websocket`；**功能模块包**：`auth / rbac / tenant / project / taskmodule / plan / ...`，每个模块内部 `controller` + `service`（接口 + impl）+ `mapper`（接口 + XML） | 不新增其他顶层包；业务模块里不放 config/handler/工具（这些放模块级横切包）；业务任务模块必须叫 `taskmodule`，避免与横切包 `task` 重名 |
+| `teamcollab-service` | **三层**：`controller`、`service`、`mapper`，三层各自下按模块建同名子包；**横切包**：`aspect`、`config`、`handler`、`interceptor`、`job`、`listener`、`security`、`websocket`；**18 个业务模块**：`auth / rbac / tenant / project / taskmodule / plan / ...`（三层各一处） | 不新增其他顶层包；禁止出现 `com.teamcollab.{模块}.controller`（模块在上）；业务模块里不放 config/handler/工具；任务模块必须叫 `taskmodule` |
 
 ### 1.2 common 的 8 个包各自放什么（强制）
 
@@ -69,73 +85,106 @@ teamcollab/
 | --- | --- | --- |
 | `constant` | 全局常量类，按功能拆类，不建大而全的常量类 | `AuthConstant`、`RedisKeyConstant`、`PermissionConstant` |
 | `context` | 上下文对象，保存一次请求/会话内的共享状态 | `TenantContext`、`UserContext`（基于 ThreadLocal，用完必须 remove） |
-| `enum` | 全局通用枚举（错误码、状态、通用类型） | `ResultCode`、`CommonStatus`、`TenantStatus` |
+| `enums` | 全局通用枚举（错误码、状态、通用类型） | `ResultCode`、`CommonStatus`、`TenantStatus`（`enum` 是 Java 关键字，包名必须用 `enums`） |
 | `exception` | 异常类定义（不含处理器） | `BusinessException`、`AuthException`、`TenantException` |
 | `json` | JSON 对象映射与序列化定制 | `LongToStringSerializer`、`LocalDateTimeDeserializer`、`JacksonConfig` 用到的自定义 mapper |
 | `properties` | 外部 API 与中间件的配置属性类（`@ConfigurationProperties`） | `JwtProperties`、`RedisProperties`、`RabbitProperties`、`ThirdPartyApiProperties` |
-| `result` | 统一返回结果与分页结构 | `Result<T>`、`PageResult<T>`、`ResultCode`（错误码枚举也可放这里） |
+| `result` | 统一返回结果与分页结构 | `Result<T>`、`PageResult<T>` |
 | `utils` | 通用工具类（无业务语义、无状态） | `StringUtil`、`DateUtil`、`IdUtil`、`脱敏工具` |
 
 > 注意区分：`common/exception` 只放**异常类定义**；全局异常处理器 `GlobalExceptionHandler` 放 `service/handler`（因为它依赖 Web 层与具体响应包装）。
 
-### 1.3 service 的 6 个横切包各自放什么（强制）
+### 1.3 service 的 8 个横切包各自放什么（强制）
 
 | 包 | 放什么 | 示例 |
 | --- | --- | --- |
-| `aspect` | 自定义切面（注解驱动） | `@AuditLog` 切面、`@PermissionCheck` 切面、`@RateLimit` 切面 |
-| `config` | 应用配置类 | `WebMvcConfig`、`TenantConfig`、`ThreadPoolConfig`、`MybatisPlusConfig`、`WebSocketConfig` |
-| `handler` | 全局处理器 | `GlobalExceptionHandler`、`WebSocketHandler`、`消息监听 handler` |
-| `interceptor` | 拦截器 | `TenantInterceptor`、`JwtInterceptor`、`RateLimitInterceptor` |
-| `task` | 定时任务 | `@Scheduled` 任务类（如过期令牌清理、统计汇总） |
-| `websocket` | WebSocket 通信 | `WebSocketServer`、会话管理、消息推送 |
+| `aspect` | 自定义切面（注解驱动） | `@AuditLog` 切面、`@RequirePerm` 切面、`@RateLimit` 切面 |
+| `config` | 应用配置类 | `WebMvcConfig`、`SecurityConfig`、`MybatisPlusConfig`、`RabbitConfig` |
+| `handler` | 全局处理器 | `GlobalExceptionHandler` |
+| `interceptor` | 拦截器与过滤器 | `JwtAuthenticationFilter`、`TenantHeaderInterceptor` |
+| `job` | 定时任务 | `@Scheduled` 任务类（如 `OutboxRelayJob`、过期令牌清理） |
+| `listener` | MQ 消费入口 | `AbstractIdempotentListener` 及各业务 Listener |
+| `security` | 权限装载器接口 | `PermissionLoader`（实现放 `service/rbac`） |
+| `websocket` | WebSocket 通信 | WS 接入、会话管理、消息推送 |
 
-### 1.4 业务层按功能模块分包（强制）
+### 1.4 三层在上、模块在下（强制）
 
-`teamcollab-service` 内部**按功能模块分包**，不按技术分层平铺。每个功能模块内部固定三层，Service 必须接口 + 实现类：
+`teamcollab-service` 的包结构是**先分层、再分模块**：
 
 ```
 teamcollab-service/src/main/java/com/teamcollab/
-├── aspect/                    # 横切：自定义切面
-├── config/                    # 横切：配置类
-├── handler/                   # 横切：全局异常处理、WebSocket handler
-├── interceptor/               # 横切：拦截器
-├── task/                      # 横切：定时任务
-├── websocket/                 # 横切：WebSocket 通信
-├── auth/                      # 【功能模块】认证登录
-│   ├── controller/AuthController.java
-│   ├── service/AuthService.java              # 接口
-│   ├── service/impl/AuthServiceImpl.java     # 实现类
-│   └── mapper/AuthMapper.java                # 接口 + 对应 XML
-├── rbac/                      # 【功能模块】角色权限
-│   ├── controller/RoleController.java
-│   ├── service/RoleService.java
-│   ├── service/impl/RoleServiceImpl.java
-│   └── mapper/RoleMapper.java
-├── tenant/                    # 【功能模块】团队、成员、邀请、席位
-├── project/                   # 【功能模块】项目、模板、阶段、项目角色/菜单
-├── taskmodule/                # 【功能模块】任务、完成条件、延期、依赖（避免与横切包 task 重名）
-├── plan/                      # 【功能模块】周计划（主线）、日计划、计划条目
-├── comment/                   # 【功能模块】任务评论、@ 提醒
-├── notification/              # 【功能模块】站内信、邮件/SMS 触达
-├── stats/                     # 【功能模块】工作台看板、统计报表（仅聚合查询）
-├── platform/                  # 【功能模块】租户运营、套餐、平台账号
-├── billing/                   # 【功能模块】订单、支付回调、退款、发票、对账、成本
-├── support/                   # 【功能模块】工单、客服只读授权
-├── chat/                      # 【功能模块】项目群聊、消息、已读游标
-├── file/                      # 【功能模块】项目目录、文件、历史版本（对象存储元数据）
-├── doc/                       # 【功能模块】项目协作文档（块结构、协同编辑、行内评论、发布版本）
-├── audit/                     # 【功能模块】操作审计查询与导出
-└── dict/                      # 【功能模块】数据字典（枚举口径统一出口）
+├── controller/                    # 【第一层】HTTP 入口
+│   ├── auth/
+│   │   └── AuthController.java
+│   ├── rbac/
+│   ├── project/
+│   └── …
+├── service/                       # 【第二层】业务逻辑
+│   ├── auth/
+│   │   ├── AuthService.java               # 接口
+│   │   └── impl/
+│   │       └── AuthServiceImpl.java       # 实现类
+│   ├── common/
+│   │   └── IdempotentService.java         # 公共能力（幂等、限流等）
+│   ├── outbox/
+│   │   └── OutboxService.java
+│   └── …
+├── mapper/                        # 【第三层】数据访问
+│   ├── auth/
+│   │   └── AuthMapper.java
+│   ├── outbox/
+│   │   └── OutboxEventMapper.java
+│   └── …
+│
+└── ── 以下为横切包，不属于三层 ──
+    ├── aspect/          @RequirePerm、@AuditLog 及其切面
+    ├── config/          Security、MyBatis-Plus、Rabbit、CORS、Bean 装配
+    ├── handler/         全局异常处理
+    ├── interceptor/     JWT 过滤器、租户头拦截器
+    ├── job/             定时任务（OutboxRelayJob 等）
+    ├── listener/        MQ 消费入口
+    ├── security/        权限装载器接口
+    └── websocket/       WS 接入与推送
 ```
 
-对应资源目录同样按模块分：`resources/mapper/auth/`、`resources/mapper/rbac/` ……
-新增功能模块 = 新增一个包目录，三层跟着模块走，**不允许**把所有 Controller 塞进一个 `controller` 包。
-**注意命名冲突**：横切包已有 `task`（定时任务），业务模块的任务功能改名为 `taskmodule`，其他模块同理避免与横切包同名。
+**四条硬规则**：
+
+1. **三层顶格**：`controller`、`service`、`mapper` 直接位于 `com.teamcollab` 下，**不在模块包里再放三层**。这里最容易做反——写成 `com.teamcollab.auth.controller` 是错的。
+2. **模块同名**：一个业务模块在三个层里各有一个同名子包，名字必须一致（`controller/project` ↔ `service/project` ↔ `mapper/project`）。
+3. **新增模块 = 加三个同名目录**：`controller/xxx`、`service/xxx`（含 `impl`）、`mapper/xxx`，并在 `resources/mapper/xxx/` 放 XML。四处缺一不可。
+4. **横切包不进三层**：配置、切面、异常、拦截器、定时任务、MQ 监听、WS 接入这些不属于任何业务模块，平铺在 `com.teamcollab` 下。
+
+**当前 18 个业务模块**（三层各一份）：
+
+| 模块 | 职责 | 归属 |
+| --- | --- | --- |
+| `auth` | 注册、登录、会话跟踪、验证码、改密、TOTP | 线 1 |
+| `rbac` | 三域角色/权限/菜单、权限判定与缓存失效 | 线 1 |
+| `platform` | 平台账号、租户运营、套餐与订阅 | 线 1 |
+| `dict` | 数据字典，枚举口径统一出口 | 线 1 |
+| `tenant` | 成员、邀请、席位、租户注销与数据交付 | 线 2 |
+| `project` | 项目、模板、阶段、项目内角色/菜单 | 线 2 |
+| `taskmodule` | 任务、完成条件、协作者、事件、延期、依赖、验收 | 线 2 |
+| `plan` | 周计划（主线）、日计划、计划条目 | 线 2 |
+| `comment` | 任务评论与 @ 提醒 | 线 2 |
+| `stats` | 工作台看板、完成率趋势、成员负载 | 线 2 |
+| `billing` | 订单、支付回调、退款、发票、对账、催收、成本 | 线 3 |
+| `support` | 工单、回复、只读授权、SLA | 线 3 |
+| `chat` | 频道、消息、已读游标（WS 接入在 `websocket`） | 线 3 |
+| `file` | 目录、文件、历史版本、秒传与分片 | 线 3 |
+| `doc` | 协作文档、块结构、行内评论、发布版本 | 线 3 |
+| `audit` | 操作日志查询与导出 | 线 3 |
+| `notification` | 站内信、模板渲染、渠道偏好 | 线 3 |
+| `outbox` | 事务消息写入与投递（阶段 0 已交付） | 阶段 0 |
+
+**资源目录同样按模块分**：`resources/mapper/{module}/XxxMapper.xml`，与 `mapper/{module}` 一一对应。
+**服务接口名与实现类名**：`XxxService` 与 `XxxServiceImpl`，实现类放 `service/{module}/impl/`。
+**包信息必须写**：每个模块包的 `package-info.java` 要写清职责与归属线，新人打开就知道这个包该谁维护。
 
 ### 1.5 分层调用规则（强制）
 
 - 调用链固定：`Controller → Service 接口 → Service 实现类 → Mapper`，Controller 不直接调 Mapper，Service 不写 HTTP 相关代码。
-- **Service 必须写成接口 + impl 实现类**：接口定义在 `<模块>/service/XxxService.java`，实现定义在 `<模块>/service/impl/XxxServiceImpl.java`，类名加 `Impl` 后缀，跨模块只暴露接口。
+- **Service 必须写成接口 + impl 实现类**：接口定义在 `service/{模块}/XxxService.java`，实现定义在 `service/{模块}/impl/XxxServiceImpl.java`，类名加 `Impl` 后缀，跨模块只暴露接口。
 - DTO / VO 在 Controller 层完成转换，Mapper 只接收 entity 或查询 DTO。
 - **Mapper 的 SQL 一律写在 XML 里**：Mapper 接口只声明方法签名，不写 `@Select` / `@Insert` / `@Update` / `@Delete` 注解 SQL；对应 XML 放 `resources/mapper/<模块>/XxxMapper.xml`，`namespace` 与接口全限定名一致。MyBatis-Plus 的 `BaseMapper` 只用于最基础的单表按主键增删改查，其余查询全部走 XML，禁止 `SELECT *`。
 - 租户隔离统一由 `config` 中的 `TenantLineHandler` 按 `tenant_id` 注入，不在每个 SQL 里手写条件；平台级表在 `application.yml` 的 `teamcollab.tenant.ignore-tables` 声明。
@@ -195,23 +244,99 @@ teamcollab-service/src/main/java/com/teamcollab/
 
 ### 1.8 三人并行开发与文件归属（强制）
 
-项目分三条开发线并行推进，**一个文件只归一条线所有**，跨线需求通过 Service 接口调用，不改对方文件。
+项目分三条开发线并行推进，**一个文件只归一条线所有**。跨线需求走 Service 接口，不改对方文件。
 
-| 线 | 负责人 | 后端包（独占） | 前端目录（独占） | 资源文件 |
+| 线 | 负责人 | 三层下的模块（独占） | 前端目录（独占） | Mapper XML |
 | --- | --- | --- | --- | --- |
-| 线 1 平台与权限 | 开发 A | `auth` `rbac` `platform` `dict` | `views/auth` `views/platform` | `resources/mapper/auth` `mapper/rbac` `mapper/platform` |
-| 线 2 交付主线 | 开发 B | `tenant` `project` `taskmodule` `plan` `comment` `stats` | `views/team` `views/project` `views/task` `views/plan` `views/workbench` | `resources/mapper/tenant` `mapper/project` `mapper/taskmodule` `mapper/plan` |
-| 线 3 商业与协作 | 开发 C | `billing` `support` `chat` `file` `doc` `notification` `audit` | `views/billing` `views/support` `views/chat` `views/file` `views/doc` | `resources/mapper/billing` `mapper/support` `mapper/chat` `mapper/file` `mapper/doc` |
+| 线 1 平台与权限 | 开发 A | `auth` `rbac` `platform` `dict` | `views/auth` `views/platform` | `mapper/auth` `mapper/rbac` `mapper/platform` `mapper/dict` |
+| 线 2 交付主线 | 开发 B | `tenant` `project` `taskmodule` `plan` `comment` `stats` | `views/team` `views/project` `views/task` `views/plan` `views/workbench` | `mapper/tenant` `mapper/project` `mapper/taskmodule` `mapper/plan` `mapper/comment` `mapper/stats` |
+| 线 3 商业与协作 | 开发 C | `billing` `support` `chat` `file` `doc` `audit` `notification` | `views/billing` `views/support` `views/chat` `views/file` `views/doc` | `mapper/billing` `mapper/support` `mapper/chat` `mapper/file` `mapper/doc` `mapper/audit` `mapper/notification` |
 
-**共用文件（改动必须走 PR 评审，且同一时刻只有一人动手）**：
-`teamcollab-common/**`、`teamcollab-pojo/**`、`service/config/**`、`service/handler/**`、`service/aspect/**`、`service/interceptor/**`、`database/**`、`AGENTS.md`、`docs/api-design.md`。
+按新结构，一条线的"独占"意味着它拥有**三处同名子包 + 一处 XML 目录**：
+
+```
+controller/{模块}/   service/{模块}/ + service/{模块}/impl/   mapper/{模块}/   resources/mapper/{模块}/
+```
+
+**共用文件（改动必须走 PR 评审，同一时刻只有一人动手）**：
+`teamcollab-common/**`、`teamcollab-pojo/**`、`service/config/**`、`service/handler/**`、`service/aspect/**`、`service/interceptor/**`、`service/job/**`、`service/listener/**`、`service/security/**`、`service/websocket/**`、`service/common/**`、`service/outbox/**`、`mapper/outbox/**`、`database/**`、`AGENTS.md`、`docs/api-design.md`、`frontend/src/{api,router,stores,directives,layouts,components}/**`（模块子目录除外）。
 
 **协作规则**：
-1. 共用文件由**阶段 0** 一次性搭好（见 `docs/dev-plan/`），三条线开工后不得各自改公共类；确需新增公共能力，先在群里对齐再改。
-2. 跨线调用只依赖对方 `service/XxxService` 接口，不依赖实现类，不直接查对方 Mapper。
-3. pojo 里的实体归「表所属模块」的线维护；共用实体（如 `TenantMemberEntity`）变更需通知另外两条线。
-4. 分支策略：`feat/line1-*`、`feat/line2-*`、`feat/line3-*`，合并前 rebase main，冲突优先改自己的文件。
-5. 每条线自己写自己的 `xxl` 任务文档勾选进度（见 `docs/dev-plan/` 三份清单），不代勾别人的验收项。
+1. 共用文件由**阶段 0** 一次性搭好，三条线开工后不得各自改；确需新增公共能力，先在群里对齐再改。
+2. 跨线调用只依赖对方 `com.teamcollab.service.{模块}.XxxService` 接口，不依赖实现类，不直接调对方 Mapper。
+3. pojo 实体归「表所属模块」的线维护；共用实体（如 `TenantMemberEntity`）变更需通知另外两条线。
+4. 每条线只勾自己的验收项，不代勾别人的。
+
+### 1.9 Git 纪律：先拉、再改、后提交（强制）
+
+三条线并行时，**冲突几乎全部来自"没先拉就改"**。下面四步是硬性的，不做就是违规。
+
+#### 1.9.1 每天开工第一件事：拉取
+
+```bash
+git checkout main
+git pull origin main          # 或 git pull --rebase origin main
+git checkout -b feat/line1-<本次任务>   # 当天首次开工时建分支
+```
+
+- 拉完**必须先编译一遍**（`mvn -q -DskipTests compile`），确认基线是通的再动手。基线不通说明别人提交了坏代码，立刻在群里说，不要自己瞎改公共类。
+- 本地有未提交改动时不许直接 pull：先 `git stash` 或先提交到自己分支。
+- **禁止**在 main 上直接开发。
+
+#### 1.9.2 开发过程中：至少每 2 小时同步一次
+
+```bash
+git fetch origin
+git rebase origin/main        # 把 main 的新提交垫到自己分支下面
+```
+
+- 一天只在开工时拉一次，到晚上会遇到几十个文件的冲突；每 2 小时拉一次，冲突只是几行。
+- rebase 后如果冲突，见 1.9.4。
+
+#### 1.9.3 提交前：再拉一次，编译通过再提交
+
+```bash
+git fetch origin
+git rebase origin/main        # 提交前必须再来一次
+mvn -q -DskipTests compile    # 必须通过，编译不过不许提交
+git add <只加自己的文件>
+git commit -m "<type>(<scope>): <说明>"
+git push origin feat/line1-xxx
+```
+
+- **不要 `git add -A` / `git commit -a`**：会把别人的改动、临时文件、target 目录一起提交。只 add 自己这次改的文件。
+- 提交信息用 `feat/fix/docs/refactor/test/chore(模块): 说明`，一个功能一个提交。
+- 推送后到 GitHub 开 PR，**不要自己合并到 main**，由负责人统一合并。
+
+#### 1.9.4 冲突怎么处理
+
+**先判断冲突落在谁的文件上**：
+
+| 冲突位置 | 谁来解决 | 原则 |
+| --- | --- | --- |
+| 自己的业务文件（`controller/service/mapper` 下自己的模块） | 自己 | 保留自己的实现，把对方的接口变更合并进来 |
+| 对方独占的业务文件 | **对方** | 不要自己改，找对方确认后由对方提交 |
+| 共用文件（common / pojo / config / aspect / API 文档） | **后来者** | 保留双方意图，改动前先群里说一声 |
+| `pom.xml` / `application.yml` | 后来者 | 只加自己的依赖或配置项，不删别人的 |
+
+**标准动作**：
+
+```bash
+git status                    # 看清哪些文件冲突
+# 逐个打开，找 <<<<<<< ======= >>>>>>> 三段标记
+# 手工合并：保留需要的，删掉标记
+git add <解决完的文件>
+git rebase --continue         # 或 git merge --continue
+mvn -q -DskipTests compile    # 解决后必须重新编译
+```
+
+**四条禁止**：
+- 禁止 `git checkout --theirs .` 或 `--ours .` 一把梭——会静默丢掉对方一整天的代码。
+- 禁止在没编译通过的情况下 `rebase --continue`。
+- 禁止 `git push -f` 到 main 或别人的分支。
+- 禁止删掉看不懂的冲突代码。**看不懂就停下来问**，删错的代价远高于问一句。
+
+**冲突已经推上去怎么办**：在自己的分支上 `git revert` 或补一个修复提交，不要改写历史。
 
 ## 二、Maven POM 规范（参考 flashmind/backend，仅参考技术栈版本，不参考其架构）
 
@@ -256,10 +381,10 @@ teamcollab-service/src/main/java/com/teamcollab/
 
 | 主题 | 约定 |
 | --- | --- |
-| 多租户 | 共享库 + `tenant_id` 行级隔离，统一由 common 中租户拦截器注入；业务表必备 `tenant_id`、`id`、`create_time`、`update_time`、`is_deleted` |
+| 多租户 | 共享库 + `tenant_id` 行级隔离，统一由 `service/config` 中的 `TenantLineHandler` 注入；业务表必备 `tenant_id`、`id`、`create_time`、`update_time`、`is_deleted` |
 | 认证 | Spring Security 6.5 + JWT（JJWT 0.11.5），登录态/刷新令牌存 Redis；白名单集中在 service/config |
-| 权限 | **双层 RBAC + 项目级授权**：① 平台域只有 1 个超级管理员（唯一）统管租户、套餐、订单，配 6 类平台角色；② 团队域只有 1 个团队超级管理员（组长 OWNER，唯一），团队级身份仅「组长 / 团队管理员」两个；③ 角色、权限、菜单**按项目独立一套**，从项目模板继承后可在项目内裁剪，不同项目互不影响；`aspect` 做注解鉴权，权限标识集中在 common/constant |
-| 统一返回 | 成功直接返回资源或 `PageResult<T>`（不套壳）；失败返回 HTTP 状态码 + `common/result` 的 `Result<T>`（code/message），错误码见 `common/enum`；业务异常抛 `common/exception` 的异常类，由 `service/handler/GlobalExceptionHandler` 转译 |
+| 权限 | **双层 RBAC + 项目级授权**：① 平台域只设 2 类平台角色：超级管理员（唯一，最终 BOSS）+ 平台客服（扛租户整条服务链）；② 团队域只有 1 个团队超级管理员（组长 OWNER，唯一），团队级身份仅「组长 / 团队管理员」两个；③ 角色、权限、菜单**按项目独立一套**，从项目模板继承后可在项目内裁剪，不同项目互不影响；`aspect` 做注解鉴权，权限标识集中在 common/constant |
+| 统一返回 | 成功直接返回资源或 `PageResult<T>`（不套壳）；失败返回 HTTP 状态码 + `common/result` 的 `Result<T>`（code/message），错误码见 `common/enums`；业务异常抛 `common/exception` 的异常类，由 `service/handler/GlobalExceptionHandler` 转译 |
 | 日志 | SLF4J + 占位符，敏感数据脱敏；`@AuditLog` 切面记录操作审计 |
 | 消息 | RabbitMQ 用于通知与异步解耦，消息体带唯一业务 ID 做幂等；生产端 outbox 保证一致性 |
 | 上下文 | `common/context` 的 ThreadLocal 用完必须 remove，配合线程池尤其注意 |

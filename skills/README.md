@@ -10,7 +10,7 @@
 | [springboot-backend](springboot-backend/SKILL.md) | 三模块完整包结构 + POM 版本规范 + Security/JWT/Redis/MQ | 后端任何功能开发、POM 调整 |
 | [vue3-frontend](vue3-frontend/SKILL.md) | Vue 3.5 分包、英文语义化文件名（禁 index.vue/重名）、API 封装、四态交互 | 前端页面与组件开发 |
 | [mysql-database](mysql-database/SKILL.md) | MySQL 8 建表、索引、SQL、ORM、多租户隔离 | 数据库设计与 SQL 编写 |
-| [global-engineering](global-engineering/SKILL.md) | Git 提交、PR、架构权衡、需求评审、测试策略、环境交付 | 跨模块协作与工程决策 |
+| [global-engineering](global-engineering/SKILL.md) | Git 提交、PR、先拉后改与冲突处理、架构权衡、需求评审、测试策略、环境交付 | 跨模块协作与工程决策 |
 | [ui-design-taste](ui-design-taste/SKILL.md) | 去 AI 味 UI 设计：有主张的设计决策、anti-slop 清单、四态要求 | 页面设计、UI 评审、视觉优化 |
 | [java-code-audit](java-code-audit/SKILL.md) | Java 代码审计（项目本地版），P0–P3 分级 | 代码评审与安全扫描 |
 

@@ -13,6 +13,7 @@ Thumbs.db
 *.log
 _preview-*
 _verify-*
+.trae-html-share-packages/
 
 # Local build / dependency output
 node_modules/

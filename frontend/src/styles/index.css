@@ -1,0 +1,59 @@
+/**
+ * 全局样式与设计变量。
+ *
+ * 颜色只在这里定义，组件里用 var(--tc-*) 引用，不写死十六进制——
+ * 否则改主题要改几十个文件，图表也取不到统一的色板。
+ */
+:root {
+  /* 主色：靛蓝，用于主按钮、选中态、链接 */
+  --tc-primary: #5b5bf7;
+  --tc-primary-soft: rgba(91, 91, 247, 0.12);
+
+  /* 语义色 */
+  --tc-success: #059669;
+  --tc-warning: #d97706;
+  --tc-danger: #be123c;
+  --tc-info: #0ea5e9;
+
+  /* 中性色 */
+  --tc-bg: #f8fafc;
+  --tc-surface: #ffffff;
+  --tc-border: #e5e7eb;
+  --tc-text: #1e293b;
+  --tc-text-secondary: #64748b;
+  --tc-text-muted: #94a3b8;
+
+  /* 图表色板：同一页面不超过 5 个色系 */
+  --tc-chart-1: #5b5bf7;
+  --tc-chart-2: #14b8a6;
+  --tc-chart-3: #f59e0b;
+  --tc-chart-4: #ec4899;
+  --tc-chart-5: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  color: var(--tc-text);
+  background: var(--tc-bg);
+  /* 抗锯齿：Mac 上不加会显得字重不均 */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 长文本与 ID 用等宽，避免数字对不齐 */
+code,
+.mono {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}

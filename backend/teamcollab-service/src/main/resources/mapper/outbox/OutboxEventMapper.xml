@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  outbox 事件投递的 SQL。
+  注意：本表在 tenant.ignore-tables 里，不走自动租户隔离（投递器要跨租户扫）。
+-->
+<mapper namespace="com.teamcollab.mapper.outbox.OutboxEventMapper">
+
+    <resultMap id="BaseResultMap" type="com.teamcollab.pojo.entity.OutboxEventEntity">
+        <id column="id" property="id"/>
+        <result column="event_id" property="eventId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="aggregate_type" property="aggregateType"/>
+        <result column="aggregate_id" property="aggregateId"/>
+        <result column="event_type" property="eventType"/>
+        <result column="routing_key" property="routingKey"/>
+        <result column="payload" property="payload"/>
+        <result column="status" property="status"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="next_retry_at" property="nextRetryAt"/>
+        <result column="sent_at" property="sentAt"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="BaseColumns">
+        id, event_id, tenant_id, aggregate_type, aggregate_id, event_type,
+        routing_key, payload, status, retry_count, next_retry_at, sent_at,
+        create_time, update_time
+    </sql>
+
+    <!-- join 场景必须带表别名，否则子查询与外层表都有 id，报 ambiguous -->
+    <sql id="AliasedColumns">
+        e.id, e.event_id, e.tenant_id, e.aggregate_type, e.aggregate_id, e.event_type,
+        e.routing_key, e.payload, e.status, e.retry_count, e.next_retry_at, e.sent_at,
+        e.create_time, e.update_time
+    </sql>
+
+    <!--
+      取一批待投递事件。
+
+      ⚠ 为什么写成「子查询 + 外层 FOR UPDATE」而不是直接的
+        SELECT ... ORDER BY id LIMIT 200 FOR UPDATE SKIP LOCKED：
+        MyBatis-Plus 的拦截器会用 JSqlParser 解析并重新序列化 SQL，
+        而 JSqlParser 的 AST 把 FOR UPDATE 排在 ORDER BY 之前，
+        重排后变成 `... FOR UPDATE SKIP LOCKED ORDER BY id LIMIT ?`，
+        MySQL 直接报语法错误（已实测踩到）。
+        把 ORDER BY 和 LIMIT 关进子查询，外层只剩 JOIN + FOR UPDATE，
+        重排也就无从破坏语法。子查询保证"取最早的 200 条"，外层锁住这些行。
+
+      SKIP LOCKED：多实例并发时跳过已锁行，不阻塞、不重复。
+      索引 idx_status_retry (status, next_retry_at) 支撑内层查询。
+    -->
+    <select id="selectPendingForUpdate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="AliasedColumns"/>
+        FROM (
+            SELECT id
+            FROM outbox_event
+            WHERE status = 'PENDING'
+              AND (next_retry_at IS NULL OR next_retry_at &lt;= #{now})
+            ORDER BY id
+            LIMIT #{limit}
+        ) t
+        JOIN outbox_event e ON e.id = t.id
+        FOR UPDATE SKIP LOCKED
+    </select>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.OutboxEventEntity">
+        INSERT INTO outbox_event (id, event_id, tenant_id, aggregate_type, aggregate_id,
+                                  event_type, routing_key, payload, status, retry_count,
+                                  next_retry_at, create_time, update_time)
+        VALUES (#{id}, #{eventId}, #{tenantId}, #{aggregateType}, #{aggregateId},
+                #{eventType}, #{routingKey}, #{payload}, #{status}, #{retryCount},
+                #{nextRetryAt}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="markSent">
+        UPDATE outbox_event
+        SET status = 'SENT', sent_at = #{sentAt}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 失败：retry_count+1 并写入下次重试时间（由调用方按 2^n 计算），≥5 次转 DEAD -->
+    <update id="markRetry">
+        UPDATE outbox_event
+        SET retry_count = #{retryCount},
+            next_retry_at = #{nextRetryAt},
+            status = IF(#{retryCount} &gt;= 5, 'DEAD', 'PENDING'),
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="markDead">
+        UPDATE outbox_event
+        SET status = 'DEAD', update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteSentBefore">
+        DELETE FROM outbox_event
+        WHERE status = 'SENT' AND sent_at &lt; #{before}
+        LIMIT 1000
+    </delete>
+
+    <!--
+      兜底：正常不会用到。只有投递器进程在"取了锁但没提交"时崩溃才会遗留，
+      把 next_retry_at 提前到当前时间，让下一轮重新捞到。
+    -->
+    <update id="resetStalePending">
+        UPDATE outbox_event
+        SET next_retry_at = #{now}, update_time = NOW()
+        WHERE status = 'PENDING'
+          AND create_time &lt; #{before}
+          AND (next_retry_at IS NULL OR next_retry_at &gt; #{now})
+        LIMIT 500
+    </update>
+
+</mapper>

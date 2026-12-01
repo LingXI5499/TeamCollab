@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 // 应用启动类：单体应用入口，扫描业务模块与横切包
 @SpringBootApplication
-@MapperScan("com.teamcollab.**.mapper")
+@MapperScan("com.teamcollab.mapper")
 public class TeamCollabApplication {
 
     public static void main(String[] args) {

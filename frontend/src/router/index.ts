@@ -1,16 +1,109 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { setupGuards } from './guards'
 
-// 路由骨架：按业务模块拆分，页面文件名必须体现作用（禁止 index.vue）
+/**
+ * 路由表：按模块拆分，页面文件名必须体现作用（禁止 index.vue）。
+ *
+ * 加路由的约定：
+ * - 业务页挂在 DefaultLayout 下，`meta.requiresAuth` 默认 true
+ * - 需要权限的页写 `meta.perm`，值是后端权限码
+ * - 三个开发只往自己模块的区块里加，不要改别人的
+ */
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/auth/LoginPage.vue'),
+    meta: { requiresAuth: false, title: '登录' }
+  },
+  {
+    path: '/403',
+    name: 'Forbidden',
+    component: () => import('@/views/error/Forbidden.vue'),
+    meta: { title: '无权限' }
+  },
+  {
+    path: '/',
+    component: () => import('@/layouts/DefaultLayout.vue'),
+    redirect: '/workbench',
+    children: [
+      // ===== 通用 =====
+      {
+        path: 'workbench',
+        name: 'WorkbenchHome',
+        component: () => import('@/views/workbench/WorkbenchHome.vue'),
+        meta: { title: '工作台' }
+      },
+
+      // ===== 线 1：平台与权限 =====
+      {
+        path: 'settings/sessions',
+        name: 'SessionManage',
+        component: () => import('@/views/auth/SessionManage.vue'),
+        meta: { title: '登录设备', perm: 'team:profile:view' }
+      },
+      {
+        path: 'settings/roles',
+        name: 'RoleManage',
+        component: () => import('@/views/platform/RoleManage.vue'),
+        meta: { title: '角色与权限', perm: 'team:role:view' }
+      },
+
+      // ===== 线 2：交付主线 =====
+      {
+        path: 'projects',
+        name: 'ProjectList',
+        component: () => import('@/views/project/ProjectList.vue'),
+        meta: { title: '项目', perm: 'team:project:view' }
+      },
+      {
+        path: 'tasks',
+        name: 'TaskBoard',
+        component: () => import('@/views/task/TaskBoard.vue'),
+        meta: { title: '任务看板', perm: 'project:task:view' }
+      },
+      {
+        path: 'plans',
+        name: 'PlanWeek',
+        component: () => import('@/views/plan/PlanWeek.vue'),
+        meta: { title: '周 / 日计划', perm: 'project:plan:view' }
+      },
+      {
+        path: 'team/members',
+        name: 'TeamMembers',
+        component: () => import('@/views/team/TeamMemberList.vue'),
+        meta: { title: '成员与席位', perm: 'team:member:view' }
+      },
+
+      // ===== 线 3：商业与协作 =====
+      {
+        path: 'billing',
+        name: 'Billing',
+        component: () => import('@/views/billing/BillingHome.vue'),
+        meta: { title: '套餐与账单', perm: 'team:billing:view' }
+      },
+      {
+        path: 'support',
+        name: 'Support',
+        component: () => import('@/views/support/SupportHome.vue'),
+        meta: { title: '客服工单' }
+      }
+    ]
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('@/views/error/NotFound.vue'),
+    meta: { requiresAuth: false, title: '页面不存在' }
+  }
+]
+
 const router = createRouter({
   history: createWebHistory(),
-  routes: [
-    { path: '/', redirect: '/workbench' },
-    {
-      path: '/workbench',
-      name: 'WorkbenchHome',
-      component: () => import('@/views/workbench/WorkbenchHome.vue')
-    }
-  ]
+  routes,
+  scrollBehavior: () => ({ top: 0 })
 })
+
+setupGuards(router)
 
 export default router

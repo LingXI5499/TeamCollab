@@ -354,16 +354,29 @@
 </div>
 
 <script>
-  // 左侧目录切换
+  // 视图切换：支持 hash 深链（collab.html#files / #wiki），便于从工作台与团队后台直达
+  var VIEWS = ['chat', 'files', 'wiki', 'boundary', 'loop'];
+  function showView(key) {
+    if (VIEWS.indexOf(key) < 0) { key = 'chat'; }
+    VIEWS.forEach(function (k) {
+      var el = document.getElementById('view-' + k);
+      if (el) { el.hidden = k !== key; }
+    });
+    document.querySelectorAll('.side-item').forEach(function (x) {
+      x.classList.toggle('active', x.dataset.view === key);
+    });
+  }
   document.querySelectorAll('.side-item').forEach(function (item) {
     item.addEventListener('click', function () {
-      document.querySelectorAll('.side-item').forEach(function (x) { x.classList.remove('active'); });
-      item.classList.add('active');
-      ['chat', 'files', 'wiki', 'boundary', 'loop'].forEach(function (key) {
-        document.getElementById('view-' + key).hidden = key !== item.dataset.view;
-      });
+      var key = item.dataset.view;
+      showView(key);
+      if (history.replaceState) { history.replaceState(null, '', '#' + key); }
     });
   });
+  window.addEventListener('hashchange', function () {
+    showView((location.hash || '').replace('#', ''));
+  });
+  showView((location.hash || '').replace('#', ''));
 
   // 演示：发送消息，模拟「REST 落库 → WS 推送」的往返
   var input = document.getElementById('msgInput');

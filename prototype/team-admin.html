@@ -799,6 +799,8 @@
     .hero-right{width:100%;justify-content:flex-start}
     .form-grid,.modal-grid{grid-template-columns:1fr}
   }
+  .nav-link.nav-ext .ext{margin-left:auto;font-size:9px;color:#64748b}
+  .nav-link.nav-ext:hover .ext{color:#a5b4fc}
 </style>
 </head>
 <body>
@@ -860,6 +862,8 @@
 
       <div class="nav-group">协作</div>
       <a href="#chat" class="nav-link" data-nav="chat"><svg class="i"><use href="#i-chat"/></svg>团队群聊<span class="count" id="chatUnread">3</span></a>
+      <a href="collab.html#files" class="nav-link nav-ext"><svg class="i"><use href="#i-paperclip"/></svg>项目文件<span class="ext">↗</span></a>
+      <a href="collab.html#wiki" class="nav-link nav-ext"><svg class="i"><use href="#i-file"/></svg>协作文档<span class="ext">↗</span></a>
       <a href="#myprojects" class="nav-link" data-nav="myprojects"><svg class="i"><use href="#i-project"/></svg>项目<span class="count">6</span></a>
       <a href="#board" class="nav-link" data-nav="board"><svg class="i"><use href="#i-grid"/></svg>任务看板</a>
       <a href="#weekly" class="nav-link" data-nav="weekly"><svg class="i"><use href="#i-clock"/></svg>周 / 日计划</a>
@@ -2720,7 +2724,10 @@
     window.scrollTo(0,0);
   }
   document.querySelectorAll('.nav-link').forEach(function(a){
-    a.addEventListener('click', function(e){ e.preventDefault(); history.replaceState(null,'','#'+a.dataset.nav); showPage(a.dataset.nav); });
+    a.addEventListener('click', function(e){
+      if (!a.dataset.nav) { return; }   // 外链（如 collab.html）走原生跳转，不拦
+      e.preventDefault(); history.replaceState(null,'','#'+a.dataset.nav); showPage(a.dataset.nav);
+    });
   });
   document.querySelectorAll('[data-nav-jump]').forEach(function(b){
     b.addEventListener('click', function(){ showPage(b.dataset.navJump); });

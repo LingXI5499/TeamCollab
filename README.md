@@ -75,6 +75,9 @@ TeamCollab/
 │   ├── 03-seed.sql                             # 种子：权限目录 79 条 + 星舟科技实例
 │   ├── 04-nosql.md                             # Redis 双实例 / RabbitMQ / MongoDB / ES / 对象存储
 │   └── README.md                               # 七个模块与执行顺序
+├── scripts/                                    # 可重跑的验证脚本
+│   ├── redis-verify.sh                        # Redis 双实例 23 项实测
+│   └── outbox-verify.sh                       # outbox 并发投递 13 项实测
 ├── skills/                                     # 项目技能库（7 类）
 ├── prototype/                                  # 高保真原型（18 个单文件）
 │   ├── index.html                              # 聚合介绍站：左侧分类树 + 右侧数据/交互/操作/CRUD
@@ -194,6 +197,9 @@ TeamCollab/
 | [Project Nexus 产品需求分析 V0.1](docs/99-archive/nexus/01-prd/Project-Nexus-产品需求分析-V0.1.md) | 早期 AI 原生工作台需求，30 章 / 18 张需求卡 | 历史资料 |
 | [文档中心](docs/README.md) | 文档索引与维护约定 | 已更新 |
 | [docs/collaboration-design.md](docs/collaboration-design.md) | **协作与内容域设计** | 群聊为何上行 REST、下行 WebSocket 与多实例广播；上传制品与在线协作文档的区别；文件白名单、预签名直传、分片秒传、预览与病毒扫描；文档块模型与 Yjs 协同编辑、行内评论、版本 diff；附 6 个闭环缺口 |
+| [docs/index-design.md](docs/index-design.md) | **索引设计** | 300 个索引的用途清单、4 处冗余清理、5 条关键查询的 EXPLAIN 实测（含 filesort 说明）、7 类反模式、容量与巡检方法 |
+| [docs/runtime-verification.md](docs/runtime-verification.md) | **运行期实测报告** | Redis 23 项 + Outbox 13 项真机实测与原始数字；RabbitMQ 未测的三条原因与补测清单 |
+| [docs/dev-plan/README.md](docs/dev-plan/README.md) | **三人并行开发总览** | 三线划分理由、阶段 0A/0B 前置、每人前后端工作量、线 3 四批次序、里程碑与防冲突五条 |
 | [docs/engineering-skeleton.md](docs/engineering-skeleton.md) | **工程骨架与包结构约定** | 三 Maven 模块的包职责、14 个功能模块三层结构、前端目录、8 条分层红线；只写约定不写代码 |
 | [docs/dev-plan/line1-platform-rbac.md](docs/dev-plan/line1-platform-rbac.md) | **线 1 任务与验收清单** | 平台与权限：注册登录、会话跟踪、改密、验证码、权限判定、角色权限菜单分配与启停；12 项任务 + 5 组验收 |
 | [docs/dev-plan/line2-delivery-core.md](docs/dev-plan/line2-delivery-core.md) | **线 2 任务与验收清单** | 交付主线：团队、项目、阶段、任务、验收人规则、周计划为主线的日计划、依赖与甘特；12 项任务 + 6 组验收 |

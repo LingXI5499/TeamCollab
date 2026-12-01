@@ -5,12 +5,33 @@
 
 ## 0. 开工前置（阶段 0，三条线共同确认后再并行）
 
+阶段 0 分两半，**都由线 1 负责**：0A 后端公共、0B 前端公共。其他两条线在 0A/0B 完成前，只做页面静态稿与读文档，不接后端。
+
+### 0A 后端公共
+
 - [ ] `common` 八个包就位：`Result`/`PageResult`、`ResultCode`、异常类、`UserContext`/`TenantContext`、`JwtUtil`、`IdGenerator`、`LongToStringSerializer`
-- [ ] `config` 就位：`SecurityConfig`、`MybatisPlusConfig`（租户拦截 + 分页）、`WebMvcConfig`（CORS）
+- [ ] `config` 就位：`SecurityConfig`、`MybatisPlusConfig`（租户拦截 + 分页）、`WebMvcConfig`（CORS）、`RabbitConfig`（exchange/queue/binding）
 - [ ] `interceptor` 就位：`JwtAuthenticationFilter`、`TenantHeaderInterceptor`
-- [ ] `handler` 就位：`GlobalExceptionHandler`（400/401/403/404/409/500）
-- [ ] `aspect` 就位：`@RequirePerm` + 切面
-- [ ] 数据库 75 张表建好，`02-verify.sql` 全 PASS
+- [ ] `handler` 就位：`GlobalExceptionHandler`（400/401/403/404/409/429/500）
+- [ ] `aspect` 就位：`@RequirePerm` + 切面、`@AuditLog`
+- [ ] `job` 就位：`OutboxRelayJob`（扫 `outbox_event` 投递，500ms，`SKIP LOCKED`）
+- [ ] `listener` 就位：消费基类（反序列化 + 幂等校验 + 异常不吞）
+- [ ] 数据库 81 张表建好，`02-verify.sql` 75 项全 PASS
+
+### 0B 前端公共（必须与 0A 一起做完，否则三线各写一套）
+
+- [ ] `api/http.ts`：axios 实例、`Authorization` 注入、统一错误处理、**`401` 自动刷新**（refresh 失败才踢出）
+- [ ] `api/index.ts`：按模块导出 API 函数，路径与 `api-design.md` 一致
+- [ ] `router/index.ts` + `guards.ts`：路由骨架、未登录跳登录、无权限跳 403、`meta.perm` 校验
+- [ ] `stores/user.ts`：当前用户、团队、token 存取（登录态唯一来源）
+- [ ] `stores/permission.ts`：权限码集合 + `hasPerm()` + `rbacVersion`
+- [ ] `directives/perm.ts`：`v-perm` 指令，无权限移除节点
+- [ ] `layouts/DefaultLayout.vue`：侧栏 + 顶栏 + 面包屑，菜单来自 `/api/users/me/menus`
+- [ ] `components/AppTable.vue`：统一分页表格（`page`/`size`/`total`/`items`）
+- [ ] `components/charts/useChart.ts`：ECharts 按需引入 + `ResizeObserver` + `onUnmounted` 里 `dispose()`
+- [ ] `types/api.d.ts`：统一响应、分页、错误体类型
+
+> 0B 的验收：`npm run dev` 起得来；登录后能拿到权限码并渲染菜单；`v-perm` 在无权限时确实隐藏按钮。详见 [总览 §0B](README.md)。
 
 ## 1. 任务清单
 

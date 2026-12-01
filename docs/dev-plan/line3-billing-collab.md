@@ -6,7 +6,8 @@
 
 ## 0. 开工前置
 
-- [ ] 阶段 0 公共类就位
+- [ ] 阶段 0A 后端公共就位（含 `RabbitConfig`、`OutboxRelayJob`）
+- [ ] 阶段 0B 前端公共就位（axios / 路由守卫 / 权限指令 / 布局 / store）
 - [ ] 线 1 的权限判定可用（本线大量接口按 `platform:*` 与 `project:*` 鉴权）
 - [ ] 对象存储（OSS/MinIO）连通，能拿直传凭证与签名下载 URL
 

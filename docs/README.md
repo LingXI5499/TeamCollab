@@ -16,7 +16,9 @@ docs/
 ├── engineering-skeleton.md                # 工程骨架与包结构约定（不含代码）
 ├── collaboration-design.md                # 协作域：群聊 / 上传制品 / 协作文档
 ├── index-design.md                        # 索引设计：300 个索引的用途与实测
-├── dev-plan/                              # 三人并行开发的任务与验收清单（3 份）
+├── runtime-verification.md                # 运行期实测：Redis 23 项 + Outbox 13 项
+├── dev-plan/                              # 三人并行开发的任务与验收清单
+│   ├── README.md                          # 总览：分配理由、阶段 0A/0B、里程碑
 │   ├── line1-platform-rbac.md
 │   ├── line2-delivery-core.md
 │   └── line3-billing-collab.md
@@ -38,7 +40,8 @@ docs/
 | 2 | [api-design.md](api-design.md) | 接口叫什么、怎么调、出错返回什么 |
 | 3 | [collaboration-design.md](collaboration-design.md) | 群聊怎么通、文件怎么存、文档怎么协同 |
 | 4 | [index-design.md](index-design.md) | 每条索引为哪条查询存在、怎么验证有效 |
-| 5 | [dev-plan/](dev-plan/) | 三个人各自做什么、怎么算做完了 |
+| 5 | [runtime-verification.md](runtime-verification.md) | 设计说的能力真的跑通了吗、哪些没测 |
+| 6 | [dev-plan/](dev-plan/) | 三个人各自做什么、先后次序、怎么算做完了 |
 
 数据库侧对应 `../database/`：`01-schema.sql`（DDL 是唯一真相）、`02-verify.sql`（75 项自检）、`03-seed.sql`（星舟科技实例）、`04-nosql.md`（Redis / MQ / Mongo / ES / 对象存储）。
 

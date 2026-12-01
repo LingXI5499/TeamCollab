@@ -2,6 +2,7 @@
 
 > 关系型是唯一真相源（81 张表，见 `01-schema.sql`）。本文件只说明**哪些数据不该放 MySQL、放哪里、怎么保证一致**。
 > 原则：钱、权限、审批、审计只在 MySQL 内闭环；非关系型只承担「临时态、消息、检索、大对象」。
+> **实测状态**：Redis 双实例（23 项）与 outbox 投递（13 项）已真机验证，见 `docs/runtime-verification.md`；RabbitMQ 因环境无 Docker/无 Erlang 未实测，配置能力见该文件 §4。
 
 ## 一、分库判据
 
@@ -80,6 +81,8 @@ key 统一前缀 `tc:{env}:`，`{env}` 取 `dev|test|prod`，便于同实例多�
 | 一期 | 两个单实例，AOF `everysec` | 上线即需要 |
 | 二期 | 各加一从 + 哨兵（自动故障转移） | 单点故障不可接受时 |
 | 三期 | Cluster（3 主 3 从） | 单实例内存 > 16GB 或 QPS > 5 万 |
+
+> 双实例策略已实测：同样 9000 条 1KB 数据，`state` 报 3311 次 OOM 且零淘汰，`cache` 零 OOM 且淘汰 3311 条（`runtime-verification.md` §2.1）。
 
 持久化取舍：AOF `everysec` 最坏丢 1 秒写入。**能接受**，因为 Redis 里没有不可重建的数据——token 丢了重新登录，幂等键丢了有数据库唯一键兜底。
 
@@ -205,6 +208,8 @@ FOR UPDATE SKIP LOCKED;
 | 耗尽 | `retry_count >= 5` 置 `DEAD`，不删除，等人工 |
 | 清理 | `SENT` 记录保留 7 天后物理删除（有归档需求则写 Mongo）；`DEAD` 保留 30 天 |
 | 兜底 | 每小时扫一次 `status='PENDING' AND create_time < NOW()-5min`，防投递器崩溃漏单 |
+
+> 并发取数已实测：三个投递器实例同时扫表，分别取到 51-54 / 55-58 / 59-60，不重不漏（`runtime-verification.md` §3.1）。
 
 **关键点**：`outbox_event` 与业务表在**同一个本地事务**里写，所以"业务成功但消息没发"不会发生；"消息发了但业务回滚"也不会发生（消息随事务一起回滚）。
 

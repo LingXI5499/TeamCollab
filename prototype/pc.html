@@ -162,6 +162,8 @@
   .nav-link:hover .i{color:#c7d2fe}
   .nav-link.active{background:linear-gradient(90deg,rgba(91,91,247,.22),rgba(91,91,247,.06));color:#fff;box-shadow:inset 0 0 0 1px rgba(124,108,255,.18)}
   .nav-link.active .i{color:#a5b4fc}
+  .nav-link .ext{margin-left:auto;font-size:9px;color:#64748b;flex:0 0 auto}
+  .nav-link.nav-ext:hover .ext{color:#a5b4fc}
   .nav-link.active:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#7c6cff,#5eead4)}
   .nav-count{min-width:19px;height:18px;border-radius:6px;background:rgba(244,63,94,.16);color:#fda4af;font-size:9px;display:grid;place-items:center;padding:0 4px}
   .side-foot{margin-top:auto;padding-top:14px;position:relative}
@@ -1052,6 +1054,9 @@
         <a class="nav-link" data-page="projects" href="#projects"><svg class="i" viewBox="0 0 24 24"><use href="#i-folder"></use></svg><span>项目</span></a>
         <a class="nav-link" data-page="tasks" href="#tasks"><svg class="i" viewBox="0 0 24 24"><use href="#i-kanban"></use></svg><span>任务看板</span></a>
         <a class="nav-link" data-page="week" href="#week"><svg class="i" viewBox="0 0 24 24"><use href="#i-calendar"></use></svg><span>周 / 日计划</span></a>
+        <a class="nav-link nav-ext" href="collab.html#chat"><svg class="i" viewBox="0 0 24 24"><use href="#i-message"></use></svg><span>项目群聊</span><span class="ext">↗</span></a>
+        <a class="nav-link nav-ext" href="collab.html#files"><svg class="i" viewBox="0 0 24 24"><use href="#i-folder"></use></svg><span>项目文件</span><span class="ext">↗</span></a>
+        <a class="nav-link nav-ext" href="collab.html#wiki"><svg class="i" viewBox="0 0 24 24"><use href="#i-file"></use></svg><span>协作文档</span><span class="ext">↗</span></a>
       </div>
       <div class="nav-group">
         <div class="nav-label">团队</div>

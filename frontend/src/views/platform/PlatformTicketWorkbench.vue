@@ -168,10 +168,18 @@ const assignVisible = ref(false)
 const assigneeId = ref('')
 
 async function load() {
+  // 平台侧工单是跨租户数据，后端要求显式 X-Tenant-Id；
+  // 没填租户时直接空态，避免首屏弹一条"缺少租户上下文"的错误。
+  if (!query.tenantId) {
+    rows.value = []
+    total.value = 0
+    loading.value = false
+    return
+  }
   loading.value = true
   try {
     const result = await supportApi.platformTickets({
-      tenantId: query.tenantId || undefined,
+      tenantId: query.tenantId,
       status: query.status || undefined,
       category: query.category || undefined,
       page: page.value,

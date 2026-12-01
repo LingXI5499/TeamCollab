@@ -309,6 +309,72 @@ export const planApi = {
   daily: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/plans/daily', { params })
 }
 
+/** 我的工作台：本周计划 + 今日安排 + 待验收 + 逾期（登录即可访问） */
+export const reportApi = {
+  workbench: () => http.get<unknown, WorkbenchData>('/reports/workbench')
+}
+
+export interface PlanItemData {
+  id: string
+  planLevel: string
+  planId: string
+  taskId: string
+  taskTitle: string
+  taskStatus: string
+  memberId: string
+  memberName: string
+  plannedHours: number
+  actualHours: number
+  sortNo: number
+}
+
+export interface WeekPlanData {
+  id: string
+  projectId: string
+  projectName: string
+  memberId: string
+  memberName: string
+  weekStart: string
+  weekEnd: string
+  content: string
+  plannedHours: number
+  capacityHours: number
+  status: string
+  items: PlanItemData[]
+}
+
+export interface TaskData {
+  id: string
+  projectId: string
+  projectName: string
+  taskNo: string
+  phaseName?: string
+  taskTitle: string
+  assigneeName?: string
+  verifierName?: string
+  priority: string
+  status: string
+  dueDate?: string
+  estimateHours?: number
+  actualHours?: number
+}
+
+export interface WorkbenchData {
+  weekStart: string
+  today: string
+  todayPlan?: {
+    id: string
+    planDate: string
+    content?: string
+    items?: PlanItemData[]
+  } | null
+  weekPlans: WeekPlanData[]
+  pendingVerifications: TaskData[]
+  overdueTasks: TaskData[]
+  weekTaskTotal: number
+  weekTaskDone: number
+}
+
 // ==================== 商业化与协作（线 3） ====================
 // 线 3 的接口按模块拆到独立文件，这里只做统一出口：
 //   billing.ts  套餐/订单/退款/发票

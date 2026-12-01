@@ -102,13 +102,14 @@ const routes: RouteRecordRaw[] = [
         path: 'tasks',
         name: 'TaskBoard',
         component: () => import('@/views/task/TaskBoard.vue'),
-        meta: { title: '任务看板', perm: 'project:task:view' }
+        // 团队域任务视图走 team:task:view；进入具体项目后再用 project:task:view
+        meta: { title: '任务看板', perm: ['project:task:view', 'team:task:view'] }
       },
       {
         path: 'plans',
         name: 'PlanWeek',
         component: () => import('@/views/plan/PlanWeek.vue'),
-        meta: { title: '周 / 日计划', perm: 'project:plan:view' }
+        meta: { title: '周 / 日计划', perm: ['project:plan:view', 'team:plan:view'] }
       },
       {
         path: 'team/members',

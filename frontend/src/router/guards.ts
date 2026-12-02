@@ -34,7 +34,7 @@ export function setupGuards(router: Router) {
       }
       walk(permStore.menus || [])
       const first = flat.find((path) => path.startsWith('/platform'))
-      return first || '/platform/orders'
+      return first || '/platform/dashboard'
     }
 
     async function ensureProfile() {

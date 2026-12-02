@@ -128,12 +128,15 @@ const today = computed(() => {
 
 const FALLBACK_NAV = [
   { name: '工作台', path: '/workbench' },
+  { name: '团队概览', path: '/team/overview' },
   { name: '项目', path: '/projects' },
+  { name: '项目模板', path: '/team/templates' },
   { name: '任务看板', path: '/tasks' },
   { name: '周 / 日计划', path: '/plans' },
   { name: '团队群聊', path: '/chat' },
   { name: '项目文件', path: '/files' },
   { name: '成员与席位', path: '/team/members' },
+  { name: '团队设置', path: '/team/settings' },
   { name: '套餐与账单', path: '/billing' },
   { name: '客服工单', path: '/support' },
   { name: '通知中心', path: '/notices' },
@@ -216,10 +219,9 @@ function iconFor(path: string) {
 const avatarLetter = computed(() => (userStore.displayName || 'T').slice(0, 1).toUpperCase())
 
 const ROLE_LABEL: Record<string, string> = {
-  OWNER: '团队组长',
+  OWNER: '组长 / 所有者',
   ADMIN: '团队管理员',
-  MEMBER: '团队成员',
-  VIEWER: '只读成员'
+  MEMBER: '团队成员'
 }
 
 const roleLabel = computed(() => {
@@ -231,7 +233,7 @@ const roleLabel = computed(() => {
 const isPlatform = computed(() => userStore.user?.principalType === 'PLATFORM_ADMIN')
 
 // 平台账号没有 /workbench 权限，品牌位必须回平台首屏，否则点一次弹一次 403。
-const homePath = computed(() => (isPlatform.value ? '/platform/plans' : '/workbench'))
+const homePath = computed(() => (isPlatform.value ? '/platform/dashboard' : '/workbench'))
 
 async function onSwitchTenant(tenantId: string) {
   await userStore.switchTenant(tenantId)

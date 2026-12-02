@@ -7,19 +7,33 @@
         <p>消息落库可追溯，实时靠推送；断线重连会自动补齐，发送失败可重试。</p>
       </div>
       <div class="page-actions">
+        <el-select
+          v-if="projects.length"
+          v-model="projectId"
+          class="project-select"
+          placeholder="选择项目群"
+        >
+          <el-option
+            v-for="project in projects"
+            :key="project.projectId"
+            :label="project.projectName"
+            :value="project.projectId"
+          />
+        </el-select>
         <el-tag :type="socket.connected.value ? 'success' : 'info'" size="small">
           {{ socket.connected.value ? '实时连接正常' : '实时连接已断开，正在重连' }}
         </el-tag>
       </div>
     </div>
 
-    <!-- 没有项目上下文时的兜底：项目列表接口由线 2 提供 -->
-    <el-card v-if="!projectId" shadow="never" class="empty-card">
-      <el-empty description="请从项目进入群聊">
-        <div class="project-entry">
-          <el-input v-model="projectInput" placeholder="临时入口：输入项目 ID（项目列表接口接入后移除）" style="width: 320px" />
-          <el-button type="primary" @click="applyProject">进入</el-button>
-        </div>
+    <!-- 没有项目身份时的兜底：群成员 = 项目成员，先加入项目才能进群 -->
+    <el-card v-if="projectLoading" shadow="never" class="empty-card">
+      <el-skeleton :rows="3" animated />
+    </el-card>
+    <el-card v-else-if="projects.length === 0" shadow="never" class="empty-card">
+      <el-empty description="你还没有加入任何项目">
+        <p class="empty-hint">项目群成员与项目成员一致。先让项目负责人把你加入项目，再回来群聊。</p>
+        <el-button type="primary" @click="$router.push('/projects')">去看项目</el-button>
       </el-empty>
     </el-card>
 
@@ -112,23 +126,38 @@
         </div>
       </section>
 
-      <!-- 会话信息：成员列表需要团队成员接口，接口就绪前只展示会话元信息 -->
+      <!-- 会话信息：群成员 = 项目成员 -->
       <aside class="chat-right">
-        <div class="right-head"><b>会话信息</b></div>
+        <div class="right-head">
+          <b>会话信息</b>
+          <span>{{ projectMembers.length }} 位项目成员</span>
+        </div>
         <el-descriptions v-if="activeChannel" :column="1" border size="small" class="right-desc">
           <el-descriptions-item label="名称">{{ activeChannel.channelName }}</el-descriptions-item>
           <el-descriptions-item label="类型">
             {{ activeChannel.channelType === 'PROJECT' ? '项目群' : '话题群' }}
           </el-descriptions-item>
           <el-descriptions-item label="编码">{{ activeChannel.channelCode }}</el-descriptions-item>
-          <el-descriptions-item label="未读">{{ activeChannel.unread }}</el-descriptions-item>
         </el-descriptions>
+
+        <div class="member-list">
+          <div v-for="member in projectMembers" :key="member.memberId" class="member-row">
+            <span class="member-av" :style="{ background: avatarColor(member.memberId) }">
+              {{ (member.userName || '?').slice(0, 1) }}
+            </span>
+            <div class="member-info">
+              <b>{{ member.userName }}</b>
+              <span>{{ (member.roleNames || []).join(' / ') || '项目成员' }}</span>
+            </div>
+          </div>
+          <el-empty v-if="projectMembers.length === 0" description="暂无项目成员" :image-size="50" />
+        </div>
         <el-alert
           type="info"
           :closable="false"
           class="right-tip"
-          title="成员列表待对接"
-          description="群成员 = 项目成员，成员接口由线 2 提供；接入后这里显示在线状态与角色。"
+          title="群成员随项目成员变化"
+          description="移出项目后立即失去群访问权限；观察员在项目内只读，不能发言。"
         />
       </aside>
     </div>
@@ -137,8 +166,9 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { meApi, projectApi, type ProjectMemberItem } from '@/api'
 import { chatApi, type ChatChannelVO, type ChatMessageVO } from '@/api/chat'
 import { HttpError } from '@/api/http'
 import { useChatSocket, type ChatPushFrame } from '@/composables/useChatSocket'
@@ -152,9 +182,14 @@ import { useChatSocket, type ChatPushFrame } from '@/composables/useChatSocket'
  *   发送     → REST（落库成功即返回，WS 会把同一条再推回来，靠 messageId 去重）
  */
 const route = useRoute()
+const router = useRouter()
 
 const projectId = ref<string>((route.query.projectId as string) || localStorage.getItem('tc.lastProjectId') || '')
-const projectInput = ref('')
+const projects = ref<Array<{ projectId: string; projectName: string; roles: string[] }>>([])
+const projectMembers = ref<ProjectMemberItem[]>([])
+const projectLoading = ref(true)
+const memberMap = ref<Record<string, string>>({})
+let loadedProjectId = ''
 
 const loading = ref(false)
 const loadingMore = ref(false)
@@ -181,10 +216,11 @@ const filteredChannels = computed(() => {
   return channels.value.filter((c) => c.channelName.includes(kw))
 })
 
-// 在线人数、成员数都依赖团队成员接口，先给一个不撒谎的提示
+// 在线人数、成员数都来自项目成员；观察员也会出现在成员列表里
 const channelHint = computed(() => {
   if (!activeChannel.value) return '请选择左侧会话'
-  return socket.connected.value ? '实时推送已连接' : '实时推送重连中，历史消息仍可查看'
+  const projectName = projects.value.find((p) => p.projectId === projectId.value)?.projectName || ''
+  return `${projectName} · ${projectMembers.value.length} 位项目成员`
 })
 
 const socket = useChatSocket(handlePush)
@@ -206,14 +242,55 @@ function handlePush(frame: ChatPushFrame) {
   }
 }
 
-function applyProject() {
-  const value = projectInput.value.trim()
-  if (!value) {
-    ElMessage.warning('请输入项目 ID')
+async function loadProjects() {
+  projectLoading.value = true
+  try {
+    const profile = await meApi.profile()
+    projects.value = profile.projectRoles || []
+    // 只允许进入自己真正有项目角色的项目；本地缓存的旧项目可能已被移出
+    if (!projects.value.some((p) => p.projectId === projectId.value)) {
+      projectId.value = projects.value[0]?.projectId || ''
+    }
+  } catch (e) {
+    ElMessage.error((e as HttpError).message)
+    projects.value = []
+  } finally {
+    projectLoading.value = false
+  }
+}
+
+async function loadProjectMembers() {
+  if (!projectId.value) {
+    projectMembers.value = []
+    memberMap.value = {}
     return
   }
-  projectId.value = value
-  localStorage.setItem('tc.lastProjectId', value)
+  try {
+    const members = await projectApi.members(projectId.value)
+    projectMembers.value = members
+    const map: Record<string, string> = {}
+    for (const member of members) {
+      map[member.memberId] = member.userName
+    }
+    memberMap.value = map
+  } catch {
+    // 成员列表失败不影响读消息；名字降级为成员尾号
+    projectMembers.value = []
+    memberMap.value = {}
+  }
+}
+
+async function loadProject() {
+  if (!projectId.value) return
+  if (loadedProjectId === projectId.value) return
+  loadedProjectId = projectId.value
+  // 项目上下文给 http 拦截器，后端据此合并项目角色权限
+  localStorage.setItem('tc.activeProjectId', projectId.value)
+  channels.value = []
+  messages.value = []
+  activeChannelId.value = ''
+  await Promise.all([loadChannels(), loadProjectMembers()])
+  projectLoading.value = false
 }
 
 async function loadChannels() {
@@ -359,8 +436,7 @@ function isMine(msg: ChatMessageVO): boolean {
 
 function senderLabel(msg: ChatMessageVO): string {
   if (isMine(msg)) return '我'
-  // 没有成员表：先用 ID 尾号占位，成员接口接入后换成真实姓名
-  return `成员·${String(msg.senderId).slice(-4)}`
+  return memberMap.value[msg.senderId] || `成员·${String(msg.senderId).slice(-4)}`
 }
 
 const AVATAR_COLORS = ['#a4553f', '#5f7566', '#8a6b40', '#6d6274', '#4f6a7d', '#7d5a58']
@@ -403,15 +479,19 @@ function onScroll() {
 }
 
 watch(projectId, () => {
-  channels.value = []
-  messages.value = []
-  activeChannelId.value = ''
-  void loadChannels()
+  if (!projects.value.length) return
+  localStorage.setItem('tc.lastProjectId', projectId.value)
+  void loadProject()
 })
 
-onMounted(() => {
+onMounted(async () => {
   socket.connect()
-  if (projectId.value) void loadChannels()
+  await loadProjects()
+  if (projectId.value) {
+    await loadProject()
+  } else {
+    projectLoading.value = false
+  }
 })
 </script>
 
@@ -444,6 +524,19 @@ onMounted(() => {
 }
 .empty-card {
   padding: 40px 0;
+}
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.project-select {
+  width: 190px;
+}
+.empty-hint {
+  margin: 4px 0 16px;
+  color: var(--tc-text-muted);
+  font-size: 12px;
 }
 .project-entry {
   display: flex;
@@ -680,9 +773,53 @@ onMounted(() => {
   overflow-y: auto;
 }
 .right-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
   font-size: 13px;
   color: var(--tc-text);
+}
+.right-head span {
+  color: var(--tc-text-muted);
+  font-size: 10.5px;
+}
+.right-desc {
+  margin-bottom: 14px;
+}
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--tc-border);
+  border-bottom: 1px solid var(--tc-border);
+}
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.member-av {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+}
+.member-info b {
+  display: block;
+  color: var(--tc-text);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.member-info span {
+  color: var(--tc-text-muted);
+  font-size: 9.5px;
 }
 .right-tip {
   margin-top: 12px;

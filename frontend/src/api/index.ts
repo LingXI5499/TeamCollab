@@ -274,13 +274,140 @@ export const offboardingApi = {
 // ==================== 团队与项目（线 2） ====================
 export const teamApi = {
   list: () => http.get<unknown, Array<Record<string, unknown>>>('/teams'),
+  detail: (teamId: string) => http.get<unknown, Record<string, unknown>>(`/teams/${teamId}`),
   members: (teamId: string, params?: Record<string, unknown>) =>
-    http.get<unknown, unknown>(`/teams/${teamId}/members`, { params })
+    http.get<unknown, unknown>(`/teams/${teamId}/members`, { params }),
+  invite: (teamId: string, payload: { email: string; name: string; teamRole: 'ADMIN' | 'MEMBER' }) =>
+    http.post<unknown, Record<string, unknown>>(`/teams/${teamId}/invitations`, payload),
+  updateMemberRole: (teamId: string, memberId: string, teamRole: 'ADMIN' | 'MEMBER') =>
+    http.put<unknown, void>(`/teams/${teamId}/members/${memberId}/role`, { teamRole }),
+  removeMember: (teamId: string, memberId: string) =>
+    http.delete<unknown, void>(`/teams/${teamId}/members/${memberId}`)
 }
 
 export const projectApi = {
   list: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/projects', { params }),
-  detail: (id: string) => http.get<unknown, unknown>(`/projects/${id}`)
+  detail: (id: string) =>
+    http.get<unknown, unknown>(`/projects/${id}`, { headers: { 'X-Project-Id': id } }),
+  members: (id: string) =>
+    http.get<unknown, ProjectMemberItem[]>(`/projects/${id}/members`, {
+      headers: { 'X-Project-Id': id }
+    }),
+  templates: () => http.get<unknown, ProjectTemplateItem[]>('/project-templates'),
+  create: (payload: {
+    projectName: string
+    goal: string
+    description?: string
+    templateId: string
+    industry?: string
+    ownerMemberId?: string
+    startDate?: string
+    endDate?: string
+    verifierPolicy?: string
+    defaultVerifierMemberId?: string
+  }) => http.post<unknown, Record<string, unknown>>('/projects', payload),
+  /** 项目角色/权限/菜单配置，调用时显式带项目上下文 */
+  rbac: (id: string) =>
+    http.get<unknown, ProjectRbacData>(`/projects/${id}/rbac`, {
+      headers: { 'X-Project-Id': id }
+    }),
+  assignRolePermissions: (projectId: string, roleId: string, permissions: string[]) =>
+    http.put<unknown, void>(`/projects/${projectId}/rbac/roles/${roleId}/permissions`, { permissions }, {
+      headers: { 'X-Project-Id': projectId }
+    }),
+  assignRoleMenus: (projectId: string, roleId: string, menuIds: string[]) =>
+    http.put<unknown, void>(`/projects/${projectId}/rbac/roles/${roleId}/menus`, { menuIds }, {
+      headers: { 'X-Project-Id': projectId }
+    })
+}
+
+export interface ProjectTemplateItem {  id: string
+  tmplCode: string
+  tmplName: string
+  version: number
+  contentJson?: string
+  planScope?: string
+}
+
+export interface ProjectMemberItem {
+  id: string
+  memberId: string
+  userName: string
+  email?: string
+  roleNames?: string[]
+  roles?: string[]
+  joinStatus?: string
+}
+
+export interface ProjectRbacRole {
+  id: string
+  roleCode: string
+  roleName: string
+  roleType: string
+  dataScope: string
+  permCount: number
+  memberCount: number
+  permissions: string[]
+  menuIds: string[]
+}
+
+export interface ProjectRbacMenu {
+  id: string
+  parentId: string
+  menuCode: string
+  menuName: string
+  routePath: string
+  permCode?: string
+  sortNo: number
+  visible: number
+  children?: ProjectRbacMenu[]
+}
+
+export interface ProjectRbacData {
+  projectId: string
+  projectName: string
+  roles: ProjectRbacRole[]
+  permissionCatalog: PermissionItem[]
+  menus: ProjectRbacMenu[]
+}
+
+// ==================== 团队域 RBAC 管理（线 1） ====================
+export const tenantRbacApi = {
+  roles: () => http.get<unknown, TenantRoleItem[]>('/tenant/roles'),
+  permissions: () => http.get<unknown, PermissionItem[]>('/tenant/permissions'),
+  menus: () => http.get<unknown, TenantMenuItem[]>('/tenant/menus'),
+  assignRolePermissions: (roleId: string, permissions: string[]) =>
+    http.put<unknown, void>(`/tenant/roles/${roleId}/permissions`, { permissions }),
+  assignRoleMenus: (roleId: string, menuIds: string[]) =>
+    http.put<unknown, void>(`/tenant/roles/${roleId}/menus`, { menuIds })
+}
+
+export interface TenantRoleItem {
+  id: string
+  roleCode: string
+  roleName: string
+  roleType: string
+  dataScope: string
+  isSystem: number
+  status: number
+  remark?: string
+  permissionCount: number
+  memberCount: number
+  permissions: string[]
+  menuIds: string[]
+}
+
+export interface TenantMenuItem {
+  id: string
+  parentId: string
+  menuCode: string
+  menuName: string
+  routePath: string
+  permCode?: string
+  sortNo: number
+  visible: number
+  defaultVisible: number
+  children: TenantMenuItem[]
 }
 
 // ==================== 任务与计划（线 2） ====================

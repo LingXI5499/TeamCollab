@@ -51,9 +51,10 @@ function Invoke-Login {
 }
 
 function Invoke-Api {
-    param([string]$Path, [string]$Token, [string]$TenantId)
+    param([string]$Path, [string]$Token, [string]$TenantId, [string]$ProjectId)
     $headers = @{ Authorization = "Bearer $Token" }
     if ($TenantId) { $headers['X-Tenant-Id'] = $TenantId }
+    if ($ProjectId) { $headers['X-Project-Id'] = $ProjectId }
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         $response = Invoke-WebRequest -UseBasicParsing -Uri "$BaseUrl$Path" -Headers $headers
@@ -75,9 +76,10 @@ function Check-Get {
         [string]$Path,
         [string]$Token,
         [string]$TenantId,
+        [string]$ProjectId,
         [int[]]$Expected = @(200)
     )
-    $result = Invoke-Api -Path $Path -Token $Token -TenantId $TenantId
+    $result = Invoke-Api -Path $Path -Token $Token -TenantId $TenantId -ProjectId $ProjectId
     $ok = $Expected -contains $result.Status
     Add-Result $Name $ok ("{0} -> {1} ({2} ms)" -f $Path, $result.Status, $result.Ms)
 }
@@ -198,6 +200,12 @@ Check-Get 'owner projects' '/api/projects' $ownerToken $tenant
 Check-Get 'owner workbench report' '/api/reports/workbench' $ownerToken $tenant
 Check-Get 'owner team detail' '/api/teams/1' $ownerToken $tenant
 Check-Get 'owner team members' '/api/teams/1/members' $ownerToken $tenant
+Check-Get 'owner tenant roles' '/api/tenant/roles' $ownerToken $tenant
+Check-Get 'owner tenant permission catalog' '/api/tenant/permissions' $ownerToken $tenant
+Check-Get 'owner tenant menus' '/api/tenant/menus' $ownerToken $tenant
+Check-Get 'owner project rbac' '/api/projects/1/rbac' $ownerToken $tenant
+Check-Get 'owner project channels' '/api/projects/1/channels' $ownerToken $tenant '1'
+Check-Get 'owner project members' '/api/projects/1/members' $ownerToken $tenant '1'
 Check-Get 'owner audit logs' '/api/audit-logs' $ownerToken $tenant
 Check-Get 'owner exports' '/api/exports' $ownerToken $tenant
 Check-Get 'owner billing plans' '/api/billing/plans' $ownerToken $tenant
@@ -225,6 +233,10 @@ foreach ($role in @(
 
 # 8. Platform super: every platform menu page
 $platformPaths = @(
+    '/api/platform/dashboard',
+    '/api/platform/tenants?page=1&size=10',
+    '/api/platform/tenant-applies?page=1&size=10',
+    '/api/platform/project-templates?page=1&size=10',
     '/api/platform/roles',
     '/api/platform/permissions',
     '/api/platform/menus',
@@ -247,7 +259,7 @@ Check-NotEmpty 'platform tickets not empty' '/api/support/tickets/all?page=1&siz
 Check-NotEmpty 'platform plans not empty' '/api/platform/plans' $adminToken $null
 
 # 9. Platform support: limited console
-foreach ($path in @('/api/support/tickets/all?page=1&size=20', '/api/platform/plans', '/api/platform/orders?page=1&size=20')) {
+foreach ($path in @('/api/support/tickets/all?page=1&size=20', '/api/platform/plans', '/api/platform/orders?page=1&size=20', '/api/platform/dashboard', '/api/platform/tenants?page=1&size=10', '/api/platform/tenant-applies?page=1&size=10', '/api/platform/project-templates?page=1&size=10')) {
     Check-Get ("support $path") $path $support.accessToken $null
 }
 

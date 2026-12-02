@@ -19,6 +19,7 @@ import type { ApiError, LoginResult } from '@/types/api'
 const ACCESS_KEY = 'tc.accessToken'
 const REFRESH_KEY = 'tc.refreshToken'
 const TENANT_KEY = 'tc.tenantId'
+const PROJECT_KEY = 'tc.activeProjectId'
 
 export const tokenStore = {
   getAccess: () => localStorage.getItem(ACCESS_KEY) || '',
@@ -27,6 +28,9 @@ export const tokenStore = {
   save(access: string, refresh: string) {
     localStorage.setItem(ACCESS_KEY, access)
     localStorage.setItem(REFRESH_KEY, refresh)
+  },
+  clearProject() {
+    localStorage.removeItem(PROJECT_KEY)
   },
   saveAccess(access: string) {
     localStorage.setItem(ACCESS_KEY, access)
@@ -38,6 +42,7 @@ export const tokenStore = {
     localStorage.removeItem(ACCESS_KEY)
     localStorage.removeItem(REFRESH_KEY)
     localStorage.removeItem(TENANT_KEY)
+    localStorage.removeItem(PROJECT_KEY)
   }
 }
 
@@ -69,6 +74,20 @@ http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const tenantId = tokenStore.getTenant()
   if (tenantId) {
     config.headers['X-Tenant-Id'] = tenantId
+  }
+  // 项目上下文只注入项目域接口，避免 /users/me 等全局接口被旧项目拦成 403
+  const projectId = localStorage.getItem(PROJECT_KEY)
+  const url = typeof config.url === 'string' ? config.url : ''
+  const projectScoped = url.startsWith('/projects/')
+    || url.startsWith('/channels/')
+    || url.startsWith('/plans')
+    || url.startsWith('/tasks')
+    || url.startsWith('/files')
+    || url.startsWith('/docs')
+    || url.startsWith('/storage')
+    || (url.startsWith('/reports/') && !url.startsWith('/reports/workbench'))
+  if (projectScoped && projectId && !config.headers['X-Project-Id']) {
+    config.headers['X-Project-Id'] = projectId
   }
   // 链路 ID：后端日志按它串一次请求
   config.headers['X-Trace-Id'] = randomTraceId()

@@ -56,9 +56,48 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'settings/roles',
-        name: 'RoleManage',
-        component: () => import('@/views/platform/RoleManage.vue'),
-        meta: { title: '角色与权限', perm: 'team:role:view' }
+        name: 'TeamRoleAccess',
+        component: () => import('@/views/team/TeamAccessControl.vue'),
+        props: { tab: 'roles' },
+        meta: { title: '角色权限', perm: 'team:role:view' }
+      },
+      {
+        path: 'settings/permissions',
+        name: 'TeamPermissionCatalog',
+        component: () => import('@/views/team/TeamAccessControl.vue'),
+        props: { tab: 'permissions' },
+        meta: { title: '权限目录', perm: 'team:role:view' }
+      },
+      {
+        path: 'settings/menus',
+        name: 'TeamMenuConfig',
+        component: () => import('@/views/team/TeamAccessControl.vue'),
+        props: { tab: 'menus' },
+        meta: { title: '菜单配置', perm: 'team:role:view' }
+      },
+      {
+        path: 'platform/dashboard',
+        name: 'PlatformDashboard',
+        component: () => import('@/views/platform/PlatformDashboard.vue'),
+        meta: { title: '平台看板', perm: 'platform:dashboard:view' }
+      },
+      {
+        path: 'platform/tenants',
+        name: 'PlatformTenantList',
+        component: () => import('@/views/platform/PlatformTenantList.vue'),
+        meta: { title: '租户管理', perm: 'platform:tenant:list' }
+      },
+      {
+        path: 'platform/onboarding',
+        name: 'PlatformOnboarding',
+        component: () => import('@/views/platform/PlatformOnboarding.vue'),
+        meta: { title: '开通与初始化', perm: 'platform:onboarding:view' }
+      },
+      {
+        path: 'platform/templates',
+        name: 'PlatformTemplateList',
+        component: () => import('@/views/platform/PlatformTemplateList.vue'),
+        meta: { title: '项目模板', perm: 'platform:template:view' }
       },
       {
         path: 'platform/permissions',
@@ -92,6 +131,36 @@ const routes: RouteRecordRaw[] = [
       },
 
       // ===== 线 2：交付主线 =====
+      {
+        path: 'team/overview',
+        name: 'TeamOverview',
+        component: () => import('@/views/team/TeamOverview.vue'),
+        meta: { title: '团队概览', perm: 'team:workbench:view' }
+      },
+      {
+        path: 'team/templates',
+        name: 'TeamTemplateLibrary',
+        component: () => import('@/views/team/TeamTemplateLibrary.vue'),
+        meta: { title: '项目模板', perm: 'team:project:view' }
+      },
+      {
+        path: 'team/settings',
+        name: 'TeamSettings',
+        component: () => import('@/views/team/TeamSettings.vue'),
+        meta: { title: '团队设置', perm: 'team:settings:edit' }
+      },
+      {
+        path: 'projects/create',
+        name: 'ProjectCreateWizard',
+        component: () => import('@/views/project/ProjectCreateWizard.vue'),
+        meta: { title: '新建项目', perm: 'team:project:create' }
+      },
+      {
+        path: 'projects/:id/roles',
+        name: 'ProjectRoleConfig',
+        component: () => import('@/views/project/ProjectRoleConfig.vue'),
+        meta: { title: '项目角色配置', perm: ['team:role:manage', 'project:role:manage'] }
+      },
       {
         path: 'projects',
         name: 'ProjectList',
@@ -135,7 +204,7 @@ const routes: RouteRecordRaw[] = [
         path: 'chat',
         name: 'ChatRoom',
         component: () => import('@/views/chat/ChatRoom.vue'),
-        meta: { title: '团队群聊', perm: 'project:chat:view' }
+        meta: { title: '团队群聊', perm: 'team:project:view' }
       },
       {
         path: 'files',

@@ -157,6 +157,136 @@ export const platformApi = {
     http.patch<unknown, void>(`/platform/dunning-tasks/${id}`, { status, note })
 }
 
+/** 平台租户元数据（不读团队业务正文） */
+export interface PlatformTenantVO {
+  id: string
+  tenantCode: string
+  tenantName: string
+  industry?: string
+  planCode: string
+  planName: string
+  seatLimit: number
+  seatUsed: number
+  ownerName: string
+  ownerEmail?: string
+  status: string
+  billingStatus: string
+  lifecycleStage: string
+  trialEnd?: string
+  renewDate?: string
+  mrr: number
+  activatedAt?: string
+  initializedAt?: string
+  firstProjectAt?: string
+  createTime?: string
+  updateTime?: string
+}
+
+export interface PlatformTenantApplyVO {
+  id: string
+  applyNo: string
+  tenantId?: string
+  teamName: string
+  industry?: string
+  ownerName: string
+  ownerEmail: string
+  planCode: string
+  seatCount: number
+  source: string
+  status: string
+  rejectReason?: string
+  applyTime?: string
+  reviewTime?: string
+}
+
+export interface PlatformDashboardVO {
+  tenantTotal: number
+  activeTenants: number
+  trialTenants: number
+  pendingTenants: number
+  paidTenants: number
+  seatUsed: number
+  seatLimit: number
+  mrr: number
+  pendingOrders: number
+  pendingRefunds: number
+  paidOrders: number
+  planDistribution: Array<{ planCode: string; planName: string; tenantCount: number }>
+  lifecycle: Array<{ stage: string; tenantCount: number }>
+  recentTenants: PlatformTenantVO[]
+}
+
+export interface PlatformTemplateVO {
+  id: string
+  tmplCode: string
+  tmplName: string
+  version: number
+  status: number
+  contentJson?: string
+  publishStatus: string
+  planScope?: string
+  changelog?: string
+  sourceVersion?: number
+  publishedAt?: string
+  publishedBy?: string
+  createTime?: string
+  updateTime?: string
+}
+
+// ==================== 平台运营：看板、租户、开通 ====================
+export const platformOpsApi = {
+  dashboard: () => http.get<unknown, PlatformDashboardVO>('/platform/dashboard'),
+
+  tenants: (params: { keyword?: string; status?: string; planCode?: string; page: number; size: number }) =>
+    http.get<unknown, PageResult<PlatformTenantVO>>('/platform/tenants', { params }),
+
+  tenantDetail: (id: string) => http.get<unknown, PlatformTenantVO>(`/platform/tenants/${id}`),
+
+  createTenant: (payload: {
+    tenantName: string
+    industry?: string
+    planCode: string
+    seatLimit: number
+    ownerName: string
+    ownerEmail?: string
+  }) => http.post<unknown, PlatformTenantVO>('/platform/tenants', payload),
+
+  applies: (params: { status?: string; page: number; size: number }) =>
+    http.get<unknown, PageResult<PlatformTenantApplyVO>>('/platform/tenant-applies', { params }),
+
+  createApply: (payload: {
+    teamName: string
+    industry?: string
+    ownerName: string
+    ownerEmail: string
+    planCode: string
+    seatCount: number
+  }) => http.post<unknown, PlatformTenantApplyVO>('/platform/tenant-applies', payload),
+
+  approveApply: (id: string) => http.post<unknown, PlatformTenantVO>(`/platform/tenant-applies/${id}/approve`, {}),
+
+  rejectApply: (id: string, reason: string) =>
+    http.post<unknown, void>(`/platform/tenant-applies/${id}/reject`, { reason }),
+
+  // ==================== 平台项目模板 ====================
+  templates: (params: { keyword?: string; publishStatus?: string; page: number; size: number }) =>
+    http.get<unknown, PageResult<PlatformTemplateVO>>('/platform/project-templates', { params }),
+
+  templateDetail: (id: string) => http.get<unknown, PlatformTemplateVO>(`/platform/project-templates/${id}`),
+
+  createTemplateVersion: (id: string) =>
+    http.post<unknown, PlatformTemplateVO>(`/platform/project-templates/${id}/versions`, {}),
+
+  saveTemplateDraft: (id: string, payload: { tmplName: string; contentJson: string; changelog?: string }) =>
+    http.put<unknown, PlatformTemplateVO>(`/platform/project-templates/${id}`, payload),
+
+  publishTemplate: (id: string) =>
+    http.post<unknown, PlatformTemplateVO>(`/platform/project-templates/${id}/publish`, {}),
+
+  offlineTemplate: (id: string) =>
+    http.post<unknown, PlatformTemplateVO>(`/platform/project-templates/${id}/offline`, {})
+}
+
 /** 对账差异类型字典 */
 export const DIFF_TYPE: Record<string, string> = {
   MISSING_ORDER: '账单有、本地无单',

@@ -3,11 +3,14 @@
     <header class="head">
       <div>
         <h1>项目</h1>
-        <p class="sub">共 {{ rows.length }} 个项目，按状态筛选后查看进度与负责人</p>
+        <p class="sub">共 {{ rows.length }} 个项目；同一人在不同项目角色不同，观察员只读，负责人可配置项目角色</p>
       </div>
-      <el-button v-if="perm.hasPerm('team:project:create')" type="primary">
-        新建项目
-      </el-button>
+      <div class="head-actions">
+        <el-button @click="router.push('/team/templates')">项目模板</el-button>
+        <el-button v-if="perm.hasPerm('team:project:create')" type="primary" @click="router.push('/projects/create')">
+          新建项目
+        </el-button>
+      </div>
     </header>
 
     <section class="toolbar">
@@ -34,7 +37,7 @@
 
     <el-table
       v-loading="loading"
-      :data="filtered"
+      :data="paged"
       row-key="id"
       class="table"
       empty-text="没有符合条件的项目"
@@ -63,6 +66,16 @@
       </el-table-column>
       <el-table-column prop="phaseCount" label="阶段" width="72" align="center" />
       <el-table-column prop="ownerName" label="负责人" width="96" />
+      <el-table-column label="我的角色" width="170">
+        <template #default="{ row }">
+          <div v-if="myRoles(row).length" class="role-tags">
+            <el-tag v-for="role in myRoles(row)" :key="role" size="small" effect="plain">
+              {{ projectRoleLabel(role) }}
+            </el-tag>
+          </div>
+          <span v-else class="muted-action">未加入</span>
+        </template>
+      </el-table-column>
       <el-table-column label="周期" width="202">
         <template #default="{ row }">
           <span class="mono period">{{ row.startDate }} → {{ row.endDate }}</span>
@@ -75,16 +88,36 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="industry" label="行业" width="84" />
+      <el-table-column label="操作" width="120" fixed="right">
+        <template #default="{ row }">
+          <el-button v-if="canConfigRoles(row)" link type="primary" @click="router.push(`/projects/${row.id}/roles`)">
+            角色配置
+          </el-button>
+          <span v-else class="muted-action">只读</span>
+        </template>
+      </el-table-column>
     </el-table>
+
+    <div class="pager">
+      <el-pagination
+        v-model:current-page="page"
+        v-model:page-size="pageSize"
+        :page-sizes="[8, 15, 30]"
+        :total="filtered.length"
+        layout="total, sizes, prev, pager, next"
+        background
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { projectApi } from '@/api'
 import { HttpError } from '@/api/http'
 import { usePermissionStore } from '@/stores/permission'
+import { useUserStore } from '@/stores/user'
 
 /**
  * 项目列表：团队内全部项目的进度视图。
@@ -108,11 +141,15 @@ interface ProjectRow {
 }
 
 const perm = usePermissionStore()
+const userStore = useUserStore()
+const router = useRouter()
 const loading = ref(true)
 const error = ref('')
 const rows = ref<ProjectRow[]>([])
 const keyword = ref('')
 const statusFilter = ref('')
+const page = ref(1)
+const pageSize = ref(8)
 
 const filtered = computed(() => {
   const text = keyword.value.trim().toLowerCase()
@@ -124,6 +161,15 @@ const filtered = computed(() => {
       row.projectCode.toLowerCase().includes(text)
     return matchStatus && matchText
   })
+})
+
+const paged = computed(() => {
+  const start = (page.value - 1) * pageSize.value
+  return filtered.value.slice(start, start + pageSize.value)
+})
+
+watch([keyword, statusFilter], () => {
+  page.value = 1
 })
 
 const STATUS_META: Record<string, { label: string; type: 'success' | 'info' | 'warning' | 'danger' }> = {
@@ -143,11 +189,29 @@ function progressOf(row: ProjectRow) {
   return Math.round(((row.doneTaskCount || 0) / total) * 100)
 }
 
+function canConfigRoles(row: ProjectRow) {
+  if (perm.hasPerm('team:role:manage')) {
+    return true
+  }
+  const roles = userStore.user?.projectRoles?.find((item) => String(item.projectId) === String(row.id))?.roles || []
+  return roles.includes('PROJECT_LEAD')
+}
+
+function myRoles(row: ProjectRow) {
+  return userStore.user?.projectRoles?.find((item) => String(item.projectId) === String(row.id))?.roles || []
+}
+
+function projectRoleLabel(role: string) {
+  return { PROJECT_LEAD: '项目负责人', PROJECT_MEMBER: '项目成员', PROJECT_VIEWER: '项目观察员' }[role] || role
+}
+
 async function load() {
   loading.value = true
   error.value = ''
   try {
     rows.value = ((await projectApi.list()) as ProjectRow[]) || []
+    const maxPage = Math.max(1, Math.ceil(filtered.value.length / pageSize.value))
+    if (page.value > maxPage) page.value = maxPage
   } catch (e) {
     error.value = e instanceof HttpError ? e.message : '项目列表加载失败'
   } finally {
@@ -182,6 +246,19 @@ onMounted(load)
   font-weight: 600;
   letter-spacing: -0.02em;
 }
+.head-actions {
+  display: flex;
+  gap: 8px;
+}
+.muted-action {
+  color: var(--tc-text-muted);
+  font-size: 12px;
+}
+.role-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
 .sub {
   margin: 6px 0 0;
   color: var(--tc-text-secondary);
@@ -207,6 +284,10 @@ onMounted(load)
 .table {
   border: 1px solid var(--tc-border);
   border-radius: 8px;
+}
+.pager {
+  display: flex;
+  justify-content: flex-end;
 }
 .project-cell {
   display: flex;

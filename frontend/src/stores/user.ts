@@ -28,6 +28,8 @@ export const useUserStore = defineStore('user', () => {
     const permissionStore = usePermissionStore()
     // 防止从其他角色退出后残留旧权限，平台账号也必须重新装载平台菜单。
     permissionStore.reset()
+    // 换账号必须丢弃上一个人的项目上下文，避免项目级 403
+    tokenStore.clearProject()
     const result = await authApi.login(payload)
     tokenStore.save(result.accessToken, result.refreshToken)
     accessToken.value = result.accessToken

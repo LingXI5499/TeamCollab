@@ -378,14 +378,9 @@ code {
   background-color: var(--tc-border-strong);
 }
 
-/* 所有动效都要有降级：内容默认可见，减弱动效时不再位移 */
+/* 减弱动效时只关闭原生平滑滚动；不要全局清零 Element Plus 的 transition，否则 Vue 过渡可能收不到 transitionend */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
   }
 }

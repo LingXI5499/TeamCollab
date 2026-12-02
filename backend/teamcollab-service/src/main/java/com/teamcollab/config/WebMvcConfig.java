@@ -2,11 +2,13 @@ package com.teamcollab.config;
 
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.teamcollab.interceptor.ProjectContextInterceptor;
 import com.teamcollab.interceptor.TenantHeaderInterceptor;
 import com.teamcollab.properties.TenantProperties;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -18,9 +20,12 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebMvcConfig implements WebMvcConfigurer {
 
     private final TenantProperties tenantProperties;
+    private final ProjectContextInterceptor projectContextInterceptor;
 
-    public WebMvcConfig(TenantProperties tenantProperties) {
+    public WebMvcConfig(TenantProperties tenantProperties,
+                        @Lazy ProjectContextInterceptor projectContextInterceptor) {
         this.tenantProperties = tenantProperties;
+        this.projectContextInterceptor = projectContextInterceptor;
     }
 
     /**
@@ -46,6 +51,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new TenantHeaderInterceptor(tenantProperties))
+                .addPathPatterns("/api/**")
+                .excludePathPatterns(
+                        "/api/sessions",
+                        "/api/sessions/current",
+                        "/api/users",
+                        "/api/verification-codes",
+                        "/api/verification-code-checks");
+        // 项目上下文必须排在租户之后：先确定团队，再补项目角色权限
+        registry.addInterceptor(projectContextInterceptor)
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
                         "/api/sessions",

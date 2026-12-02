@@ -19,4 +19,13 @@ public interface TenantMemberMapper extends BaseMapper<TenantMemberEntity> {
 
     // 接受邀请时按全局用户查成员，判断是否已在团队里
     TenantMemberEntity selectByUserId(@Param("userId") Long userId);
+
+    // 团队身份变更：角色编码 → 角色 ID（只在本租户内查）
+    Long selectRoleIdByCode(@Param("tenantId") Long tenantId, @Param("roleCode") String roleCode);
+
+    // 覆盖式改团队角色：先清后插，保证 tenant_member_role 与 tenant_member.team_role 同步
+    int deleteMemberRoles(@Param("memberId") Long memberId);
+
+    int insertMemberRole(@Param("tenantId") Long tenantId, @Param("memberId") Long memberId,
+                         @Param("roleId") Long roleId);
 }

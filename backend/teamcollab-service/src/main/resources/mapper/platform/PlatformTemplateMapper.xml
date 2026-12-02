@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 平台模板版本：平台级表，不参与租户隔离 -->
+<mapper namespace="com.teamcollab.mapper.platform.PlatformTemplateMapper">
+
+    <sql id="templateColumns">
+        id, tmpl_code, tmpl_name, version, status, content_json, publish_status,
+        plan_scope, changelog, source_version, published_by, published_at,
+        create_time, update_time
+    </sql>
+
+    <select id="countTemplates" resultType="long">
+        SELECT COUNT(1)
+        FROM project_template
+        WHERE 1 = 1
+        <if test="keyword != null and keyword != ''">
+            AND (tmpl_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR tmpl_code LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="publishStatus != null and publishStatus != ''">
+            AND publish_status = #{publishStatus}
+        </if>
+    </select>
+
+    <select id="selectTemplatePage" resultType="com.teamcollab.pojo.vo.PlatformTemplateVO">
+        SELECT <include refid="templateColumns"/>
+        FROM project_template
+        WHERE 1 = 1
+        <if test="keyword != null and keyword != ''">
+            AND (tmpl_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR tmpl_code LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="publishStatus != null and publishStatus != ''">
+            AND publish_status = #{publishStatus}
+        </if>
+        ORDER BY tmpl_code, version DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectTemplateDetail" resultType="com.teamcollab.pojo.vo.PlatformTemplateVO">
+        SELECT <include refid="templateColumns"/>
+        FROM project_template
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectMaxVersion" resultType="java.lang.Integer">
+        SELECT MAX(version)
+        FROM project_template
+        WHERE tmpl_code = #{tmplCode}
+    </select>
+
+    <!-- 发布新版本前先下线同模板的旧发布版本，保证团队端只拿到一版 -->
+    <update id="offlinePublished">
+        UPDATE project_template
+        SET publish_status = 'OFFLINE',
+            update_time = NOW()
+        WHERE tmpl_code = #{tmplCode}
+          AND publish_status = 'PUBLISHED'
+    </update>
+
+</mapper>

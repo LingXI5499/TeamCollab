@@ -16,6 +16,7 @@ import com.teamcollab.pojo.entity.TenantEntity;
 import com.teamcollab.pojo.entity.TenantInviteEntity;
 import com.teamcollab.pojo.entity.TenantMemberEntity;
 import com.teamcollab.service.tenant.TenantService;
+import com.teamcollab.service.rbac.RbacService;
 import com.teamcollab.utils.IdGenerator;
 import com.teamcollab.vo.InvitationVO;
 import com.teamcollab.vo.TeamMemberVO;
@@ -43,6 +44,7 @@ public class TenantServiceImpl implements TenantService {
     private final ProjectMapper projectMapper;
     private final ProjectMemberMapper projectMemberMapper;
     private final ProjectMemberRoleMapper projectMemberRoleMapper;
+    private final RbacService rbacService;
     private final IdGenerator idGenerator;
 
     public TenantServiceImpl(TenantMapper tenantMapper,
@@ -51,6 +53,7 @@ public class TenantServiceImpl implements TenantService {
                              ProjectMapper projectMapper,
                              ProjectMemberMapper projectMemberMapper,
                              ProjectMemberRoleMapper projectMemberRoleMapper,
+                             RbacService rbacService,
                              IdGenerator idGenerator) {
         this.tenantMapper = tenantMapper;
         this.tenantMemberMapper = tenantMemberMapper;
@@ -58,6 +61,7 @@ public class TenantServiceImpl implements TenantService {
         this.projectMapper = projectMapper;
         this.projectMemberMapper = projectMemberMapper;
         this.projectMemberRoleMapper = projectMemberRoleMapper;
+        this.rbacService = rbacService;
         this.idGenerator = idGenerator;
     }
 
@@ -163,6 +167,13 @@ public class TenantServiceImpl implements TenantService {
         member.setJoinedAt(LocalDateTime.now());
         tenantMemberMapper.insert(member);
 
+        // 团队角色必须同时落到 tenant_member_role，否则新成员登录后拿不到任何团队权限
+        String teamRole = isBlank(invite.getTeamRole()) ? "MEMBER" : invite.getTeamRole();
+        Long roleId = tenantMemberMapper.selectRoleIdByCode(invite.getTenantId(), "TENANT_" + teamRole);
+        if (roleId != null) {
+            tenantMemberMapper.insertMemberRole(invite.getTenantId(), member.getId(), roleId);
+        }
+
         invite.setStatus("ACCEPTED");
         invite.setAcceptedTime(LocalDateTime.now());
         invite.setAcceptMemberId(member.getId());
@@ -203,8 +214,19 @@ public class TenantServiceImpl implements TenantService {
         if ("OWNER".equals(dto.getTeamRole())) {
             throw BusinessException.forbidden("不能直接授予团队所有者身份");
         }
+        if (!java.util.Set.of("ADMIN", "MEMBER").contains(dto.getTeamRole())) {
+            throw BusinessException.badRequest("团队身份只能是 ADMIN 或 MEMBER");
+        }
+        Long roleId = tenantMemberMapper.selectRoleIdByCode(teamId, "TENANT_" + dto.getTeamRole());
+        if (roleId == null) {
+            throw BusinessException.badRequest("目标团队角色不存在或已停用");
+        }
         member.setTeamRole(dto.getTeamRole());
         tenantMemberMapper.updateById(member);
+        // tenant_member 只存展示字段，真正的权限来自 tenant_member_role，两张表必须同步
+        tenantMemberMapper.deleteMemberRoles(memberId);
+        tenantMemberMapper.insertMemberRole(teamId, memberId, roleId);
+        rbacService.bumpRbacVersion(teamId);
     }
 
     @Override

@@ -23,7 +23,8 @@ import java.util.List;
 //   1) 有历史版本的套餐不允许"原地改价"，只能新增版本（否则订单快照对不上）
 //   2) 同一编码同一时刻只有一个版本在售（offlineOthers 保证）
 //   3) 下架不影响已生效订阅，订阅看的是自己的权益快照
-@Service
+// 显式指定 Bean 名，避免与周/日计划的 PlanServiceImpl 同名冲突。
+@Service("billingPlanServiceImpl")
 public class PlanServiceImpl implements PlanService {
 
     private final PackagePlanMapper planMapper;

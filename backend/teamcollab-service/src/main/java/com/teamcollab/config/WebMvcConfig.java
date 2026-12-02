@@ -2,6 +2,7 @@ package com.teamcollab.config;
 
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.teamcollab.interceptor.ProjectContextInterceptor;
 import com.teamcollab.interceptor.TenantHeaderInterceptor;
 import com.teamcollab.properties.TenantProperties;
@@ -80,10 +81,16 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer longToStringCustomizer() {
         return builder -> {
-            SimpleModule module = new SimpleModule();
-            module.addSerializer(Long.class, ToStringSerializer.instance);
-            module.addSerializer(Long.TYPE, ToStringSerializer.instance);
-            builder.modules(module);
+            // 这里不能直接用 builder.modules(...)：那是"替换全部模块"，
+            // 会把 Spring Boot 默认注册的 JavaTimeModule 一起冲掉，
+            // 导致 LocalDateTime 响应全部 500。改为在构建完成后显式注册。
+            builder.postConfigurer(mapper -> {
+                mapper.registerModule(new JavaTimeModule());
+                SimpleModule module = new SimpleModule();
+                module.addSerializer(Long.class, ToStringSerializer.instance);
+                module.addSerializer(Long.TYPE, ToStringSerializer.instance);
+                mapper.registerModule(module);
+            });
         };
     }
 }

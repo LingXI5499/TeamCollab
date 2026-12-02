@@ -21,7 +21,8 @@ import java.util.List;
 
 // 平台套餐接口。路径与权限码对齐 docs/api-design.md §8。
 // 只有超管有 platform:plan:manage（客服的权限集合里已排除），所以改价天然只有超管能调。
-@RestController
+// 显式指定 Bean 名，避免与周/日计划的 PlanController 同名冲突。
+@RestController("billingPlanController")
 @RequestMapping("/api/platform/plans")
 public class PlanController {
 

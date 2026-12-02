@@ -1,68 +1,68 @@
 /**
- * TeamCollab 设计基线 —— 现代化工作台
+ * TeamCollab 设计基线 —— 现代产品工作台
  *
- * 方向：暖灰纸张、近黑墨色、单一珊瑚信号；标题一个字重，数字用等宽对齐。
- * 约束：颜色只在这里定义，组件用 var(--tc-*)；不写紫渐变、不用三等宽卡片堆叠。
+ * 方向：冷灰工作区、白色内容面、单一信号蓝；靠层级、密度与状态色建立秩序。
+ * 约束：不写紫渐变、不堆同等大小的卡片、不用装饰性玻璃与光晕。
  */
 :root {
-  /* 纸张与表面：暖灰，不是冷白 */
-  --tc-bg: oklch(96.6% 0.008 62);
-  --tc-bg-deep: oklch(93.8% 0.01 62);
-  --tc-surface: oklch(99.2% 0.004 70);
-  --tc-surface-2: oklch(95.2% 0.008 62);
-  --tc-surface-3: oklch(91.8% 0.01 62);
+  /* 工作区与表面 */
+  --tc-bg: #f6f7f9;
+  --tc-bg-deep: #f2f4f7;
+  --tc-surface: #ffffff;
+  --tc-surface-2: #f9fafb;
+  --tc-surface-3: #f2f4f7;
 
-  /* 墨色 */
-  --tc-text: oklch(22% 0.012 48);
-  --tc-text-secondary: oklch(42% 0.012 50);
-  --tc-text-muted: oklch(56% 0.012 55);
-  --tc-border: oklch(88% 0.008 60);
-  --tc-border-strong: oklch(80% 0.01 60);
+  /* 墨色与分隔 */
+  --tc-text: #101828;
+  --tc-text-secondary: #475467;
+  --tc-text-muted: #667085;
+  --tc-border: #e4e7ec;
+  --tc-border-strong: #d0d5dd;
 
-  /* 珊瑚：只做焦点、链接下划线与"已定"状态，不做大面积填充 */
-  --tc-primary: oklch(55% 0.16 29);
-  --tc-primary-soft: color-mix(in oklab, var(--tc-primary) 12%, transparent);
-  --tc-accent: oklch(64% 0.17 30);
-  --tc-focus: oklch(55% 0.17 29);
+  /* 信号蓝：只用于主操作、当前项和焦点 */
+  --tc-primary: #2563eb;
+  --tc-primary-soft: #eff4ff;
+  --tc-accent: #60a5fa;
+  --tc-focus: #2563eb;
 
-  /* 墨黑面板（侧栏、周进度带） */
-  --tc-ink: oklch(24% 0.012 46);
-  --tc-ink-2: oklch(30% 0.013 46);
-  --tc-ink-text: oklch(96% 0.006 70);
-  --tc-ink-muted: oklch(72% 0.01 60);
+  /* 深色侧栏 */
+  --tc-ink: #101828;
+  --tc-ink-2: #1d2939;
+  --tc-ink-text: #f8fafc;
+  --tc-ink-muted: #98a2b3;
 
-  /* 语义色：低饱和，避免红黄绿交通灯 */
-  --tc-success: oklch(50% 0.1 155);
-  --tc-warning: oklch(58% 0.13 70);
-  --tc-danger: oklch(51% 0.17 25);
-  --tc-info: oklch(50% 0.08 240);
+  /* 语义色 */
+  --tc-success: #067647;
+  --tc-warning: #b54708;
+  --tc-danger: #b42318;
+  --tc-info: #175cd3;
 
-  /* 图表色板：同一页面不超过 5 个色系 */
-  --tc-chart-1: oklch(55% 0.16 29);
-  --tc-chart-2: oklch(30% 0.013 46);
-  --tc-chart-3: oklch(58% 0.13 70);
-  --tc-chart-4: oklch(50% 0.1 155);
-  --tc-chart-5: oklch(56% 0.012 55);
+  /* 图表色板 */
+  --tc-chart-1: #2563eb;
+  --tc-chart-2: #0e9384;
+  --tc-chart-3: #dc6803;
+  --tc-chart-4: #067647;
+  --tc-chart-5: #667085;
 
-  /* 字体：西文 General Sans，数字 Geist Mono，中文回落到系统黑体 */
-  --tc-font-display: 'General Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  /* 字体：一个无衬线家族承担界面，数字单独等宽 */
+  --tc-font-display: 'Geist', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --tc-font-body: var(--tc-font-display);
   --tc-font-figure: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
 
-  /* 圆角与阴影：8px 卡片，阴影只做一层纸的厚度 */
+  /* 圆角与阴影：线先行，阴影只做一层纸的厚度 */
   --tc-radius: 8px;
   --tc-radius-sm: 6px;
-  --tc-shadow: 0 1px 2px oklch(20% 0.01 40 / 0.06);
-  --tc-shadow-lift: 0 10px 24px -18px oklch(20% 0.01 40 / 0.4);
+  --tc-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --tc-shadow-lift: 0 12px 24px -16px rgba(16, 24, 40, 0.18);
 
-  /* Element Plus 变量映射，组件库跟着同一套纸墨 */
+  /* Element Plus 变量映射 */
   --el-color-primary: var(--tc-primary);
-  --el-color-primary-light-3: oklch(65% 0.13 30);
-  --el-color-primary-light-5: oklch(75% 0.09 32);
-  --el-color-primary-light-7: oklch(85% 0.05 35);
-  --el-color-primary-light-8: oklch(90% 0.035 40);
-  --el-color-primary-light-9: oklch(95% 0.02 45);
-  --el-color-primary-dark-2: oklch(48% 0.16 28);
+  --el-color-primary-light-3: #4f83f1;
+  --el-color-primary-light-5: #85adf7;
+  --el-color-primary-light-7: #b9d0fa;
+  --el-color-primary-light-8: #d3e2fc;
+  --el-color-primary-light-9: #eaf1fe;
+  --el-color-primary-dark-2: #1d4ed8;
   --el-color-success: var(--tc-success);
   --el-color-warning: var(--tc-warning);
   --el-color-danger: var(--tc-danger);
@@ -71,13 +71,13 @@
   --el-text-color-primary: var(--tc-text);
   --el-text-color-regular: var(--tc-text-secondary);
   --el-text-color-secondary: var(--tc-text-muted);
-  --el-text-color-placeholder: var(--tc-text-muted);
-  --el-border-color: var(--tc-border);
+  --el-text-color-placeholder: #98a2b3;
+  --el-border-color: var(--tc-border-strong);
   --el-border-color-light: var(--tc-border);
-  --el-border-color-lighter: var(--tc-surface-3);
-  --el-border-color-extra-light: var(--tc-surface-2);
-  --el-border-color-dark: var(--tc-border-strong);
-  --el-border-color-darker: var(--tc-border-strong);
+  --el-border-color-lighter: var(--tc-border);
+  --el-border-color-extra-light: var(--tc-surface-3);
+  --el-border-color-dark: #98a2b3;
+  --el-border-color-darker: #667085;
   --el-fill-color: var(--tc-surface-2);
   --el-fill-color-light: var(--tc-surface-2);
   --el-fill-color-lighter: var(--tc-surface);
@@ -101,7 +101,6 @@ body,
   margin: 0;
 }
 
-/* 横向裁切用 clip：body 上加 hidden 会连带禁用纵向滚动 */
 html,
 body {
   overflow-x: clip;
@@ -110,11 +109,12 @@ body {
 body {
   font-family: var(--tc-font-body);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--tc-text);
   background: var(--tc-bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  color-scheme: light;
 }
 
 h1,
@@ -122,21 +122,25 @@ h2,
 h3 {
   color: var(--tc-text);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0;
 }
 
 a {
-  color: var(--tc-text);
-  text-decoration-color: color-mix(in oklab, var(--tc-primary) 45%, transparent);
-  text-underline-offset: 3px;
+  color: inherit;
+  text-decoration: none;
 }
 
 a:hover {
-  text-decoration-color: var(--tc-primary);
+  color: var(--tc-primary);
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--tc-accent) 26%, transparent);
+  background: #d3e2fc;
+  color: var(--tc-text);
 }
 
 /* 键盘焦点必须立刻可见，且不被裁切 */
@@ -145,7 +149,6 @@ a:hover {
   outline-offset: 2px;
 }
 
-/* 长文本与 ID 用等宽，数字列不跳动 */
 code,
 .mono,
 .fig {
@@ -154,43 +157,44 @@ code,
 }
 
 code {
-  padding: 1px 4px;
+  padding: 1px 5px;
   border-radius: 4px;
-  background: var(--tc-surface-2);
+  background: var(--tc-surface-3);
   color: var(--tc-text-secondary);
   font-size: 0.92em;
 }
 
-/* 通用版心：宽屏加留白，不把表格拉成一条 */
+/* 页面骨架：宽屏留白，不把表格拉成一条 */
 .page {
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
-  max-width: 1360px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
 .page-head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
   min-width: 0;
 }
 
 .page-head h1,
 .page-head h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   line-height: 1.2;
+  font-weight: 600;
   overflow-wrap: break-word;
 }
 
 .page-head .sub {
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 /* 细分隔面板：靠线分层，不靠一排卡片 */
@@ -207,63 +211,85 @@ code {
   font-weight: 500;
 }
 
+/* 删除装饰性小标题，标题自己承担层级 */
+.eyebrow {
+  display: none !important;
+}
+
 /* ---------- Element Plus 落地样式 ---------- */
 
 .el-button {
   font-weight: 500;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  border-radius: var(--tc-radius-sm);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-/* 主按钮走墨黑，珊瑚只做焦点，避免满屏彩色按钮 */
 .el-button--primary {
-  --el-button-bg-color: var(--tc-ink);
-  --el-button-border-color: var(--tc-ink);
-  --el-button-text-color: var(--tc-ink-text);
-  --el-button-hover-bg-color: var(--tc-ink-2);
-  --el-button-hover-border-color: var(--tc-ink-2);
-  --el-button-hover-text-color: var(--tc-ink-text);
-  --el-button-active-bg-color: oklch(19% 0.01 46);
-  --el-button-active-border-color: oklch(19% 0.01 46);
-  --el-button-disabled-bg-color: oklch(70% 0.01 60);
-  --el-button-disabled-border-color: oklch(70% 0.01 60);
+  --el-button-bg-color: var(--tc-primary);
+  --el-button-border-color: var(--tc-primary);
+  --el-button-text-color: #ffffff;
+  --el-button-hover-bg-color: #1d4ed8;
+  --el-button-hover-border-color: #1d4ed8;
+  --el-button-hover-text-color: #ffffff;
+  --el-button-active-bg-color: #1e40af;
+  --el-button-active-border-color: #1e40af;
+  --el-button-disabled-bg-color: #b2ccfb;
+  --el-button-disabled-border-color: #b2ccfb;
 }
 
 .el-button:not(.el-button--primary):not(.is-text):not(.is-link) {
   background: var(--tc-surface);
-  border-color: var(--tc-border);
+  border-color: var(--tc-border-strong);
+  color: var(--tc-text);
 }
 
 .el-button:not(.el-button--primary):not(.is-text):not(.is-link):hover {
-  border-color: var(--tc-border-strong);
+  border-color: #98a2b3;
+  background: var(--tc-surface-2);
+  color: var(--tc-text);
+}
+
+.el-button.is-text {
+  color: var(--tc-text-secondary);
+}
+
+.el-button.is-text:hover {
+  background: var(--tc-surface-3);
   color: var(--tc-text);
 }
 
 .el-table {
   --el-table-border-color: var(--tc-border);
   --el-table-header-bg-color: var(--tc-surface-2);
-  --el-table-header-text-color: var(--tc-text-secondary);
-  --el-table-row-hover-bg-color: oklch(96.8% 0.007 62);
+  --el-table-header-text-color: var(--tc-text-muted);
+  --el-table-row-hover-bg-color: var(--tc-surface-2);
   --el-table-text-color: var(--tc-text);
   font-size: 13px;
 }
 
 .el-table th.el-table__cell {
+  height: 40px;
+  font-size: 12px;
   font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 .el-table .cell {
   line-height: 1.5;
 }
 
-/* 表格里的行内操作是常规动作，用墨色；珊瑚只在悬停时出现 */
-.el-table .el-button.is-link {
-  color: var(--tc-text);
+.el-table .el-button.is-link:not(.el-button--danger) {
+  color: var(--tc-text-secondary);
   font-weight: 500;
 }
 
-.el-table .el-button.is-link:hover {
+.el-table .el-button.is-link:not(.el-button--danger):hover {
   color: var(--tc-primary);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .el-input__wrapper,
@@ -271,13 +297,13 @@ code {
 .el-select__wrapper {
   border-radius: var(--tc-radius-sm);
   background: var(--tc-surface);
-  box-shadow: 0 0 0 1px var(--tc-border) inset;
+  box-shadow: 0 0 0 1px var(--tc-border-strong) inset;
 }
 
 .el-input__wrapper:hover,
 .el-textarea__inner:hover,
 .el-select__wrapper:hover {
-  box-shadow: 0 0 0 1px var(--tc-border-strong) inset;
+  box-shadow: 0 0 0 1px #98a2b3 inset;
 }
 
 .el-input__wrapper.is-focus,
@@ -285,13 +311,13 @@ code {
 .el-select__wrapper.is-focused {
   box-shadow:
     0 0 0 1px var(--tc-primary) inset,
-    0 0 0 3px color-mix(in oklab, var(--tc-primary) 16%, transparent);
+    0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .el-card {
   border-color: var(--tc-border);
   border-radius: var(--tc-radius);
-  box-shadow: var(--tc-shadow);
+  box-shadow: none;
 }
 
 .el-tag {
@@ -299,9 +325,18 @@ code {
   font-weight: 500;
 }
 
+/* 系统启用“减少动态效果”时，Element Plus 的标签入场过渡可能停在 enter-from，导致标签不可见 */
+.el-tag.el-zoom-in-center-enter-from,
+.el-tag.el-zoom-in-center-enter-active,
+.el-tag.el-zoom-in-center-leave-to {
+  opacity: 1;
+  transform: none;
+}
+
 .el-dialog,
 .el-drawer {
   border-radius: 10px;
+  box-shadow: var(--tc-shadow-lift);
 }
 
 .el-empty__description p {
@@ -314,14 +349,18 @@ code {
 }
 
 .el-progress-bar__outer {
-  background: var(--tc-surface-3);
+  background: #eaecf0;
 }
 
 .el-progress-bar__inner {
-  transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 滚动条：细、暖灰，不抢内容 */
+.el-pagination.is-background .el-pager li.is-active {
+  background: var(--tc-primary);
+}
+
+/* 滚动条：细、冷灰，不抢内容 */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--tc-border-strong) transparent;

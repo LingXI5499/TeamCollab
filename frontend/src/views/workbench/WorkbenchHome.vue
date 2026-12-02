@@ -1,16 +1,15 @@
 <template>
   <div class="workbench">
-    <!-- 抬头：一眼看到"今天是谁、这周到哪一步" -->
+    <!-- 抬头：角色、日期和本周事实，一眼定位今天的工作 -->
     <header class="head">
       <div class="head-text">
-        <p class="date-line">{{ dateLine }}</p>
-        <h1>{{ greeting }}，{{ userStore.displayName }}</h1>
+        <h1>工作台</h1>
         <p class="sub">
-          本周 {{ weekTotal }} 项任务已推进 {{ weekDone }} 项<template v-if="pending.length">，{{ pending.length }} 项等待你验收</template><template v-if="overdue.length">，{{ overdue.length }} 项已逾期</template>。
+          {{ greeting }}，{{ userStore.displayName }}<span class="sep">·</span>{{ dateLine }}
         </p>
       </div>
       <div class="head-actions">
-        <el-button v-if="perm.hasPerm('team:plan:view')" text @click="router.push('/plans')">
+        <el-button v-if="perm.hasPerm('team:plan:view')" @click="router.push('/plans')">
           本周计划
         </el-button>
         <el-button v-if="perm.hasPerm('team:task:view')" type="primary" @click="router.push('/tasks/mine')">
@@ -32,19 +31,25 @@
       </template>
     </el-alert>
 
-    <!-- 周进度：一块墨色带，只放一个主数字，其余计数退到右侧 -->
+    <!-- 周进度：白底概览带，一个主动作数字，其余是辅助事实 -->
     <section class="week-band" v-loading="loading">
       <div class="week-main">
-        <span class="week-label">本周完成率</span>
-        <p class="week-figure">
-          <strong>{{ completionRate }}</strong><span class="unit">%</span>
-        </p>
+        <div class="week-heading">
+          <h2>本周进度</h2>
+          <span class="range">{{ weekStart }} — {{ weekEnd }}</span>
+        </div>
+        <div class="week-figure-row">
+          <p class="week-figure">
+            <strong>{{ completionRate }}</strong><span class="unit">%</span>
+          </p>
+          <p class="week-summary">
+            <strong>{{ weekDone }} / {{ weekTotal }}</strong>
+            <span>项任务完成</span>
+          </p>
+        </div>
         <div class="track" role="progressbar" :aria-valuenow="completionRate" aria-valuemin="0" aria-valuemax="100">
           <span :style="{ width: `${completionRate}%` }"></span>
         </div>
-        <p class="week-note">
-          {{ weekStart }} — {{ weekEnd }}<span class="sep">·</span>{{ weekDone }} / {{ weekTotal }} 项完成
-        </p>
       </div>
 
       <div class="week-facts">
@@ -79,7 +84,7 @@
         <el-skeleton v-if="loading" :rows="3" animated />
         <p v-else-if="!myTasks.length" class="empty-line">暂时没有分配给我的任务。</p>
         <el-table v-else :data="myTasks.slice(0, 5)" size="small" class="my-task-table">
-          <el-table-column label="任务" min-width="260">
+          <el-table-column label="任务" min-width="220">
             <template #default="{ row }">
               <div class="task-cell">
                 <strong>{{ row.taskTitle }}</strong>
@@ -87,18 +92,18 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="projectName" label="项目" min-width="120" show-overflow-tooltip />
-          <el-table-column label="状态" width="92">
+          <el-table-column prop="projectName" label="项目" min-width="94" show-overflow-tooltip />
+          <el-table-column label="状态" width="80">
             <template #default="{ row }">
               <span class="task-status" :class="row.status.toLowerCase()">{{ statusLabel(row.status) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="截止" width="108">
+          <el-table-column label="截止" width="96">
             <template #default="{ row }">
               <span :class="{ 'due-danger': isOverdue(row) }">{{ row.dueDate || '未设置' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="82" align="right">
+          <el-table-column label="操作" width="62" align="right">
             <template #default>
               <el-button link type="primary" @click="router.push('/tasks/mine')">查看</el-button>
             </template>
@@ -420,7 +425,7 @@ onMounted(load)
 /* ---------- 抬头 ---------- */
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
   min-width: 0;
@@ -431,33 +436,33 @@ onMounted(load)
   min-width: 0;
 }
 
-.date-line {
-  margin: 0 0 7px;
-  color: var(--tc-text-muted);
-  font-size: 11.5px;
-}
-
 .head h1 {
   margin: 0;
   color: var(--tc-text);
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  overflow-wrap: break-word;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .sub {
-  margin: 8px 0 0;
-  max-width: 640px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
   font-size: 13px;
+}
+
+.sub .sep {
+  color: var(--tc-border-strong);
 }
 
 .head-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex: none;
 }
 
@@ -465,89 +470,114 @@ onMounted(load)
   margin: 0;
 }
 
-/* ---------- 周进度：墨色带 ---------- */
+/* ---------- 周进度：白色概览带 ---------- */
 .week-band {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 0;
   overflow: hidden;
+  border: 1px solid var(--tc-border);
   border-radius: var(--tc-radius);
-  background: var(--tc-ink);
-  color: var(--tc-ink-text);
+  background: var(--tc-surface);
 }
 
 .week-main {
-  padding: 22px 26px 20px;
+  padding: 18px 22px;
   min-width: 0;
 }
 
-.week-label {
-  display: block;
-  color: var(--tc-ink-muted);
-  font-size: 12px;
+.week-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.week-heading h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.week-heading .range {
+  color: var(--tc-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.week-figure-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin: 6px 0 12px;
 }
 
 .week-figure {
   display: flex;
   align-items: baseline;
-  gap: 3px;
-  margin: 2px 0 12px;
-  line-height: 0.98;
+  gap: 2px;
+  margin: 0;
+  line-height: 1;
 }
 
 .week-figure strong {
-  color: var(--tc-ink-text);
-  font-family: var(--tc-font-display);
-  font-size: 56px;
+  color: var(--tc-text);
+  font-family: var(--tc-font-figure);
+  font-size: 38px;
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .week-figure .unit {
-  color: var(--tc-ink-muted);
+  color: var(--tc-text-muted);
   font-family: var(--tc-font-figure);
-  font-size: 16px;
+  font-size: 13px;
+}
+
+.week-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 5px;
+  color: var(--tc-text-muted);
+  font-size: 11px;
+}
+
+.week-summary strong {
+  color: var(--tc-text-secondary);
+  font-family: var(--tc-font-figure);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .track {
-  height: 3px;
+  height: 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--tc-ink-text) 18%, transparent);
+  background: var(--tc-surface-3);
 }
 
 .track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--tc-accent);
-  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.week-note {
-  margin: 10px 0 0;
-  color: var(--tc-ink-muted);
-  font-size: 11.5px;
-}
-
-.week-note .sep {
-  margin: 0 7px;
-  color: color-mix(in oklab, var(--tc-ink-muted) 55%, transparent);
+  background: var(--tc-primary);
+  transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .week-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-left: 1px solid color-mix(in oklab, var(--tc-ink-text) 12%, transparent);
+  border-left: 1px solid var(--tc-border);
+  background: var(--tc-surface-2);
 }
 
 .fact {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 22px 18px;
-  border-left: 1px solid color-mix(in oklab, var(--tc-ink-text) 8%, transparent);
+  gap: 2px;
+  padding: 18px 16px;
+  border-left: 1px solid var(--tc-border);
 }
 
 .fact:first-child {
@@ -555,31 +585,36 @@ onMounted(load)
 }
 
 .fact > span {
-  color: var(--tc-ink-muted);
-  font-size: 11.5px;
+  color: var(--tc-text-muted);
+  font-size: 11px;
 }
 
 .fact strong {
-  color: var(--tc-ink-text);
+  color: var(--tc-text);
   font-family: var(--tc-font-figure);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .fact strong.danger {
-  color: oklch(78% 0.12 30);
+  color: var(--tc-danger);
 }
 
 .fact small {
-  color: var(--tc-ink-muted);
+  color: var(--tc-text-muted);
   font-size: 10.5px;
 }
 
 .fact small a {
-  color: var(--tc-ink-text);
-  text-decoration-color: var(--tc-accent);
+  color: var(--tc-text-secondary);
+  text-decoration: none;
+}
+
+.fact small a:hover {
+  color: var(--tc-primary);
+  text-decoration: underline;
 }
 
 /* ---------- 两栏 ---------- */
@@ -1006,7 +1041,7 @@ onMounted(load)
     grid-template-columns: 1fr;
   }
   .week-facts {
-    border-top: 1px solid color-mix(in oklab, var(--tc-ink-text) 12%, transparent);
+    border-top: 1px solid var(--tc-border);
     border-left: 0;
   }
   .fact {
@@ -1024,13 +1059,13 @@ onMounted(load)
     gap: 14px;
   }
   .head h1 {
-    font-size: 23px;
+    font-size: 22px;
   }
   .week-main {
-    padding: 18px 18px 16px;
+    padding: 16px 18px;
   }
   .week-figure strong {
-    font-size: 44px;
+    font-size: 34px;
   }
   .week-facts {
     grid-template-columns: 1fr;
@@ -1040,13 +1075,13 @@ onMounted(load)
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    border-top: 1px solid color-mix(in oklab, var(--tc-ink-text) 8%, transparent);
+    border-top: 1px solid var(--tc-border);
   }
   .fact:first-child {
     border-top: 0;
   }
   .fact strong {
-    font-size: 22px;
+    font-size: 20px;
   }
   .fact small {
     display: none;

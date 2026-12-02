@@ -243,22 +243,17 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 32px 16px;
-  background-color: var(--tc-bg);
-  background-image:
-    linear-gradient(var(--tc-border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--tc-border) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
+  background: var(--tc-bg);
 }
 
 .card {
-  width: 400px;
+  width: 420px;
   max-width: 100%;
-  padding: 32px 30px 24px;
+  padding: 30px 30px 24px;
   border: 1px solid var(--tc-border);
   border-radius: 10px;
   background: var(--tc-surface);
-  box-shadow: var(--tc-shadow-lift);
+  box-shadow: 0 24px 60px -36px rgba(16, 24, 40, 0.26);
 }
 
 .brand {
@@ -269,22 +264,23 @@ onBeforeUnmount(() => {
 }
 
 .logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: var(--tc-ink);
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  background: var(--tc-primary);
   display: grid;
   place-items: center;
-  font-family: var(--tc-font-figure);
-  font-weight: 500;
-  color: var(--tc-accent);
+  font-family: var(--tc-font-body);
+  font-weight: 700;
+  color: #ffffff;
 }
 
 h1 {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--tc-text);
+  letter-spacing: -0.01em;
 }
 
 .brand p {

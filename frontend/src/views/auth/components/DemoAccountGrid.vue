@@ -1,8 +1,8 @@
 <template>
   <section class="demo-panel" aria-label="演示账号">
     <div class="demo-heading">
-      <h2>选择身份，直接进入</h2>
-      <span class="shortcut">无需输入密码</span>
+      <h2>演示身份</h2>
+      <span class="shortcut">无需密码，直接进入</span>
     </div>
 
     <div class="demo-grid">
@@ -21,9 +21,11 @@
           <small>{{ item.name }}</small>
         </span>
         <span class="account">{{ item.account }}</span>
-        <span class="bottom-line">
-          <span>{{ item.summary }}</span>
-          <b>{{ loadingId === item.id ? '登录中…' : '进入' }}</b>
+        <span class="enter">
+          {{ loadingId === item.id ? '登录中' : '进入' }}
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+          </svg>
         </span>
       </button>
     </div>
@@ -55,49 +57,46 @@ const emit = defineEmits<{
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 14px;
+  margin-bottom: 11px;
 }
 
 h2 {
   margin: 0;
   color: var(--tc-text);
-  font-size: 17px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .shortcut {
   color: var(--tc-text-muted);
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
 .demo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 8px;
 }
 
 .demo-item {
+  position: relative;
   min-width: 0;
-  padding: 13px 14px 12px;
+  min-height: 82px;
+  padding: 11px 12px 10px;
   border: 1px solid var(--tc-border);
   border-radius: var(--tc-radius-sm);
   background: var(--tc-surface);
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .demo-item:hover:not(:disabled) {
-  border-color: var(--tc-border-strong);
+  border-color: #b2ccfb;
   background: var(--tc-surface-2);
-  transform: translateY(-1px);
-}
-
-.demo-item:active:not(:disabled) {
-  transform: translateY(0);
 }
 
 .demo-item:focus-visible {
@@ -116,60 +115,56 @@ h2 {
   opacity: 1;
 }
 
-.role-line,
-.bottom-line {
+.role-line {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: 32px;
 }
 
 strong {
   color: var(--tc-text);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 small {
+  overflow: hidden;
   color: var(--tc-text-muted);
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: 10.5px;
+  font-weight: 400;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .account {
   display: block;
   overflow: hidden;
-  margin: 5px 0 10px;
+  margin-top: 6px;
   color: var(--tc-text-muted);
   font-family: var(--tc-font-figure);
-  font-size: 11px;
+  font-size: 9.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.bottom-line {
-  color: var(--tc-text-muted);
-  font-size: 11.5px;
-  line-height: 1.45;
-}
-
-.bottom-line > span {
-  min-width: 0;
-}
-
-b {
-  flex: none;
+.enter {
+  position: absolute;
+  right: 11px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--tc-primary);
-  font-size: 12px;
+  font-size: 10.5px;
   font-weight: 500;
 }
 
 .password-note {
-  margin: 14px 0 0;
+  margin: 11px 0 0;
   color: var(--tc-text-muted);
-  font-size: 11px;
-  text-align: center;
+  font-size: 10px;
+  text-align: left;
 }
 
 code {

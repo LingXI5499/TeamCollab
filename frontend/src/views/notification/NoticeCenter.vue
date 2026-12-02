@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1>通知中心</h1>
-        <p>任务、计划、验收与群聊提醒都会在这里留痕；站内信不可退订，确保重要协作不遗漏。</p>
+        <p>任务、计划、验收和群聊提醒都会在这里留痕。</p>
       </div>
       <div class="page-actions">
         <el-radio-group v-model="filter" size="small" @change="reload">
@@ -160,13 +160,13 @@ onMounted(() => {
   gap: 20px;
 }
 .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--tc-text-muted);
+  display: none;
 }
 .page-head h1 {
-  margin: 4px 0 6px;
-  font-size: 20px;
+  margin: 0 0 7px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--tc-text);
 }
 .page-head p {
@@ -180,12 +180,15 @@ onMounted(() => {
   gap: 10px;
 }
 .list-card {
-  min-height: 320px;
+  min-height: 0;
+}
+.list-card :deep(.el-card__body) {
+  padding: 4px 20px;
 }
 .notice-item {
   display: flex;
   gap: 12px;
-  padding: 14px 6px;
+  padding: 16px 4px;
   border-bottom: 1px solid var(--tc-border);
   cursor: pointer;
 }
@@ -204,7 +207,7 @@ onMounted(() => {
   flex: none;
 }
 .notice-item.unread .dot {
-  background: var(--tc-danger);
+  background: var(--tc-primary);
 }
 .body {
   flex: 1;

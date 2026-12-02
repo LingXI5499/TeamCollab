@@ -72,6 +72,11 @@
         WHERE id = #{id}
     </update>
 
+    <delete id="deletePermission">
+        DELETE FROM permission
+        WHERE id = #{id}
+    </delete>
+
     <select id="countPlatformRoleRef" resultType="int">
         SELECT COUNT(1)
         FROM platform_role_permission
@@ -88,6 +93,12 @@
         SELECT COUNT(1)
         FROM project_role_permission
         WHERE perm_code = #{permCode}
+    </select>
+
+    <select id="countMenuRef" resultType="int">
+        SELECT (SELECT COUNT(1) FROM platform_menu WHERE perm_code = #{permCode})
+             + (SELECT COUNT(1) FROM tenant_menu WHERE perm_code = #{permCode})
+             + (SELECT COUNT(1) FROM project_menu WHERE perm_code = #{permCode})
     </select>
 
     <!-- ==================== 平台角色 ==================== -->
@@ -252,6 +263,11 @@
         FROM platform_role_menu
         WHERE menu_id = #{menuId}
     </select>
+
+    <delete id="deleteMenuRoles">
+        DELETE FROM platform_role_menu
+        WHERE menu_id = #{menuId}
+    </delete>
 
     <insert id="insertMenu" parameterType="com.teamcollab.pojo.entity.PlatformMenuEntity">
         INSERT INTO platform_menu (id, menu_code, parent_id, menu_name, route_path, perm_code,

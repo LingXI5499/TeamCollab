@@ -48,6 +48,7 @@ export interface SubscriptionVO {
 export interface OrderVO {
   id: string
   orderNo: string
+  tenantId: string
   orderType: 'NEW' | 'RENEW' | 'SEAT_EXPAND'
   planCode: string
   planVersion: number

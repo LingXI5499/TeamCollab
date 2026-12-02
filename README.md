@@ -21,11 +21,37 @@
 | 原型 | **18 个单文件原型 + 1 个开发基线页**：五端（登录 / 平台后台 2 视角 / 团队后台 / PC / 小程序 15 页）+ 客服工单 + 使用手册 + **租户成员实例台账** + **业务模块逐个分析** + **小程序独立索引** + **业务实现与数据库设计** + **接口设计** + **真实业务模型（纠偏版）** + **平台角色与职责（两角色）** + **最终开发范围确认** + **协作与内容（群聊/文件/协作文档）**；index 双栏「原型介绍站」；各后台顶栏京东式双栏导航；客服助手可收成球并与导航互斥 |
 | 后端 | **骨架已初始化**：`backend/` 三 Maven 模块 + 18 个业务模块分包 + 启动类 + `application.yml`，无业务代码 |
 | 前端 | **骨架已初始化**：`frontend/` Vue 3.5 + Vite + Router + Pinia + Element Plus + 登录页 / 路由守卫 / 权限 store / 布局，业务页面待开发 |
-| 数据库 | **81 张关系表 + 三域 RBAC（平台 34 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（七模块）、`03-seed.sql` 种子、`02-verify.sql` 75 项校验、`04-nosql.md` 非关系型与消息设计、`docs/index-design.md` 索引设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
+| 数据库 | **81 张关系表 + 三域 RBAC（平台 35 / 租户 27 / 项目 18 个权限码）**：`database/01-schema.sql` 建表（七模块）、`03-seed.sql` 种子、`02-verify.sql` 75 项校验、`04-nosql.md` 非关系型与消息设计、`docs/index-design.md` 索引设计；每个业务对象（模板/项目/阶段/任务/周计划/日计划）都是一簇表，共 23 张；已实测 19 类违规数据被数据库约束拦截；可视化见 `prototype/design.html` |
 | 接口契约 | `docs/api-design.md`（RESTful，10 组接口 + 7 个通用错误码 + 请求响应示例）|
 | 开发约定 | `AGENTS.md` + `skills/`（7 类技能）已就绪 |
 | 团队 | 6 人（3 全栈 + 1 测试 + 1 运维 + 1 文档原型） |
 | 周期 | 6 周（2026-11-30 → 2027-01-10） |
+
+## 本地 Docker 部署
+
+项目自带 `docker-compose.yml`，一条命令拉起 MySQL 8、Redis 7、RabbitMQ 4.1、Spring Boot 后端与 Nginx 前端。首次启动会自动执行 `database/01-schema.sql` 和 `database/03-seed.sql`。
+
+```powershell
+Copy-Item .env.example .env   # 第一次部署时按需改端口和密码
+docker compose up -d --build
+```
+
+| 服务 | 地址 |
+| --- | --- |
+| 前端（Nginx） | http://127.0.0.1:8088 |
+| 后端 API | http://127.0.0.1:8081/api |
+| RabbitMQ Management | http://127.0.0.1:15673（teamcollab / TeamCollab@2026） |
+| MySQL | 127.0.0.1:3307，root / 123456 |
+| Redis | 127.0.0.1:6380 |
+
+端口都可通过 `.env` 覆盖，默认避开本机已在运行的 8080 / 3306 / 6379 / 5672。停止与清理：
+
+```powershell
+docker compose down          # 保留数据卷
+docker compose down -v       # 连数据一起删除，谨慎使用
+```
+
+本机原生 RabbitMQ 的启动脚本是 `scripts/start-rabbitmq.ps1`；`start-demo.ps1` 默认接入它，只有显式传 `-MemoryMq` 才使用进程内 MQ。CI/CD 见 `.github/workflows/ci.yml`：push / PR 构建后端、前端和两个 Docker 镜像，main 分支构建通过后推送 GHCR。
 
 ## 核心模型
 

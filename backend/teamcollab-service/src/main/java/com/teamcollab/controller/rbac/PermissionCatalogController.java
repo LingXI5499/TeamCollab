@@ -6,6 +6,7 @@ import com.teamcollab.pojo.vo.PermissionVO;
 import com.teamcollab.service.rbac.RbacManageService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,5 +49,12 @@ public class PermissionCatalogController {
     public PermissionVO updatePermission(@PathVariable Long id,
                                          @Valid @RequestBody PermissionSaveRequest body) {
         return rbacManageService.updatePermission(id, body);
+    }
+
+    @DeleteMapping({"/permissions/{id}", "/platform/permissions/{id}"})
+    @RequirePerm("platform:permission:manage")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePermission(@PathVariable Long id) {
+        rbacManageService.deletePermission(id);
     }
 }

@@ -3,11 +3,11 @@
     <header class="head">
       <div>
         <h1>我的任务</h1>
-        <p class="sub">跨项目汇总，默认按截止日期排序；逾期任务标红</p>
-      </div>
-      <div class="head-stat">
-        <span>待我验收</span>
-        <strong>{{ verifyCount }}</strong>
+        <p class="sub">
+          跨项目汇总，默认按截止日期排序；逾期任务标红
+          <span class="sub-sep">·</span>
+          待我验收 <b class="verify-count">{{ verifyCount }}</b> 条
+        </p>
       </div>
     </header>
 
@@ -176,24 +176,21 @@ onMounted(load)
 }
 .head h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .sub {
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
-.head-stat {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--tc-text-secondary);
-  font-size: 12px;
+.sub-sep {
+  margin: 0 6px;
+  color: var(--tc-border-strong);
 }
-.head-stat strong {
-  color: var(--tc-warning);
-  font-size: 22px;
+.verify-count {
+  color: var(--tc-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -224,7 +221,7 @@ onMounted(load)
 }
 .task-no {
   color: var(--tc-text-muted);
-  font-family: Consolas, monospace;
+  font-family: var(--tc-font-figure);
   font-size: 10px;
 }
 .overdue {

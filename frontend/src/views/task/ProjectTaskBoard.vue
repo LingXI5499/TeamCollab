@@ -1,13 +1,18 @@
 <template>
   <div class="project-board">
     <header class="head">
-      <div>
-        <p class="eyebrow">TASK BOARD</p>
+      <div class="head-text">
         <h1>任务看板</h1>
         <p class="sub">
-          当前项目：<b>{{ activeProject?.projectName || '未选择' }}</b>。
-          我负责的任务带标记；待验收列可直接通过或退回，退回必须填原因。
+          当前项目：<b>{{ activeProject?.projectName || '未选择' }}</b><span class="sep">·</span>
+          我负责的任务带标记，退回必须填写原因。
         </p>
+        <div class="stat-line" aria-label="任务统计">
+          <span v-for="column in columns" :key="column.status">
+            <strong>{{ column.tasks.length }}</strong>{{ column.label }}
+          </span>
+          <span class="stat-rate"><strong>{{ completionRate }}%</strong>完成率</span>
+        </div>
       </div>
       <div class="head-actions">
         <el-select v-model="projectId" class="project-select" placeholder="选择项目" @change="handleProjectChange">
@@ -19,6 +24,7 @@
           />
         </el-select>
         <el-button @click="load">刷新</el-button>
+        <el-button v-if="canConfigRoles" :disabled="!projectId" @click="openRoleConfig">角色权限</el-button>
         <el-button v-if="canCreate" type="primary" :disabled="!projectId" @click="openCreate">新建任务</el-button>
       </div>
     </header>
@@ -34,17 +40,6 @@
     </el-empty>
 
     <template v-else>
-      <section class="metric-grid">
-        <article v-for="metric in metrics" :key="metric.label" class="metric">
-          <div class="metric-top">
-            <span class="metric-icon" :class="metric.tone" />
-            <span class="metric-label">{{ metric.label }}</span>
-          </div>
-          <strong class="metric-value">{{ metric.count }}</strong>
-          <span class="metric-note">{{ metric.note }}</span>
-        </article>
-      </section>
-
       <section v-loading="loading" class="board">
         <div v-for="column in columns" :key="column.status" class="board-col" :class="column.tone">
           <div class="board-head">
@@ -139,6 +134,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { projectApi, taskApi, type ProjectMemberItem, type TaskData } from '@/api'
 import { HttpError, tokenStore } from '@/api/http'
 import { useUserStore } from '@/stores/user'
+import { usePermissionStore } from '@/stores/permission'
 
 /**
  * 项目任务看板：完全按项目上下文加载，一次取全状态后在四列内分组。
@@ -148,12 +144,14 @@ import { useUserStore } from '@/stores/user'
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const perm = usePermissionStore()
 const loading = ref(true)
 const error = ref('')
 const projectId = ref('')
 const tasks = ref<TaskData[]>([])
 const members = ref<ProjectMemberItem[]>([])
 const acting = ref('')
+const canConfigRoles = computed(() => perm.hasPerm('team:role:manage'))
 
 const myProjects = computed(() =>
   (userStore.user?.projectRoles || [])
@@ -202,16 +200,10 @@ const columns = computed(() =>
   }))
 )
 
-const metrics = computed(() => {
+const completionRate = computed(() => {
   const total = tasks.value.length
-  const done = tasks.value.filter((task) => task.status === 'DONE').length
-  const submitted = tasks.value.filter((task) => task.status === 'SUBMITTED').length
-  return [
-    { label: '待办', count: tasks.value.filter((task) => GROUP[task.status] === 'TODO').length, note: '尚未开始或退回', tone: 'slate' },
-    { label: '进行中', count: tasks.value.filter((task) => GROUP[task.status] === 'DOING').length, note: '含受阻任务', tone: 'teal' },
-    { label: '待验收', count: submitted, note: canVerify.value ? '等你给结论' : '等负责人验收', tone: 'amber' },
-    { label: '已完成', count: done, note: total ? `完成率 ${Math.round((done / total) * 100)}%` : '暂无任务', tone: 'green' }
-  ]
+  if (!total) return 0
+  return Math.round((tasks.value.filter((task) => task.status === 'DONE').length / total) * 100)
 })
 
 function isMine(task: TaskData) {
@@ -263,6 +255,11 @@ function handleProjectChange(value: string) {
   tokenStore.saveProject(value)
   router.replace({ path: '/tasks', query: { projectId: value } })
   load()
+}
+
+function openRoleConfig() {
+  if (!projectId.value) return
+  router.push(`/projects/${projectId.value}/roles`)
 }
 
 async function verifyTask(task: TaskData) {
@@ -378,224 +375,293 @@ onMounted(async () => {
 .project-board {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
+
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
 }
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--tc-text-muted);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+
+.head-text {
+  min-width: 0;
 }
+
 .head h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
+
 .sub {
-  margin: 6px 0 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
+
+.sub b {
+  color: var(--tc-text);
+  font-weight: 500;
+}
+
+.sub .sep {
+  color: var(--tc-border-strong);
+}
+
+/* 统计压成标题下的一行，不再占四张卡 */
+.stat-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--tc-text-muted);
+  font-size: 11.5px;
+}
+
+.stat-line span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.stat-line span + span {
+  padding-left: 14px;
+  border-left: 1px solid var(--tc-border);
+}
+
+.stat-line strong {
+  color: var(--tc-text);
+  font-family: var(--tc-font-figure);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stat-line .stat-rate strong {
+  color: var(--tc-primary);
+}
+
 .head-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  flex: none;
 }
+
 .project-select {
-  width: 180px;
+  width: 190px;
 }
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.metric {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 13px 15px;
-  border: 1px solid var(--tc-border);
-  border-radius: 8px;
-  background: var(--tc-surface);
-}
-.metric-top {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.metric-icon {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--tc-text-muted);
-}
-.metric-icon.teal { background: var(--tc-success); }
-.metric-icon.amber { background: var(--tc-warning); }
-.metric-icon.green { background: var(--tc-success); }
-.metric-label {
-  color: var(--tc-text-secondary);
-  font-size: 11px;
-}
-.metric-value {
-  font-family: var(--tc-font-figure);
-  font-size: 25px;
-  line-height: 1.15;
-}
-.metric-note {
-  color: var(--tc-text-muted);
-  font-size: 10.5px;
-}
+
+/* 四列看板：列是浅灰底，卡片是白色信息单元 */
 .board {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  min-height: 280px;
+  gap: 12px;
+  min-height: max(420px, calc(100vh - 330px));
+  align-items: stretch;
 }
+
 .board-col {
   display: flex;
   flex-direction: column;
-  padding: 9px;
-  border: 1px solid var(--tc-border);
-  border-radius: 9px;
-  background: var(--tc-bg-subtle, #f7f7fa);
+  min-width: 0;
+  min-height: 300px;
+  padding: 10px;
+  border: 1px solid #eaecf0;
+  border-radius: var(--tc-radius);
+  background: var(--tc-surface-2);
 }
+
 .board-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 3px 9px;
+  padding: 1px 2px 10px;
 }
+
 .board-head b {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   color: var(--tc-text-secondary);
-  font-size: 11.5px;
+  font-size: 12px;
+  font-weight: 600;
 }
+
 .board-head b i {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #9aa0b5;
+  background: #98a2b3;
 }
-.board-col.teal .board-head b i { background: #16b6a3; }
-.board-col.amber .board-head b i { background: #f0a020; }
-.board-col.green .board-head b i { background: #0fa968; }
+
+.board-col.teal .board-head b i {
+  background: #0e9384;
+}
+
+.board-col.amber .board-head b i {
+  background: #dc6803;
+}
+
+.board-col.green .board-head b i {
+  background: #067647;
+}
+
 .board-head span {
-  padding: 1px 7px;
+  min-width: 22px;
+  padding: 1px 6px;
   border: 1px solid var(--tc-border);
-  border-radius: 99px;
+  border-radius: 4px;
+  background: var(--tc-surface);
   color: var(--tc-text-muted);
+  font-family: var(--tc-font-figure);
   font-size: 9.5px;
+  text-align: center;
 }
+
 .board-cards {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
+
 .task-card {
-  padding: 10px;
+  padding: 11px;
   border: 1px solid var(--tc-border);
-  border-radius: 7px;
+  border-radius: var(--tc-radius-sm);
   background: var(--tc-surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   cursor: default;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
+
 .task-card:hover {
-  border-color: var(--tc-primary-border, #cfc8f5);
-  box-shadow: 0 6px 16px -12px rgba(35, 27, 83, 0.3);
+  border-color: #b2ccfb;
+  box-shadow: 0 4px 10px -6px rgba(16, 24, 40, 0.12);
 }
+
 .card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
+
 .task-no {
   color: var(--tc-text-muted);
   font-family: var(--tc-font-figure);
   font-size: 9.5px;
+  letter-spacing: 0.02em;
 }
+
 .task-title {
   display: block;
   color: var(--tc-text);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.45;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
 }
+
 .task-meta {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 7px;
+  margin-top: 8px;
   color: var(--tc-text-secondary);
   font-size: 10.5px;
 }
+
 .overdue {
   color: var(--tc-danger);
+  font-weight: 500;
 }
+
 .task-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 7px;
+  margin-top: 6px;
   color: var(--tc-text-muted);
   font-size: 10px;
 }
+
 .phase {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .blocked {
   flex: none;
   color: var(--tc-danger);
 }
+
 .verify-actions {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   margin-top: 9px;
   padding-top: 8px;
-  border-top: 1px dashed var(--tc-border);
+  border-top: 1px solid var(--tc-border);
 }
+
 .verify-actions .el-button {
   flex: 1;
 }
+
 .column-empty {
-  padding: 24px 0;
+  padding: 26px 0;
   color: var(--tc-text-muted);
   font-size: 11px;
   text-align: center;
 }
+
 .reject-tip {
   margin: 0 0 12px;
   color: var(--tc-text-secondary);
   font-size: 12px;
   line-height: 1.6;
 }
+
 .full {
   width: 100%;
 }
+
 .unit {
   margin-left: 8px;
   color: var(--tc-text-muted);
   font-size: 12px;
 }
+
 @media (max-width: 1100px) {
-  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .head { align-items: flex-start; flex-direction: column; }
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
+
 @media (max-width: 720px) {
-  .board { grid-template-columns: 1fr; }
+  .board {
+    grid-template-columns: 1fr;
+  }
+  .head-actions {
+    width: 100%;
+  }
+  .project-select {
+    flex: 1 1 160px;
+  }
 }
 </style>

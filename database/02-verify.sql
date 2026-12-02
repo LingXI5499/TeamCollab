@@ -665,7 +665,7 @@ SELECT 'I 种子', '平台账号（超管+客服）', '2', COUNT(*), IF(COUNT(*)
 FROM platform_admin WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '平台菜单', '3', COUNT(*), IF(COUNT(*) = 3, 'PASS', 'FAIL')
+SELECT 'I 种子', '平台菜单', '7', COUNT(*), IF(COUNT(*) = 7, 'PASS', 'FAIL')
 FROM platform_menu WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
@@ -685,7 +685,7 @@ SELECT 'I 种子', '团队角色（组长 + 成员）', '2', COUNT(*), IF(COUNT(
 FROM tenant_role WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '团队菜单', '8', COUNT(*), IF(COUNT(*) = 8, 'PASS', 'FAIL')
+SELECT 'I 种子', '团队菜单', '10', COUNT(*), IF(COUNT(*) = 10, 'PASS', 'FAIL')
 FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001');
 
 INSERT INTO _check (section, item, expected, actual, result)

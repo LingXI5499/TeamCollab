@@ -67,7 +67,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="所有者" width="120">
+        <el-table-column label="所有者" width="150">
           <template #default="{ row }">
             <b class="owner">{{ row.ownerName }}</b>
             <small class="owner-mail">{{ row.ownerEmail || '未填邮箱' }}</small>
@@ -281,20 +281,20 @@ onMounted(() => {
   gap: 20px;
 }
 .eyebrow {
-  margin: 0;
-  color: var(--tc-text-muted);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  display: none;
 }
 .page-head h1 {
-  margin: 4px 0 6px;
+  margin: 0;
   color: var(--tc-text);
-  font-size: 22px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .page-head p:not(.eyebrow) {
-  margin: 0;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
-  font-size: 12.5px;
+  font-size: 13px;
   max-width: 680px;
 }
 .head-actions {
@@ -303,28 +303,35 @@ onMounted(() => {
   flex: none;
 }
 .mini-kpis {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 18px;
 }
 .mini-kpi {
-  padding: 11px 14px;
-  border: 1px solid var(--tc-border);
-  border-radius: var(--tc-radius);
-  background: var(--tc-surface);
-  box-shadow: var(--tc-shadow);
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: baseline;
+  gap: 5px;
 }
-.mini-kpi b { font-size: 19px; color: var(--tc-text); font-weight: 600; }
-.mini-kpi span { font-size: 10px; color: var(--tc-text-muted); }
+.mini-kpi + .mini-kpi {
+  padding-left: 18px;
+  border-left: 1px solid var(--tc-border);
+}
+.mini-kpi b {
+  color: var(--tc-text);
+  font-family: var(--tc-font-figure);
+  font-size: 14px;
+  font-weight: 500;
+}
+.mini-kpi span {
+  color: var(--tc-text-muted);
+  font-size: 11px;
+}
 .table-card {
   padding: 14px 15px;
   border: 1px solid var(--tc-border);
   border-radius: var(--tc-radius);
   background: var(--tc-surface);
-  box-shadow: var(--tc-shadow);
 }
 .toolbar {
   display: flex;
@@ -343,8 +350,8 @@ onMounted(() => {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--tc-ink);
-  color: var(--tc-ink-text);
+  background: var(--tc-primary-soft);
+  color: #1d4ed8;
   font-size: 11px;
 }
 .avatar.lg {

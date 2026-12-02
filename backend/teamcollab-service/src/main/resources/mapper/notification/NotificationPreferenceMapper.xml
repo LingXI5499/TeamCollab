@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  通知偏好 SQL。
+  本表有 tenant_id 且不在 ignore-tables，租户条件由拦截器注入。
+  写入用 ON DUPLICATE KEY UPDATE：前端只需要提交"这个场景这个渠道要不要"，
+  不需要先查再决定 insert 还是 update，少一次往返也少一种并发问题。
+-->
+<mapper namespace="com.teamcollab.mapper.notification.NotificationPreferenceMapper">
+
+    <sql id="Columns">
+        id, tenant_id, member_id, scene, channel, enabled, create_time, update_time
+    </sql>
+
+    <select id="selectByMember" resultType="com.teamcollab.pojo.entity.NotificationPreferenceEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification_preference
+        WHERE member_id = #{memberId}
+        ORDER BY scene ASC, FIELD(channel, 'IN_APP', 'EMAIL', 'SMS')
+    </select>
+
+    <select id="selectOne" resultType="com.teamcollab.pojo.entity.NotificationPreferenceEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification_preference
+        WHERE member_id = #{memberId}
+          AND scene = #{scene}
+          AND channel = #{channel}
+        LIMIT 1
+    </select>
+
+    <insert id="upsert" parameterType="com.teamcollab.pojo.entity.NotificationPreferenceEntity">
+        INSERT INTO notification_preference (id, tenant_id, member_id, scene, channel, enabled,
+                                             create_time, update_time)
+        VALUES (#{id}, #{tenantId}, #{memberId}, #{scene}, #{channel}, #{enabled}, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE
+            enabled = VALUES(enabled),
+            update_time = NOW()
+    </insert>
+
+</mapper>

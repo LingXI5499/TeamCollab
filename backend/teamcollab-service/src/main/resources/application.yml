@@ -37,6 +37,8 @@ spring:
     publisher-returns: true
     listener:
       simple:
+        # memory 模式下置 false：没有 broker 时不要让容器反复重连刷日志
+        auto-startup: ${MQ_LISTENER_ENABLED:true}
         # 手动 ack：消费成功才确认，异常交给退避队列，不吞消息
         acknowledge-mode: manual
         prefetch: 20
@@ -130,6 +132,8 @@ teamcollab:
 
   # MQ 拓扑名称，与 database/04-nosql.md §3.2 一致
   mq:
+    # rabbit：走真实 RabbitMQ；memory：进程内直投（本机没有 MQ 时用于开发联调）
+    mode: ${MQ_MODE:rabbit}
     exchange: tc.biz
     retry-exchange: tc.retry
     dlq-exchange: tc.dlq

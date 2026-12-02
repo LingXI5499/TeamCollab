@@ -33,6 +33,10 @@ public class TenantEntity {
 
     private String ownerName;
 
+    private String ownerEmail;
+
+    private String ownerPhone;
+
     private String status;
 
     private String billingStatus;

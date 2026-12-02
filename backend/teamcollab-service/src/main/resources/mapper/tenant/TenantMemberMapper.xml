@@ -51,4 +51,24 @@
         LIMIT 1
     </select>
 
+    <select id="selectRoleIdByCode" resultType="java.lang.Long">
+        SELECT id
+        FROM tenant_role
+        WHERE tenant_id = #{tenantId}
+          AND role_code = #{roleCode}
+          AND status = 1
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <delete id="deleteMemberRoles">
+        DELETE FROM tenant_member_role
+        WHERE member_id = #{memberId}
+    </delete>
+
+    <insert id="insertMemberRole">
+        INSERT INTO tenant_member_role (tenant_id, member_id, role_id, create_time)
+        VALUES (#{tenantId}, #{memberId}, #{roleId}, NOW())
+    </insert>
+
 </mapper>

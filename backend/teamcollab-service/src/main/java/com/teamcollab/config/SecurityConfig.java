@@ -45,6 +45,12 @@ public class SecurityConfig {
             "/api/users",
             "/api/verification-codes",
             "/api/verification-code-checks",
+            // 渠道回调没有登录态，身份靠签名校验（线 3 付款链路的唯一开放接口）
+            "/api/payment-notifies",
+            "/api/refund-notifies",
+            // 签名下载/直传：凭证是 URL 上的 sign + exp，与对象存储预签名 URL 同语义
+            "/api/storage/objects",
+            "/api/storage/upload",
             "/actuator/health",
             "/ws/**",
             "/error"

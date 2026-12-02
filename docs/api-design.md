@@ -348,6 +348,7 @@ POST /api/teams/1/invitations
 | POST | `/api/tasks/{id}/dependencies` | `project:task:assign` | 加前置任务；服务层 DFS 检测多跳成环 |
 | DELETE | `/api/tasks/{id}/dependencies/{depId}` | `project:task:assign` | 移除依赖 |
 | GET | `/api/projects/{projectId}/gantt` | `project:task:view` | 甘特数据：任务 + 依赖边 + 关键路径 |
+| GET | `/api/projects/{projectId}/tasks` | `project:task:view` | 项目任务看板列表，支持 `status`、`phaseId`、`cursorId`、`limit` |
 
 ```json
 POST /api/tasks/96/submission
@@ -363,6 +364,8 @@ POST /api/tasks/96/verification
 ```
 
 **「我的任务」为什么单独开接口**：它跨项目、跨租户内的所有项目，`GET /api/tasks?assigneeId=me` 会让权限判断（用户能不能看别人的任务）混进列表接口。独立成 `/api/users/me/tasks` 后，主体恒为当前登录人，不需要传 `assigneeId`，也就没有越权空间。这也是 `task` 表需要 `(assignee_id, status, due_date)` 这条索引的原因——见 `docs/index-design.md` §2.1。
+
+**项目看板与我的任务分开**：项目看板的主体是项目，必须带 `X-Project-Id`，走 `GET /api/projects/{projectId}/tasks`，权限由团队角色和项目角色合并判定；我的任务是当前登录人的跨项目列表，走 `/api/users/me/tasks`，两者不互相替代。
 
 ### 4.4 计划 `/api/plans`
 
@@ -728,3 +731,129 @@ GET /api/search?q=验收&types=task,doc&projectId=1
 7. **RBAC 写接口**：角色/权限/菜单的增删改，最后开放（避免前期误配）
 
 每一步都要先写 OpenAPI，再用 `02-verify.sql` 校验权限码是否已存在，最后接前端。
+
+---
+
+## 12. 线 3 实现补充接口（已落地，回写契约）
+
+> 下列接口是开发线 3 时**契约未覆盖但实现必需**的补充，已按"改了接口就同步文档"的纪律回写。
+> 原有接口一律未改名、未改语义；这里只增不改。
+
+### 12.1 租户账单
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/billing/subscription` | `team:billing:view` | 当前权益（`tenant_subscription` 最新 ACTIVE 快照） |
+| GET | `/api/billing/subscription/history?limit=` | `team:billing:view` | 权益变更历史，客服排障用 |
+| POST | `/api/billing/orders` | `team:billing:pay` | 下单；金额服务端重算，请求体不含金额 |
+| GET | `/api/billing/orders?status=&orderType=` | `team:billing:view` | 我的订单 |
+| GET | `/api/billing/orders/{orderNo}` | `team:billing:view` | 订单详情（含累计已退） |
+| GET | `/api/billing/invoices?status=` | `team:billing:view` | 我的发票 |
+| GET | `/api/billing/refunds/{refundNo}/refundable` | `team:billing:view` | 该单还可退多少 |
+
+> 说明：`/api/billing/orders` 与既有 `/api/billing/refunds` 保持同一前缀风格，
+> 未采用 dev-plan 中概指的 `/api/orders`。
+
+### 12.2 平台商业化补充
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/platform/plans/{id}` | `platform:plan:view` | 套餐详情 |
+| GET | `/api/platform/refunds?tenantId=&status=` | `platform:order:view` | 退款工作台 |
+| GET | `/api/platform/refunds/{refundNo}` | `platform:order:view` | 退款详情 |
+| POST | `/api/platform/refunds` | `platform:order:refund:review` | 客服代客户申请退款（`applicant_type=PLATFORM_ADMIN`） |
+| GET | `/api/platform/reconcile/diffs?status=&channel=` | `platform:order:view` | 对账差异池 |
+| PATCH | `/api/platform/reconcile/diffs/{id}` | `platform:order:manage` | 处理差异（必须填说明，留处理人） |
+| GET | `/api/platform/reconcile/open-count` | `platform:order:view` | 未处理差异数 |
+
+### 12.3 客服、通知与审计补充
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/support/tickets/all?tenantId=&status=&assigneeId=` | `platform:ticket:view` | 客服工单台（跨租户） |
+| POST | `/api/support/tickets/{id}/staff-replies` | `platform:ticket:close` | 客服回复，`isInternal=true` 为内部备注 |
+| GET | `/api/support/grants` | `team:settings:edit` | 本租户授权台账 |
+| GET | `/api/support/grants/by-ticket/{ticketId}` | `platform:support:grant:view` | 某工单下的授权记录 |
+| GET | `/api/notices/unread-count` | `team:notification:view` | 未读数（红点） |
+| POST | `/api/notices/read-all` | `team:notification:view` | 全部已读 |
+| GET | `/api/audit-logs?logType=&action=&from=&to=` | `team:audit:view` | 租户审计检索（租户由登录态决定） |
+| POST | `/api/audit-logs/export?confirm=true` | `team:audit:export` | 租户审计导出（二次确认） |
+
+> `/api/platform/audit-logs/export?confirm=true` 与原契约 `POST /api/platform/audit-logs/export` 一致，
+> 只是把"二次确认"落到 `confirm` 参数上，缺省 `false` 时返回 400。
+
+### 12.4 文件与存储补充
+
+| 方法 | 路径 | 权限码 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/files/upload-confirmations` | `project:file:upload` | 上传确认（落元数据 + 新版本），与 `/api/folders/{id}/files` 等价 |
+| POST | `/api/files/{fileId}/versions/{versionNo}/rollback` | `project:file:manage` | 回滚到历史版本（只改指针） |
+| GET | `/api/storage/objects?key=&exp=&name=&sign=` | 签名即凭证 | 签名下载，5 分钟有效，免登录 |
+| PUT | `/api/storage/upload?key=&exp=&sign=` | 签名即凭证 | 本地实现的直传入口；接 OSS 后前端直传，不再调用 |
+
+> `/api/storage/*` 与 `/api/payment-notifies`、`/api/refund-notifies` 一样在
+> `SecurityConfig` 与 `JwtAuthenticationFilter` 的白名单里，身份由签名/验签保证。
+
+### 12.5 待补权限码（跨线依赖，本次不新增）
+
+以下权限码在 `permission` 表（79 条）中**尚不存在**，但 `§6.1` 已引用：
+
+```
+project:chat:view / project:chat:send / project:chat:manage
+project:file:view / project:file:upload / project:file:manage
+project:doc:view  / project:doc:edit
+```
+
+线 3 已按上述编码实现 `@RequirePerm`；**在 permission 表补齐这 8 条之前，这些接口会返回 403**。
+补齐方式：在 `03-seed.sql` 的项目域权限段追加 8 条（scope=PROJECT），再给项目模板角色授权。
+
+### 12.6 实现期修正（已生效）
+
+| 原契约 | 实际实现 | 原因 |
+| --- | --- | --- |
+| `POST /api/files/{fileId}/upload-tickets` | `POST /api/files/projects/{projectId}/upload-tickets?folderId=&fileName=` | 新文件此刻还没有 fileId，路径参数实际是目录 ID，语义会误导调用方 |
+| 无租户套餐接口 | `GET /api/billing/plans`（`team:billing:view`） | 购买页要展示价目表，而 `/api/platform/plans` 只有平台权限 |
+
+---
+
+## 13. WebSocket 协议（线 3）
+
+HTTP 之外有两条长连接通道。浏览器的 WebSocket 不能自定义请求头，**token 只能放 query**，
+所以 access token 必须是短期的（当前 2 小时），不能用 refresh token 建连。
+
+### 13.1 群聊推送 `/ws/chat?token=<accessToken>`
+
+服务端 → 客户端：
+
+| type | 含义 | 附加字段 |
+| --- | --- | --- |
+| `CONNECTED` | 握手成功，客户端可停止重连退避 | `memberId` |
+| `SUBSCRIBED` / `UNSUBSCRIBED` | 订阅/退订结果 | `channelId` |
+| `PONG` | 心跳响应 | — |
+| `ERROR` | 控制帧错误 | `message` |
+| `MESSAGE` | 有新消息（只给 id，正文走 REST 增量拉取） | `channelId`、`messageId`、`senderId`、`msgType` |
+| `RECALL` | 消息被撤回 | `channelId`、`messageId` |
+
+客户端 → 服务端：
+
+```json
+{ "type": "SUBSCRIBE", "channelId": 123 }
+{ "type": "UNSUBSCRIBE", "channelId": 123 }
+{ "type": "PING" }
+```
+
+约定：
+
+- **发送消息不走 WS**，走 `POST /api/channels/{channelId}/messages`。WS 只做下行，
+  这样幂等（`clientMsgId`）、限流与审计都在 HTTP 链路上生效。
+- 收到 `MESSAGE` 后客户端应调 `GET /messages?afterId=<本地最大 id>` 补齐正文，
+  避免"推送体"与"REST 体"两套结构不一致。
+- 心跳 25 秒一次；服务端空闲超时 5 分钟。断线重连需重新 `SUBSCRIBE`（前端 composable 已自动补订阅）。
+
+### 13.2 文档协同 `/ws/docs?token=<accessToken>&docId=<id>`
+
+- 上行：Yjs 的 update 二进制帧；下行：同文档其他连接的帧（**不回给自己**）。
+- 文本帧用于 awareness（光标、在线用户），同样原样转发。
+- 单帧上限 1MB，超限直接断开（多半是客户端把整篇当增量发了）。
+- 服务端不跑 Yjs：CRDT 合并发生在客户端，持久化走 `PUT /api/docs/{docId}/content`。
+  因此断线期间的增量服务端不补，客户端重连后以 REST 拉回的最新内容为基准重新合并。

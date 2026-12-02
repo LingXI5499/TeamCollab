@@ -1,34 +1,93 @@
 /**
- * 全局样式与设计变量。
+ * TeamCollab 设计基线 —— 现代化工作台
  *
- * 颜色只在这里定义，组件里用 var(--tc-*) 引用，不写死十六进制——
- * 否则改主题要改几十个文件，图表也取不到统一的色板。
+ * 方向：暖灰纸张、近黑墨色、单一珊瑚信号；标题一个字重，数字用等宽对齐。
+ * 约束：颜色只在这里定义，组件用 var(--tc-*)；不写紫渐变、不用三等宽卡片堆叠。
  */
 :root {
-  /* 主色：靛蓝，用于主按钮、选中态、链接 */
-  --tc-primary: #5b5bf7;
-  --tc-primary-soft: rgba(91, 91, 247, 0.12);
+  /* 纸张与表面：暖灰，不是冷白 */
+  --tc-bg: oklch(96.6% 0.008 62);
+  --tc-bg-deep: oklch(93.8% 0.01 62);
+  --tc-surface: oklch(99.2% 0.004 70);
+  --tc-surface-2: oklch(95.2% 0.008 62);
+  --tc-surface-3: oklch(91.8% 0.01 62);
 
-  /* 语义色 */
-  --tc-success: #059669;
-  --tc-warning: #d97706;
-  --tc-danger: #be123c;
-  --tc-info: #0ea5e9;
+  /* 墨色 */
+  --tc-text: oklch(22% 0.012 48);
+  --tc-text-secondary: oklch(42% 0.012 50);
+  --tc-text-muted: oklch(56% 0.012 55);
+  --tc-border: oklch(88% 0.008 60);
+  --tc-border-strong: oklch(80% 0.01 60);
 
-  /* 中性色 */
-  --tc-bg: #f8fafc;
-  --tc-surface: #ffffff;
-  --tc-border: #e5e7eb;
-  --tc-text: #1e293b;
-  --tc-text-secondary: #64748b;
-  --tc-text-muted: #94a3b8;
+  /* 珊瑚：只做焦点、链接下划线与"已定"状态，不做大面积填充 */
+  --tc-primary: oklch(55% 0.16 29);
+  --tc-primary-soft: color-mix(in oklab, var(--tc-primary) 12%, transparent);
+  --tc-accent: oklch(64% 0.17 30);
+  --tc-focus: oklch(55% 0.17 29);
+
+  /* 墨黑面板（侧栏、周进度带） */
+  --tc-ink: oklch(24% 0.012 46);
+  --tc-ink-2: oklch(30% 0.013 46);
+  --tc-ink-text: oklch(96% 0.006 70);
+  --tc-ink-muted: oklch(72% 0.01 60);
+
+  /* 语义色：低饱和，避免红黄绿交通灯 */
+  --tc-success: oklch(50% 0.1 155);
+  --tc-warning: oklch(58% 0.13 70);
+  --tc-danger: oklch(51% 0.17 25);
+  --tc-info: oklch(50% 0.08 240);
 
   /* 图表色板：同一页面不超过 5 个色系 */
-  --tc-chart-1: #5b5bf7;
-  --tc-chart-2: #14b8a6;
-  --tc-chart-3: #f59e0b;
-  --tc-chart-4: #ec4899;
-  --tc-chart-5: #64748b;
+  --tc-chart-1: oklch(55% 0.16 29);
+  --tc-chart-2: oklch(30% 0.013 46);
+  --tc-chart-3: oklch(58% 0.13 70);
+  --tc-chart-4: oklch(50% 0.1 155);
+  --tc-chart-5: oklch(56% 0.012 55);
+
+  /* 字体：西文 General Sans，数字 Geist Mono，中文回落到系统黑体 */
+  --tc-font-display: 'General Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --tc-font-body: var(--tc-font-display);
+  --tc-font-figure: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* 圆角与阴影：8px 卡片，阴影只做一层纸的厚度 */
+  --tc-radius: 8px;
+  --tc-radius-sm: 6px;
+  --tc-shadow: 0 1px 2px oklch(20% 0.01 40 / 0.06);
+  --tc-shadow-lift: 0 10px 24px -18px oklch(20% 0.01 40 / 0.4);
+
+  /* Element Plus 变量映射，组件库跟着同一套纸墨 */
+  --el-color-primary: var(--tc-primary);
+  --el-color-primary-light-3: oklch(65% 0.13 30);
+  --el-color-primary-light-5: oklch(75% 0.09 32);
+  --el-color-primary-light-7: oklch(85% 0.05 35);
+  --el-color-primary-light-8: oklch(90% 0.035 40);
+  --el-color-primary-light-9: oklch(95% 0.02 45);
+  --el-color-primary-dark-2: oklch(48% 0.16 28);
+  --el-color-success: var(--tc-success);
+  --el-color-warning: var(--tc-warning);
+  --el-color-danger: var(--tc-danger);
+  --el-color-info: var(--tc-info);
+  --el-font-family: var(--tc-font-body);
+  --el-text-color-primary: var(--tc-text);
+  --el-text-color-regular: var(--tc-text-secondary);
+  --el-text-color-secondary: var(--tc-text-muted);
+  --el-text-color-placeholder: var(--tc-text-muted);
+  --el-border-color: var(--tc-border);
+  --el-border-color-light: var(--tc-border);
+  --el-border-color-lighter: var(--tc-surface-3);
+  --el-border-color-extra-light: var(--tc-surface-2);
+  --el-border-color-dark: var(--tc-border-strong);
+  --el-border-color-darker: var(--tc-border-strong);
+  --el-fill-color: var(--tc-surface-2);
+  --el-fill-color-light: var(--tc-surface-2);
+  --el-fill-color-lighter: var(--tc-surface);
+  --el-fill-color-blank: var(--tc-surface);
+  --el-bg-color: var(--tc-surface);
+  --el-bg-color-page: var(--tc-bg);
+  --el-bg-color-overlay: var(--tc-surface);
+  --el-border-radius-base: var(--tc-radius-sm);
+  --el-border-radius-small: 4px;
+  --el-box-shadow-light: var(--tc-shadow);
 }
 
 * {
@@ -42,18 +101,252 @@ body,
   margin: 0;
 }
 
+/* 横向裁切用 clip：body 上加 hidden 会连带禁用纵向滚动 */
+html,
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  font-size: 14px;
-  color: var(--tc-text);
-  background: var(--tc-bg);
-  /* 抗锯齿：Mac 上不加会显得字重不均 */
-  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* 长文本与 ID 用等宽，避免数字对不齐 */
+body {
+  font-family: var(--tc-font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tc-text);
+  background: var(--tc-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--tc-text);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--tc-text);
+  text-decoration-color: color-mix(in oklab, var(--tc-primary) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: var(--tc-primary);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--tc-accent) 26%, transparent);
+}
+
+/* 键盘焦点必须立刻可见，且不被裁切 */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--tc-focus);
+  outline-offset: 2px;
+}
+
+/* 长文本与 ID 用等宽，数字列不跳动 */
 code,
-.mono {
-  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+.mono,
+.fig {
+  font-family: var(--tc-font-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--tc-surface-2);
+  color: var(--tc-text-secondary);
+  font-size: 0.92em;
+}
+
+/* 通用版心：宽屏加留白，不把表格拉成一条 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+}
+
+.page-head h1,
+.page-head h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.page-head .sub {
+  margin: 6px 0 0;
+  color: var(--tc-text-secondary);
+  font-size: 13px;
+}
+
+/* 细分隔面板：靠线分层，不靠一排卡片 */
+.panel {
+  min-width: 0;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius);
+  background: var(--tc-surface);
+}
+
+.label {
+  color: var(--tc-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ---------- Element Plus 落地样式 ---------- */
+
+.el-button {
+  font-weight: 500;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+/* 主按钮走墨黑，珊瑚只做焦点，避免满屏彩色按钮 */
+.el-button--primary {
+  --el-button-bg-color: var(--tc-ink);
+  --el-button-border-color: var(--tc-ink);
+  --el-button-text-color: var(--tc-ink-text);
+  --el-button-hover-bg-color: var(--tc-ink-2);
+  --el-button-hover-border-color: var(--tc-ink-2);
+  --el-button-hover-text-color: var(--tc-ink-text);
+  --el-button-active-bg-color: oklch(19% 0.01 46);
+  --el-button-active-border-color: oklch(19% 0.01 46);
+  --el-button-disabled-bg-color: oklch(70% 0.01 60);
+  --el-button-disabled-border-color: oklch(70% 0.01 60);
+}
+
+.el-button:not(.el-button--primary):not(.is-text):not(.is-link) {
+  background: var(--tc-surface);
+  border-color: var(--tc-border);
+}
+
+.el-button:not(.el-button--primary):not(.is-text):not(.is-link):hover {
+  border-color: var(--tc-border-strong);
+  color: var(--tc-text);
+}
+
+.el-table {
+  --el-table-border-color: var(--tc-border);
+  --el-table-header-bg-color: var(--tc-surface-2);
+  --el-table-header-text-color: var(--tc-text-secondary);
+  --el-table-row-hover-bg-color: oklch(96.8% 0.007 62);
+  --el-table-text-color: var(--tc-text);
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 500;
+}
+
+.el-table .cell {
+  line-height: 1.5;
+}
+
+/* 表格里的行内操作是常规动作，用墨色；珊瑚只在悬停时出现 */
+.el-table .el-button.is-link {
+  color: var(--tc-text);
+  font-weight: 500;
+}
+
+.el-table .el-button.is-link:hover {
+  color: var(--tc-primary);
+  text-decoration: underline;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: var(--tc-radius-sm);
+  background: var(--tc-surface);
+  box-shadow: 0 0 0 1px var(--tc-border) inset;
+}
+
+.el-input__wrapper:hover,
+.el-textarea__inner:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--tc-border-strong) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow:
+    0 0 0 1px var(--tc-primary) inset,
+    0 0 0 3px color-mix(in oklab, var(--tc-primary) 16%, transparent);
+}
+
+.el-card {
+  border-color: var(--tc-border);
+  border-radius: var(--tc-radius);
+  box-shadow: var(--tc-shadow);
+}
+
+.el-tag {
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.el-dialog,
+.el-drawer {
+  border-radius: 10px;
+}
+
+.el-empty__description p {
+  color: var(--tc-text-muted);
+  font-size: 13px;
+}
+
+.el-alert {
+  border-radius: var(--tc-radius-sm);
+}
+
+.el-progress-bar__outer {
+  background: var(--tc-surface-3);
+}
+
+.el-progress-bar__inner {
+  transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 滚动条：细、暖灰，不抢内容 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tc-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: var(--tc-border-strong);
+}
+
+/* 所有动效都要有降级：内容默认可见，减弱动效时不再位移 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

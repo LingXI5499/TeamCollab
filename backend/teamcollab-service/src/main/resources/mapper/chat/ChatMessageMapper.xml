@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  群聊消息 SQL。
+  索引：uk_client_msg(channel_id, client_msg_id)、idx_channel_id(channel_id, id)、
+        idx_project_time(project_id, create_time)。
+  所有列表查询都用游标（id < / id >），不出现 LIMIT offset。
+-->
+<mapper namespace="com.teamcollab.mapper.chat.ChatMessageMapper">
+
+    <sql id="Columns">
+        id, tenant_id, project_id, channel_id, sender_id, msg_type, content, attachment_id,
+        reply_to_id, mention_json, client_msg_id, create_time, is_deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ChatMessageEntity">
+        INSERT INTO chat_message (id, tenant_id, project_id, channel_id, sender_id, msg_type,
+                                  content, attachment_id, reply_to_id, mention_json,
+                                  client_msg_id, create_time, is_deleted)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{channelId}, #{senderId}, #{msgType},
+                #{content}, #{attachmentId}, #{replyToId}, #{mentionJson},
+                #{clientMsgId}, NOW(), 0)
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ChatMessageEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_message
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByClientMsgId" resultType="com.teamcollab.pojo.entity.ChatMessageEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_message
+        WHERE channel_id = #{channelId}
+          AND client_msg_id = #{clientMsgId}
+        LIMIT 1
+    </select>
+
+    <!-- 首屏/加载更多：倒序取，前端反转后渲染 -->
+    <select id="selectBefore" resultType="com.teamcollab.pojo.entity.ChatMessageEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_message
+        WHERE channel_id = #{channelId}
+        <if test="beforeId != null">
+            AND id &lt; #{beforeId}
+        </if>
+        ORDER BY id DESC
+        LIMIT #{size}
+    </select>
+
+    <!-- 重连补齐：正序取，客户端直接追加 -->
+    <select id="selectAfter" resultType="com.teamcollab.pojo.entity.ChatMessageEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_message
+        WHERE channel_id = #{channelId}
+          AND id &gt; #{afterId}
+        ORDER BY id ASC
+        LIMIT #{size}
+    </select>
+
+    <update id="recall">
+        UPDATE chat_message
+        SET is_deleted = 1
+        WHERE id = #{id}
+          AND sender_id = #{senderId}
+          AND is_deleted = 0
+    </update>
+
+    <!-- 未读：游标之后、排除自己发的、排除已撤回 -->
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(1)
+        FROM chat_message
+        WHERE channel_id = #{channelId}
+          AND id &gt; #{afterId}
+          AND sender_id &lt;&gt; #{selfId}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectMaxId" resultType="java.lang.Long">
+        SELECT MAX(id)
+        FROM chat_message
+        WHERE channel_id = #{channelId}
+    </select>
+
+</mapper>

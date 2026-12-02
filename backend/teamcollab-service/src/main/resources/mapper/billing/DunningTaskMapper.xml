@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  催收任务 SQL。
+  本表有 tenant_id 但催收看板与扫描任务都要跨租户，所以列表/扫描方法在接口上
+  标注 @InterceptorIgnore 并手工处理租户条件。
+  索引：uk_order_stage(order_no, stage)、idx_due(status, next_run_at)、idx_tenant。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.DunningTaskMapper">
+
+    <sql id="Columns">
+        id, tenant_id, order_no, stage, channel, remind_count, next_run_at, last_remind_at,
+        status, note, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.DunningTaskEntity">
+        INSERT INTO dunning_task (id, tenant_id, order_no, stage, channel, remind_count,
+                                  next_run_at, last_remind_at, status, note, create_time, update_time)
+        VALUES (#{id}, #{tenantId}, #{orderNo}, #{stage}, #{channel}, #{remindCount},
+                #{nextRunAt}, #{lastRemindAt}, #{status}, #{note}, NOW(), NOW())
+    </insert>
+
+    <select id="selectPlatformPage" resultType="com.teamcollab.pojo.entity.DunningTaskEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM dunning_task
+        <where>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="stage != null and stage != ''">
+                AND stage = #{stage}
+            </if>
+        </where>
+        ORDER BY next_run_at ASC, id ASC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPlatformPage" resultType="long">
+        SELECT COUNT(1)
+        FROM dunning_task
+        <where>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="stage != null and stage != ''">
+                AND stage = #{stage}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.DunningTaskEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM dunning_task
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByOrderStage" resultType="com.teamcollab.pojo.entity.DunningTaskEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM dunning_task
+        WHERE order_no = #{orderNo}
+          AND stage = #{stage}
+        LIMIT 1
+    </select>
+
+    <!-- 到期且待执行：命中 idx_due(status, next_run_at) -->
+    <select id="selectDue" resultType="com.teamcollab.pojo.entity.DunningTaskEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM dunning_task
+        WHERE status = 'PENDING'
+          AND next_run_at IS NOT NULL
+          AND next_run_at &lt;= #{now}
+        ORDER BY next_run_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 抢占：并发扫描时只有一个实例能把这行从 PENDING 改成 RUNNING -->
+    <update id="claim">
+        UPDATE dunning_task
+        SET status = 'RUNNING', update_time = NOW()
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
+
+    <update id="markSent">
+        UPDATE dunning_task
+        SET status = 'SENT',
+            remind_count = #{remindCount},
+            last_remind_at = NOW(),
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="markSkipped">
+        UPDATE dunning_task
+        SET status = 'SKIPPED', note = #{note}, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 客户付款后，该订单所有未执行任务都不用再催了 -->
+    <update id="markDoneByOrder">
+        UPDATE dunning_task
+        SET status = 'DONE', update_time = NOW()
+        WHERE order_no = #{orderNo}
+          AND status IN ('PENDING', 'RUNNING', 'SKIPPED')
+    </update>
+
+    <update id="restore">
+        UPDATE dunning_task
+        SET status = 'PENDING',
+            next_run_at = #{nextRunAt},
+            note = NULL,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('SKIPPED', 'SENT')
+    </update>
+
+</mapper>

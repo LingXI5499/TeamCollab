@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  工单 SQL。
+  support_ticket 有 tenant_id 且不在 ignore-tables，租户侧查询由拦截器注入条件；
+  客服工单台跨租户，方法上标 @InterceptorIgnore 并手工处理 tenantId 过滤。
+  索引：uk_ticket_no、idx_tenant_status、idx_assignee、idx_sla。
+-->
+<mapper namespace="com.teamcollab.mapper.support.SupportTicketMapper">
+
+    <sql id="Columns">
+        id, tenant_id, ticket_no, category, title, content, priority, status,
+        submitter_id, submitter_type, assignee_id, need_grant, first_response_at,
+        resolve_due_at, sla_status, csat, related_order_no, escalated_to, closed_by,
+        resolve_time, close_time, create_time, update_time, is_deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.SupportTicketEntity">
+        INSERT INTO support_ticket (id, tenant_id, ticket_no, category, title, content, priority,
+                                    status, submitter_id, submitter_type, assignee_id, need_grant,
+                                    first_response_at, resolve_due_at, sla_status, csat,
+                                    related_order_no, escalated_to, closed_by, resolve_time,
+                                    close_time, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{tenantId}, #{ticketNo}, #{category}, #{title}, #{content}, #{priority},
+                #{status}, #{submitterId}, #{submitterType}, #{assigneeId}, #{needGrant},
+                #{firstResponseAt}, #{resolveDueAt}, #{slaStatus}, #{csat},
+                #{relatedOrderNo}, #{escalatedTo}, #{closedBy}, #{resolveTime},
+                #{closeTime}, NOW(), NOW(), 0)
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.SupportTicketEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_ticket
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectByIdAcrossTenant" resultType="com.teamcollab.pojo.entity.SupportTicketEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_ticket
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectPage" resultType="com.teamcollab.pojo.entity.SupportTicketEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_ticket
+        <where>
+            is_deleted = 0
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(1)
+        FROM support_ticket
+        <where>
+            is_deleted = 0
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPlatformPage" resultType="com.teamcollab.pojo.entity.SupportTicketEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_ticket
+        <where>
+            is_deleted = 0
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="assigneeId != null">
+                AND assignee_id = #{assigneeId}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPlatformPage" resultType="long">
+        SELECT COUNT(1)
+        FROM support_ticket
+        <where>
+            is_deleted = 0
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="assigneeId != null">
+                AND assignee_id = #{assigneeId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 分派：已关闭的工单不再分派 -->
+    <update id="assign">
+        UPDATE support_ticket
+        SET assignee_id = #{assigneeId},
+            status = IF(status = 'OPEN', 'PROCESSING', status),
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status NOT IN ('CLOSED')
+    </update>
+
+    <!-- 首次响应只写一次：已有时间的工单不会被后来的回复覆盖 -->
+    <update id="markFirstResponse">
+        UPDATE support_ticket
+        SET first_response_at = #{at},
+            sla_status = 'NORMAL',
+            update_time = NOW()
+        WHERE id = #{id}
+          AND first_response_at IS NULL
+    </update>
+
+    <update id="updateStatus">
+        UPDATE support_ticket
+        SET status = #{toStatus}, update_time = NOW()
+        WHERE id = #{id}
+          AND status = #{fromStatus}
+    </update>
+
+    <update id="resolve">
+        UPDATE support_ticket
+        SET status = 'RESOLVED',
+            resolve_time = #{at},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('OPEN', 'PROCESSING', 'WAITING')
+    </update>
+
+    <update id="close">
+        UPDATE support_ticket
+        SET status = 'CLOSED',
+            csat = #{csat},
+            closed_by = #{closedBy},
+            close_time = #{at},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('OPEN', 'PROCESSING', 'WAITING', 'RESOLVED')
+    </update>
+
+    <!-- 超 4 小时未首次响应：升级超管用，命中 idx_sla -->
+    <select id="selectNoResponseOverdue" resultType="com.teamcollab.pojo.entity.SupportTicketEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_ticket
+        WHERE status IN ('OPEN', 'PROCESSING')
+          AND first_response_at IS NULL
+          AND create_time &lt;= #{deadline}
+          AND is_deleted = 0
+        ORDER BY create_time ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="markSlaOverdue">
+        UPDATE support_ticket
+        SET sla_status = 'OVERDUE',
+            escalated_to = #{escalatedTo},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND first_response_at IS NULL
+          AND sla_status &lt;&gt; 'OVERDUE'
+    </update>
+
+</mapper>

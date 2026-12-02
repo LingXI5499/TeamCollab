@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="menu-page">
     <header class="page-head">
       <div>
@@ -253,13 +253,13 @@ onMounted(load)
 .page-head h2 {
   margin: 0;
   font-size: 18px;
-  color: #0f172a;
+  color: var(--tc-text);
 }
 
 .page-head p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 
 .head-actions {

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="catalog-page">
     <header class="page-head">
       <div>
@@ -23,7 +23,7 @@
     </el-alert>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="permissions" empty-text="暂无权限数据" row-key="id">
+      <el-table v-loading="loading" :data="pagedPermissions" empty-text="暂无权限数据" row-key="id">
         <el-table-column prop="permCode" label="权限码" min-width="240" show-overflow-tooltip />
         <el-table-column prop="permName" label="名称" min-width="140" />
         <el-table-column label="归属域" width="100">
@@ -47,6 +47,16 @@
           </template>
         </el-table-column>
       </el-table>
+      <div v-if="permissions.length" class="pager">
+        <el-pagination
+          v-model:current-page="permPage"
+          v-model:page-size="permSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="permissions.length"
+          layout="total, sizes, prev, pager, next"
+          background
+        />
+      </div>
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑权限' : '新增权限'" width="560px">
@@ -90,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { platformApi, type PermissionItem } from '@/api'
 import { HttpError } from '@/api/http'
@@ -103,6 +113,12 @@ const permissions = ref<PermissionItem[]>([])
 const loading = ref(false)
 const error = ref('')
 const scopeFilter = ref('')
+const permPage = ref(1)
+const permSize = ref(20)
+const pagedPermissions = computed(() => {
+  const start = (permPage.value - 1) * permSize.value
+  return permissions.value.slice(start, start + permSize.value)
+})
 
 const dialogVisible = ref(false)
 const saving = ref(false)
@@ -131,6 +147,7 @@ async function load() {
   error.value = ''
   try {
     permissions.value = await platformApi.permissions(scopeFilter.value || undefined)
+    permPage.value = 1
   } catch (e) {
     permissions.value = []
     error.value = e instanceof HttpError ? e.message : '加载权限目录失败'
@@ -218,18 +235,24 @@ onMounted(load)
 .page-head h2 {
   margin: 0;
   font-size: 18px;
-  color: #0f172a;
+  color: var(--tc-text);
 }
 
 .page-head p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 
 .head-actions {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 </style>

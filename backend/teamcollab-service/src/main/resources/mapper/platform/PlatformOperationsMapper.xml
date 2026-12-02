@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.mapper.platform.PlatformOperationsMapper">
+
+    <select id="selectDashboard" resultType="com.teamcollab.pojo.vo.PlatformDashboardVO">
+        SELECT (SELECT COUNT(*) FROM tenant WHERE is_deleted = 0) AS tenant_total,
+               (SELECT COUNT(*) FROM tenant WHERE is_deleted = 0 AND status = 'ACTIVE') AS active_tenants,
+               (SELECT COUNT(*) FROM tenant WHERE is_deleted = 0 AND billing_status = 'TRIAL') AS trial_tenants,
+               (SELECT COUNT(*) FROM tenant WHERE is_deleted = 0 AND status = 'PENDING') AS pending_tenants,
+               (SELECT COUNT(*) FROM tenant WHERE is_deleted = 0 AND status = 'ACTIVE' AND plan_code != 'STARTER') AS paid_tenants,
+               (SELECT COALESCE(SUM(seat_used), 0) FROM tenant WHERE is_deleted = 0) AS seat_used,
+               (SELECT COALESCE(SUM(seat_limit), 0) FROM tenant WHERE is_deleted = 0) AS seat_limit,
+               (SELECT COALESCE(SUM(p.monthly_price), 0)
+                FROM tenant t
+                         INNER JOIN package_plan p ON p.plan_code = t.plan_code AND p.status = 1
+                WHERE t.is_deleted = 0 AND t.status = 'ACTIVE') AS mrr,
+               (SELECT COUNT(*) FROM subscription_order
+                WHERE status IN ('CREATED', 'PENDING_PAYMENT', 'PENDING')) AS pending_orders,
+               (SELECT COUNT(*) FROM refund_order
+                WHERE status IN ('APPLIED', 'REVIEWING', 'APPROVED', 'REFUNDING')) AS pending_refunds,
+               (SELECT COUNT(*) FROM subscription_order WHERE status = 'EFFECTIVE') AS paid_orders
+    </select>
+
+    <select id="selectPlanDistribution" resultType="com.teamcollab.pojo.vo.PlatformDashboardVO$PlanSlice">
+        SELECT t.plan_code AS plan_code,
+               COALESCE(p.plan_name, t.plan_code) AS plan_name,
+               COUNT(*) AS tenant_count
+        FROM tenant t
+                 LEFT JOIN package_plan p ON p.plan_code = t.plan_code AND p.status = 1
+        WHERE t.is_deleted = 0
+        GROUP BY t.plan_code, p.plan_name
+        ORDER BY tenant_count DESC, t.plan_code
+    </select>
+
+    <select id="selectLifecycleDistribution" resultType="com.teamcollab.pojo.vo.PlatformDashboardVO$LifecycleSlice">
+        SELECT lifecycle_stage AS stage,
+               COUNT(*) AS tenant_count
+        FROM tenant
+        WHERE is_deleted = 0
+        GROUP BY lifecycle_stage
+        ORDER BY tenant_count DESC
+    </select>
+
+    <sql id="tenantColumns">
+        SELECT t.id,
+               t.tenant_code,
+               t.tenant_name,
+               t.industry,
+               t.plan_code,
+               COALESCE(p.plan_name, t.plan_code) AS plan_name,
+               t.seat_limit,
+               t.seat_used,
+               t.owner_name,
+               t.owner_email,
+               t.status,
+               t.billing_status,
+               t.lifecycle_stage,
+               t.trial_end,
+               t.renew_date,
+               COALESCE(p.monthly_price, 0) AS mrr,
+               t.activated_at,
+               t.initialized_at,
+               t.first_project_at,
+               t.create_time,
+               t.update_time
+        FROM tenant t
+                 LEFT JOIN package_plan p ON p.plan_code = t.plan_code AND p.status = 1
+    </sql>
+
+    <select id="selectRecentTenants" resultType="com.teamcollab.pojo.vo.PlatformTenantVO">
+        <include refid="tenantColumns"/>
+        WHERE t.is_deleted = 0
+        ORDER BY t.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectTenantById" resultType="com.teamcollab.pojo.vo.PlatformTenantVO">
+        <include refid="tenantColumns"/>
+        WHERE t.is_deleted = 0 AND t.id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="selectTenants" resultType="com.teamcollab.pojo.vo.PlatformTenantVO">
+        <include refid="tenantColumns"/>
+        WHERE t.is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (t.tenant_name LIKE CONCAT('%', #{keyword}, '%')
+                OR t.tenant_code LIKE CONCAT('%', #{keyword}, '%')
+                OR t.owner_name LIKE CONCAT('%', #{keyword}, '%')
+                OR t.owner_email LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND t.status = #{status}
+        </if>
+        <if test="planCode != null and planCode != ''">
+            AND t.plan_code = #{planCode}
+        </if>
+        ORDER BY t.create_time DESC, t.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countTenants" resultType="long">
+        SELECT COUNT(*)
+        FROM tenant t
+        WHERE t.is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (t.tenant_name LIKE CONCAT('%', #{keyword}, '%')
+                OR t.tenant_code LIKE CONCAT('%', #{keyword}, '%')
+                OR t.owner_name LIKE CONCAT('%', #{keyword}, '%')
+                OR t.owner_email LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND t.status = #{status}
+        </if>
+        <if test="planCode != null and planCode != ''">
+            AND t.plan_code = #{planCode}
+        </if>
+    </select>
+
+    <select id="selectApplies" resultType="com.teamcollab.pojo.vo.PlatformTenantApplyVO">
+        SELECT id, apply_no, tenant_id, team_name, industry, owner_name, owner_email,
+               plan_code, seat_count, source, status, reject_reason, apply_time, review_time
+        FROM tenant_apply
+        <where>
+            <if test="status != null and status != ''">
+                status = #{status}
+            </if>
+        </where>
+        ORDER BY apply_time DESC, id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countApplies" resultType="long">
+        SELECT COUNT(*) FROM tenant_apply
+        <where>
+            <if test="status != null and status != ''">
+                status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectApplyById" resultType="com.teamcollab.pojo.vo.PlatformTenantApplyVO">
+        SELECT id, apply_no, tenant_id, team_name, industry, owner_name, owner_email,
+               plan_code, seat_count, source, status, reject_reason, apply_time, review_time
+        FROM tenant_apply
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <update id="updateApplyStatus">
+        UPDATE tenant_apply
+        SET status = #{status},
+            tenant_id = #{tenantId},
+            reviewer_id = #{reviewerId},
+            reject_reason = #{rejectReason},
+            review_time = NOW(),
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
+
+    <insert id="insertApply">
+        INSERT INTO tenant_apply (id, apply_no, team_name, industry, owner_name, owner_email,
+                                  plan_code, seat_count, source, status, applicant_id,
+                                  apply_time, create_time, update_time)
+        VALUES (#{id}, #{applyNo}, #{teamName}, #{industry}, #{ownerName}, #{ownerEmail},
+                #{planCode}, #{seatCount}, #{source}, #{status}, #{applicantId},
+                NOW(), NOW(), NOW())
+    </insert>
+
+    <select id="countTenantCodePrefix" resultType="int">
+        SELECT COUNT(*) FROM tenant WHERE tenant_code LIKE CONCAT(#{prefix}, '%')
+    </select>
+
+    <select id="selectPlanMonthlyPrice" resultType="java.math.BigDecimal">
+        SELECT monthly_price FROM package_plan
+        WHERE plan_code = #{planCode} AND status = 1
+        ORDER BY plan_version DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectPlanSeatLimit" resultType="java.lang.Integer">
+        SELECT seat_limit FROM package_plan
+        WHERE plan_code = #{planCode} AND status = 1
+        ORDER BY plan_version DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insertTenant">
+        INSERT INTO tenant (id, tenant_code, tenant_name, industry, plan_code, seat_limit, seat_used,
+                            owner_name, owner_email, status, billing_status, lifecycle_stage,
+                            create_time, update_time, is_deleted)
+        VALUES (#{id}, #{tenantCode}, #{tenantName}, #{industry}, #{planCode}, #{seatLimit}, 0,
+                #{ownerName}, #{ownerEmail}, #{status}, #{billingStatus}, #{lifecycleStage},
+                #{createTime}, #{updateTime}, 0)
+    </insert>
+</mapper>

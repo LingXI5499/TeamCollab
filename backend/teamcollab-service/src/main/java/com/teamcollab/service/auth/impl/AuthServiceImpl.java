@@ -511,7 +511,7 @@ public class AuthServiceImpl implements AuthService {
         CurrentUserVO vo = new CurrentUserVO();
         vo.setPrincipalType(current.getPrincipalType());
         vo.setTenantId(current.getTenantId());
-        vo.setTeamRole(current.getTenantRole());
+        vo.setTeamRole(normalizeTeamRole(current.getTenantRole()));
         if (AuthConstant.PRINCIPAL_PLATFORM.equals(current.getPrincipalType())) {
             PlatformAdminEntity admin = authMapper.selectAdminById(current.getPrincipalId());
             if (admin == null) {
@@ -540,7 +540,7 @@ public class AuthServiceImpl implements AuthService {
         TenantMemberEntity member = current.getTenantId() == null ? null
                 : authMapper.selectMemberByUserAndTenant(current.getTenantId(), user.getId());
         if (member != null) {
-            vo.setTeamRole(member.getTeamRole());
+            vo.setTeamRole(normalizeTeamRole(member.getTeamRole()));
             vo.setProjectRoles(loadProjectRoles(member.getId()));
             for (TeamBriefVO team : authMapper.selectTeamsByUserId(user.getId())) {
                 if (team.getTenantId().equals(current.getTenantId())) {
@@ -931,5 +931,16 @@ public class AuthServiceImpl implements AuthService {
         } catch (Exception e) {
             throw new IllegalStateException("生成 TOTP 动态码失败", e);
         }
+    }
+
+    // 团队身份只允许 OWNER / ADMIN / MEMBER；历史 VIEWER 统一收敛为 MEMBER，观察员只在项目内生效
+    private static String normalizeTeamRole(String teamRole) {
+        if (teamRole == null || teamRole.isBlank()) {
+            return "MEMBER";
+        }
+        if ("VIEWER".equals(teamRole) || "TENANT_VIEWER".equals(teamRole)) {
+            return "MEMBER";
+        }
+        return teamRole;
     }
 }

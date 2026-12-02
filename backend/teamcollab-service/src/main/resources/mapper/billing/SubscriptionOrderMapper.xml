@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  订阅订单 SQL。
+  金额四条线：subtotal - discount - coupon_amount = payable_amount，
+  这里只负责存取，计算全在 Service 里做（前端传的金额不采信）。
+  索引：uk_order_no、uk_idem、idx_tenant_type_status(tenant_id, order_type, status)、idx_status。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.SubscriptionOrderMapper">
+
+    <sql id="Columns">
+        id, order_no, tenant_id, order_type, plan_code, plan_version, billing_months,
+        seat_count, seat_unit_price, extra_seat_count, subtotal, discount, coupon_id,
+        coupon_amount, tax_amount, amount, payable_amount, currency, channel, trade_no,
+        status, grant_status, grant_retry, idempotency_key, auto_renew, paid_time,
+        period_start, period_end, create_time, update_time, is_deleted
+    </sql>
+
+    <sql id="PageWhere">
+        <where>
+            is_deleted = 0
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="orderType != null and orderType != ''">
+                AND order_type = #{orderType}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        INSERT INTO subscription_order (id, order_no, tenant_id, order_type, plan_code, plan_version,
+                                        billing_months, seat_count, seat_unit_price, extra_seat_count,
+                                        subtotal, discount, coupon_id, coupon_amount, tax_amount, amount,
+                                        payable_amount, currency, channel, trade_no, status, grant_status,
+                                        grant_retry, idempotency_key, auto_renew, paid_time,
+                                        period_start, period_end, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{orderNo}, #{tenantId}, #{orderType}, #{planCode}, #{planVersion},
+                #{billingMonths}, #{seatCount}, #{seatUnitPrice}, #{extraSeatCount},
+                #{subtotal}, #{discount}, #{couponId}, #{couponAmount}, #{taxAmount}, #{amount},
+                #{payableAmount}, #{currency}, #{channel}, #{tradeNo}, #{status}, #{grantStatus},
+                #{grantRetry}, #{idempotencyKey}, #{autoRenew}, #{paidTime},
+                #{periodStart}, #{periodEnd}, NOW(), NOW(), 0)
+    </insert>
+
+    <select id="selectByOrderNo" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        WHERE order_no = #{orderNo}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectByOrderNoAcrossTenant" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        WHERE order_no = #{orderNo}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectByIdempotencyKey" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        WHERE idempotency_key = #{idempotencyKey}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectByTradeNoAcrossTenant" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        WHERE trade_no = #{tradeNo}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectPaidInWindow" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        WHERE channel = #{channel}
+          AND status IN ('PAID', 'EFFECTIVE', 'REFUNDING', 'REFUNDED')
+          AND paid_time &gt;= #{from}
+          AND paid_time &lt; #{to}
+          AND trade_no IS NOT NULL
+        ORDER BY paid_time ASC
+    </select>
+
+    <select id="selectPage" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        <include refid="PageWhere"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(1)
+        FROM subscription_order
+        <include refid="PageWhere"/>
+    </select>
+
+    <select id="selectPlatformPage" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        <where>
+            is_deleted = 0
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="orderType != null and orderType != ''">
+                AND order_type = #{orderType}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPlatformPage" resultType="long">
+        SELECT COUNT(1)
+        FROM subscription_order
+        <where>
+            is_deleted = 0
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="orderType != null and orderType != ''">
+                AND order_type = #{orderType}
+            </if>
+        </where>
+    </select>
+
+    <!--
+      置为已支付。
+      条件里带 status IN ('CREATED','PENDING')：重复回调时第二次更新影响 0 行，
+      与 payment_notify 的唯一键一起构成双层幂等。
+    -->
+    <update id="markPaid">
+        UPDATE subscription_order
+        SET status = 'PAID',
+            channel = #{channel},
+            trade_no = #{tradeNo},
+            paid_time = #{paidTime},
+            period_start = #{periodStart},
+            period_end = #{periodEnd},
+            update_time = NOW()
+        WHERE order_no = #{orderNo}
+          AND status IN ('CREATED', 'PENDING')
+    </update>
+
+    <update id="updateStatus">
+        UPDATE subscription_order
+        SET status = #{toStatus}, update_time = NOW()
+        WHERE order_no = #{orderNo}
+          AND status = #{fromStatus}
+    </update>
+
+    <update id="updateGrantStatus">
+        UPDATE subscription_order
+        SET grant_status = #{grantStatus}, update_time = NOW()
+        WHERE order_no = #{orderNo}
+    </update>
+
+    <update id="close">
+        UPDATE subscription_order
+        SET status = 'CLOSED', update_time = NOW()
+        WHERE order_no = #{orderNo}
+          AND status IN ('CREATED', 'PENDING')
+    </update>
+
+    <select id="sumPaidAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(payable_amount), 0)
+        FROM subscription_order
+        WHERE status IN ('PAID', 'EFFECTIVE')
+          AND paid_time &gt;= #{from}
+          AND paid_time &lt; #{to}
+        <if test="tenantId != null">
+            AND tenant_id = #{tenantId}
+        </if>
+    </select>
+
+    <update id="closeById">
+        UPDATE subscription_order
+        SET status = 'CLOSED', update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('CREATED', 'PENDING')
+    </update>
+
+</mapper>

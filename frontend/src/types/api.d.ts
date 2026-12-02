@@ -70,6 +70,7 @@ export interface CurrentUser {
   tenantId?: string
   tenantName?: string
   teamRole?: string
+  projectRoles?: Array<{ projectId: string; projectName: string; roles: string[] }>
   emailVerified?: boolean
   phoneVerified?: boolean
   twoFactorEnabled?: boolean

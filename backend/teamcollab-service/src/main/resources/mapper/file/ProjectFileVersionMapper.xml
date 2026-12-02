@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  文件历史版本 SQL。索引 uk_file_version(file_id, version_no)。
+  每次覆盖上传新增一行，旧版本保留可下载与回滚。
+-->
+<mapper namespace="com.teamcollab.mapper.file.ProjectFileVersionMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ProjectFileVersionEntity">
+        INSERT INTO project_file_version (id, tenant_id, file_id, version_no, storage_key,
+                                          file_size, file_hash, uploader_id, change_note, create_time)
+        VALUES (#{id}, #{tenantId}, #{fileId}, #{versionNo}, #{storageKey},
+                #{fileSize}, #{fileHash}, #{uploaderId}, #{changeNote}, NOW())
+    </insert>
+
+    <select id="selectByFile" resultType="com.teamcollab.pojo.entity.ProjectFileVersionEntity">
+        SELECT id, tenant_id, file_id, version_no, storage_key, file_size, file_hash,
+               uploader_id, change_note, create_time
+        FROM project_file_version
+        WHERE file_id = #{fileId}
+        ORDER BY version_no DESC
+    </select>
+
+    <select id="selectByFileAndVersion" resultType="com.teamcollab.pojo.entity.ProjectFileVersionEntity">
+        SELECT id, tenant_id, file_id, version_no, storage_key, file_size, file_hash,
+               uploader_id, change_note, create_time
+        FROM project_file_version
+        WHERE file_id = #{fileId}
+          AND version_no = #{versionNo}
+    </select>
+
+    <select id="selectMaxVersion" resultType="java.lang.Integer">
+        SELECT MAX(version_no)
+        FROM project_file_version
+        WHERE file_id = #{fileId}
+    </select>
+
+</mapper>

@@ -27,3 +27,9 @@ target/
 .env
 .env.*
 !.env.example
+
+# Agent workspace (local only)
+.workbuddy/
+
+# Redis 本地快照（误在仓库根启动时产生）
+dump.rdb

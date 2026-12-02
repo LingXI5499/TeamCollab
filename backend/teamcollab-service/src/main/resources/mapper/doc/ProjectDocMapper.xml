@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  协作文档 SQL。
+  project_doc 有 tenant_id 且不在 ignore-tables，租户条件由拦截器注入。
+  content_json 是唯一真相，content_md / content_html 由服务端从它派生。
+  索引：uk_doc_title(project_id, parent_id, title)、idx_project_status(project_id, status)。
+-->
+<mapper namespace="com.teamcollab.mapper.doc.ProjectDocMapper">
+
+    <sql id="Columns">
+        id, tenant_id, project_id, parent_id, title, content_json, content_md, content_html,
+        status, version_no, editor_id, sort_no, create_time, update_time, is_deleted
+    </sql>
+
+    <!-- 树形列表不取正文：一次拉 200 篇文档的 JSON 会让接口变慢，正文点进去再取 -->
+    <sql id="TreeColumns">
+        id, tenant_id, project_id, parent_id, title, status, version_no, editor_id,
+        sort_no, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ProjectDocEntity">
+        INSERT INTO project_doc (id, tenant_id, project_id, parent_id, title, content_json,
+                                 content_md, content_html, status, version_no, editor_id,
+                                 sort_no, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{tenantId}, #{projectId}, #{parentId}, #{title}, #{contentJson},
+                #{contentMd}, #{contentHtml}, #{status}, #{versionNo}, #{editorId},
+                #{sortNo}, NOW(), NOW(), 0)
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ProjectDocEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM project_doc
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </select>
+
+    <select id="selectTreeByProject" resultType="com.teamcollab.pojo.entity.ProjectDocEntity">
+        SELECT
+        <include refid="TreeColumns"/>
+        FROM project_doc
+        WHERE project_id = #{projectId}
+          AND is_deleted = 0
+        ORDER BY parent_id ASC, sort_no ASC, id ASC
+    </select>
+
+    <!--
+      保存草稿：version 作为乐观锁。
+      协同编辑走 CRDT 不冲突，但"两个人同时点保存整篇覆盖"仍然要挡住，
+      否则后保存的人会把前一个人的整篇内容盖掉。
+    -->
+    <update id="updateDraft">
+        UPDATE project_doc
+        SET content_json = #{contentJson},
+            content_md = #{contentMd},
+            content_html = #{contentHtml},
+            editor_id = #{editorId},
+            version_no = version_no + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND version_no = #{version}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateDerived">
+        UPDATE project_doc
+        SET content_md = #{contentMd},
+            content_html = #{contentHtml},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 发布：写到版本号 +1，返回 0 说明被别人抢先发布过 -->
+    <update id="publish">
+        UPDATE project_doc
+        SET title = #{title},
+            content_json = #{contentJson},
+            content_md = #{contentMd},
+            content_html = #{contentHtml},
+            status = 'PUBLISHED',
+            editor_id = #{editorId},
+            version_no = version_no + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND version_no = #{expectVersion}
+          AND is_deleted = 0
+    </update>
+
+    <select id="countByTitle" resultType="int">
+        SELECT COUNT(1)
+        FROM project_doc
+        WHERE project_id = #{projectId}
+          AND parent_id = #{parentId}
+          AND title = #{title}
+          AND is_deleted = 0
+        <if test="excludeId != null">
+            AND id &lt;&gt; #{excludeId}
+        </if>
+    </select>
+
+    <!--
+      检索：先按 project_id 缩小范围（必须），再匹配标题与派生正文。
+      ES 未接入时这条 SQL 就是检索能力；接 ES 后保留它做兜底。
+    -->
+    <select id="search" resultType="com.teamcollab.pojo.entity.ProjectDocEntity">
+        SELECT id, tenant_id, project_id, parent_id, title, content_md, status, version_no,
+               editor_id, update_time
+        FROM project_doc
+        WHERE project_id = #{projectId}
+          AND is_deleted = 0
+          AND (title LIKE CONCAT('%', #{keyword}, '%')
+               OR content_md LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY update_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="logicDelete">
+        UPDATE project_doc
+        SET is_deleted = 1, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

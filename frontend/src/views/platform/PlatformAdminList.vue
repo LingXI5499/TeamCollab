@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="admin-page">
     <header class="page-head">
       <div>
@@ -18,7 +18,7 @@
     </el-alert>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="admins" empty-text="暂无平台账号" row-key="id">
+      <el-table v-loading="loading" :data="pagedAdmins" empty-text="暂无平台账号" row-key="id">
         <el-table-column prop="username" label="登录名" min-width="130" />
         <el-table-column prop="realName" label="姓名" min-width="110" />
         <el-table-column prop="email" label="邮箱" min-width="180" show-overflow-tooltip />
@@ -78,6 +78,16 @@
           </template>
         </el-table-column>
       </el-table>
+      <div v-if="admins.length" class="pager">
+        <el-pagination
+          v-model:current-page="adminPage"
+          v-model:page-size="adminSize"
+          :page-sizes="[10, 20, 50]"
+          :total="admins.length"
+          layout="total, sizes, prev, pager, next"
+          background
+        />
+      </div>
     </el-card>
 
     <el-dialog v-model="createDialog" title="新建平台账号" width="520px">
@@ -152,6 +162,12 @@ const canManage = permissionStore.hasPerm('platform:admin:manage')
 const admins = ref<PlatformAdminItem[]>([])
 const loading = ref(false)
 const error = ref('')
+const adminPage = ref(1)
+const adminSize = ref(10)
+const pagedAdmins = computed(() => {
+  const start = (adminPage.value - 1) * adminSize.value
+  return admins.value.slice(start, start + adminSize.value)
+})
 
 const createDialog = ref(false)
 const saving = ref(false)
@@ -198,6 +214,7 @@ async function load() {
   error.value = ''
   try {
     admins.value = await platformApi.admins()
+    adminPage.value = 1
   } catch (e) {
     admins.value = []
     error.value = e instanceof HttpError ? e.message : '加载平台账号失败'
@@ -353,13 +370,13 @@ onMounted(load)
 .page-head h2 {
   margin: 0;
   font-size: 18px;
-  color: #0f172a;
+  color: var(--tc-text);
 }
 
 .page-head p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 
 .head-actions {
@@ -373,6 +390,12 @@ onMounted(load)
 
 .locked-hint {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 </style>

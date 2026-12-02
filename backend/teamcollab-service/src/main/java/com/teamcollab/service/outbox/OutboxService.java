@@ -89,8 +89,24 @@ public class OutboxService {
         envelope.put("aggregateId", event.getAggregateId());
         envelope.put("occurredAt", LocalDateTime.now().toString());
         envelope.put("version", 1);
-        envelope.put("payload", event.getPayload());
+        // payload 在库里是 JSON 文本，这里必须解析成对象再放进去。
+        // 直接 put 字符串会变成双重编码：消费端拿到的是 "{\"a\":1}" 这样的字符串，
+        // 读字段全部读不到（treeToValue 甚至会抛 no String-argument constructor）。
+        envelope.put("payload", parsePayload(event.getPayload()));
         return toJson(envelope);
+    }
+
+    /** 把库里的 payload 文本还原成 JSON 节点；解析失败保留原字符串，便于人工排查 */
+    private Object parsePayload(String payload) {
+        if (payload == null || payload.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readTree(payload);
+        } catch (Exception e) {
+            log.warn("outbox payload 不是合法 JSON，按字符串投递：{}", e.getMessage());
+            return payload;
+        }
     }
 
     /** 计算下一次重试时间：2, 4, 8, 16, 32 秒 */

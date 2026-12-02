@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  已读游标 SQL。
+  uk_channel_member(channel_id, member_id) 唯一，upsert 时用 GREATEST 防回退：
+  客户端乱序上报（先报 100 再报 80）不会把已读位置改小。
+-->
+<mapper namespace="com.teamcollab.mapper.chat.ChatReadCursorMapper">
+
+    <sql id="Columns">
+        id, tenant_id, channel_id, member_id, last_read_message_id, last_read_at,
+        create_time, update_time
+    </sql>
+
+    <select id="selectByChannelMember" resultType="com.teamcollab.pojo.entity.ChatReadCursorEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM chat_read_cursor
+        WHERE channel_id = #{channelId}
+          AND member_id = #{memberId}
+        LIMIT 1
+    </select>
+
+    <insert id="upsert" parameterType="com.teamcollab.pojo.entity.ChatReadCursorEntity">
+        INSERT INTO chat_read_cursor (id, tenant_id, channel_id, member_id,
+                                      last_read_message_id, last_read_at, create_time, update_time)
+        VALUES (#{id}, #{tenantId}, #{channelId}, #{memberId},
+                #{lastReadMessageId}, NOW(), NOW(), NOW())
+        ON DUPLICATE KEY UPDATE
+            last_read_message_id = GREATEST(
+                IFNULL(last_read_message_id, 0), IFNULL(VALUES(last_read_message_id), 0)),
+            last_read_at = NOW(),
+            update_time = NOW()
+    </insert>
+
+    <select id="selectByProject" resultType="com.teamcollab.pojo.entity.ChatReadCursorEntity">
+        SELECT c.id, c.tenant_id, c.channel_id, c.member_id, c.last_read_message_id,
+               c.last_read_at, c.create_time, c.update_time
+        FROM chat_read_cursor c
+        JOIN chat_channel ch ON ch.id = c.channel_id
+        WHERE ch.project_id = #{projectId}
+          AND c.member_id = #{memberId}
+    </select>
+
+</mapper>

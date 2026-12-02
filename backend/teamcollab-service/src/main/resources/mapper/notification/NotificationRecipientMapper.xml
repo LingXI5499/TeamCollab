@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  收件人解析 SQL：只读 tenant_member。
+  手动带 tenant_id 条件（方法上已 @InterceptorIgnore），因为调用方可能是
+  MQ 消费线程或定时任务，上下文里的租户不一定等于要查的租户。
+-->
+<mapper namespace="com.teamcollab.mapper.notification.NotificationRecipientMapper">
+
+    <select id="selectTenantAdminIds" resultType="java.lang.Long">
+        SELECT id
+        FROM tenant_member
+        WHERE tenant_id = #{tenantId}
+          AND is_deleted = 0
+          AND seat_status = 'ACTIVE'
+          AND team_role IN ('OWNER', 'ADMIN')
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectActiveMemberIds" resultType="java.lang.Long">
+        SELECT id
+        FROM tenant_member
+        WHERE tenant_id = #{tenantId}
+          AND is_deleted = 0
+          AND seat_status = 'ACTIVE'
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectContact"
+            resultType="com.teamcollab.mapper.notification.NotificationRecipientMapper$Contact">
+        SELECT email, phone
+        FROM tenant_member
+        WHERE id = #{memberId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

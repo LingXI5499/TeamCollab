@@ -146,3 +146,97 @@
 - [ ] 对象存储异常有降级提示，不吞异常
 - [ ] 前端大文件上传有进度与断点续传提示
 - [ ] `mvn test` 通过，本清单全部勾选
+
+---
+
+## 3. 实现状态（线 3 后端，2026-12-01）
+
+> 本节记录"代码写到哪、验证到什么程度、哪些受限"，与上面的验收清单配合看。
+
+### 3.1 已完成并有验证
+
+| 编号 | 任务 | 关键实现 | 验证方式 |
+| --- | --- | --- | --- |
+| T3-01 | 套餐与订阅快照 | 改价生成新 `plan_version`、旧版本下架、`tenant_subscription` append-only | 集成测试：支付后生成 1 份 ACTIVE 快照 |
+| T3-02 | 订单与支付回调 | 服务端重算金额、HMAC 验签、`(channel,trade_no)` 幂等、0 元单内部结算 | 集成测试 8 例（含重复回调不重复记账） |
+| T3-03 | 退款三段 | 申请→初审→终审、`uk_order_active` 拦第二笔、初审≠终审、按剩余服务期算钱、退款回收权益 | 集成测试 4 例（含 3 个拒绝用例） |
+| T3-04 | 发票 | `uk_order_active` 一单一张有效票、红冲负数票指向原票、退款前自动红冲 | 集成测试 2 例 |
+| T3-05 | 对账 | 账单 `INSERT IGNORE` 幂等导入、逐笔比对、差异入池不重复、处理留痕 | 代码审查 + 单测未覆盖（见 3.3） |
+| T3-06 | 催收 | 支付后建 6 阶段、扫表 + `claim` 抢占、O7 停服、付款/退款置 DONE | 集成测试断言 6 条任务生成 |
+| T3-06a | 实时通道 | **未实现**（依赖 `spring-boot-starter-websocket`，被 Maven 镜像挡住，见 3.2） | — |
+| T3-07 | 项目文件 | 目录树、覆盖上传生成新版本、签名下载、回滚 | 单测：扩展名白名单 + 魔数校验 6 例 |
+| T3-07a | 分片与秒传 | 秒传按 `(project_id, file_hash)` 命中直接建记录；分片仅到"整对象 PUT" | 单测覆盖校验逻辑，链路未联调 |
+| T3-07b | 预览与安全 | 图片/PDF 签名预览；Office 返回 `202 converting`；病毒扫描未接入 | — |
+| T3-08 | 协作文档 | 文档树、草稿保存（乐观锁）、发布落版本、行级 diff、单篇/整库导出 | 单测：块结构 → MD/HTML 5 例 |
+| T3-08a | 检索与导出 | 按 `project_id` 过滤的标题+正文检索；单篇 md、整库 zip（保留目录） | 单测覆盖派生内容 |
+| T3-08c | 行内评论 | 块锚定、回复、解决/重开、未解决计数 | 代码审查 |
+| T3-09 | 通知 | 模板渲染 `${var}`、偏好过滤、`(event_id,receiver_id)` 去重、站内信不可退订 | 应用启动自动初始化 6 个模板 |
+| T3-10 | 审计 | 一本账只追加、`AuditLogService` 统一入口、手机号脱敏、查询与导出 | 启动验证 + 代码审查 |
+| T3-11 | 导出中心 | `202 + taskId`、outbox 异步、CSV/ZIP、7 天过期、5 分钟签名下载 | 代码审查 |
+| T3-13 | 模板与偏好 | 模板 CRUD（编码+渠道唯一）、偏好 upsert、站内信强制开启 | 代码审查 |
+| T3-14 | MQ 消费者 | `NotifyListener`、`ChatPushListener`、`SearchSyncListener`、`ExportRunListener` 四个全部就位 | 启动验证（队列绑定成功） |
+| T3-15 | 工单与授权 | 4 小时未响应标 OVERDUE、内部备注过滤、只读校验、≤24h、到期自动失效 | 代码审查 + 服务端双重校验 |
+
+### 3.2 受环境限制、需要跨线或外部依赖
+
+| 项 | 卡点 | 解除方式 |
+| --- | --- | --- |
+| **Office → PDF 预览** | 需 LibreOffice/OnlyOffice 转换服务 | 接转换服务后把 `FileServiceImpl.previewUrl` 的 `converting` 分支换成真实任务 |
+| 病毒扫描 | 需 ClamAV 或云查杀 | 在 `confirmUpload` 后加异步扫描任务，扫描通过才允许下载 |
+| ES 全文检索 | 无 ES 集群 | 当前用 `content_md LIKE` 兜底；接 ES 后把 `ProjectDocMapper.search` 换成索引查询，鉴权仍在应用层 |
+| 分片上传 part 协议 | 本地存储实现按整对象 PUT | 接 OSS 后由预签名 URL 原生支持 part 上传 |
+| 项目成员校验 | 线 2 的 `project_member` 尚未交付 | 文档/文件/群聊的"同租户跨项目"拦截要等成员校验接上；当前只有租户隔离 + 权限码 |
+| 8 条项目域权限码 | `permission` 表缺 `project:chat:* / file:* / doc:*` | 见 `docs/api-design.md §12.5`，补齐后协作接口才放行 |
+
+### 3.3 验证命令与结果
+
+```bash
+cd backend
+mvn -q -DskipTests compile                     # 通过
+mvn -pl teamcollab-service test                # 20 个单测通过（含 FoundationTest 9 个）
+python ../scripts/check-mapper-xml.py          # 34 个 XML 与 Mapper 接口零偏差
+
+# 真实数据库集成测试（需先建库并导入 01-schema.sql / 03-seed.sql）
+DB_PASSWORD=*** mvn -pl teamcollab-service test -Dtest=BillingMoneyPathIT
+# Tests run: 8, Failures: 0, Errors: 0
+```
+
+启动验证：`mvn spring-boot:run` 7.4 秒启动成功，4 个 MQ 监听器、3 个定时任务、
+6 个默认通知模板全部就位，无循环依赖。
+
+### 3.4 实时通道（T3-06a / T3-08b）已补齐
+
+障碍已解除：Maven 全局 `settings.xml` 的 alimaven 由 http 改为 https，
+`spring-boot-starter-websocket:3.5.16` 可正常解析。
+
+| 入口 | 用途 | 实现 |
+| --- | --- | --- |
+| `/ws/chat?token=` | 群聊下行推送 | `ChatWebSocketHandler`：SUBSCRIBE/UNSUBSCRIBE/PING；发送仍走 REST |
+| `/ws/docs?token=&docId=` | 文档协同中继 | `DocCollabWebSocketHandler`：Yjs 二进制帧原样转发，1MB 帧上限 |
+
+链路：`发送 REST → outbox → MQ → ChatPushListener → Redis Pub/Sub → ChatRedisSubscriber → 本实例连接`。
+
+两处必须知道的实现细节：
+1. **启动容错**：`RedisMessageListenerContainer.start()` 在 Redis 不可用时抛异常会让应用起不来，
+   已用 `ChatBroadcastContainer` 吞掉异常 + `ChatBroadcastRetryJob` 每 30 秒重试。
+2. **文档协同是纯中继**：服务端不跑 Yjs，CRDT 合并在客户端，持久化走
+   `PUT /api/docs/{id}/content`；断线期间服务端不补帧，客户端重连后拉最新内容再合并。
+  接 y-java / Node sidecar 后才能做服务端快照。
+
+### 3.5 联调补充（实时通道 + 通知链路）
+
+```bash
+# 需要 MySQL + Redis；不需要 RabbitMQ（MQ 走 memory 模式）
+cd backend
+DB_PASSWORD=*** mvn -pl teamcollab-service test -Dtest=ChatRealtimeIT
+# Tests run: 3, Failures: 0, Errors: 0
+```
+
+联调过程中修掉两个真问题（详见 `docs/runtime-verification.md §7.4`）：
+
+1. **outbox payload 双重编码**：`envelope.payload` 放的是 JSON 字符串而非对象，
+   导致所有消费者读不到字段。**MQ 模式下所有通知事件都会失败**，此前一直没有测试覆盖到投递环节。
+2. **WS 缓冲区 Bean 让 MOCK 测试上下文起不来**：改为建连时按会话设置尺寸。
+
+至此 §3.2 的"实时通道"从"受限"转为"已验证"：
+握手鉴权、订阅、REST 发送、outbox 分发、Redis 广播、双客户端收帧，全链路跑通。

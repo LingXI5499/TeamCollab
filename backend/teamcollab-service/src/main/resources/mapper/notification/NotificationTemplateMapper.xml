@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  通知模板 SQL。
+  notification_template 无 tenant_id，属平台级表（ignore-tables）。
+  uk_template_code(template_code, channel) 唯一：同一模板在每个渠道各一条。
+-->
+<mapper namespace="com.teamcollab.mapper.notification.NotificationTemplateMapper">
+
+    <sql id="Columns">
+        id, template_code, template_name, scene, channel, title_tpl, content_tpl,
+        variables_json, status, create_time, update_time
+    </sql>
+
+    <select id="selectByCodeAndChannel" resultType="com.teamcollab.pojo.entity.NotificationTemplateEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification_template
+        WHERE template_code = #{templateCode}
+          AND channel = #{channel}
+        LIMIT 1
+    </select>
+
+    <!--
+      按编码取首选模板：站内信优先（必达、零成本），没有再退到邮件、短信。
+      FIELD() 排序而不是三条 SQL：一次查询解决，避免调用方写分支。
+    -->
+    <select id="selectPreferredByCode" resultType="com.teamcollab.pojo.entity.NotificationTemplateEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification_template
+        WHERE template_code = #{templateCode}
+          AND status = 1
+        ORDER BY FIELD(channel, 'IN_APP', 'EMAIL', 'SMS', 'WECHAT'), id ASC
+        LIMIT 1
+    </select>
+
+    <select id="selectList" resultType="com.teamcollab.pojo.entity.NotificationTemplateEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification_template
+        <where>
+            <if test="scene != null and scene != ''">
+                scene = #{scene}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.NotificationTemplateEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM notification_template
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.NotificationTemplateEntity">
+        INSERT INTO notification_template (id, template_code, template_name, scene, channel,
+                                           title_tpl, content_tpl, variables_json, status,
+                                           create_time, update_time)
+        VALUES (#{id}, #{templateCode}, #{templateName}, #{scene}, #{channel},
+                #{titleTpl}, #{contentTpl}, #{variablesJson}, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="update" parameterType="com.teamcollab.pojo.entity.NotificationTemplateEntity">
+        UPDATE notification_template
+        SET template_name = #{templateName},
+            scene = #{scene},
+            title_tpl = #{titleTpl},
+            content_tpl = #{contentTpl},
+            variables_json = #{variablesJson},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

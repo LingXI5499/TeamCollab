@@ -1,1 +1,1 @@
-package com.teamcollab.entity;
+package com.teamcollab.pojo.entity;

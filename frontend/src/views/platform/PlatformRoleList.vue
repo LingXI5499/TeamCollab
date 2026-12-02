@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="role-page">
     <header class="page-head">
       <div>
@@ -18,7 +18,7 @@
     </el-alert>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="roles" empty-text="暂无平台角色" row-key="id">
+      <el-table v-loading="loading" :data="pagedRoles" empty-text="暂无平台角色" row-key="id">
         <el-table-column prop="roleCode" label="角色编码" min-width="190" show-overflow-tooltip />
         <el-table-column prop="roleName" label="角色名称" min-width="130" />
         <el-table-column label="数据范围" width="120">
@@ -47,10 +47,24 @@
               </el-button>
               <el-button link type="danger" @click="remove(row)">删除</el-button>
             </template>
-            <span v-else class="locked-hint">权限只读</span>
+            <template v-else>
+              <span class="locked-hint">内置</span>
+              <el-button link type="primary" @click="openPermissions(row)">权限</el-button>
+              <el-button link type="primary" @click="openMenus(row)">菜单</el-button>
+            </template>
           </template>
         </el-table-column>
       </el-table>
+      <div v-if="roles.length" class="pager">
+        <el-pagination
+          v-model:current-page="rolePage"
+          v-model:page-size="roleSize"
+          :page-sizes="[10, 20, 50]"
+          :total="roles.length"
+          layout="total, sizes, prev, pager, next"
+          background
+        />
+      </div>
     </el-card>
 
     <el-dialog v-model="roleDialog" :title="editingRoleId ? '编辑角色' : '新建角色'" width="520px">
@@ -77,12 +91,25 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="permissionDialog" title="分配权限" width="640px">
+    <el-dialog v-model="permissionDialog" :title="activeRole?.isUnique === 1 ? '查看超管权限' : '分配权限'" width="640px">
+      <el-alert
+        v-if="activeRole?.isUnique === 1"
+        title="平台超管权限恒等于平台全量，不可裁剪；其他角色按分组勾选。"
+        type="info"
+        :closable="false"
+        show-icon
+        class="menu-alert"
+      />
       <div v-loading="permissionLoading" class="perm-wrap">
         <div v-for="group in permissionGroups" :key="group.name" class="perm-group">
           <div class="perm-group-title">{{ group.name }}</div>
           <el-checkbox-group v-model="selectedPermissions">
-            <el-checkbox v-for="item in group.items" :key="item.permCode" :label="item.permCode">
+            <el-checkbox
+              v-for="item in group.items"
+              :key="item.permCode"
+              :label="item.permCode"
+              :disabled="activeRole?.isUnique === 1"
+            >
               {{ item.permName }}
             </el-checkbox>
           </el-checkbox-group>
@@ -90,12 +117,25 @@
         <el-empty v-if="!permissionLoading && permissionGroups.length === 0" description="暂无可分配权限" />
       </div>
       <template #footer>
-        <el-button @click="permissionDialog = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="savePermissions">保存</el-button>
+        <el-button @click="permissionDialog = false">{{ activeRole?.isUnique === 1 ? '关闭' : '取消' }}</el-button>
+        <el-button
+          v-if="activeRole?.isUnique !== 1"
+          type="primary"
+          :loading="saving"
+          @click="savePermissions"
+        >保存</el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="menuDialog" title="分配菜单" width="520px">
+    <el-dialog v-model="menuDialog" :title="activeRole?.isUnique === 1 ? '查看超管菜单' : '分配菜单'" width="520px">
+      <el-alert
+        v-if="activeRole?.isUnique === 1"
+        title="平台超管默认拥有全部可见菜单，不可裁剪；其他角色按菜单树勾选。"
+        type="info"
+        :closable="false"
+        show-icon
+        class="menu-alert"
+      />
       <el-tree
         ref="menuTreeRef"
         v-loading="menuLoading"
@@ -104,19 +144,24 @@
         show-checkbox
         check-strictly
         :default-checked-keys="selectedMenuIds"
-        :props="{ label: 'menuName', children: 'children' }"
+        :props="menuTreeProps"
         empty-text="暂无平台菜单"
       />
       <template #footer>
-        <el-button @click="menuDialog = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="saveMenus">保存</el-button>
+        <el-button @click="menuDialog = false">{{ activeRole?.isUnique === 1 ? '关闭' : '取消' }}</el-button>
+        <el-button
+          v-if="activeRole?.isUnique !== 1"
+          type="primary"
+          :loading="saving"
+          @click="saveMenus"
+        >保存</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { platformApi, type PermissionItem, type PlatformMenuItem, type PlatformRoleItem } from '@/api'
 import { HttpError } from '@/api/http'
@@ -133,6 +178,12 @@ const canManage = permissionStore.hasPerm('platform:role:manage')
 const roles = ref<PlatformRoleItem[]>([])
 const loading = ref(false)
 const error = ref('')
+const rolePage = ref(1)
+const roleSize = ref(10)
+const pagedRoles = computed(() => {
+  const start = (rolePage.value - 1) * roleSize.value
+  return roles.value.slice(start, start + roleSize.value)
+})
 
 const roleDialog = ref(false)
 const editingRoleId = ref('')
@@ -161,12 +212,18 @@ const menuLoading = ref(false)
 const menus = ref<PlatformMenuItem[]>([])
 const selectedMenuIds = ref<string[]>([])
 const menuTreeRef = ref()
+const menuTreeProps = computed(() => ({
+  label: 'menuName',
+  children: 'children',
+  disabled: () => activeRole.value?.isUnique === 1
+}))
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
     roles.value = await platformApi.roles()
+    rolePage.value = 1
   } catch (e) {
     roles.value = []
     error.value = e instanceof HttpError ? e.message : '加载平台角色失败'
@@ -299,7 +356,13 @@ async function openMenus(row: PlatformRoleItem) {
     await loadMenus()
   }
   await nextTick()
-  menuTreeRef.value?.setCheckedKeys(row.menuIds)
+  // 超管走全量菜单兜底，勾选全部可见节点，仅用于核对
+  const checked = row.isUnique === 1 ? flattenMenuIds(menus.value) : row.menuIds
+  menuTreeRef.value?.setCheckedKeys(checked)
+}
+
+function flattenMenuIds(nodes: PlatformMenuItem[]): string[] {
+  return nodes.flatMap((node) => [node.id, ...flattenMenuIds(node.children || [])])
 }
 
 async function loadMenus() {
@@ -351,13 +414,13 @@ onMounted(load)
 .page-head h2 {
   margin: 0;
   font-size: 18px;
-  color: #0f172a;
+  color: var(--tc-text);
 }
 
 .page-head p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 
 .head-actions {
@@ -371,7 +434,7 @@ onMounted(load)
 
 .locked-hint {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--tc-text-muted);
 }
 
 .perm-wrap {
@@ -386,7 +449,13 @@ onMounted(load)
 .perm-group-title {
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--tc-text-secondary);
   margin-bottom: 6px;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 </style>

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="error-page">
     <h1>403</h1>
     <p>你没有访问该页面的权限</p>
@@ -17,15 +17,15 @@
   place-content: center;
   justify-items: center;
   gap: 12px;
-  background: #f8fafc;
+  background: var(--tc-bg);
 }
 h1 {
   margin: 0;
   font-size: 56px;
-  color: #cbd5e1;
+  color: var(--tc-border-strong);
 }
 p {
   margin: 0;
-  color: #64748b;
+  color: var(--tc-text-secondary);
 }
 </style>

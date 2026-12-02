@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  支付回调流水 SQL。
+  payment_notify 无 tenant_id，属平台级表，已在 ignore-tables 中声明。
+  uk_channel_trade(channel, trade_no) 是幂等第一层，Service 捕获重复键异常即可判定重复回调。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.PaymentNotifyMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.PaymentNotifyEntity">
+        INSERT INTO payment_notify (id, order_no, channel, trade_no, amount, currency, raw_body,
+                                    verify_pass, processed, fail_reason, processed_at, create_time)
+        VALUES (#{id}, #{orderNo}, #{channel}, #{tradeNo}, #{amount}, #{currency}, #{rawBody},
+                #{verifyPass}, #{processed}, #{failReason}, #{processedAt}, NOW())
+    </insert>
+
+    <select id="selectByChannelTrade" resultType="com.teamcollab.pojo.entity.PaymentNotifyEntity">
+        SELECT id, order_no, channel, trade_no, amount, currency, raw_body,
+               verify_pass, processed, fail_reason, processed_at, create_time
+        FROM payment_notify
+        WHERE channel = #{channel}
+          AND trade_no = #{tradeNo}
+        LIMIT 1
+    </select>
+
+    <update id="markProcessed">
+        UPDATE payment_notify
+        SET processed = IF(#{failReason} IS NULL, 1, 0),
+            fail_reason = #{failReason},
+            processed_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

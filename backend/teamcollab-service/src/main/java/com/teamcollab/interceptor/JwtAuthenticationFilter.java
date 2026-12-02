@@ -146,6 +146,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 || ("/api/users".equals(path) && "POST".equalsIgnoreCase(method))
                 || "/api/verification-codes".equals(path)
                 || "/api/verification-code-checks".equals(path)
+                // 渠道回调：无 JWT，靠签名校验，必须放行给 Controller
+                || "/api/payment-notifies".equals(path)
+                || "/api/refund-notifies".equals(path)
+                // 签名下载/直传：靠 URL 签名与过期时间鉴权
+                || "/api/storage/objects".equals(path)
+                || "/api/storage/upload".equals(path)
                 || path.startsWith("/actuator/")
                 || path.startsWith("/ws/")
                 || path.startsWith("/error");

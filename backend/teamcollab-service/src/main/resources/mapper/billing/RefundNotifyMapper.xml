@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  退款回调流水 SQL。
+  refund_notify 无 tenant_id，属平台级表（ignore-tables）。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.RefundNotifyMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.RefundNotifyEntity">
+        INSERT INTO refund_notify (id, refund_no, channel, refund_trade_no, amount,
+                                   raw_body, verify_pass, create_time)
+        VALUES (#{id}, #{refundNo}, #{channel}, #{refundTradeNo}, #{amount},
+                #{rawBody}, #{verifyPass}, NOW())
+    </insert>
+
+    <select id="selectByChannelRefundTrade" resultType="com.teamcollab.pojo.entity.RefundNotifyEntity">
+        SELECT id, refund_no, channel, refund_trade_no, amount, raw_body, verify_pass, create_time
+        FROM refund_notify
+        WHERE channel = #{channel}
+          AND refund_trade_no = #{refundTradeNo}
+        LIMIT 1
+    </select>
+
+</mapper>

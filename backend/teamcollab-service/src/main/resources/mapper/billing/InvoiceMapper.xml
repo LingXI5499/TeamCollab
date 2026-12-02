@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  发票 SQL。
+  active_slot 是生成列（VIRTUAL），只参与 uk_order_active，读写都不涉及。
+  索引：uk_invoice_no、uk_order_active(order_no, active_slot)、idx_tenant、idx_red_of。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.InvoiceMapper">
+
+    <sql id="Columns">
+        id, tenant_id, order_no, invoice_no, invoice_type, title, tax_no, amount,
+        tax_rate, tax_amount, status, red_of_invoice_id, pdf_key, applicant_id,
+        issued_time, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.InvoiceEntity">
+        INSERT INTO invoice (id, tenant_id, order_no, invoice_no, invoice_type, title, tax_no,
+                             amount, tax_rate, tax_amount, status, red_of_invoice_id, pdf_key,
+                             applicant_id, issued_time, create_time, update_time)
+        VALUES (#{id}, #{tenantId}, #{orderNo}, #{invoiceNo}, #{invoiceType}, #{title}, #{taxNo},
+                #{amount}, #{taxRate}, #{taxAmount}, #{status}, #{redOfInvoiceId}, #{pdfKey},
+                #{applicantId}, #{issuedTime}, NOW(), NOW())
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.InvoiceEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM invoice
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByIdAcrossTenant" resultType="com.teamcollab.pojo.entity.InvoiceEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM invoice
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectActiveByOrderNo" resultType="com.teamcollab.pojo.entity.InvoiceEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM invoice
+        WHERE order_no = #{orderNo}
+          AND status IN ('PENDING', 'ISSUED')
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectPage" resultType="com.teamcollab.pojo.entity.InvoiceEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM invoice
+        <where>
+            <if test="status != null and status != ''">
+                status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(1)
+        FROM invoice
+        <where>
+            <if test="status != null and status != ''">
+                status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPlatformPage" resultType="com.teamcollab.pojo.entity.InvoiceEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM invoice
+        <where>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND order_no = #{orderNo}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPlatformPage" resultType="long">
+        SELECT COUNT(1)
+        FROM invoice
+        <where>
+            <if test="tenantId != null">
+                AND tenant_id = #{tenantId}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND order_no = #{orderNo}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <update id="markIssued">
+        UPDATE invoice
+        SET status = 'ISSUED',
+            invoice_no = #{invoiceNo},
+            issued_time = #{issuedTime},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
+
+    <update id="markVoid">
+        UPDATE invoice
+        SET status = 'VOID', update_time = NOW()
+        WHERE id = #{id}
+          AND status IN ('PENDING', 'ISSUED')
+    </update>
+
+</mapper>

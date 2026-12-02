@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  对账差异池 SQL。
+  recon_diff 无 tenant_id，属平台级表（ignore-tables）。
+  索引：uk_diff_no、idx_status、idx_order。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.ReconDiffMapper">
+
+    <sql id="Columns">
+        id, diff_no, channel, trade_no, order_no, diff_type, amount, status,
+        resolved_by, resolved_at, remark, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.ReconDiffEntity">
+        INSERT INTO recon_diff (id, diff_no, channel, trade_no, order_no, diff_type, amount,
+                                status, resolved_by, resolved_at, remark, create_time)
+        VALUES (#{id}, #{diffNo}, #{channel}, #{tradeNo}, #{orderNo}, #{diffType}, #{amount},
+                #{status}, #{resolvedBy}, #{resolvedAt}, #{remark}, NOW())
+    </insert>
+
+    <select id="countOpen" resultType="int">
+        SELECT COUNT(1)
+        FROM recon_diff
+        WHERE channel = #{channel}
+          AND trade_no = #{tradeNo}
+          AND diff_type = #{diffType}
+          AND status = 'OPEN'
+    </select>
+
+    <select id="selectPage" resultType="com.teamcollab.pojo.entity.ReconDiffEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM recon_diff
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="channel != null and channel != ''">
+                AND channel = #{channel}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPageByCondition" resultType="long">
+        SELECT COUNT(1)
+        FROM recon_diff
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="channel != null and channel != ''">
+                AND channel = #{channel}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.ReconDiffEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM recon_diff
+        WHERE id = #{id}
+    </select>
+
+    <update id="resolve">
+        UPDATE recon_diff
+        SET status = #{status},
+            resolved_by = #{resolvedBy},
+            resolved_at = NOW(),
+            remark = #{remark}
+        WHERE id = #{id}
+          AND status = 'OPEN'
+    </update>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(1)
+        FROM recon_diff
+        WHERE status = #{status}
+    </select>
+
+</mapper>

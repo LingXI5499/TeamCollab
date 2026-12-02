@@ -274,13 +274,146 @@ export const offboardingApi = {
 // ==================== 团队与项目（线 2） ====================
 export const teamApi = {
   list: () => http.get<unknown, Array<Record<string, unknown>>>('/teams'),
+  detail: (teamId: string) => http.get<unknown, Record<string, unknown>>(`/teams/${teamId}`),
   members: (teamId: string, params?: Record<string, unknown>) =>
-    http.get<unknown, unknown>(`/teams/${teamId}/members`, { params })
+    http.get<unknown, unknown>(`/teams/${teamId}/members`, { params }),
+  invite: (teamId: string, payload: { email: string; name: string; teamRole: 'ADMIN' | 'MEMBER' }) =>
+    http.post<unknown, Record<string, unknown>>(`/teams/${teamId}/invitations`, payload),
+  updateMemberRole: (teamId: string, memberId: string, teamRole: 'ADMIN' | 'MEMBER') =>
+    http.put<unknown, void>(`/teams/${teamId}/members/${memberId}/role`, { teamRole }),
+  removeMember: (teamId: string, memberId: string) =>
+    http.delete<unknown, void>(`/teams/${teamId}/members/${memberId}`)
 }
 
 export const projectApi = {
   list: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/projects', { params }),
-  detail: (id: string) => http.get<unknown, unknown>(`/projects/${id}`)
+  detail: (id: string) =>
+    http.get<unknown, unknown>(`/projects/${id}`, { headers: { 'X-Project-Id': id } }),
+  members: (id: string) =>
+    http.get<unknown, ProjectMemberItem[]>(`/projects/${id}/members`, {
+      headers: { 'X-Project-Id': id }
+    }),
+  /** 项目任务看板：按项目上下文加载全部状态任务 */
+  tasks: (id: string, params?: Record<string, unknown>) =>
+    http.get<unknown, TaskData[]>(`/projects/${id}/tasks`, {
+      params,
+      headers: { 'X-Project-Id': id }
+    }),
+  templates: () => http.get<unknown, ProjectTemplateItem[]>('/project-templates'),
+  create: (payload: {
+    projectName: string
+    goal: string
+    description?: string
+    templateId: string
+    industry?: string
+    ownerMemberId?: string
+    startDate?: string
+    endDate?: string
+    verifierPolicy?: string
+    defaultVerifierMemberId?: string
+  }) => http.post<unknown, Record<string, unknown>>('/projects', payload),
+  /** 项目角色/权限/菜单配置，调用时显式带项目上下文 */
+  rbac: (id: string) =>
+    http.get<unknown, ProjectRbacData>(`/projects/${id}/rbac`, {
+      headers: { 'X-Project-Id': id }
+    }),
+  assignRolePermissions: (projectId: string, roleId: string, permissions: string[]) =>
+    http.put<unknown, void>(`/projects/${projectId}/rbac/roles/${roleId}/permissions`, { permissions }, {
+      headers: { 'X-Project-Id': projectId }
+    }),
+  assignRoleMenus: (projectId: string, roleId: string, menuIds: string[]) =>
+    http.put<unknown, void>(`/projects/${projectId}/rbac/roles/${roleId}/menus`, { menuIds }, {
+      headers: { 'X-Project-Id': projectId }
+    })
+}
+
+export interface ProjectTemplateItem {  id: string
+  tmplCode: string
+  tmplName: string
+  version: number
+  contentJson?: string
+  planScope?: string
+}
+
+export interface ProjectMemberItem {
+  id: string
+  memberId: string
+  userName: string
+  email?: string
+  roleNames?: string[]
+  roles?: string[]
+  joinStatus?: string
+}
+
+export interface ProjectRbacRole {
+  id: string
+  roleCode: string
+  roleName: string
+  roleType: string
+  dataScope: string
+  permCount: number
+  memberCount: number
+  permissions: string[]
+  menuIds: string[]
+}
+
+export interface ProjectRbacMenu {
+  id: string
+  parentId: string
+  menuCode: string
+  menuName: string
+  routePath: string
+  permCode?: string
+  sortNo: number
+  visible: number
+  children?: ProjectRbacMenu[]
+}
+
+export interface ProjectRbacData {
+  projectId: string
+  projectName: string
+  roles: ProjectRbacRole[]
+  permissionCatalog: PermissionItem[]
+  menus: ProjectRbacMenu[]
+}
+
+// ==================== 团队域 RBAC 管理（线 1） ====================
+export const tenantRbacApi = {
+  roles: () => http.get<unknown, TenantRoleItem[]>('/tenant/roles'),
+  permissions: () => http.get<unknown, PermissionItem[]>('/tenant/permissions'),
+  menus: () => http.get<unknown, TenantMenuItem[]>('/tenant/menus'),
+  assignRolePermissions: (roleId: string, permissions: string[]) =>
+    http.put<unknown, void>(`/tenant/roles/${roleId}/permissions`, { permissions }),
+  assignRoleMenus: (roleId: string, menuIds: string[]) =>
+    http.put<unknown, void>(`/tenant/roles/${roleId}/menus`, { menuIds })
+}
+
+export interface TenantRoleItem {
+  id: string
+  roleCode: string
+  roleName: string
+  roleType: string
+  dataScope: string
+  isSystem: number
+  status: number
+  remark?: string
+  permissionCount: number
+  memberCount: number
+  permissions: string[]
+  menuIds: string[]
+}
+
+export interface TenantMenuItem {
+  id: string
+  parentId: string
+  menuCode: string
+  menuName: string
+  routePath: string
+  permCode?: string
+  sortNo: number
+  visible: number
+  defaultVisible: number
+  children: TenantMenuItem[]
 }
 
 // ==================== 任务与计划（线 2） ====================
@@ -292,7 +425,24 @@ export const taskApi = {
   /** 待我验收 */
   toVerify: () => http.get<unknown, unknown>('/users/me/task-verifications'),
 
-  detail: (id: string) => http.get<unknown, unknown>(`/tasks/${id}`),
+  // 任务详情要求项目上下文：列表接口是跨项目的，详情必须显式带上所属项目
+  detail: (id: string, projectId?: string) =>
+    http.get<unknown, unknown>(`/tasks/${id}`, projectId ? { headers: { 'X-Project-Id': projectId } } : undefined),
+
+  create: (payload: {
+    projectId: string
+    phaseId?: string
+    taskTitle: string
+    taskDesc?: string
+    assigneeId: string
+    verifierId?: string
+    priority?: string
+    dueDate?: string
+    estimateHours?: number
+    labels?: string
+    collaboratorIds?: string[]
+    conditions: Array<{ content: string; required: boolean }>
+  }) => http.post<unknown, unknown>('/tasks', payload),
 
   submit: (id: string, payload: { conditionIds: string[]; version: number }) =>
     http.post<unknown, unknown>(`/tasks/${id}/submission`, payload),
@@ -309,30 +459,83 @@ export const planApi = {
   daily: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/plans/daily', { params })
 }
 
+/** 我的工作台：本周计划 + 今日安排 + 待验收 + 逾期（登录即可访问） */
+export const reportApi = {
+  workbench: () => http.get<unknown, WorkbenchData>('/reports/workbench')
+}
+
+export interface PlanItemData {
+  id: string
+  planLevel: string
+  planId: string
+  taskId: string
+  taskTitle: string
+  taskStatus: string
+  memberId: string
+  memberName: string
+  plannedHours: number
+  actualHours: number
+  sortNo: number
+}
+
+export interface WeekPlanData {
+  id: string
+  projectId: string
+  projectName: string
+  memberId: string
+  memberName: string
+  weekStart: string
+  weekEnd: string
+  content: string
+  plannedHours: number
+  capacityHours: number
+  status: string
+  items: PlanItemData[]
+}
+
+export interface TaskData {
+  id: string
+  projectId: string
+  projectName: string
+  taskNo: string
+  phaseId?: string
+  phaseName?: string
+  taskTitle: string
+  assigneeId?: string
+  assigneeName?: string
+  verifierId?: string
+  verifierName?: string
+  priority: string
+  status: string
+  dueDate?: string
+  estimateHours?: number
+  actualHours?: number
+  submittedAt?: string
+  completedAt?: string
+  version: number
+}
+
+export interface WorkbenchData {
+  weekStart: string
+  today: string
+  todayPlan?: {
+    id: string
+    planDate: string
+    content?: string
+    items?: PlanItemData[]
+  } | null
+  weekPlans: WeekPlanData[]
+  pendingVerifications: TaskData[]
+  overdueTasks: TaskData[]
+  weekTaskTotal: number
+  weekTaskDone: number
+}
+
 // ==================== 商业化与协作（线 3） ====================
-export const billingApi = {
-  orders: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/billing/orders', { params }),
-  refunds: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/billing/refunds', { params })
-}
-
-export const chatApi = {
-  channels: (projectId: string) => http.get<unknown, unknown>(`/projects/${projectId}/channels`),
-  messages: (channelId: string, params?: Record<string, unknown>) =>
-    http.get<unknown, unknown>(`/channels/${channelId}/messages`, { params })
-}
-
-export const docApi = {
-  tree: (projectId: string) => http.get<unknown, unknown>(`/projects/${projectId}/docs`),
-  detail: (docId: string) => http.get<unknown, unknown>(`/docs/${docId}`)
-}
-
-// ==================== 通知与导出（线 3） ====================
-export const notificationApi = {
-  list: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/notifications', { params }),
-  markRead: (id: string) => http.put<unknown, void>(`/notifications/${id}/read-flag`, {})
-}
-
-export const exportApi = {
-  create: (payload: Record<string, unknown>) => http.post<unknown, { taskId: string }>('/exports', payload),
-  detail: (id: string) => http.get<unknown, unknown>(`/exports/${id}`)
-}
+// 线 3 的接口按模块拆到独立文件，这里只做统一出口：
+//   billing.ts  套餐/订单/退款/发票
+//   support.ts  工单与只读授权
+// （chat/doc/file/notice/audit 随后续页面陆续补齐）
+// 页面可以 `from '@/api'`，也可以 `from '@/api/billing'`，两者等价。
+export { billingApi } from './billing'
+export { supportApi } from './support'

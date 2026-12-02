@@ -56,9 +56,48 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'settings/roles',
-        name: 'RoleManage',
-        component: () => import('@/views/platform/RoleManage.vue'),
-        meta: { title: '角色与权限', perm: 'team:role:view' }
+        name: 'TeamRoleAccess',
+        component: () => import('@/views/team/TeamAccessControl.vue'),
+        props: { tab: 'roles' },
+        meta: { title: '角色权限', perm: 'team:role:view' }
+      },
+      {
+        path: 'settings/permissions',
+        name: 'TeamPermissionCatalog',
+        component: () => import('@/views/team/TeamAccessControl.vue'),
+        props: { tab: 'permissions' },
+        meta: { title: '权限目录', perm: 'team:role:view' }
+      },
+      {
+        path: 'settings/menus',
+        name: 'TeamMenuConfig',
+        component: () => import('@/views/team/TeamAccessControl.vue'),
+        props: { tab: 'menus' },
+        meta: { title: '菜单配置', perm: 'team:role:view' }
+      },
+      {
+        path: 'platform/dashboard',
+        name: 'PlatformDashboard',
+        component: () => import('@/views/platform/PlatformDashboard.vue'),
+        meta: { title: '平台看板', perm: 'platform:dashboard:view' }
+      },
+      {
+        path: 'platform/tenants',
+        name: 'PlatformTenantList',
+        component: () => import('@/views/platform/PlatformTenantList.vue'),
+        meta: { title: '租户管理', perm: 'platform:tenant:list' }
+      },
+      {
+        path: 'platform/onboarding',
+        name: 'PlatformOnboarding',
+        component: () => import('@/views/platform/PlatformOnboarding.vue'),
+        meta: { title: '开通与初始化', perm: 'platform:onboarding:view' }
+      },
+      {
+        path: 'platform/templates',
+        name: 'PlatformTemplateList',
+        component: () => import('@/views/platform/PlatformTemplateList.vue'),
+        meta: { title: '项目模板', perm: 'platform:template:view' }
       },
       {
         path: 'platform/permissions',
@@ -93,6 +132,36 @@ const routes: RouteRecordRaw[] = [
 
       // ===== 线 2：交付主线 =====
       {
+        path: 'team/overview',
+        name: 'TeamOverview',
+        component: () => import('@/views/team/TeamOverview.vue'),
+        meta: { title: '团队概览', perm: 'team:workbench:view' }
+      },
+      {
+        path: 'team/templates',
+        name: 'TeamTemplateLibrary',
+        component: () => import('@/views/team/TeamTemplateLibrary.vue'),
+        meta: { title: '项目模板', perm: 'team:project:view' }
+      },
+      {
+        path: 'team/settings',
+        name: 'TeamSettings',
+        component: () => import('@/views/team/TeamSettings.vue'),
+        meta: { title: '团队设置', perm: 'team:settings:edit' }
+      },
+      {
+        path: 'projects/create',
+        name: 'ProjectCreateWizard',
+        component: () => import('@/views/project/ProjectCreateWizard.vue'),
+        meta: { title: '新建项目', perm: 'team:project:create' }
+      },
+      {
+        path: 'projects/:id/roles',
+        name: 'ProjectRoleConfig',
+        component: () => import('@/views/project/ProjectRoleConfig.vue'),
+        meta: { title: '项目角色配置', perm: ['team:role:manage', 'project:role:manage'] }
+      },
+      {
         path: 'projects',
         name: 'ProjectList',
         component: () => import('@/views/project/ProjectList.vue'),
@@ -100,15 +169,22 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'tasks',
+        name: 'ProjectTaskBoard',
+        component: () => import('@/views/task/ProjectTaskBoard.vue'),
+        // 团队域任务视图走 team:task:view；进入具体项目后再用 project:task:view
+        meta: { title: '任务看板', perm: ['project:task:view', 'team:task:view'] }
+      },
+      {
+        path: 'tasks/mine',
         name: 'TaskBoard',
         component: () => import('@/views/task/TaskBoard.vue'),
-        meta: { title: '任务看板', perm: 'project:task:view' }
+        meta: { title: '我的任务', perm: ['project:task:view', 'team:task:view'] }
       },
       {
         path: 'plans',
         name: 'PlanWeek',
         component: () => import('@/views/plan/PlanWeek.vue'),
-        meta: { title: '周 / 日计划', perm: 'project:plan:view' }
+        meta: { title: '周 / 日计划', perm: ['project:plan:view', 'team:plan:view'] }
       },
       {
         path: 'team/members',
@@ -129,6 +205,97 @@ const routes: RouteRecordRaw[] = [
         name: 'Support',
         component: () => import('@/views/support/SupportHome.vue'),
         meta: { title: '客服工单' }
+      },
+      {
+        path: 'chat',
+        name: 'ChatRoom',
+        component: () => import('@/views/chat/ChatRoom.vue'),
+        meta: { title: '团队群聊', perm: 'team:project:view' }
+      },
+      {
+        path: 'files',
+        name: 'FileLibrary',
+        component: () => import('@/views/file/FileLibrary.vue'),
+        meta: { title: '项目文件', perm: 'project:file:view' }
+      },
+      {
+        path: 'docs',
+        name: 'DocLibrary',
+        component: () => import('@/views/doc/DocLibrary.vue'),
+        meta: { title: '协作文档', perm: 'project:doc:view' }
+      },
+      {
+        path: 'notices',
+        name: 'NoticeCenter',
+        component: () => import('@/views/notification/NoticeCenter.vue'),
+        meta: { title: '通知中心' }
+      },
+
+      // ===== 线 3：平台运营（仅平台账号可见） =====
+      {
+        path: 'platform/refunds',
+        name: 'PlatformRefundWorkbench',
+        component: () => import('@/views/platform/RefundWorkbench.vue'),
+        meta: { title: '退款工作台', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/plans',
+        name: 'PlatformPlans',
+        component: () => import('@/views/platform/PlansManage.vue'),
+        meta: { title: '套餐与价格', perm: 'platform:plan:view' }
+      },
+      {
+        path: 'platform/orders',
+        name: 'PlatformOrders',
+        component: () => import('@/views/platform/OrdersManage.vue'),
+        meta: { title: '订单运营', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/invoices',
+        name: 'PlatformInvoices',
+        component: () => import('@/views/platform/InvoicesManage.vue'),
+        meta: { title: '发票管理', perm: 'platform:finance:invoice:view' }
+      },
+      {
+        path: 'platform/reconcile',
+        name: 'PlatformReconcile',
+        component: () => import('@/views/platform/ReconcileWorkbench.vue'),
+        meta: { title: '对账', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/dunning',
+        name: 'PlatformDunning',
+        component: () => import('@/views/platform/DunningBoard.vue'),
+        meta: { title: '催收看板', perm: 'platform:order:view' }
+      },
+      {
+        path: 'platform/tickets',
+        name: 'PlatformTickets',
+        component: () => import('@/views/platform/PlatformTicketWorkbench.vue'),
+        meta: { title: '客服工单台', perm: 'platform:ticket:view' }
+      },
+      {
+        path: 'platform/audit',
+        name: 'PlatformAuditLogList',
+        component: () => import('@/views/audit/AuditLogList.vue'),
+        // 同一个组件两种数据范围：props 决定调租户接口还是平台接口
+        props: { platform: true },
+        meta: { title: '平台审计', perm: 'platform:audit:view' }
+      },
+
+      // ===== 线 3：审计与导出（租户） =====
+      {
+        path: 'audit',
+        name: 'AuditLogList',
+        component: () => import('@/views/audit/AuditLogList.vue'),
+        props: { platform: false },
+        meta: { title: '团队审计', perm: 'team:audit:view' }
+      },
+      {
+        path: 'exports',
+        name: 'ExportCenter',
+        component: () => import('@/views/export/ExportCenter.vue'),
+        meta: { title: '导出中心', perm: 'team:audit:view' }
       }
     ]
   },

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  只读授权 SQL。
+  本表有 tenant_id 且不在 ignore-tables，租户侧查询由拦截器注入条件；
+  客服侧（申请/查看/到扫）跨租户，方法上标 @InterceptorIgnore。
+  两条数据库兜底：chk_grant_window（to > from）、chk_grant_24h（to <= from + 24h）。
+-->
+<mapper namespace="com.teamcollab.mapper.support.SupportGrantMapper">
+
+    <sql id="Columns">
+        id, tenant_id, ticket_id, grantee_id, granter_id, scope, reason, request_status,
+        requested_by, approved_by, approved_at, reject_reason, effective_from, effective_to,
+        status, revoke_time, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.SupportGrantEntity">
+        INSERT INTO support_grant (id, tenant_id, ticket_id, grantee_id, granter_id, scope, reason,
+                                   request_status, requested_by, approved_by, approved_at,
+                                   reject_reason, effective_from, effective_to, status,
+                                   revoke_time, create_time)
+        VALUES (#{id}, #{tenantId}, #{ticketId}, #{granteeId}, #{granterId}, #{scope}, #{reason},
+                #{requestStatus}, #{requestedBy}, #{approvedBy}, #{approvedAt},
+                #{rejectReason}, #{effectiveFrom}, #{effectiveTo}, #{status},
+                #{revokeTime}, NOW())
+    </insert>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.SupportGrantEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_grant
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByIdAcrossTenant" resultType="com.teamcollab.pojo.entity.SupportGrantEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_grant
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByTicketAcrossTenant" resultType="com.teamcollab.pojo.entity.SupportGrantEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_grant
+        WHERE ticket_id = #{ticketId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectByTenant" resultType="com.teamcollab.pojo.entity.SupportGrantEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_grant
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByTenant" resultType="long">
+        SELECT COUNT(1)
+        FROM support_grant
+    </select>
+
+    <!-- 批准：把申请状态与生效状态一起推进，别人重复点只影响 0 行 -->
+    <update id="approve">
+        UPDATE support_grant
+        SET request_status = 'APPROVED',
+            status = 'ACTIVE',
+            approved_by = #{approvedBy},
+            approved_at = NOW()
+        WHERE id = #{id}
+          AND request_status = 'REQUESTED'
+    </update>
+
+    <update id="reject">
+        UPDATE support_grant
+        SET request_status = 'REJECTED',
+            status = 'REVOKED',
+            approved_by = #{approvedBy},
+            approved_at = NOW(),
+            reject_reason = #{reason}
+        WHERE id = #{id}
+          AND request_status = 'REQUESTED'
+    </update>
+
+    <update id="revoke">
+        UPDATE support_grant
+        SET status = 'REVOKED',
+            request_status = 'REVOKED',
+            revoke_time = #{at}
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="expire">
+        UPDATE support_grant
+        SET status = 'EXPIRED',
+            request_status = 'EXPIRED'
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+    </update>
+
+    <!--
+      扫出已过期但仍标 ACTIVE 的授权。
+      必须同时满足 request_status='APPROVED'：未批准的申请不算生效，不能当成"过期"处理。
+    -->
+    <select id="selectExpiredActive" resultType="com.teamcollab.pojo.entity.SupportGrantEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM support_grant
+        WHERE status = 'ACTIVE'
+          AND request_status = 'APPROVED'
+          AND effective_to &lt;= #{now}
+        ORDER BY effective_to ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countActive" resultType="int">
+        SELECT COUNT(1)
+        FROM support_grant
+        WHERE grantee_id = #{granteeId}
+          AND tenant_id = #{tenantId}
+          AND status = 'ACTIVE'
+          AND request_status = 'APPROVED'
+          AND effective_to &gt; #{now}
+    </select>
+
+</mapper>

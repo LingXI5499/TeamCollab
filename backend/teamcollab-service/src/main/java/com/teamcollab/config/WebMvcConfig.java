@@ -2,11 +2,14 @@ package com.teamcollab.config;
 
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.teamcollab.interceptor.ProjectContextInterceptor;
 import com.teamcollab.interceptor.TenantHeaderInterceptor;
 import com.teamcollab.properties.TenantProperties;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -18,9 +21,12 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebMvcConfig implements WebMvcConfigurer {
 
     private final TenantProperties tenantProperties;
+    private final ProjectContextInterceptor projectContextInterceptor;
 
-    public WebMvcConfig(TenantProperties tenantProperties) {
+    public WebMvcConfig(TenantProperties tenantProperties,
+                        @Lazy ProjectContextInterceptor projectContextInterceptor) {
         this.tenantProperties = tenantProperties;
+        this.projectContextInterceptor = projectContextInterceptor;
     }
 
     /**
@@ -53,6 +59,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/api/users",
                         "/api/verification-codes",
                         "/api/verification-code-checks");
+        // 项目上下文必须排在租户之后：先确定团队，再补项目角色权限
+        registry.addInterceptor(projectContextInterceptor)
+                .addPathPatterns("/api/**")
+                .excludePathPatterns(
+                        "/api/sessions",
+                        "/api/sessions/current",
+                        "/api/users",
+                        "/api/verification-codes",
+                        "/api/verification-code-checks");
     }
 
     /**
@@ -66,10 +81,16 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer longToStringCustomizer() {
         return builder -> {
-            SimpleModule module = new SimpleModule();
-            module.addSerializer(Long.class, ToStringSerializer.instance);
-            module.addSerializer(Long.TYPE, ToStringSerializer.instance);
-            builder.modules(module);
+            // 这里不能直接用 builder.modules(...)：那是"替换全部模块"，
+            // 会把 Spring Boot 默认注册的 JavaTimeModule 一起冲掉，
+            // 导致 LocalDateTime 响应全部 500。改为在构建完成后显式注册。
+            builder.postConfigurer(mapper -> {
+                mapper.registerModule(new JavaTimeModule());
+                SimpleModule module = new SimpleModule();
+                module.addSerializer(Long.class, ToStringSerializer.instance);
+                module.addSerializer(Long.TYPE, ToStringSerializer.instance);
+                mapper.registerModule(module);
+            });
         };
     }
 }

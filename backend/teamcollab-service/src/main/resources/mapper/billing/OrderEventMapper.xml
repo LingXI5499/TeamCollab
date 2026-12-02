@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  订单事件时间线 SQL。
+  order_event 的 tenant_id 可为空（渠道回调写入时还没有租户上下文），
+  已在 ignore-tables 中声明，因此这里必须自己带条件：按 order_no 查，
+  order_no 本身全局唯一，不需要再拼 tenant_id。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.OrderEventMapper">
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.OrderEventEntity">
+        INSERT INTO order_event (id, tenant_id, order_no, event_type, from_status, to_status,
+                                 operator_type, operator_id, payload, create_time)
+        VALUES (#{id}, #{tenantId}, #{orderNo}, #{eventType}, #{fromStatus}, #{toStatus},
+                #{operatorType}, #{operatorId}, #{payload}, NOW())
+    </insert>
+
+    <!-- 时间线按发生先后正序返回，前端直接顺序渲染 -->
+    <select id="selectByOrderNo" resultType="com.teamcollab.pojo.entity.OrderEventEntity">
+        SELECT id, tenant_id, order_no, event_type, from_status, to_status,
+               operator_type, operator_id, payload, create_time
+        FROM order_event
+        WHERE order_no = #{orderNo}
+        ORDER BY id ASC
+    </select>
+
+</mapper>

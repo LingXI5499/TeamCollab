@@ -1,6 +1,7 @@
 package com.teamcollab.job;
 
 import com.teamcollab.mapper.outbox.OutboxEventMapper;
+import com.teamcollab.mq.LocalEventBus;
 import com.teamcollab.service.outbox.OutboxService;
 import com.teamcollab.pojo.entity.OutboxEventEntity;
 import com.teamcollab.properties.MqProperties;
@@ -8,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,15 +51,19 @@ public class OutboxRelayJob {
     private final OutboxService outboxService;
     private final RabbitTemplate rabbitTemplate;
     private final MqProperties mqProperties;
+    // memory 模式下才有这个 bean；rabbit 模式取到 null
+    private final ObjectProvider<LocalEventBus> localEventBus;
 
     public OutboxRelayJob(OutboxEventMapper mapper,
                           OutboxService outboxService,
                           RabbitTemplate rabbitTemplate,
-                          MqProperties mqProperties) {
+                          MqProperties mqProperties,
+                          ObjectProvider<LocalEventBus> localEventBus) {
         this.mapper = mapper;
         this.outboxService = outboxService;
         this.rabbitTemplate = rabbitTemplate;
         this.mqProperties = mqProperties;
+        this.localEventBus = localEventBus;
     }
 
     /**
@@ -115,6 +121,21 @@ public class OutboxRelayJob {
     private boolean publish(OutboxEventEntity event) {
         try {
             String body = outboxService.envelope(event);
+
+            // memory 模式：直接交给进程内总线，不经过 AMQP。
+            // 仍然沿用 outbox 表做状态机（PENDING→SENT/重试），所以业务侧完全无感。
+            LocalEventBus bus = localEventBus.getIfAvailable();
+            if (bus != null && "memory".equalsIgnoreCase(mqProperties.getMode())) {
+                try {
+                    bus.dispatch(event.getRoutingKey(), body);
+                    return true;
+                } catch (Exception e) {
+                    log.warn("本地投递失败 eventId={} routingKey={} err={}",
+                            event.getEventId(), event.getRoutingKey(), e.getMessage());
+                    return false;
+                }
+            }
+
             CorrelationData correlation = new CorrelationData(event.getEventId());
 
             rabbitTemplate.convertAndSend(

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  订阅权益快照 SQL。
+  本表有 tenant_id，租户条件由 TenantLineInnerInterceptor 自动追加，
+  这里<b>不再手写</b> tenant_id 条件（手写会变成 tenant_id = ? AND tenant_id = ?）。
+  索引：uk_tenant_seq(tenant_id, seq)、idx_tenant_status(tenant_id, status)。
+-->
+<mapper namespace="com.teamcollab.mapper.billing.TenantSubscriptionMapper">
+
+    <sql id="Columns">
+        id, tenant_id, seq, prev_id, plan_code, plan_version, seat_limit, project_limit,
+        feature_json, period_start, period_end, status, source_order_no, create_time
+    </sql>
+
+    <!--
+      最新 ACTIVE：按 seq 倒序取一条，命中 idx_tenant_status(tenant_id, status)。
+      租户条件由拦截器注入，这里不手写，否则会叠加成 tenant_id = ? AND tenant_id = ?。
+    -->
+    <select id="selectLatestActive" resultType="com.teamcollab.pojo.entity.TenantSubscriptionEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM tenant_subscription
+        WHERE status = 'ACTIVE'
+        ORDER BY seq DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectById" resultType="com.teamcollab.pojo.entity.TenantSubscriptionEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM tenant_subscription
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectMaxSeq" resultType="java.lang.Integer">
+        SELECT MAX(seq)
+        FROM tenant_subscription
+    </select>
+
+    <select id="selectHistory" resultType="com.teamcollab.pojo.entity.TenantSubscriptionEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM tenant_subscription
+        ORDER BY seq DESC
+        LIMIT #{limit}
+    </select>
+
+    <insert id="insert" parameterType="com.teamcollab.pojo.entity.TenantSubscriptionEntity">
+        INSERT INTO tenant_subscription (id, tenant_id, seq, prev_id, plan_code, plan_version,
+                                         seat_limit, project_limit, feature_json, period_start,
+                                         period_end, status, source_order_no, create_time)
+        VALUES (#{id}, #{tenantId}, #{seq}, #{prevId}, #{planCode}, #{planVersion},
+                #{seatLimit}, #{projectLimit}, #{featureJson}, #{periodStart},
+                #{periodEnd}, #{status}, #{sourceOrderNo}, NOW())
+    </insert>
+
+    <update id="supersede">
+        UPDATE tenant_subscription
+        SET status = 'SUPERSEDED'
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="revoke">
+        UPDATE tenant_subscription
+        SET status = 'REVOKED'
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+    </update>
+
+    <!--
+      到期日在 deadline 之前且仍 ACTIVE：续费提醒与催收扫描的输入。
+      这是 Job 调用，没有登录租户上下文，必须跳过租户拦截器跨租户扫；
+      调用方拿到 tenantId 后再用 TenantContext.runAs 切到具体租户做后续写操作。
+    -->
+    <select id="selectExpiring" resultType="com.teamcollab.pojo.entity.TenantSubscriptionEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM tenant_subscription
+        WHERE status = 'ACTIVE'
+          AND period_end &lt;= #{deadline}
+        ORDER BY period_end ASC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

@@ -162,16 +162,39 @@ const flatNav = computed(() => {
   return flat.length ? flat : FALLBACK_NAV
 })
 
-/** 按业务分段，组内保持后端菜单顺序，未知路径落到"其他" */
-const GROUP_ORDER = ['工作', '交付', '团队', '商业', '平台', '设置', '其他']
+/** 侧栏分组：先按业务域分段，再按页面职能细分，避免平台端 12 个入口挤在一个“平台”组里 */
+const GROUP_ORDER = [
+  '我的工作',
+  '项目交付',
+  '团队协作',
+  '商业服务',
+  '治理与审计',
+  '团队设置',
+  '平台运营',
+  '商业财务',
+  '客户服务',
+  '平台治理',
+  '其他'
+]
 
 function groupOf(path: string) {
-  if (path.startsWith('/workbench')) return '工作'
-  if (/^\/(projects|tasks|plans)/.test(path)) return '交付'
-  if (/^\/(team|notices|chat|files|docs)/.test(path)) return '团队'
-  if (/^\/(billing|support|audit|exports)/.test(path)) return '商业'
-  if (path.startsWith('/platform')) return '平台'
-  if (path.startsWith('/settings')) return '设置'
+  // 平台端：按“运营 / 财务 / 服务 / 治理”拆开，角色权限与审计统一进治理
+  if (path.startsWith('/platform')) {
+    if (/^\/platform\/(dashboard|tenants|onboarding)/.test(path)) return '平台运营'
+    if (/^\/platform\/(plans|orders|refunds)/.test(path)) return '商业财务'
+    if (/^\/platform\/(tickets)/.test(path)) return '客户服务'
+    if (/^\/platform\/(templates|roles|permissions|menus|admins|audit)/.test(path)) return '平台治理'
+    return '平台治理'
+  }
+
+  // 团队端：工作台/通知是个人入口；项目、任务、计划、文件是交付；聊天/成员/模板是协作
+  if (/^\/(workbench|notices)/.test(path)) return '我的工作'
+  if (/^\/(projects|tasks|plans|files|docs)/.test(path)) return '项目交付'
+  if (/^\/(chat|team\/(overview|members|templates))/.test(path)) return '团队协作'
+  if (/^\/(billing|support)/.test(path)) return '商业服务'
+  if (/^\/(audit|exports)/.test(path)) return '治理与审计'
+  if (/^\/(settings|team\/settings)/.test(path)) return '团队设置'
+  if (path.startsWith('/team')) return '团队协作'
   return '其他'
 }
 
@@ -334,7 +357,9 @@ async function onCommand(command: string) {
 }
 
 .nav-group + .nav-group {
-  margin-top: 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .nav-label {

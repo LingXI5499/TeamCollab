@@ -425,7 +425,9 @@ export const taskApi = {
   /** 待我验收 */
   toVerify: () => http.get<unknown, unknown>('/users/me/task-verifications'),
 
-  detail: (id: string) => http.get<unknown, unknown>(`/tasks/${id}`),
+  // 任务详情要求项目上下文：列表接口是跨项目的，详情必须显式带上所属项目
+  detail: (id: string, projectId?: string) =>
+    http.get<unknown, unknown>(`/tasks/${id}`, projectId ? { headers: { 'X-Project-Id': projectId } } : undefined),
 
   create: (payload: {
     projectId: string

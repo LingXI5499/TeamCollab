@@ -63,8 +63,8 @@
         </AppTable>
       </el-tab-pane>
 
-      <!-- 只读授权：客服申请查看业务数据时，租户 OWNER/ADMIN 在这里批准 -->
-      <el-tab-pane label="客服只读授权" name="grants">
+      <!-- 只读授权只有 OWNER/ADMIN 能审批，普通成员的工单页不展示这个 Tab，避免无权限请求刷屏 -->
+      <el-tab-pane v-if="canApproveGrants" label="客服只读授权" name="grants">
         <el-alert
           type="warning"
           :closable="false"
@@ -196,10 +196,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import AppTable from '@/components/AppTable.vue'
 import { HttpError } from '@/api/http'
+import { usePermissionStore } from '@/stores/permission'
 import {
   supportApi,
   TICKET_CATEGORY,
@@ -217,6 +218,9 @@ import {
  *   授权——客服要查业务数据，客户授权（≤24h，可撤销）
  */
 const tab = ref('tickets')
+const perm = usePermissionStore()
+// 与服务端 GrantController 的 team:settings:edit 对齐：只有能审批的人看到授权 Tab
+const canApproveGrants = computed(() => perm.hasPerm('team:settings:edit'))
 
 // ===== 工单 =====
 const loading = ref(false)
@@ -382,7 +386,8 @@ async function revoke(row: GrantVO) {
 
 onMounted(() => {
   load()
-  loadGrants()
+  // 无审批权限的成员不请求授权列表，否则服务端 403 会弹“无权限”
+  if (canApproveGrants.value) loadGrants()
 })
 </script>
 

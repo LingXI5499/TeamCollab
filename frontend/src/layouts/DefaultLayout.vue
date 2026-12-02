@@ -128,22 +128,13 @@ const today = computed(() => {
 
 const FALLBACK_NAV = [
   { name: '工作台', path: '/workbench' },
-  { name: '团队概览', path: '/team/overview' },
-  { name: '项目', path: '/projects' },
-  { name: '项目模板', path: '/team/templates' },
-  { name: '任务看板', path: '/tasks' },
-  { name: '周 / 日计划', path: '/plans' },
-  { name: '团队群聊', path: '/chat' },
-  { name: '项目文件', path: '/files' },
-  { name: '成员与席位', path: '/team/members' },
-  { name: '团队设置', path: '/team/settings' },
-  { name: '套餐与账单', path: '/billing' },
-  { name: '客服工单', path: '/support' },
+  { name: '计划', path: '/plans' },
   { name: '通知中心', path: '/notices' },
-  { name: '审计日志', path: '/audit' },
-  { name: '导出中心', path: '/exports' },
-  { name: '角色与权限', path: '/settings/roles' },
-  { name: '登录设备', path: '/settings/sessions' }
+  { name: '项目', path: '/projects' },
+  { name: '任务看板', path: '/tasks' },
+  { name: '团队群聊', path: '/chat' },
+  { name: '团队成员', path: '/team/members' },
+  { name: '客服工单', path: '/support' }
 ]
 
 const flatNav = computed(() => {
@@ -162,39 +153,27 @@ const flatNav = computed(() => {
   return flat.length ? flat : FALLBACK_NAV
 })
 
-/** 侧栏分组：先按业务域分段，再按页面职能细分，避免平台端 12 个入口挤在一个“平台”组里 */
+/** 侧栏分组：团队三段、平台三段，最多三个入口一组，避免层级糊成一片 */
 const GROUP_ORDER = [
   '我的工作',
   '项目交付',
   '团队协作',
-  '商业服务',
-  '治理与审计',
-  '团队设置',
   '平台运营',
-  '商业财务',
-  '客户服务',
   '平台治理',
+  '客户服务',
   '其他'
 ]
 
 function groupOf(path: string) {
-  // 平台端：按“运营 / 财务 / 服务 / 治理”拆开，角色权限与审计统一进治理
   if (path.startsWith('/platform')) {
-    if (/^\/platform\/(dashboard|tenants|onboarding)/.test(path)) return '平台运营'
-    if (/^\/platform\/(plans|orders|refunds)/.test(path)) return '商业财务'
+    if (/^\/platform\/tenants/.test(path)) return '平台运营'
     if (/^\/platform\/(tickets)/.test(path)) return '客户服务'
-    if (/^\/platform\/(templates|roles|permissions|menus|admins|audit)/.test(path)) return '平台治理'
     return '平台治理'
   }
 
-  // 团队端：工作台/通知是个人入口；项目、任务、计划、文件是交付；聊天/成员/模板是协作
-  if (/^\/(workbench|notices)/.test(path)) return '我的工作'
-  if (/^\/(projects|tasks|plans|files|docs)/.test(path)) return '项目交付'
-  if (/^\/(chat|team\/(overview|members|templates))/.test(path)) return '团队协作'
-  if (/^\/(billing|support)/.test(path)) return '商业服务'
-  if (/^\/(audit|exports)/.test(path)) return '治理与审计'
-  if (/^\/(settings|team\/settings)/.test(path)) return '团队设置'
-  if (path.startsWith('/team')) return '团队协作'
+  if (/^\/(workbench|plans|notices)/.test(path)) return '我的工作'
+  if (/^\/(projects|tasks)/.test(path)) return '项目交付'
+  if (/^\/(chat|support|team\/members)/.test(path)) return '团队协作'
   return '其他'
 }
 
@@ -225,14 +204,10 @@ const ICONS: Array<[RegExp, string]> = [
   [/^\/plans/, 'calendar'],
   [/^\/team/, 'users'],
   [/^\/notices/, 'bell'],
-  [/^\/billing/, 'card'],
   [/^\/support/, 'lifebuoy'],
-  [/^\/audit/, 'shield'],
-  [/^\/exports/, 'download'],
+  [/^\/chat/, 'message'],
   [/^\/platform/, 'building'],
-  [/^\/settings/, 'sliders'],
-  [/^\/files|^\/docs/, 'file'],
-  [/^\/chat/, 'message']
+  [/^\/settings/, 'sliders']
 ]
 
 function iconFor(path: string) {
@@ -243,7 +218,6 @@ const avatarLetter = computed(() => (userStore.displayName || 'T').slice(0, 1).t
 
 const ROLE_LABEL: Record<string, string> = {
   OWNER: '组长 / 所有者',
-  ADMIN: '团队管理员',
   MEMBER: '团队成员'
 }
 
@@ -256,7 +230,7 @@ const roleLabel = computed(() => {
 const isPlatform = computed(() => userStore.user?.principalType === 'PLATFORM_ADMIN')
 
 // 平台账号没有 /workbench 权限，品牌位必须回平台首屏，否则点一次弹一次 403。
-const homePath = computed(() => (isPlatform.value ? '/platform/dashboard' : '/workbench'))
+const homePath = computed(() => (isPlatform.value ? '/platform/tenants' : '/workbench'))
 
 async function onSwitchTenant(tenantId: string) {
   await userStore.switchTenant(tenantId)

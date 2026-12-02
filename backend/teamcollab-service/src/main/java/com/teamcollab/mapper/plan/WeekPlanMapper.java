@@ -21,4 +21,7 @@ public interface WeekPlanMapper extends BaseMapper<WeekPlanEntity> {
     WeekPlanEntity selectByUnique(@Param("memberId") Long memberId,
                                   @Param("projectId") Long projectId,
                                   @Param("weekStart") LocalDate weekStart);
+
+    // 发布只改状态，用显式版本条件避免 BaseMapper 乐观锁参数缺失
+    int publishWeek(@Param("id") Long id, @Param("version") Integer version);
 }

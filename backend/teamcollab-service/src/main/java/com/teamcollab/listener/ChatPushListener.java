@@ -2,15 +2,18 @@ package com.teamcollab.listener;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rabbitmq.client.Channel;
 import com.teamcollab.service.chat.ChatPushService;
 import com.teamcollab.service.common.IdempotentService;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+
+import java.io.IOException;
 
 // 群聊推送消费者：绑定 chat.message.created（单活消费者，保证推送顺序）。
 // 消息落库与 outbox 写入都在发送接口里完成，这里只负责"推给各实例"。
 @Component
-@RabbitListener(queues = "${teamcollab.mq.queues.chat-push:q.chat.push}")
 public class ChatPushListener extends AbstractIdempotentListener {
 
     private final ChatPushService chatPushService;
@@ -20,6 +23,13 @@ public class ChatPushListener extends AbstractIdempotentListener {
                             ChatPushService chatPushService) {
         super(idempotentService, objectMapper);
         this.chatPushService = chatPushService;
+    }
+
+    // 注解必须落在方法上；类级 @RabbitListener 配 ChannelAwareMessageListener 不会注册处理器
+    @Override
+    @RabbitListener(queues = "${teamcollab.mq.queues.chat-push:q.chat.push}")
+    public void onMessage(Message message, Channel channel) throws IOException {
+        super.onMessage(message, channel);
     }
 
     @Override

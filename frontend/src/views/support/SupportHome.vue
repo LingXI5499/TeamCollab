@@ -63,7 +63,7 @@
         </AppTable>
       </el-tab-pane>
 
-      <!-- 只读授权只有 OWNER/ADMIN 能审批，普通成员的工单页不展示这个 Tab，避免无权限请求刷屏 -->
+      <!-- 只读授权只有组长能审批，普通成员的工单页不展示这个 Tab，避免无权限请求刷屏 -->
       <el-tab-pane v-if="canApproveGrants" label="客服只读授权" name="grants">
         <el-alert
           type="warning"
@@ -141,12 +141,9 @@
         <el-form-item label="问题描述" required>
           <el-input v-model="form.content" type="textarea" :rows="5" maxlength="2000" show-word-limit />
         </el-form-item>
-        <el-form-item label="关联订单">
-          <el-input v-model="form.relatedOrderNo" placeholder="选填，账单类问题建议填写" />
-        </el-form-item>
         <el-form-item label="需要授权">
           <el-switch v-model="form.needGrant" />
-          <span class="hint">账单/数据核对类问题，客服可能需要只读授权</span>
+          <span class="hint">排查数据问题时，客服可能需要临时只读授权</span>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -237,7 +234,6 @@ const form = reactive({
   priority: 'NORMAL',
   title: '',
   content: '',
-  relatedOrderNo: '',
   needGrant: false
 })
 
@@ -287,14 +283,12 @@ async function submit() {
       priority: form.priority,
       title: form.title,
       content: form.content,
-      relatedOrderNo: form.relatedOrderNo || undefined,
       needGrant: form.needGrant ? 1 : 0
     })
     ElMessage.success('工单已提交，客服会尽快响应')
     createVisible.value = false
     form.title = ''
     form.content = ''
-    form.relatedOrderNo = ''
     form.needGrant = false
     reload()
   } catch (e) {

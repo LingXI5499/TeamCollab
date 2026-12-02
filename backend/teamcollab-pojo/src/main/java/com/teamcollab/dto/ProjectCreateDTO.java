@@ -1,11 +1,10 @@
 package com.teamcollab.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-// 创建项目入参：模板初始化角色与阶段
+// 创建项目入参：项目内固定生成四个阶段，不再选择模板
 @Data
 public class ProjectCreateDTO {
 
@@ -18,9 +17,6 @@ public class ProjectCreateDTO {
     private String goal;
 
     private String description;
-
-    @NotNull(message = "请选择项目模板")
-    private Long templateId;
 
     private String industry;
 

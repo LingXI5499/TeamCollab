@@ -5,12 +5,10 @@
         <p class="eyebrow">PROJECTS</p>
         <h1>项目</h1>
         <p class="sub">
-          我参与的全部项目。每个项目一套独立的角色、权限与菜单；同一个我在不同项目里角色不同，权限也不同。
+          我参与的全部项目。项目内只区分负责人和成员，点卡片进入任务看板。
         </p>
       </div>
       <div class="head-actions">
-        <el-button @click="exportProjects">导出</el-button>
-        <el-button @click="router.push('/team/templates')">项目模板</el-button>
         <el-button v-if="perm.hasPerm('team:project:create')" type="primary" @click="router.push('/projects/create')">
           新建项目
         </el-button>
@@ -34,7 +32,7 @@
         :class="{ active: viewMode === 'all' }"
         @click="viewMode = 'all'"
       >
-        项目与模板 <span class="tab-count">{{ rows.length }}</span>
+        全部项目 <span class="tab-count">{{ rows.length }}</span>
       </button>
     </div>
 
@@ -179,7 +177,7 @@
         </el-table-column>
         <el-table-column prop="phaseCount" label="阶段" width="72" align="center" />
         <el-table-column prop="ownerName" label="负责人" width="96" />
-        <el-table-column label="我的角色" width="170">
+        <el-table-column label="我的角色" width="140">
           <template #default="{ row }">
             <div v-if="myRoles(row).length" class="role-tags">
               <el-tag v-for="role in myRoles(row)" :key="role" size="small" effect="plain">
@@ -201,13 +199,10 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="146" fixed="right">
+        <el-table-column label="操作" width="90" fixed="right">
           <template #default="{ row }">
             <el-button v-if="myRoles(row).length" link type="primary" @click="openBoard(row)">看板</el-button>
-            <el-button v-if="canConfigRoles(row)" link type="primary" @click="router.push(`/projects/${row.id}/roles`)">
-              角色配置
-            </el-button>
-            <span v-else-if="!myRoles(row).length" class="muted-action">只读</span>
+            <span v-else class="muted-action">只读</span>
           </template>
         </el-table-column>
       </el-table>
@@ -235,7 +230,7 @@ import { usePermissionStore } from '@/stores/permission'
 import { useUserStore } from '@/stores/user'
 
 /**
- * 项目列表：原型里的「项目」卡片视图与「项目与模板」表格合并成两个 Tab。
+ * 项目列表：卡片视图展示我的项目与团队其他项目，不再有项目模板入口。
  *
  * 数据源 GET /api/projects 已带 phaseCount、taskCount、doneTaskCount，
  * 卡片进度直接算，不为每张卡片单独打统计接口。
@@ -296,13 +291,11 @@ const filteredMine = computed(() => filterByKeyword(myProjects.value))
 const filteredOthers = computed(() => filterByKeyword(otherProjects.value))
 
 const metrics = computed(() => {
-  const roles = myProjects.value.flatMap((row) => myRoles(row))
-  const roleTypes = new Set(roles).size
   return [
     { label: '我参与', value: myProjects.value.length, note: `团队共 ${rows.value.length} 个项目` },
     { label: '我负责', value: myProjects.value.filter((row) => myRoles(row).includes('PROJECT_LEAD')).length, note: '可直接验收' },
     { label: '待我验收', value: verifyCount.value, note: '跨项目汇总' },
-    { label: '我的角色类型', value: roleTypes, note: '按项目独立计算' }
+    { label: '团队项目', value: rows.value.length, note: '含我未加入的项目' }
   ]
 })
 
@@ -353,20 +346,13 @@ function industryLabel(industry?: string) {
   )[industry || ''] || industry || '未设类型'
 }
 
-function canConfigRoles(row: ProjectRow) {
-  if (perm.hasPerm('team:role:manage')) {
-    return true
-  }
-  return myRoles(row).includes('PROJECT_LEAD')
-}
-
 function myRoles(row: ProjectRow) {
   return userStore.user?.projectRoles?.find((item) => String(item.projectId) === String(row.id))?.roles || []
 }
 
 function projectRoleLabel(role: string) {
   return (
-    { PROJECT_LEAD: '项目负责人', PROJECT_MEMBER: '项目成员', PROJECT_VIEWER: '项目观察员' } as Record<string, string>
+    { PROJECT_LEAD: '项目负责人', PROJECT_MEMBER: '项目成员' } as Record<string, string>
   )[role] || role
 }
 
@@ -374,7 +360,6 @@ function roleMeta(row: ProjectRow) {
   const roles = myRoles(row)
   if (roles.includes('PROJECT_LEAD')) return { label: '我负责', type: 'warning' as const }
   if (roles.includes('PROJECT_MEMBER')) return { label: '我参与', type: 'success' as const }
-  if (roles.includes('PROJECT_VIEWER')) return { label: '我观察', type: 'info' as const }
   return { label: '未加入', type: 'info' as const }
 }
 
@@ -382,29 +367,6 @@ function openBoard(row: ProjectRow) {
   if (!myRoles(row).length) return
   tokenStore.saveProject(row.id)
   router.push({ path: '/tasks', query: { projectId: row.id } })
-}
-
-function exportProjects() {
-  const header = ['项目编号', '项目名称', '我的角色', '负责人', '状态', '任务数', '已完成']
-  const lines = rows.value.map((row) => [
-    row.projectCode,
-    row.projectName,
-    myRoles(row).map(projectRoleLabel).join(' / ') || '未加入',
-    row.ownerName || '',
-    statusMeta(row.status).label,
-    String(row.taskCount || 0),
-    String(row.doneTaskCount || 0)
-  ])
-  const csv = [header, ...lines]
-    .map((line) => line.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(','))
-    .join('\n')
-  const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `项目清单-${new Date().toISOString().slice(0, 10)}.csv`
-  link.click()
-  URL.revokeObjectURL(url)
 }
 
 async function load() {

@@ -1,12 +1,12 @@
 -- ============================================================================
--- TeamCollab · 种子数据
+-- TeamCollab · 种子数据（精简版）
 -- ----------------------------------------------------------------------------
 -- 前提   已执行 01-schema.sql
 -- 执行   mysql -u root -p teamcollab < database/03-seed.sql
 -- 特性   幂等：主数据 ON DUPLICATE KEY UPDATE，关联表 INSERT IGNORE，可重复执行
--- 内容   权限目录 77 条（平台 35 / 租户 24 / 项目 18）
---        平台 2 角色 2 账号、4 档套餐、10 项平台菜单
---        星舟科技 1 租户 12 成员 9 项目，含阶段/任务/计划/订单/退款/工单/审计
+-- 口径   平台 2 角色（超管/客服）；租户 2 角色（组长/成员）；项目 2 角色（负责人/成员）
+--        只保留工作台、项目、任务、计划、群聊、通知、成员、客服八个入口
+--        项目不选模板，创建时固定生成四个阶段
 -- 密码   所有账号演示口令统一 TeamCollab@2026；生产部署前必须替换为真实用户密码
 -- ============================================================================
 
@@ -144,31 +144,22 @@ WHERE r.role_code = 'PLATFORM_SUPPORT' AND p.scope = 'PLATFORM'
   );
 
 INSERT INTO platform_menu (menu_code, parent_id, menu_name, route_path, perm_code, sort_no, visible) VALUES
-('platform:dashboard',  0, '运营看板',     '/platform/dashboard',  'platform:dashboard:view',  10, 1),
 ('platform:tenants',    0, '租户管理',     '/platform/tenants',    'platform:tenant:list',     20, 1),
-('platform:offboarding',0, '租户注销',     '/platform/offboarding','platform:tenant:manage',   25, 1),
-('platform:onboarding', 0, '开通与初始化', '/platform/onboarding', 'platform:onboarding:view', 30, 1),
-('platform:roles',      0, '角色管理',     '/platform/roles',      'platform:role:view',       40, 1),
-('platform:permissions',0, '权限管理',     '/platform/permissions','platform:permission:view', 50, 1),
-('platform:menus',      0, '菜单管理',     '/platform/menus',      'platform:menu:view',       60, 1),
-('platform:admins',     0, '平台账号',     '/platform/admins',     'platform:admin:view',      70, 1),
-('platform:plans',      0, '套餐与优惠券', '/platform/plans',      'platform:plan:view',       80, 1),
-('platform:orders',     0, '订单与财务',   '/platform/orders',     'platform:order:view',      90, 1),
-('platform:audit',      0, '平台审计',     '/platform/audit',      'platform:audit:view',     100, 1)
+('platform:admins',     0, '平台账号',     '/platform/admins',     'platform:admin:view',      40, 1),
+('platform:tickets',    0, '客服工单台',   '/platform/tickets',    'platform:ticket:view',     50, 1)
 ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), route_path = VALUES(route_path),
     perm_code = VALUES(perm_code), sort_no = VALUES(sort_no), visible = VALUES(visible);
 
--- 超管可见 11 项
+-- 超管可见 3 项
 INSERT IGNORE INTO platform_role_menu (role_id, menu_id, visible)
 SELECT r.id, m.id, 1 FROM platform_role r, platform_menu m
 WHERE r.role_code = 'PLATFORM_SUPER_ADMIN' AND m.is_deleted = 0;
 
--- 客服可见 6 项：不做 RBAC 分配，菜单里隐藏角色/权限/菜单/账号
+-- 客服可见 2 项：租户与工单；平台账号管理归超管
 INSERT IGNORE INTO platform_role_menu (role_id, menu_id, visible)
 SELECT r.id, m.id, 1 FROM platform_role r, platform_menu m
 WHERE r.role_code = 'PLATFORM_SUPPORT' AND m.is_deleted = 0
-  AND m.menu_code IN ('platform:dashboard','platform:tenants','platform:onboarding',
-                      'platform:plans','platform:orders','platform:audit');
+  AND m.menu_code IN ('platform:tenants','platform:tickets');
 
 -- ============================================================================
 -- 3. 套餐
@@ -249,8 +240,8 @@ SELECT @tenant_id, u.id, u.real_name, u.email, u.phone, v.dept, v.team_role, v.s
 FROM sys_user u
 JOIN (
     SELECT 'lin.zhiyuan@xingzhou.com' AS email, '产品 · 项目负责人' AS dept, 'OWNER'  AS team_role, 'ACTIVE'  AS seat_status, '2026-08-12 09:20:00' AS joined_at, '2026-12-01 09:12:00' AS last_active
-    UNION ALL SELECT 'zhou.yuan@xingzhou.com',    '前端 · 技术负责人', 'ADMIN',  'ACTIVE',  '2026-08-20 10:00:00', '2026-12-01 09:05:00'
-    UNION ALL SELECT 'su.wan@xingzhou.com',       '产品 · 官网方向',   'ADMIN',  'ACTIVE',  '2026-08-22 10:00:00', '2026-12-01 08:58:00'
+    UNION ALL SELECT 'zhou.yuan@xingzhou.com',    '前端 · 技术负责人', 'MEMBER', 'ACTIVE',  '2026-08-20 10:00:00', '2026-12-01 09:05:00'
+    UNION ALL SELECT 'su.wan@xingzhou.com',       '产品 · 官网方向',   'MEMBER', 'ACTIVE',  '2026-08-22 10:00:00', '2026-12-01 08:58:00'
     UNION ALL SELECT 'chen.fang@xingzhou.com',    '后端 · 交付负责人', 'MEMBER', 'ACTIVE',  '2026-09-01 10:00:00', '2026-12-01 09:20:00'
     UNION ALL SELECT 'gu.xiaoman@xingzhou.com',   '法务 · 合规方向',   'MEMBER', 'ACTIVE',  '2026-09-08 10:00:00', '2026-11-30 18:40:00'
     UNION ALL SELECT 'xu.che@xingzhou.com',       '数据 · 增长方向',   'MEMBER', 'ACTIVE',  '2026-09-12 10:00:00', '2026-12-01 09:30:00'
@@ -258,167 +249,77 @@ JOIN (
     UNION ALL SELECT 'zhao.ming@xingzhou.com',    '后端 · 搜索域',     'MEMBER', 'ACTIVE',  '2026-09-18 10:00:00', '2026-12-01 09:02:00'
     UNION ALL SELECT 'li.ke@xingzhou.com',        '测试 · 质量',       'MEMBER', 'ACTIVE',  '2026-09-20 10:00:00', '2026-12-01 09:18:00'
     UNION ALL SELECT 'tang.tang@xingzhou.com',    '前端 · 品牌视觉',   'MEMBER', 'ACTIVE',  '2026-09-26 10:00:00', '2026-11-30 17:50:00'
-    UNION ALL SELECT 'gu.yan@xingzhou.com',       '数据顾问（外部）',  'VIEWER', 'ACTIVE',  '2026-10-08 10:00:00', '2026-11-30 16:10:00'
-    UNION ALL SELECT 'jiang.ning@xingzhou.com',   '外部协作（只读）',  'VIEWER', 'INVITED', '2026-11-28 15:00:00', NULL
+    UNION ALL SELECT 'gu.yan@xingzhou.com',       '数据顾问（外部）',  'MEMBER', 'ACTIVE',  '2026-10-08 10:00:00', '2026-11-30 16:10:00'
+    UNION ALL SELECT 'jiang.ning@xingzhou.com',   '外部协作',          'MEMBER', 'INVITED', '2026-11-28 15:00:00', NULL
 ) v ON v.email = u.email
 ON DUPLICATE KEY UPDATE user_name = VALUES(user_name), dept = VALUES(dept),
     team_role = VALUES(team_role), seat_status = VALUES(seat_status), last_active = VALUES(last_active);
 
--- 团队角色：内置 4 个
+-- 团队角色：只保留 2 个（组长 / 成员）
 INSERT INTO tenant_role (tenant_id, role_code, role_name, role_type, data_scope, is_system, status, remark) VALUES
 (@tenant_id, 'TENANT_OWNER',  '组长 / 所有者', 'BUILTIN', 'TENANT', 1, 1, '唯一 OWNER：全团队 + 全部项目，可转让/解散，验收不可自验'),
-(@tenant_id, 'TENANT_ADMIN',  '团队管理员',   'BUILTIN', 'TENANT', 1, 1, '管成员、角色、项目与审计；不能支付、不能转让团队'),
-(@tenant_id, 'TENANT_MEMBER', '团队成员',     'BUILTIN', 'SELF',   1, 1, '在被授权项目内执行任务；建项目需申请'),
-(@tenant_id, 'TENANT_VIEWER', '观察员',       'BUILTIN', 'SELF',   1, 1, '只读被授权项目的看板、任务与计划')
+(@tenant_id, 'TENANT_MEMBER', '团队成员',     'BUILTIN', 'SELF',   1, 1, '在被授权项目内执行任务、写计划、参与群聊')
 ON DUPLICATE KEY UPDATE role_name = VALUES(role_name), data_scope = VALUES(data_scope),
     status = VALUES(status), remark = VALUES(remark);
 
 SET @role_owner  = (SELECT id FROM tenant_role WHERE tenant_id = @tenant_id AND role_code = 'TENANT_OWNER');
-SET @role_admin  = (SELECT id FROM tenant_role WHERE tenant_id = @tenant_id AND role_code = 'TENANT_ADMIN');
 SET @role_member = (SELECT id FROM tenant_role WHERE tenant_id = @tenant_id AND role_code = 'TENANT_MEMBER');
-SET @role_viewer = (SELECT id FROM tenant_role WHERE tenant_id = @tenant_id AND role_code = 'TENANT_VIEWER');
 
--- 成员绑定团队角色：内置身份与角色一一对应
+-- 成员绑定团队角色：只有 OWNER / MEMBER
 INSERT IGNORE INTO tenant_member_role (tenant_id, member_id, role_id)
 SELECT m.tenant_id, m.id,
-       CASE m.team_role WHEN 'OWNER' THEN @role_owner WHEN 'ADMIN' THEN @role_admin
-                        WHEN 'MEMBER' THEN @role_member ELSE @role_viewer END
+       CASE m.team_role WHEN 'OWNER' THEN @role_owner ELSE @role_member END
 FROM tenant_member m
 WHERE m.tenant_id = @tenant_id AND m.is_deleted = 0;
 
--- 团队菜单：route_path 必须与前端路由一致（前端 /workbench、/projects、/tasks…）
+-- 团队菜单：只保留工作台、项目、任务、计划、群聊、成员、通知、客服
 INSERT INTO tenant_menu (tenant_id, menu_code, parent_id, menu_name, route_path, perm_code, sort_no, visible, default_visible) VALUES
-(@tenant_id, 'team:workbench',     0, '工作台',     '/workbench',           'team:workbench:view',      10, 1, 1),
-(@tenant_id, 'team:projects',      0, '项目',       '/projects',            'team:project:view',        20, 1, 1),
-(@tenant_id, 'team:project-apply', 0, '项目申请',   '/team/project-apply',  'team:project:apply',       30, 0, 0),
-(@tenant_id, 'team:members',       0, '成员',       '/team/members',        'team:member:view',         40, 1, 1),
-(@tenant_id, 'team:roles',         0, '角色权限',   '/settings/roles',      'team:role:view',           50, 1, 1),
-(@tenant_id, 'team:menus',         0, '菜单配置',   '/team/menus',          'team:menu:manage',         60, 0, 0),
-(@tenant_id, 'team:plans',         0, '计划总览',   '/plans',               'team:plan:view',           70, 1, 1),
-(@tenant_id, 'team:tasks',         0, '任务',       '/tasks',               'team:task:view',           80, 1, 1),
-(@tenant_id, 'team:templates',     0, '项目模板',   '/team/templates',      'team:project:view',        90, 0, 0),
-(@tenant_id, 'team:billing',       0, '账单与套餐', '/billing',             'team:billing:view',       100, 1, 1),
-(@tenant_id, 'team:audit',         0, '审计日志',   '/audit',               'team:audit:view',         110, 1, 1),
-(@tenant_id, 'team:settings',      0, '团队设置',   '/team/settings',       'team:settings:edit',      120, 0, 0),
-(@tenant_id, 'team:notifications', 0, '通知中心',   '/notices',             'team:notification:view',  130, 1, 1),
-(@tenant_id, 'team:profile',       0, '个人资料',   '/team/profile',        NULL,                      140, 0, 0),
-(@tenant_id, 'team:help',          0, '帮助中心',   '/team/help',           NULL,                      150, 0, 0),
-(@tenant_id, 'team:support',       0, '客服工单',   '/support',             'team:support:ticket:view', 160, 1, 1),
-(@tenant_id, 'team:exports',       0, '导出中心',   '/exports',             'team:audit:view',         170, 1, 1)
+(@tenant_id, 'team:workbench',     0, '工作台',   '/workbench',      'team:workbench:view',      10, 1, 1),
+(@tenant_id, 'team:projects',      0, '项目',     '/projects',       'team:project:view',        20, 1, 1),
+(@tenant_id, 'team:tasks',         0, '任务',     '/tasks',          'team:task:view',           30, 1, 1),
+(@tenant_id, 'team:plans',         0, '计划',     '/plans',          'team:plan:view',           40, 1, 1),
+(@tenant_id, 'team:chat',          0, '团队群聊', '/chat',           'team:project:view',        50, 1, 1),
+(@tenant_id, 'team:members',       0, '成员',     '/team/members',   'team:member:view',         60, 1, 1),
+(@tenant_id, 'team:notifications', 0, '通知',     '/notices',        'team:notification:view',   70, 1, 1),
+(@tenant_id, 'team:support',       0, '客服工单', '/support',        'team:support:ticket:view', 80, 1, 1)
 ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), route_path = VALUES(route_path),
     perm_code = VALUES(perm_code), sort_no = VALUES(sort_no), visible = VALUES(visible),
     default_visible = VALUES(default_visible);
 
--- 团队角色权限：OWNER 24 / ADMIN 21 / MEMBER 10 / VIEWER 3
+-- 团队角色权限：OWNER 全量团队权限；MEMBER 只保留日常协作所需
 INSERT IGNORE INTO tenant_role_permission (tenant_id, role_id, perm_code)
 SELECT @tenant_id, @role_owner, p.perm_code FROM permission p WHERE p.scope = 'TENANT';
 
 INSERT IGNORE INTO tenant_role_permission (tenant_id, role_id, perm_code)
-SELECT @tenant_id, @role_admin, p.perm_code FROM permission p
-WHERE p.scope = 'TENANT' AND p.perm_code NOT IN
-      ('team:settings:transfer', 'team:billing:pay', 'team:menu:manage');
-
-INSERT IGNORE INTO tenant_role_permission (tenant_id, role_id, perm_code)
 SELECT @tenant_id, @role_member, p.perm_code FROM permission p
 WHERE p.scope = 'TENANT' AND p.perm_code IN
-      ('team:workbench:view','team:member:view','team:project:view','team:project:apply',
-       'team:role:view','team:plan:view','team:plan:manage','team:task:view',
+      ('team:workbench:view','team:member:view','team:project:view',
+       'team:plan:view','team:plan:manage','team:task:view',
        'team:attachment:upload','team:notification:view',
-       'team:support:ticket:create','team:support:ticket:view');
+       'team:support:ticket:create','team:support:ticket:view','team:notice:view');
 
-INSERT IGNORE INTO tenant_role_permission (tenant_id, role_id, perm_code)
-SELECT @tenant_id, @role_viewer, p.perm_code FROM permission p
-WHERE p.scope = 'TENANT' AND p.perm_code IN
-      ('team:workbench:view','team:project:view','team:plan:view');
-
--- 团队角色菜单：只授前端真实存在的页面
+-- 团队角色菜单：两种身份都能看到八个基础入口
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
 SELECT @tenant_id, @role_owner, m.id, 1 FROM tenant_menu m
 WHERE m.tenant_id = @tenant_id AND m.visible = 1;
 
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
-SELECT @tenant_id, @role_admin, m.id, 1 FROM tenant_menu m
-WHERE m.tenant_id = @tenant_id AND m.visible = 1 AND m.menu_code <> 'team:menus';
-
-INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
 SELECT @tenant_id, @role_member, m.id, 1 FROM tenant_menu m
-WHERE m.tenant_id = @tenant_id AND m.visible = 1 AND m.menu_code IN
-      ('team:workbench','team:projects','team:tasks','team:plans',
-       'team:members','team:notifications','team:support');
+WHERE m.tenant_id = @tenant_id AND m.visible = 1;
 
-INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
-SELECT @tenant_id, @role_viewer, m.id, 1 FROM tenant_menu m
-WHERE m.tenant_id = @tenant_id AND m.visible = 1 AND m.menu_code IN
-      ('team:workbench','team:projects','team:tasks','team:plans','team:notifications');
-
--- 江宁的待接受邀请
+-- 江宁的待接受邀请（团队成员）
 INSERT INTO tenant_invite (tenant_id, user_id, email, user_name, team_role, invite_code, inviter_id,
                            source, status, expire_time) VALUES
 (@tenant_id, (SELECT id FROM sys_user WHERE email = 'jiang.ning@xingzhou.com'),
- 'jiang.ning@xingzhou.com', '江宁', 'VIEWER', 'INV-XZ-20261128-001',
+ 'jiang.ning@xingzhou.com', '江宁', 'MEMBER', 'INV-XZ-20261128-001',
  (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = 'lin.zhiyuan@xingzhou.com'),
  'TEAM', 'PENDING', '2026-12-05 15:00:00')
 ON DUPLICATE KEY UPDATE status = VALUES(status), expire_time = VALUES(expire_time);
 
 -- ============================================================================
--- 6. 项目模板与角色模板
+-- 6. 项目模板已移除
+-- 新建项目由后端固定生成四个阶段和两个项目角色，不再维护模板/角色模板数据。
 -- ============================================================================
-INSERT INTO project_template (tmpl_code, tmpl_name, version, status, content_json, publish_status,
-                              plan_scope, content_hash, changelog, source_version, default_role_template_code) VALUES
-('SOFTWARE',    '软件项目',   2, 1, '{"phases":["需求与原型","开发实现","测试验收","上线与复盘"]}',
- 'PUBLISHED', '["TEAM","BUSINESS","ENTERPRISE"]', 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90', '增加验收阶段，2026-10 发布', 1, 'PROJECT_LEAD'),
-('ENGINEERING', '工程项目',   1, 1, '{"phases":["勘察设计","施工准备","现场施工","竣工验收"]}',
- 'PUBLISHED', '["BUSINESS","ENTERPRISE"]', NULL, '首版', 0, 'PROJECT_LEAD'),
-('LEGAL',       '法律项目',   1, 1, '{"phases":["立项与范围","材料审查","意见出具","归档"]}',
- 'PUBLISHED', '["TEAM","BUSINESS","ENTERPRISE"]', NULL, '首版', 0, 'PROJECT_LEAD'),
-('ECONOMIC',    '经济项目',   1, 1, '{"phases":["选题与假设","数据采集","分析建模","结论输出"]}',
- 'PUBLISHED', '["TEAM","BUSINESS","ENTERPRISE"]', NULL, '首版', 0, 'PROJECT_LEAD'),
-('THESIS',      '期末设计',   1, 1, '{"phases":["开题","资料与实验","撰写","答辩"]}',
- 'PUBLISHED', '["STARTER","TEAM"]', NULL, '首版', 0, 'PROJECT_LEAD'),
-('CUSTOM',      '自定义',     1, 1, '{"phases":[]}',
- 'PUBLISHED', '["TEAM","BUSINESS","ENTERPRISE"]', NULL, '空模板，由团队自建阶段', 0, 'PROJECT_LEAD')
-ON DUPLICATE KEY UPDATE tmpl_name = VALUES(tmpl_name), status = VALUES(status),
-    content_json = VALUES(content_json), publish_status = VALUES(publish_status),
-    plan_scope = VALUES(plan_scope), changelog = VALUES(changelog);
-
-INSERT IGNORE INTO project_template_role (template_id, role_code, role_name, remark)
-SELECT t.id, r.code, r.name, r.remark
-FROM project_template t
-JOIN (
-    SELECT 'PROJECT_LEAD'   AS code, '项目负责人' AS name, '拆阶段、派任务、验收阶段交付' AS remark
-    UNION ALL SELECT 'PROJECT_MEMBER', '项目成员',   '领任务、写计划、提交完成条件'
-    UNION ALL SELECT 'PROJECT_VIEWER', '项目观察员', '只读看板、任务与计划'
-) r
-WHERE t.tmpl_code IN ('SOFTWARE','ENGINEERING','LEGAL','ECONOMIC','THESIS','CUSTOM');
-
--- 角色治理模板：三个已发布版本，权限码与 permission(PROJECT) 对齐
-INSERT INTO role_template (role_code, role_name, version, scope, permissions_json, menus_json,
-                           data_scope, publish_status, description, published_at) VALUES
-('PROJECT_LEAD', '项目负责人', 1, 'PROJECT',
- '["project:view","project:edit","project:phase:manage","project:phase:accept","project:member:view","project:member:invite","project:role:view","project:task:view","project:task:create","project:task:assign","project:task:verify","project:plan:view"]',
- '["project:overview","project:phases","project:tasks","project:plans","project:members","project:roles"]',
- 'PROJECT', 'PUBLISHED', '拆阶段、派任务、验收；不可验收本人提交的任务', '2026-10-01 10:00:00'),
-('PROJECT_MEMBER', '项目成员', 1, 'PROJECT',
- '["project:view","project:member:view","project:role:view","project:task:view","project:task:create","project:task:submit","project:task:comment","project:plan:view","project:plan:manage"]',
- '["project:overview","project:tasks","project:plans","project:members"]',
- 'SELF', 'PUBLISHED', '执行任务、提交完成条件、写计划；无验收权', '2026-10-01 10:00:00'),
-('PROJECT_VIEWER', '项目观察员', 1, 'PROJECT',
- '["project:view","project:task:view","project:plan:view"]',
- '["project:overview","project:tasks","project:plans"]',
- 'SELF', 'PUBLISHED', '只读看板、任务与计划；不能提交、不能评论', '2026-10-01 10:00:00')
-ON DUPLICATE KEY UPDATE role_name = VALUES(role_name), permissions_json = VALUES(permissions_json),
-    menus_json = VALUES(menus_json), data_scope = VALUES(data_scope),
-    publish_status = VALUES(publish_status), description = VALUES(description);
-
-INSERT INTO tenant_role_template (tenant_id, role_code, role_name, version, source_role_template_id,
-                                  permissions_json, menus_json, data_scope, status) VALUES
-(@tenant_id, 'QA_LEAD', '测试负责人', 1,
- (SELECT id FROM role_template WHERE role_code = 'PROJECT_LEAD' AND version = 1),
- '["project:view","project:member:view","project:role:view","project:task:view","project:task:create","project:task:assign","project:task:verify","project:plan:view"]',
- '["project:overview","project:phases","project:tasks","project:plans","project:members"]',
- 'PROJECT', 'ACTIVE')
-ON DUPLICATE KEY UPDATE role_name = VALUES(role_name), permissions_json = VALUES(permissions_json),
-    menus_json = VALUES(menus_json), status = VALUES(status);
 
 -- ============================================================================
 -- 7. 九个项目（与 prototype/members.html 的项目矩阵一致）
@@ -427,48 +328,48 @@ INSERT INTO project (tenant_id, project_code, project_name, goal, description, t
                      industry, owner_member_id, start_date, end_date, status, customized) VALUES
 (@tenant_id, 'PRJ-2026-001', '校园二手交易平台',
  '让校园闲置物品在 3 天内完成撮合，覆盖发布、搜索、下单、站内信全链路',
- '团队主力项目，6 人参与，当前处于测试验收阶段', (SELECT id FROM project_template WHERE tmpl_code='SOFTWARE' AND version=2),
- 2, '互联网/软件', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='lin.zhiyuan@xingzhou.com'),
+ '团队主力项目，6 人参与，当前处于测试验收阶段', NULL, 0,
+ '互联网/软件', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='lin.zhiyuan@xingzhou.com'),
  '2026-09-01', '2026-12-15', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-002', '星图 App',
  '把 PC 端的项目看板搬到移动端，支持离线查看与推送提醒',
- '5 人参与，接口网关与登录页改版并行', (SELECT id FROM project_template WHERE tmpl_code='SOFTWARE' AND version=2),
- 2, '互联网/软件', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='chen.fang@xingzhou.com'),
+ '5 人参与，接口网关与登录页改版并行', NULL, 0,
+ '互联网/软件', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='chen.fang@xingzhou.com'),
  '2026-09-20', '2026-12-30', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-003', '数据中台',
  '统一订单、用户、埋点三类数据源，输出可复用的指标层',
- '4 人参与，重点在口径统一与同步稳定性', (SELECT id FROM project_template WHERE tmpl_code='SOFTWARE' AND version=2),
- 2, '数据', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='zhou.yuan@xingzhou.com'),
+ '4 人参与，重点在口径统一与同步稳定性', NULL, 0,
+ '数据', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='zhou.yuan@xingzhou.com'),
  '2026-10-08', '2027-01-20', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-004', '官网改版',
  '把官网从品牌展示升级为可转化的获客入口，首屏转化率提升 30%',
- '内容、设计、开发三段推进', (SELECT id FROM project_template WHERE tmpl_code='SOFTWARE' AND version=2),
- 2, '品牌', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='su.wan@xingzhou.com'),
- '2026-10-15', '2026-12-10', 'ACTIVE', 1),
+ '内容、设计、开发三段推进', NULL, 0,
+ '品牌', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='su.wan@xingzhou.com'),
+ '2026-10-15', '2026-12-10', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-005', '增长实验',
  '用 4 组 A/B 实验验证注册转化路径，形成可复用的增长手册',
- '经济模板，指标口径已自定义', (SELECT id FROM project_template WHERE tmpl_code='ECONOMIC' AND version=1),
- 1, '增长', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='xu.che@xingzhou.com'),
- '2026-10-20', '2026-12-28', 'ACTIVE', 1),
+ '指标口径统一，按实验批次复盘', NULL, 0,
+ '增长', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='xu.che@xingzhou.com'),
+ '2026-10-20', '2026-12-28', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-006', '合规审查',
  '完成供应商合同与隐私政策的合规审查，输出风险清单与整改建议',
- '法务主导，研发配合', (SELECT id FROM project_template WHERE tmpl_code='LEGAL' AND version=1),
- 1, '法务', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='gu.xiaoman@xingzhou.com'),
+ '法务主导，研发配合', NULL, 0,
+ '法务', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='gu.xiaoman@xingzhou.com'),
  '2026-11-01', '2026-12-20', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-007', '2027 届毕业设计 · 知识图谱',
  '构建古籍实体关系图谱，完成 5000 条三元组标注与检索验证',
- '论文模板，2 人协作', (SELECT id FROM project_template WHERE tmpl_code='THESIS' AND version=1),
- 1, '教育', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='lin.zhiyuan@xingzhou.com'),
+ '2 人协作，按开题、实验、撰写推进', NULL, 0,
+ '教育', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='lin.zhiyuan@xingzhou.com'),
  '2026-11-05', '2027-05-30', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-008', '市政道路巡检系统',
  '把道路病害上报到派单处置压缩到 24 小时内，覆盖 6 个城区',
- '工程模板，现场与后台并行', (SELECT id FROM project_template WHERE tmpl_code='ENGINEERING' AND version=1),
- 1, '政务', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='chen.yinuo@xingzhou.com'),
+ '现场与后台并行', NULL, 0,
+ '政务', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='chen.yinuo@xingzhou.com'),
  '2026-11-10', '2027-03-31', 'ACTIVE', 0),
 (@tenant_id, 'PRJ-2026-009', '供应商合同审查',
  '完成 12 份供应商合同的条款审查，标注违约与付款风险',
- '法务模板，3 人参与', (SELECT id FROM project_template WHERE tmpl_code='LEGAL' AND version=1),
- 1, '法务', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='zhao.ming@xingzhou.com'),
+ '3 人参与，按条款初审、风险汇总推进', NULL, 0,
+ '法务', (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='zhao.ming@xingzhou.com'),
  '2026-11-15', '2026-12-25', 'ACTIVE', 0)
 ON DUPLICATE KEY UPDATE project_name = VALUES(project_name), goal = VALUES(goal),
     description = VALUES(description), owner_member_id = VALUES(owner_member_id),
@@ -485,14 +386,14 @@ SET @p_road     = (SELECT id FROM project WHERE tenant_id = @tenant_id AND proje
 SET @p_contract = (SELECT id FROM project WHERE tenant_id = @tenant_id AND project_code = 'PRJ-2026-009');
 
 -- ============================================================================
--- 7.1 项目申请单：MEMBER 发起、OWNER/ADMIN 审批；通过后回填 project_id
+-- 7.1 项目申请单（历史演示数据）：MEMBER 发起、组长审批；通过后回填 project_id
 -- 放在项目之后，因为已通过的申请要指回真实项目；申请人必须 ≠ 审批人
 -- ============================================================================
 INSERT INTO project_apply (tenant_id, apply_no, project_name, goal, template_id, member_count,
                            applicant_id, approver_id, status, reject_reason, project_id,
                            apply_time, approve_time)
 SELECT @tenant_id, v.apply_no, v.project_name, v.goal,
-       (SELECT id FROM project_template WHERE tmpl_code = 'SOFTWARE' AND version = 1),
+       NULL,
        v.member_count,
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = v.applicant_email),
        (SELECT id FROM tenant_member WHERE tenant_id = @tenant_id AND email = v.approver_email),
@@ -560,63 +461,53 @@ JOIN (
 ) v ON v.email = m.email
 WHERE m.tenant_id = @tenant_id;
 
--- 项目角色：每个项目 3 个内置角色（从 SOFTWARE 模板复制，项目内可裁剪）
+-- 项目角色：每个项目只保留 2 个（负责人 / 成员）
 INSERT IGNORE INTO project_role (tenant_id, project_id, role_code, role_name, role_type, data_scope,
                                  source_role_code, template_version, is_customized, status, remark)
 SELECT @tenant_id, p.id, r.role_code, r.role_name, 'BUILTIN',
-       CASE r.role_code WHEN 'PROJECT_VIEWER' THEN 'SELF' ELSE 'PROJECT' END,
-       r.role_code, p.template_version, p.customized, 1, r.remark
+       CASE r.role_code WHEN 'PROJECT_MEMBER' THEN 'SELF' ELSE 'PROJECT' END,
+       r.role_code, 1, 0, 1, r.remark
 FROM project p
 JOIN (
     SELECT 'PROJECT_LEAD' AS role_code, '项目负责人' AS role_name, '拆阶段、派任务、验收；不可验收本人提交' AS remark
-    UNION ALL SELECT 'PROJECT_MEMBER', '项目成员',   '执行任务、提交完成条件、写周/日计划'
-    UNION ALL SELECT 'PROJECT_VIEWER', '项目观察员', '只读看板、任务与计划'
+    UNION ALL SELECT 'PROJECT_MEMBER', '项目成员', '执行任务、提交完成条件、写周/日计划'
 ) r
 WHERE p.tenant_id = @tenant_id AND p.is_deleted = 0;
 
--- 项目角色权限：LEAD 12 / MEMBER 9 / VIEWER 3
+-- 项目角色权限：负责人 12 条，成员 9 条；计划管理两边都要，避免组长建不了自己的计划
 INSERT IGNORE INTO project_role_permission (tenant_id, project_id, role_id, perm_code)
 SELECT r.tenant_id, r.project_id, r.id, p.perm_code
 FROM project_role r JOIN permission p ON p.scope = 'PROJECT'
 WHERE r.role_code = 'PROJECT_LEAD' AND p.perm_code IN
       ('project:view','project:edit','project:phase:manage','project:phase:accept',
-       'project:member:view','project:member:invite','project:role:view',
+       'project:member:view','project:member:invite',
        'project:task:view','project:task:create','project:task:assign','project:task:verify',
-       'project:plan:view');
-
-INSERT IGNORE INTO project_role_permission (tenant_id, project_id, role_id, perm_code)
-SELECT r.tenant_id, r.project_id, r.id, p.perm_code
-FROM project_role r JOIN permission p ON p.scope = 'PROJECT'
-WHERE r.role_code = 'PROJECT_MEMBER' AND p.perm_code IN
-      ('project:view','project:member:view','project:role:view','project:task:view',
-       'project:task:create','project:task:submit','project:task:comment',
        'project:plan:view','project:plan:manage');
 
 INSERT IGNORE INTO project_role_permission (tenant_id, project_id, role_id, perm_code)
 SELECT r.tenant_id, r.project_id, r.id, p.perm_code
 FROM project_role r JOIN permission p ON p.scope = 'PROJECT'
-WHERE r.role_code = 'PROJECT_VIEWER' AND p.perm_code IN
-      ('project:view','project:task:view','project:plan:view');
+WHERE r.role_code = 'PROJECT_MEMBER' AND p.perm_code IN
+      ('project:view','project:member:view','project:task:view',
+       'project:task:create','project:task:submit','project:task:comment',
+       'project:plan:view','project:plan:manage');
 
--- 项目菜单：每个项目 8 项
+-- 项目菜单：每个项目 5 项，去掉角色、菜单、动态
 INSERT IGNORE INTO project_menu (tenant_id, project_id, menu_code, parent_id, menu_name, route_path,
                                  perm_code, sort_no, visible)
 SELECT @tenant_id, p.id, m.menu_code, 0, m.menu_name,
        CONCAT('/project/', p.id, m.route_suffix), m.perm_code, m.sort_no, m.visible
 FROM project p
 JOIN (
-    SELECT 'project:overview' AS menu_code, '概览'     AS menu_name, '/overview'  AS route_suffix, 'project:view'         AS perm_code, 10 AS sort_no, 1 AS visible
-    UNION ALL SELECT 'project:phases',  '阶段',   '/phases',  'project:phase:manage', 20, 1
-    UNION ALL SELECT 'project:tasks',   '任务',   '/tasks',   'project:task:view',    30, 1
-    UNION ALL SELECT 'project:plans',   '计划',   '/plans',   'project:plan:view',    40, 1
-    UNION ALL SELECT 'project:members', '成员',   '/members', 'project:member:view',  50, 1
-    UNION ALL SELECT 'project:roles',   '角色',   '/roles',   'project:role:view',    60, 1
-    UNION ALL SELECT 'project:menus',   '菜单',   '/menus',   'project:menu:manage',  70, 0
-    UNION ALL SELECT 'project:audit',   '动态',   '/audit',   'project:view',         80, 1
+    SELECT 'project:overview' AS menu_code, '概览' AS menu_name, '/overview' AS route_suffix, 'project:view' AS perm_code, 10 AS sort_no, 1 AS visible
+    UNION ALL SELECT 'project:phases',  '阶段', '/phases',  'project:phase:manage', 20, 1
+    UNION ALL SELECT 'project:tasks',   '任务', '/tasks',   'project:task:view',    30, 1
+    UNION ALL SELECT 'project:plans',   '计划', '/plans',   'project:plan:view',    40, 1
+    UNION ALL SELECT 'project:members', '成员', '/members', 'project:member:view',  50, 1
 ) m
 WHERE p.tenant_id = @tenant_id AND p.is_deleted = 0;
 
--- 项目角色菜单：LEAD 全 8 / MEMBER 4 / VIEWER 3
+-- 项目角色菜单：负责人全部 5 项，成员 4 项（阶段只读入口也保留）
 INSERT IGNORE INTO project_role_menu (tenant_id, project_id, role_id, menu_id, visible)
 SELECT r.tenant_id, r.project_id, r.id, m.id, 1
 FROM project_role r JOIN project_menu m ON m.project_id = r.project_id
@@ -627,12 +518,6 @@ SELECT r.tenant_id, r.project_id, r.id, m.id, 1
 FROM project_role r JOIN project_menu m ON m.project_id = r.project_id
 WHERE r.role_code = 'PROJECT_MEMBER'
   AND m.menu_code IN ('project:overview','project:tasks','project:plans','project:members');
-
-INSERT IGNORE INTO project_role_menu (tenant_id, project_id, role_id, menu_id, visible)
-SELECT r.tenant_id, r.project_id, r.id, m.id, 1
-FROM project_role r JOIN project_menu m ON m.project_id = r.project_id
-WHERE r.role_code = 'PROJECT_VIEWER'
-  AND m.menu_code IN ('project:overview','project:tasks','project:plans');
 
 -- 成员项目角色：一人多项目多角色，权限不跨项目叠加
 INSERT IGNORE INTO project_member_role (tenant_id, project_id, member_id, role_id)
@@ -664,8 +549,8 @@ JOIN (
     UNION ALL SELECT 'li.ke@xingzhou.com',       @p_thesis,   'PROJECT_MEMBER'
     UNION ALL SELECT 'tang.tang@xingzhou.com',   @p_star,     'PROJECT_MEMBER'
     UNION ALL SELECT 'tang.tang@xingzhou.com',   @p_web,      'PROJECT_MEMBER'
-    UNION ALL SELECT 'gu.yan@xingzhou.com',      @p_road,     'PROJECT_VIEWER'
-    UNION ALL SELECT 'gu.yan@xingzhou.com',      @p_campus,   'PROJECT_VIEWER'
+    UNION ALL SELECT 'gu.yan@xingzhou.com',      @p_road,     'PROJECT_MEMBER'
+    UNION ALL SELECT 'gu.yan@xingzhou.com',      @p_campus,   'PROJECT_MEMBER'
 ) v ON v.email = tm.email AND v.project_id = pm.project_id AND v.role_code = r.role_code
 WHERE pm.tenant_id = @tenant_id;
 
@@ -711,12 +596,12 @@ SET @ph_campus_test = (SELECT id FROM project_phase WHERE project_id = @p_campus
 INSERT INTO task (tenant_id, project_id, task_no, phase_id, task_title, task_desc, assignee_id, creator_id,
                   verifier_id, priority, status, due_date, submitted_at, verified_at,
                   estimate_hours, actual_hours, blocked_reason, completed_at, labels) VALUES
-(@tenant_id, @p_campus, 'TSK-2026-001', @ph_campus_test, '项目模板与阶段生成',
- '按软件模板 v2 生成 4 个阶段，校验阶段负责人与权限继承', 
+(@tenant_id, @p_campus, 'TSK-2026-001', @ph_campus_test, '完成「需求与原型」阶段评审',
+ '组织需求评审，确认原型范围与验收口径，输出评审记录',
  (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='lin.zhiyuan@xingzhou.com'),
  (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='zhou.yuan@xingzhou.com'),
  (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='su.wan@xingzhou.com'),
- 'HIGH', 'DONE', '2026-11-29', '2026-11-28 16:20:00', '2026-11-29 10:05:00', 8.0, 7.5, NULL, '2026-11-29 10:05:00', '模板,阶段'),
+ 'HIGH', 'DONE', '2026-11-29', '2026-11-28 16:20:00', '2026-11-29 10:05:00', 8.0, 7.5, NULL, '2026-11-29 10:05:00', '需求,评审'),
 (@tenant_id, @p_campus, 'TSK-2026-002', @ph_campus_test, '整理「需求与原型」阶段验收材料',
  '汇总需求文档、原型链接与评审记录，形成阶段验收包', 
  (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='lin.zhiyuan@xingzhou.com'),
@@ -824,8 +709,8 @@ INSERT IGNORE INTO task_condition (tenant_id, task_id, content, required, checke
 SELECT @tenant_id, t.id, v.content, 1, v.checked, v.sort_no
 FROM task t
 JOIN (
-    SELECT '项目模板与阶段生成' AS title, '4 个阶段全部生成且负责人已设置' AS content, 1 AS checked, 10 AS sort_no
-    UNION ALL SELECT '项目模板与阶段生成', '权限继承与模板版本一致，差异可对比', 1, 20
+    SELECT '完成「需求与原型」阶段评审' AS title, '需求范围、原型与验收口径确认完毕' AS content, 1 AS checked, 10 AS sort_no
+    UNION ALL SELECT '完成「需求与原型」阶段评审', '评审记录含结论与待办', 1, 20
     UNION ALL SELECT '整理「需求与原型」阶段验收材料', '需求文档与原型链接齐全', 1, 10
     UNION ALL SELECT '整理「需求与原型」阶段验收材料', '评审记录含结论与待办', 1, 20
     UNION ALL SELECT '首页信息流改版', '首屏加载 ≤1.5s（真机 4G）', 1, 10
@@ -1202,12 +1087,12 @@ INSERT INTO support_ticket (tenant_id, ticket_no, category, title, content, prio
  'NORMAL', 'OPEN',
  (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='su.wan@xingzhou.com'), 'TENANT_MEMBER',
  (SELECT id FROM platform_admin WHERE username='support'), 0, NULL, '2026-12-02 18:00:00', 'NORMAL', NULL, NULL, NULL, NULL),
-(@tenant_id, 'TK-20261129-002', 'BILLING', '续费退款进度咨询',
- 'RF-20261130-007 已提交，想确认预计到账时间与发票红冲安排。',
+(@tenant_id, 'TK-20261129-002', 'PLAN', '周计划发布失败',
+ '周计划提交后仍显示草稿，无法进入已提交状态，请协助排查。',
  'HIGH', 'PROCESSING',
  (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='lin.zhiyuan@xingzhou.com'), 'TENANT_MEMBER',
  (SELECT id FROM platform_admin WHERE username='support'), 0, '2026-11-29 10:15:00',
- '2026-11-29 18:00:00', 'AT_RISK', NULL, 'ORD-20261130-031', NULL, NULL),
+ '2026-11-29 18:00:00', 'AT_RISK', NULL, NULL, NULL, NULL),
 (@tenant_id, 'TK-20261130-001', 'ACCOUNT', '邀请邮件未收到',
  '顾言的邀请邮件在收件箱与垃圾箱都没有找到，请重发。',
  'NORMAL', 'RESOLVED',
@@ -1294,7 +1179,7 @@ FROM (
            '10.20.31.44', 'tr-20261201-0044', '提交任务待验收，勾选 2 条完成条件', '2026-12-01 10:40:00'
     UNION ALL SELECT @tenant_id, 'TENANT_MEMBER',
            (SELECT id FROM tenant_member WHERE tenant_id=@tenant_id AND email='su.wan@xingzhou.com'),
-           'TASK_VERIFY', 'TASK', (SELECT id FROM task WHERE task_title='项目模板与阶段生成'),
+           'TASK_VERIFY', 'TASK', (SELECT id FROM task WHERE task_title='完成「需求与原型」阶段评审'),
            '10.20.31.22', 'tr-20261129-0009', '验收通过', '2026-11-29 10:05:00'
     UNION ALL SELECT @tenant_id, 'SYSTEM', NULL,
            'ORDER_PAID', 'ORDER', (SELECT id FROM subscription_order WHERE order_no='ORD-20261130-031'),

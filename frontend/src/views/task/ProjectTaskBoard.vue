@@ -162,12 +162,12 @@ const myProjects = computed(() =>
 )
 const activeProject = computed(() => myProjects.value.find((item) => String(item.projectId) === String(projectId.value)))
 const canVerify = computed(() => {
-  if (['OWNER', 'ADMIN'].includes(userStore.teamRole)) return true
+  if (userStore.teamRole === 'OWNER') return true
   const roles = activeProject.value?.roles || []
   return roles.includes('PROJECT_LEAD')
 })
 const canCreate = computed(() => {
-  if (['OWNER', 'ADMIN'].includes(userStore.teamRole)) return true
+  if (userStore.teamRole === 'OWNER') return true
   const roles = activeProject.value?.roles || []
   return roles.includes('PROJECT_LEAD') || roles.includes('PROJECT_MEMBER')
 })

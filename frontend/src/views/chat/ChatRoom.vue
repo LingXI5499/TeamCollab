@@ -157,7 +157,7 @@
           :closable="false"
           class="right-tip"
           title="群成员随项目成员变化"
-          description="移出项目后立即失去群访问权限；观察员在项目内只读，不能发言。"
+          description="移出项目后立即失去群访问权限；项目成员都可发言。"
         />
       </aside>
     </div>
@@ -216,7 +216,7 @@ const filteredChannels = computed(() => {
   return channels.value.filter((c) => c.channelName.includes(kw))
 })
 
-// 在线人数、成员数都来自项目成员；观察员也会出现在成员列表里
+// 在线人数、成员数都来自项目成员
 const channelHint = computed(() => {
   if (!activeChannel.value) return '请选择左侧会话'
   const projectName = projects.value.find((p) => p.projectId === projectId.value)?.projectName || ''

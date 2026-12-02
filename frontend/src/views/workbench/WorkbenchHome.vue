@@ -68,6 +68,44 @@
 
     <div class="columns">
       <div class="main-col">
+      <section class="panel my-task-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>我的任务</h2>
+            <p class="panel-sub">我是负责人 · 按截止时间排序</p>
+          </div>
+          <router-link class="meta link" to="/tasks/mine">全部任务</router-link>
+        </div>
+        <el-skeleton v-if="loading" :rows="3" animated />
+        <p v-else-if="!myTasks.length" class="empty-line">暂时没有分配给我的任务。</p>
+        <el-table v-else :data="myTasks.slice(0, 5)" size="small" class="my-task-table">
+          <el-table-column label="任务" min-width="260">
+            <template #default="{ row }">
+              <div class="task-cell">
+                <strong>{{ row.taskTitle }}</strong>
+                <span>{{ row.taskNo }}<template v-if="row.phaseName"> · {{ row.phaseName }}</template></span>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="projectName" label="项目" min-width="120" show-overflow-tooltip />
+          <el-table-column label="状态" width="92">
+            <template #default="{ row }">
+              <span class="task-status" :class="row.status.toLowerCase()">{{ statusLabel(row.status) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="截止" width="108">
+            <template #default="{ row }">
+              <span :class="{ 'due-danger': isOverdue(row) }">{{ row.dueDate || '未设置' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="82" align="right">
+            <template #default>
+              <el-button link type="primary" @click="router.push('/tasks/mine')">查看</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </section>
+
       <section class="panel plan-panel">
         <div class="panel-head">
           <div>
@@ -107,6 +145,31 @@
             </li>
           </ul>
         </article>
+      </section>
+
+      <section class="panel today-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>今日安排</h2>
+            <p class="panel-sub">按时间顺序 · 今日计划条目</p>
+          </div>
+          <span class="meta">{{ todayPlan?.items?.length || 0 }} 项</span>
+        </div>
+        <p v-if="!todayPlan" class="empty-line">今天还没有填写日计划。</p>
+        <template v-else>
+          <p v-if="todayPlan.content" class="today-content">{{ todayPlan.content }}</p>
+          <ul v-if="todayPlan.items?.length" class="today-list">
+            <li v-for="item in todayPlan.items" :key="item.id">
+              <span class="today-dot" :class="item.taskStatus.toLowerCase()"></span>
+              <div class="today-main">
+                <strong>{{ item.taskTitle }}</strong>
+                <span>{{ item.memberName || '我' }} · 计划 {{ item.plannedHours }}h</span>
+              </div>
+              <span class="task-status" :class="item.taskStatus.toLowerCase()">{{ statusLabel(item.taskStatus) }}</span>
+            </li>
+          </ul>
+          <p v-else class="empty-line">今天还没有安排具体任务。</p>
+        </template>
       </section>
 
       <section v-if="perm.hasPerm('team:project:view')" class="panel projects-panel">
@@ -193,7 +256,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { projectApi, reportApi, type TaskData, type WeekPlanData, type WorkbenchData } from '@/api'
+import { projectApi, reportApi, taskApi, type TaskData, type WeekPlanData, type WorkbenchData } from '@/api'
 import { noticeApi } from '@/api/notice'
 import { HttpError } from '@/api/http'
 import { useUserStore } from '@/stores/user'
@@ -214,6 +277,7 @@ const error = ref('')
 const data = ref<WorkbenchData | null>(null)
 const unread = ref(0)
 const projects = ref<ProjectSummary[]>([])
+const myTasks = ref<TaskData[]>([])
 
 interface ProjectSummary {
   id: string
@@ -252,6 +316,7 @@ function projectProgress(project: ProjectSummary) {
 }
 
 const weekPlans = computed<WeekPlanData[]>(() => data.value?.weekPlans || [])
+const todayPlan = computed(() => data.value?.todayPlan || null)
 const pending = computed<TaskData[]>(() => data.value?.pendingVerifications || [])
 const overdue = computed<TaskData[]>(() => data.value?.overdueTasks || [])
 const weekTotal = computed(() => data.value?.weekTaskTotal || 0)
@@ -309,19 +374,32 @@ function statusLabel(status: string) {
   return STATUS_LABEL[status] || status
 }
 
+function isOverdue(task: TaskData) {
+  if (!task.dueDate || task.status === 'DONE') return false
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  return task.dueDate < today
+}
+
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [workbench, unreadResult, projectResult] = await Promise.all([
+    const [workbench, unreadResult, projectResult, mineResult] = await Promise.all([
       reportApi.workbench(),
       noticeApi.unreadCount().catch(() => ({ unread: 0 })),
       // 项目进度是增强信息，权限不足时留空，不影响工作台主体
-      projectApi.list().catch(() => [])
+      projectApi.list().catch(() => []),
+      // 我的任务是增强信息，权限不足时留空
+      taskApi.mine({ limit: 50 }).catch(() => [])
     ])
     data.value = workbench
     unread.value = unreadResult?.unread || 0
     projects.value = (projectResult as ProjectSummary[]) || []
+    myTasks.value = ((mineResult as TaskData[]) || [])
+      .slice()
+      .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
   } catch (e) {
     error.value = e instanceof HttpError ? e.message : '工作台加载失败'
   } finally {
@@ -527,6 +605,100 @@ onMounted(load)
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+}
+
+/* ---------- 我的任务 / 今日安排 ---------- */
+.my-task-table :deep(.el-table__cell) {
+  padding: 8px 0;
+}
+
+.task-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.task-cell strong {
+  overflow: hidden;
+  color: var(--tc-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-cell span {
+  color: var(--tc-text-muted);
+  font-size: 10.5px;
+}
+
+.due-danger {
+  color: var(--tc-danger);
+  font-weight: 500;
+}
+
+.today-content {
+  margin: 0 0 10px;
+  color: var(--tc-text-secondary);
+  font-size: 12px;
+}
+
+.today-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--tc-surface-2);
+}
+
+.today-list li:first-child {
+  border-top: 0;
+}
+
+.today-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tc-text-muted);
+}
+
+.today-dot.doing,
+.today-dot.submitted {
+  background: var(--tc-primary);
+}
+
+.today-dot.done {
+  background: var(--tc-success);
+}
+
+.today-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-main strong {
+  overflow: hidden;
+  color: var(--tc-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-main span {
+  color: var(--tc-text-muted);
+  font-size: 10.5px;
 }
 
 /* ---------- 项目进度 ---------- */

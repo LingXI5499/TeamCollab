@@ -21,14 +21,38 @@
       </template>
     </el-alert>
 
+    <section class="member-stats">
+      <article class="stat">
+        <span class="stat-label">已用席位</span>
+        <strong>{{ team?.seatUsed ?? members.length }} / {{ team?.seatLimit ?? '—' }}</strong>
+        <small>Business 版席位，邀请待接受也占用</small>
+      </article>
+      <article class="stat">
+        <span class="stat-label">待接受邀请</span>
+        <strong>{{ pendingInviteCount }}</strong>
+        <small>{{ pendingInviteCount ? '可重发或撤回' : '当前没有待接受邀请' }}</small>
+      </article>
+      <article class="stat">
+        <span class="stat-label">团队身份</span>
+        <strong>3 类</strong>
+        <small>组长 1 · 管理员 {{ roleCount('ADMIN') }} · 成员 {{ roleCount('MEMBER') }}</small>
+      </article>
+    </section>
+
     <section class="toolbar">
-      <el-input v-model="keyword" placeholder="搜索姓名或邮箱" clearable class="search" />
-      <el-select v-model="roleFilter" placeholder="团队身份" clearable class="role-select">
-        <el-option label="组长 / 所有者" value="OWNER" />
-        <el-option label="团队管理员" value="ADMIN" />
-        <el-option label="团队成员" value="MEMBER" />
-      </el-select>
-      <span class="hint">团队身份只有三种；观察员是项目角色，不在团队身份里</span>
+      <div class="role-chips">
+        <button
+          v-for="option in roleOptions"
+          :key="option.value"
+          type="button"
+          class="chip"
+          :class="{ active: roleFilter === option.value }"
+          @click="roleFilter = option.value"
+        >
+          {{ option.label }} {{ option.count }}
+        </button>
+      </div>
+      <el-input v-model="keyword" placeholder="搜索姓名 / 邮箱" clearable class="search" />
       <span class="count">{{ filtered.length }} 人</span>
     </section>
 
@@ -297,6 +321,17 @@ function roleCount(role: string) {
   return members.value.filter((m) => m.teamRole === role).length
 }
 
+const pendingInviteCount = computed(
+  () => members.value.filter((m) => m.seatStatus === 'INVITED').length
+)
+
+const roleOptions = computed(() => [
+  { value: '', label: '全部', count: members.value.length },
+  { value: 'OWNER', label: '组长', count: roleCount('OWNER') },
+  { value: 'ADMIN', label: '管理员', count: roleCount('ADMIN') },
+  { value: 'MEMBER', label: '成员', count: roleCount('MEMBER') }
+])
+
 // ---------- 邀请 ----------
 const inviteDialog = ref(false)
 const inviteResultDialog = ref(false)
@@ -478,27 +513,74 @@ onMounted(load)
   display: flex;
   gap: 8px;
 }
-.toolbar {
+.member-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.stat {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
   border: 1px solid var(--tc-border);
   border-radius: 8px;
   background: var(--tc-surface);
 }
-.search {
-  max-width: 220px;
-}
-.role-select {
-  width: 150px;
-}
-.hint {
+.stat-label {
   color: var(--tc-text-muted);
   font-size: 11px;
 }
-.count {
+.stat strong {
+  color: var(--tc-text);
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stat small {
+  color: var(--tc-text-muted);
+  font-size: 10.5px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--tc-border);
+  border-radius: 8px;
+  background: var(--tc-surface);
+}
+.role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--tc-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tc-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--tc-primary);
+  color: var(--tc-primary);
+}
+.chip.active {
+  border-color: var(--tc-primary);
+  background: var(--tc-primary-soft);
+  color: var(--tc-primary);
+  font-weight: 500;
+}
+.search {
+  width: 220px;
   margin-left: auto;
+}
+.count {
+  flex: none;
   color: var(--tc-text-muted);
   font-size: 11px;
 }

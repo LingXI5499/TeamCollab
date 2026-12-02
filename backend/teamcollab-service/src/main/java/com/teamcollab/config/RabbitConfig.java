@@ -7,6 +7,7 @@ import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -27,6 +28,7 @@ import org.springframework.context.annotation.Configuration;
  * <b>队列用 durable + 不自动删除</b>：消费者临时下线时消息要留着，不能因为没人消费就删队列。
  */
 @Configuration
+@EnableRabbit
 public class RabbitConfig {
 
     // ==================== Exchange ====================

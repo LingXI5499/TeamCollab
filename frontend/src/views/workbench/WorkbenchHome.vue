@@ -352,11 +352,11 @@ const greeting = computed(() => {
 const quickLinks = computed(() =>
   [
     { name: '项目', path: '/projects', perm: 'team:project:view' },
-    { name: '账单与套餐', path: '/billing', perm: 'team:billing:view' },
-    { name: '团队审计', path: '/audit', perm: 'team:audit:view' },
+    { name: '任务看板', path: '/tasks', perm: 'team:task:view' },
+    { name: '计划', path: '/plans', perm: 'team:plan:view' },
+    { name: '团队群聊', path: '/chat', perm: 'team:project:view' },
     { name: '客服工单', path: '/support', perm: 'team:support:ticket:view' },
-    { name: '成员与席位', path: '/team/members', perm: 'team:member:view' },
-    { name: '导出中心', path: '/exports', perm: 'team:audit:view' }
+    { name: '团队成员', path: '/team/members', perm: 'team:member:view' }
   ].filter((link) => perm.hasPerm(link.perm))
 )
 

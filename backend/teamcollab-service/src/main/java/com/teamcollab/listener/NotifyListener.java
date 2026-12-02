@@ -1,12 +1,16 @@
 package com.teamcollab.listener;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rabbitmq.client.Channel;
 import com.teamcollab.context.TenantContext;
 import com.teamcollab.dto.NotificationDispatchDTO;
 import com.teamcollab.service.common.IdempotentService;
 import com.teamcollab.service.notification.NotificationService;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+
+import java.io.IOException;
 
 // 通知消费者：绑定 *.notification.*
 // 只做三件事：反序列化 → 切租户上下文 → 调 Service。
@@ -15,7 +19,6 @@ import org.springframework.stereotype.Component;
 // 消费异常<b>不吞</b>：模板缺失、数据库异常都往外抛，消息走退避队列，
 // 3 轮仍失败进 DLQ，人工可见可重放。
 @Component
-@RabbitListener(queues = "${teamcollab.mq.queues.notify:q.notify}")
 public class NotifyListener extends AbstractIdempotentListener {
 
     private final NotificationService notificationService;
@@ -27,6 +30,13 @@ public class NotifyListener extends AbstractIdempotentListener {
         super(idempotentService, objectMapper);
         this.objectMapper = objectMapper;
         this.notificationService = notificationService;
+    }
+
+    // 方法级监听，确保 Spring AMQP 为每个队列创建容器并启动消费者
+    @Override
+    @RabbitListener(queues = "${teamcollab.mq.queues.notify:q.notify}")
+    public void onMessage(Message message, Channel channel) throws IOException {
+        super.onMessage(message, channel);
     }
 
     @Override

@@ -277,10 +277,10 @@ export const teamApi = {
   detail: (teamId: string) => http.get<unknown, Record<string, unknown>>(`/teams/${teamId}`),
   members: (teamId: string, params?: Record<string, unknown>) =>
     http.get<unknown, unknown>(`/teams/${teamId}/members`, { params }),
-  invite: (teamId: string, payload: { email: string; name: string; teamRole: 'ADMIN' | 'MEMBER' }) =>
+  invite: (teamId: string, payload: { email: string; name: string; teamRole: 'MEMBER' }) =>
     http.post<unknown, Record<string, unknown>>(`/teams/${teamId}/invitations`, payload),
-  updateMemberRole: (teamId: string, memberId: string, teamRole: 'ADMIN' | 'MEMBER') =>
-    http.put<unknown, void>(`/teams/${teamId}/members/${memberId}/role`, { teamRole }),
+  updateMemberRole: (teamId: string, memberId: string) =>
+    http.put<unknown, void>(`/teams/${teamId}/members/${memberId}/role`, { teamRole: 'MEMBER' }),
   removeMember: (teamId: string, memberId: string) =>
     http.delete<unknown, void>(`/teams/${teamId}/members/${memberId}`)
 }
@@ -304,7 +304,6 @@ export const projectApi = {
     projectName: string
     goal: string
     description?: string
-    templateId: string
     industry?: string
     ownerMemberId?: string
     startDate?: string
@@ -455,8 +454,7 @@ export const taskApi = {
 }
 
 export const planApi = {
-  week: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/plans/weeks', { params }),
-  daily: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/plans/daily', { params })
+  week: (params?: Record<string, unknown>) => http.get<unknown, unknown>('/plans', { params })
 }
 
 /** 我的工作台：本周计划 + 今日安排 + 待验收 + 逾期（登录即可访问） */

@@ -56,4 +56,16 @@
         LIMIT 1
     </select>
 
+    <!-- 发布周计划：状态 DRAFT -> SUBMITTED，版本号自增；用影响行数判断是否被并发改过 -->
+    <update id="publishWeek">
+        UPDATE week_plan
+        SET status = 'SUBMITTED',
+            version = version + 1,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND version = #{version}
+          AND status = 'DRAFT'
+          AND is_deleted = 0
+    </update>
+
 </mapper>

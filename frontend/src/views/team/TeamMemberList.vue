@@ -3,14 +3,13 @@
     <header class="head">
       <div>
         <p class="eyebrow">TEAM / MEMBERS</p>
-        <h1>成员与席位</h1>
+        <h1>团队成员</h1>
         <p class="sub">
-          团队级身份只有 3 种：组长 / 所有者 {{ roleCount('OWNER') }} 人（唯一）、团队管理员 {{ roleCount('ADMIN') }} 人、团队成员 {{ roleCount('MEMBER') }} 人；
-          项目观察员只在具体项目内生效，不占团队身份。席位 {{ team?.seatUsed ?? '—' }} / {{ team?.seatLimit ?? '—' }}
+          团队只有两种身份：组长 / 所有者 {{ roleCount('OWNER') }} 人（唯一）和团队成员 {{ roleCount('MEMBER') }} 人；
+          席位 {{ team?.seatUsed ?? '—' }} / {{ team?.seatLimit ?? '—' }}
         </p>
       </div>
       <div class="head-actions">
-        <el-button @click="exportCsv">导出名单</el-button>
         <el-button v-if="canInvite" type="primary" @click="openInvite">邀请成员</el-button>
       </div>
     </header>
@@ -25,7 +24,7 @@
       <article class="stat">
         <span class="stat-label">已用席位</span>
         <strong>{{ team?.seatUsed ?? members.length }} / {{ team?.seatLimit ?? '—' }}</strong>
-        <small>Business 版席位，邀请待接受也占用</small>
+        <small>邀请待接受也占用席位</small>
       </article>
       <article class="stat">
         <span class="stat-label">待接受邀请</span>
@@ -34,8 +33,8 @@
       </article>
       <article class="stat">
         <span class="stat-label">团队身份</span>
-        <strong>3 类</strong>
-        <small>组长 1 · 管理员 {{ roleCount('ADMIN') }} · 成员 {{ roleCount('MEMBER') }}</small>
+        <strong>2 类</strong>
+        <small>组长 1 · 成员 {{ roleCount('MEMBER') }}</small>
       </article>
     </section>
 
@@ -83,22 +82,7 @@
           <span v-if="row.teamRole === 'OWNER'" class="lock">唯一</span>
         </template>
       </el-table-column>
-      <el-table-column label="项目角色" min-width="190">
-        <template #default="{ row }">
-          <div v-if="row.roles?.length" class="role-tags">
-            <el-tag
-              v-for="code in uniqueRoles(row.roles)"
-              :key="code"
-              size="small"
-              type="info"
-              effect="plain"
-            >
-              {{ projectRoleLabel(code) }}
-            </el-tag>
-          </div>
-          <span v-else class="mono">未加入项目</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="项目数" width="82" align="center" prop="projectCount" />
       <el-table-column label="席位" width="92">
         <template #default="{ row }">
           <span class="seat" :class="row.seatStatus?.toLowerCase()">
@@ -106,31 +90,22 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column prop="projectCount" label="项目数" width="82" align="center" />
       <el-table-column label="加入时间" width="120">
         <template #default="{ row }">
           <span class="mono">{{ (row.joinedAt || '').slice(0, 10) }}</span>
         </template>
       </el-table-column>
-      <el-table-column v-if="canAssign || canRemove" label="操作" width="140" fixed="right">
+      <el-table-column v-if="canRemove" label="操作" width="90" fixed="right">
         <template #default="{ row }">
           <el-button
-            v-if="canAssign && row.teamRole !== 'OWNER'"
-            link
-            type="primary"
-            @click="openRole(row)"
-          >
-            改身份
-          </el-button>
-          <el-button
-            v-if="canRemove && row.teamRole !== 'OWNER'"
+            v-if="row.teamRole !== 'OWNER'"
             link
             type="danger"
             @click="remove(row)"
           >
             移除
           </el-button>
-          <span v-if="row.teamRole === 'OWNER'" class="mono">不可变更</span>
+          <span v-else class="mono">不可移除</span>
         </template>
       </el-table-column>
     </el-table>
@@ -155,17 +130,11 @@
         <el-form-item label="邮箱" prop="email">
           <el-input v-model="inviteForm.email" placeholder="用于接收邀请和登录" />
         </el-form-item>
-        <el-form-item label="团队身份" prop="teamRole">
-          <el-radio-group v-model="inviteForm.teamRole">
-            <el-radio value="ADMIN">团队管理员</el-radio>
-            <el-radio value="MEMBER">团队成员</el-radio>
-          </el-radio-group>
-        </el-form-item>
       </el-form>
       <el-alert
         type="info"
         :closable="false"
-        title="组长身份唯一，只能通过转让获得；观察员请在具体项目里授予"
+        title="邀请进来统一是团队成员；组长身份唯一，只能通过转让获得"
       />
       <template #footer>
         <el-button @click="inviteDialog = false">取消</el-button>
@@ -188,25 +157,6 @@
         <el-button type="primary" @click="inviteResultDialog = false">完成</el-button>
       </template>
     </el-dialog>
-
-    <!-- 修改团队身份：只允许 ADMIN / MEMBER -->
-    <el-dialog v-model="roleDialog" title="修改团队身份" width="420px">
-      <p class="dialog-line">成员：<b>{{ activeMember?.userName }}</b></p>
-      <el-radio-group v-model="targetRole">
-        <el-radio value="ADMIN">团队管理员</el-radio>
-        <el-radio value="MEMBER">团队成员</el-radio>
-      </el-radio-group>
-      <el-alert
-        class="dialog-tip"
-        type="warning"
-        :closable="false"
-        title="团队身份决定团队级权限；项目内角色请到项目角色页单独配置"
-      />
-      <template #footer>
-        <el-button @click="roleDialog = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="saveRole">保存</el-button>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -219,11 +169,10 @@ import { useUserStore } from '@/stores/user'
 import { usePermissionStore } from '@/stores/permission'
 
 /**
- * 成员与席位：团队域数据，按 tenantId 查询。
+ * 团队成员：团队域数据，按 tenantId 查询。
  *
- * 口径（V1.3）：团队身份只允许 OWNER / ADMIN / MEMBER 三种；
- * PROJECT_LEAD / PROJECT_MEMBER / PROJECT_VIEWER 是项目角色，显示在“项目角色”列。
- * 分页在前端做（团队上限 200 人），避免为 10 来个人加一套后端分页参数。
+ * 口径已收敛：团队只保留 OWNER / MEMBER 两种身份，不再有 ADMIN / VIEWER；
+ * 项目内角色不在这里展示，避免把“团队身份”和“项目权限”混在一张表里。
  */
 interface MemberRow {
   id: string
@@ -234,7 +183,6 @@ interface MemberRow {
   seatStatus?: string
   projectCount?: number
   joinedAt?: string
-  roles?: string[]
 }
 
 interface TeamDetail {
@@ -258,7 +206,6 @@ const page = ref(1)
 const pageSize = ref(8)
 
 const canInvite = computed(() => perm.hasPerm('team:member:invite'))
-const canAssign = computed(() => perm.hasPerm('team:member:role:assign'))
 const canRemove = computed(() => perm.hasPerm('team:member:remove'))
 
 const filtered = computed(() => {
@@ -273,9 +220,9 @@ const filtered = computed(() => {
       return matchRole && matchText
     })
     .sort((a, b) => {
-      // 组长、管理员、成员顺序固定；待接受邀请沉底，避免新邀请把负责人挤出首屏
-      const roleWeight: Record<string, number> = { OWNER: 0, ADMIN: 1, MEMBER: 2 }
-      const roleDiff = (roleWeight[a.teamRole] ?? 3) - (roleWeight[b.teamRole] ?? 3)
+      // 组长固定第一，待接受邀请沉底，其余按姓名排序
+      const roleWeight: Record<string, number> = { OWNER: 0, MEMBER: 1 }
+      const roleDiff = (roleWeight[a.teamRole] ?? 2) - (roleWeight[b.teamRole] ?? 2)
       if (roleDiff !== 0) return roleDiff
       const seatDiff = (a.seatStatus === 'INVITED' ? 1 : 0) - (b.seatStatus === 'INVITED' ? 1 : 0)
       if (seatDiff !== 0) return seatDiff
@@ -295,26 +242,11 @@ watch([keyword, roleFilter], () => {
 
 const ROLE_META: Record<string, { label: string; type: 'success' | 'warning' | 'info' | 'danger' }> = {
   OWNER: { label: '组长 / 所有者', type: 'danger' },
-  ADMIN: { label: '团队管理员', type: 'warning' },
   MEMBER: { label: '团队成员', type: 'success' }
-}
-
-const PROJECT_ROLE_LABEL: Record<string, string> = {
-  PROJECT_LEAD: '项目负责人',
-  PROJECT_MEMBER: '项目成员',
-  PROJECT_VIEWER: '项目观察员'
 }
 
 function roleMeta(role: string) {
   return ROLE_META[role] || { label: role, type: 'info' as const }
-}
-
-function projectRoleLabel(code: string) {
-  return PROJECT_ROLE_LABEL[code] || code
-}
-
-function uniqueRoles(roles: string[]) {
-  return Array.from(new Set(roles))
 }
 
 function roleCount(role: string) {
@@ -328,7 +260,6 @@ const pendingInviteCount = computed(
 const roleOptions = computed(() => [
   { value: '', label: '全部', count: members.value.length },
   { value: 'OWNER', label: '组长', count: roleCount('OWNER') },
-  { value: 'ADMIN', label: '管理员', count: roleCount('ADMIN') },
   { value: 'MEMBER', label: '成员', count: roleCount('MEMBER') }
 ])
 
@@ -340,7 +271,7 @@ const inviteResult = ref<Record<string, unknown> | null>(null)
 const inviteForm = reactive({
   name: '',
   email: '',
-  teamRole: 'MEMBER' as 'ADMIN' | 'MEMBER'
+  teamRole: 'MEMBER' as const
 })
 const inviteRules: FormRules = {
   name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
@@ -385,32 +316,7 @@ async function copyInvite() {
   }
 }
 
-// ---------- 改身份 / 移除 ----------
-const roleDialog = ref(false)
-const activeMember = ref<MemberRow | null>(null)
-const targetRole = ref<'ADMIN' | 'MEMBER'>('MEMBER')
-
-function openRole(row: MemberRow) {
-  activeMember.value = row
-  targetRole.value = row.teamRole === 'ADMIN' ? 'ADMIN' : 'MEMBER'
-  roleDialog.value = true
-}
-
-async function saveRole() {
-  if (!activeMember.value || !userStore.currentTenantId) return
-  saving.value = true
-  try {
-    await teamApi.updateMemberRole(userStore.currentTenantId, activeMember.value.id, targetRole.value)
-    ElMessage.success('团队身份已更新，权限已同步')
-    roleDialog.value = false
-    await load()
-  } catch (e) {
-    ElMessage.error(e instanceof HttpError ? e.message : '修改身份失败')
-  } finally {
-    saving.value = false
-  }
-}
-
+// ---------- 移除成员 ----------
 async function remove(row: MemberRow) {
   try {
     await ElMessageBox.confirm(
@@ -428,29 +334,6 @@ async function remove(row: MemberRow) {
   } catch (e) {
     ElMessage.error(e instanceof HttpError ? e.message : '移除失败')
   }
-}
-
-function exportCsv() {
-  const header = ['姓名', '邮箱', '部门', '团队身份', '席位', '项目数', '加入时间']
-  const lines = filtered.value.map((m) => [
-    m.userName,
-    m.email || '',
-    m.dept || '',
-    roleMeta(m.teamRole).label,
-    m.seatStatus || '',
-    String(m.projectCount || 0),
-    (m.joinedAt || '').slice(0, 10)
-  ])
-  const csv = [header, ...lines]
-    .map((cols) => cols.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(','))
-    .join('\n')
-  const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `团队成员-${new Date().toISOString().slice(0, 10)}.csv`
-  link.click()
-  URL.revokeObjectURL(url)
 }
 
 async function load() {

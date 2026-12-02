@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1>通知中心</h1>
-        <p>支付、退款、催收与导出完成都会在这里留痕；站内信不可退订，确保钱相关的事一定送达。</p>
+        <p>任务、计划、验收与群聊提醒都会在这里留痕；站内信不可退订，确保重要协作不遗漏。</p>
       </div>
       <div class="page-actions">
         <el-radio-group v-model="filter" size="small" @change="reload">
@@ -65,7 +65,7 @@ import { HttpError } from '@/api/http'
  *
  * 交互约定：
  * - 点一条即视为已读（比"先勾选再标记"少一次点击，符合通知的使用习惯）
- * - 带 linkUrl 的通知点开直接跳转（如账单详情、工单详情）
+ * - 带 linkUrl 的通知点开直接跳转（如任务详情、工单详情）
  * - 未读用左侧小圆点标出，不用整行变色的强烈样式
  */
 const router = useRouter()

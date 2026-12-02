@@ -2,15 +2,18 @@ package com.teamcollab.listener;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rabbitmq.client.Channel;
 import com.teamcollab.service.audit.ExportService;
 import com.teamcollab.service.common.IdempotentService;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+
+import java.io.IOException;
 
 // 导出执行消费者：绑定 export.requested。
 // 请求线程只落任务，真正的生成在这里做——大导出不能占请求线程。
 @Component
-@RabbitListener(queues = "${teamcollab.mq.queues.export-run:q.export.run}")
 public class ExportRunListener extends AbstractIdempotentListener {
 
     private final ExportService exportService;
@@ -20,6 +23,13 @@ public class ExportRunListener extends AbstractIdempotentListener {
                              ExportService exportService) {
         super(idempotentService, objectMapper);
         this.exportService = exportService;
+    }
+
+    // 方法级监听，确保容器启动后消费者注册到队列
+    @Override
+    @RabbitListener(queues = "${teamcollab.mq.queues.export-run:q.export.run}")
+    public void onMessage(Message message, Channel channel) throws IOException {
+        super.onMessage(message, channel);
     }
 
     @Override

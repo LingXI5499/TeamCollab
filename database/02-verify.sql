@@ -474,18 +474,32 @@ WHERE NOT EXISTS (SELECT 1 FROM information_schema.statistics s
 INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'F 约束', CONCAT('缺失 CHECK · ', k.table_name, '.', k.constraint_name), '存在', '缺失', 'FAIL'
 FROM _exp_check k
-WHERE NOT EXISTS (SELECT 1 FROM information_schema.table_constraints c
-                  WHERE c.table_schema = DATABASE() AND c.table_name = k.table_name
-                    AND c.constraint_name = k.constraint_name AND c.constraint_type = 'CHECK');
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM information_schema.check_constraints c
+    JOIN information_schema.table_constraints t
+      ON t.constraint_schema = c.constraint_schema
+     AND t.constraint_name = c.constraint_name
+     AND t.constraint_type = 'CHECK'
+    WHERE c.constraint_schema = DATABASE() AND t.table_name = k.table_name
+      AND c.constraint_name = k.constraint_name
+);
 
 INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'F 约束', '关键 CHECK 齐全', CONCAT((SELECT COUNT(*) FROM _exp_check), ' 个全部存在'),
        CONCAT(COUNT(*), ' 个缺失'),
        IF(COUNT(*) = 0, 'PASS', 'FAIL')
 FROM _exp_check k
-WHERE NOT EXISTS (SELECT 1 FROM information_schema.table_constraints c
-                  WHERE c.table_schema = DATABASE() AND c.table_name = k.table_name
-                    AND c.constraint_name = k.constraint_name AND c.constraint_type = 'CHECK');
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM information_schema.check_constraints c
+    JOIN information_schema.table_constraints t
+      ON t.constraint_schema = c.constraint_schema
+     AND t.constraint_name = c.constraint_name
+     AND t.constraint_type = 'CHECK'
+    WHERE c.constraint_schema = DATABASE() AND t.table_name = k.table_name
+      AND c.constraint_name = k.constraint_name
+);
 
 -- ===========================================================================
 -- G. 租户隔离：必须带 tenant_id 且有索引
@@ -578,6 +592,18 @@ SELECT 'H RBAC', '没有任何权限的角色数（平台/租户/项目）', '0'
           'PASS', 'FAIL');
 
 INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '团队角色只剩组长/成员', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM tenant_role
+WHERE is_deleted = 0 AND role_code NOT IN ('TENANT_OWNER','TENANT_MEMBER');
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'H RBAC', '项目角色只剩负责人/成员', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
+FROM project_role
+WHERE is_deleted = 0 AND role_code NOT IN ('PROJECT_LEAD','PROJECT_MEMBER');
+
+INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'H RBAC', '菜单绑定了不存在的权限码', '0',
        COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
 FROM (
@@ -639,7 +665,7 @@ SELECT 'I 种子', '平台账号（超管+客服）', '2', COUNT(*), IF(COUNT(*)
 FROM platform_admin WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '平台菜单', '10', COUNT(*), IF(COUNT(*) = 10, 'PASS', 'FAIL')
+SELECT 'I 种子', '平台菜单', '3', COUNT(*), IF(COUNT(*) = 3, 'PASS', 'FAIL')
 FROM platform_menu WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
@@ -655,11 +681,11 @@ SELECT 'I 种子', '演示团队成员', '12', COUNT(*), IF(COUNT(*) = 12, 'PASS
 FROM tenant_member WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '团队角色（内置 4 个）', '4', COUNT(*), IF(COUNT(*) = 4, 'PASS', 'FAIL')
+SELECT 'I 种子', '团队角色（组长 + 成员）', '2', COUNT(*), IF(COUNT(*) = 2, 'PASS', 'FAIL')
 FROM tenant_role WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '团队菜单', '15', COUNT(*), IF(COUNT(*) = 15, 'PASS', 'FAIL')
+SELECT 'I 种子', '团队菜单', '8', COUNT(*), IF(COUNT(*) = 8, 'PASS', 'FAIL')
 FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001');
 
 INSERT INTO _check (section, item, expected, actual, result)
@@ -667,12 +693,12 @@ SELECT 'I 种子', '演示项目', '9', COUNT(*), IF(COUNT(*) = 9, 'PASS', 'FAIL
 FROM project WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '项目模板', '6', COUNT(*), IF(COUNT(*) = 6, 'PASS', 'FAIL')
+SELECT 'I 种子', '项目模板（已移除）', '0', COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
 FROM project_template;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '项目模板预置角色（6 模板 × 3 角色）', '18',
-       COUNT(*), IF(COUNT(*) = 18, 'PASS', 'FAIL')
+SELECT 'I 种子', '项目模板预置角色（已移除）', '0',
+       COUNT(*), IF(COUNT(*) = 0, 'PASS', 'FAIL')
 FROM project_template_role;
 
 INSERT INTO _check (section, item, expected, actual, result)
@@ -688,14 +714,6 @@ INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'I 种子', '计划条目（任务挂进周/日计划）', '>= 4',
        COUNT(*), IF(COUNT(*) >= 4, 'PASS', 'FAIL')
 FROM plan_item;
-
-INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '订单', '5', COUNT(*), IF(COUNT(*) = 5, 'PASS', 'FAIL')
-FROM subscription_order WHERE is_deleted = 0;
-
-INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '退款单', '3', COUNT(*), IF(COUNT(*) = 3, 'PASS', 'FAIL')
-FROM refund_order;
 
 INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'I 种子', '客服工单', '3', COUNT(*), IF(COUNT(*) = 3, 'PASS', 'FAIL')

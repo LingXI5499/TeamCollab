@@ -933,14 +933,11 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    // 团队身份只允许 OWNER / ADMIN / MEMBER；历史 VIEWER 统一收敛为 MEMBER，观察员只在项目内生效
+    // 团队身份只允许 OWNER / MEMBER；历史 VIEWER、ADMIN 统一收敛为 MEMBER
     private static String normalizeTeamRole(String teamRole) {
-        if (teamRole == null || teamRole.isBlank()) {
-            return "MEMBER";
+        if ("OWNER".equals(teamRole) || "TENANT_OWNER".equals(teamRole)) {
+            return "OWNER";
         }
-        if ("VIEWER".equals(teamRole) || "TENANT_VIEWER".equals(teamRole)) {
-            return "MEMBER";
-        }
-        return teamRole;
+        return "MEMBER";
     }
 }

@@ -1,7 +1,5 @@
 package com.teamcollab.service.project.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamcollab.context.UserContext;
 import com.teamcollab.dto.ProjectApplyDTO;
 import com.teamcollab.dto.ProjectCreateDTO;
@@ -15,7 +13,6 @@ import com.teamcollab.mapper.project.ProjectMemberRoleMapper;
 import com.teamcollab.mapper.project.ProjectPhaseMapper;
 import com.teamcollab.mapper.project.ProjectRoleMapper;
 import com.teamcollab.mapper.project.ProjectTemplateMapper;
-import com.teamcollab.mapper.project.ProjectTemplateRoleMapper;
 import com.teamcollab.pojo.entity.ProjectApplyEntity;
 import com.teamcollab.pojo.entity.ProjectApplyMemberEntity;
 import com.teamcollab.pojo.entity.ProjectEntity;
@@ -24,7 +21,6 @@ import com.teamcollab.pojo.entity.ProjectMemberRoleEntity;
 import com.teamcollab.pojo.entity.ProjectPhaseEntity;
 import com.teamcollab.pojo.entity.ProjectRoleEntity;
 import com.teamcollab.pojo.entity.ProjectTemplateEntity;
-import com.teamcollab.pojo.entity.ProjectTemplateRoleEntity;
 import com.teamcollab.service.project.ProjectService;
 import com.teamcollab.utils.IdGenerator;
 import com.teamcollab.vo.ProjectApplyVO;
@@ -50,40 +46,36 @@ public class ProjectServiceImpl implements ProjectService {
     private static final int MAX_PAGE_SIZE = 100;
     private static final String DEFAULT_VERIFIER_POLICY = "PHASE_OWNER";
     private static final String VERIFIER_POLICY_DESIGNATED = "DESIGNATED";
+    // 项目只保留一条固定主线，不再从模板复制阶段
+    private static final List<String> CORE_PHASES = List.of("需求与原型", "开发实现", "测试验收", "上线与复盘");
 
     private final ProjectMapper projectMapper;
     private final ProjectTemplateMapper projectTemplateMapper;
-    private final ProjectTemplateRoleMapper projectTemplateRoleMapper;
     private final ProjectApplyMapper projectApplyMapper;
     private final ProjectApplyMemberMapper projectApplyMemberMapper;
     private final ProjectMemberMapper projectMemberMapper;
     private final ProjectMemberRoleMapper projectMemberRoleMapper;
     private final ProjectRoleMapper projectRoleMapper;
     private final ProjectPhaseMapper projectPhaseMapper;
-    private final ObjectMapper objectMapper;
     private final IdGenerator idGenerator;
 
     public ProjectServiceImpl(ProjectMapper projectMapper,
                               ProjectTemplateMapper projectTemplateMapper,
-                              ProjectTemplateRoleMapper projectTemplateRoleMapper,
                               ProjectApplyMapper projectApplyMapper,
                               ProjectApplyMemberMapper projectApplyMemberMapper,
                               ProjectMemberMapper projectMemberMapper,
                               ProjectMemberRoleMapper projectMemberRoleMapper,
                               ProjectRoleMapper projectRoleMapper,
                               ProjectPhaseMapper projectPhaseMapper,
-                              ObjectMapper objectMapper,
                               IdGenerator idGenerator) {
         this.projectMapper = projectMapper;
         this.projectTemplateMapper = projectTemplateMapper;
-        this.projectTemplateRoleMapper = projectTemplateRoleMapper;
         this.projectApplyMapper = projectApplyMapper;
         this.projectApplyMemberMapper = projectApplyMemberMapper;
         this.projectMemberMapper = projectMemberMapper;
         this.projectMemberRoleMapper = projectMemberRoleMapper;
         this.projectRoleMapper = projectRoleMapper;
         this.projectPhaseMapper = projectPhaseMapper;
-        this.objectMapper = objectMapper;
         this.idGenerator = idGenerator;
     }
 
@@ -128,10 +120,6 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional
     public ProjectVO createProject(ProjectCreateDTO dto) {
-        ProjectTemplateEntity template = projectTemplateMapper.selectById(dto.getTemplateId());
-        if (template == null) {
-            throw BusinessException.badRequest("项目模板不存在");
-        }
         String verifierPolicy = isBlank(dto.getVerifierPolicy())
                 ? DEFAULT_VERIFIER_POLICY : dto.getVerifierPolicy();
         assertVerifierPolicy(verifierPolicy, dto.getDefaultVerifierMemberId());
@@ -145,9 +133,10 @@ public class ProjectServiceImpl implements ProjectService {
         project.setProjectName(dto.getProjectName());
         project.setGoal(dto.getGoal());
         project.setDescription(dto.getDescription());
-        project.setTemplateId(template.getId());
-        project.setTemplateVersion(template.getVersion());
-        project.setTemplateContentHash(template.getContentHash());
+        // 不再依赖项目模板，旧字段保留为空，历史数据仍可读
+        project.setTemplateId(null);
+        project.setTemplateVersion(0);
+        project.setTemplateContentHash(null);
         project.setIndustry(dto.getIndustry());
         project.setOwnerMemberId(ownerMemberId);
         project.setStartDate(dto.getStartDate());
@@ -159,10 +148,10 @@ public class ProjectServiceImpl implements ProjectService {
         project.setCustomized(0);
         projectMapper.insert(project);
 
-        // 按模板蓝图初始化阶段，模板里只有阶段名称数组
-        copyPhases(tenantId, project.getId(), template.getContentJson());
-        // 按模板预置角色复制角色、权限、菜单
-        Map<String, Long> roleIdByCode = copyRoles(tenantId, project.getId(), template);
+        // 固定初始化四个阶段，项目内不再选模板
+        createCorePhases(tenantId, project.getId());
+        // 只建“项目负责人 / 项目成员”两个内置角色
+        Map<String, Long> roleIdByCode = createCoreRoles(tenantId, project.getId());
 
         // 项目负责人自动入项目并授予 PROJECT_LEAD
         ProjectMemberEntity owner = new ProjectMemberEntity();
@@ -275,7 +264,6 @@ public class ProjectServiceImpl implements ProjectService {
         ProjectCreateDTO dto = new ProjectCreateDTO();
         dto.setProjectName(apply.getProjectName());
         dto.setGoal(apply.getGoal());
-        dto.setTemplateId(apply.getTemplateId() == null ? defaultTemplateId() : apply.getTemplateId());
         // 审批通过时申请人成为项目负责人，符合"申请人自动成为负责人"的约定
         dto.setOwnerMemberId(apply.getApplicantId());
         ProjectVO project = createProject(dto);
@@ -323,11 +311,10 @@ public class ProjectServiceImpl implements ProjectService {
         return project;
     }
 
-    // 模板 content_json 形如 {"phases":["需求与原型","开发实现"]}
-    private void copyPhases(Long tenantId, Long projectId, String contentJson) {
-        List<String> phaseNames = readStringArrayFromObject(contentJson, "phases");
+    // 固定四阶段：所有项目同一套交付主线，需要调整时在项目内改阶段即可
+    private void createCorePhases(Long tenantId, Long projectId) {
         int sortNo = 10;
-        for (String phaseName : phaseNames) {
+        for (String phaseName : CORE_PHASES) {
             ProjectPhaseEntity phase = new ProjectPhaseEntity();
             phase.setTenantId(tenantId);
             phase.setProjectId(projectId);
@@ -340,110 +327,92 @@ public class ProjectServiceImpl implements ProjectService {
         }
     }
 
-    // 复制模板角色，并把角色模板里的权限/菜单落到项目内副本
-    private Map<String, Long> copyRoles(Long tenantId, Long projectId, ProjectTemplateEntity template) {
-        List<ProjectTemplateRoleEntity> templateRoles =
-                projectTemplateRoleMapper.selectByTemplateId(template.getId());
+    /**
+     * 项目内只建两个角色：负责人和成员。
+     * 权限直接写死，不再读角色模板，避免模板/自定义角色把权限口径搞散。
+     */
+    private Map<String, Long> createCoreRoles(Long tenantId, Long projectId) {
         Map<String, Long> roleIdByCode = new HashMap<>();
         Map<String, Long> menuIdByCode = new HashMap<>();
         int menuSort = 10;
-        for (ProjectTemplateRoleEntity templateRole : templateRoles) {
-            ProjectRoleEntity role = new ProjectRoleEntity();
-            role.setTenantId(tenantId);
-            role.setProjectId(projectId);
-            role.setRoleCode(templateRole.getRoleCode());
-            role.setRoleName(templateRole.getRoleName());
-            role.setRoleType("BUILTIN");
-            role.setDataScope("PROJECT");
-            role.setSourceRoleCode(templateRole.getRoleCode());
-            role.setTemplateVersion(template.getVersion());
-            role.setIsCustomized(0);
-            role.setStatus(1);
-            role.setRemark(templateRole.getRemark());
-            projectRoleMapper.insert(role);
-            roleIdByCode.put(role.getRoleCode(), role.getId());
 
-            Set<String> permCodes = new LinkedHashSet<>(readFlatStringArray(
-                    projectRoleMapper.selectTemplatePermissionsJson(templateRole.getRoleCode())));
-            for (String permCode : permCodes) {
-                projectRoleMapper.insertRolePermission(idGenerator.nextId(), tenantId, projectId,
-                        role.getId(), permCode);
-            }
-
-            Set<String> menuCodes = new LinkedHashSet<>(readFlatStringArray(
-                    projectRoleMapper.selectTemplateMenusJson(templateRole.getRoleCode())));
-            for (String menuCode : menuCodes) {
-                // 多个角色共享同一菜单，同一项目内只建一次，避免唯一键冲突
-                Long menuId = menuIdByCode.get(menuCode);
-                if (menuId == null) {
-                    menuId = idGenerator.nextId();
-                    projectRoleMapper.insertProjectMenu(menuId, tenantId, projectId, menuCode,
-                            menuNameOf(menuCode), routePathOf(projectId, menuCode),
-                            menuPermOf(menuCode), menuSort);
-                    menuIdByCode.put(menuCode, menuId);
-                    menuSort += 10;
-                }
-                projectRoleMapper.insertRoleMenu(idGenerator.nextId(), tenantId, projectId,
-                        role.getId(), menuId);
-            }
+        // 项目菜单：只保留概览、阶段、任务、计划、成员五个入口
+        String[][] menus = {
+                {"project:overview", "项目概览", "project:view"},
+                {"project:phases", "项目阶段", "project:phase:manage"},
+                {"project:tasks", "任务看板", "project:task:view"},
+                {"project:plans", "计划", "project:plan:view"},
+                {"project:members", "项目成员", "project:member:view"}
+        };
+        for (String[] menu : menus) {
+            Long menuId = idGenerator.nextId();
+            projectRoleMapper.insertProjectMenu(menuId, tenantId, projectId, menu[0],
+                    menu[1], routePathOf(projectId, menu[0]), menu[2], menuSort);
+            menuIdByCode.put(menu[0], menuId);
+            menuSort += 10;
         }
+
+        ProjectRoleEntity lead = new ProjectRoleEntity();
+        lead.setTenantId(tenantId);
+        lead.setProjectId(projectId);
+        lead.setRoleCode("PROJECT_LEAD");
+        lead.setRoleName("项目负责人");
+        lead.setRoleType("BUILTIN");
+        lead.setDataScope("PROJECT");
+        lead.setSourceRoleCode("PROJECT_LEAD");
+        lead.setTemplateVersion(0);
+        lead.setIsCustomized(0);
+        lead.setStatus(1);
+        lead.setRemark("拆阶段、派任务、验收；不可验收本人提交");
+        projectRoleMapper.insert(lead);
+        roleIdByCode.put(lead.getRoleCode(), lead.getId());
+
+        String[] leadPerms = {
+                "project:view", "project:edit", "project:phase:manage", "project:phase:accept",
+                "project:member:view", "project:member:invite",
+                "project:task:view", "project:task:create", "project:task:assign", "project:task:verify",
+                "project:plan:view", "project:plan:manage"
+        };
+        insertRolePermissions(tenantId, projectId, lead.getId(), leadPerms);
+        insertRoleMenus(tenantId, projectId, lead.getId(), menuIdByCode, menus);
+
+        ProjectRoleEntity member = new ProjectRoleEntity();
+        member.setTenantId(tenantId);
+        member.setProjectId(projectId);
+        member.setRoleCode("PROJECT_MEMBER");
+        member.setRoleName("项目成员");
+        member.setRoleType("BUILTIN");
+        member.setDataScope("SELF");
+        member.setSourceRoleCode("PROJECT_MEMBER");
+        member.setTemplateVersion(0);
+        member.setIsCustomized(0);
+        member.setStatus(1);
+        member.setRemark("领任务、写计划、提交完成条件");
+        projectRoleMapper.insert(member);
+        roleIdByCode.put(member.getRoleCode(), member.getId());
+
+        String[] memberPerms = {
+                "project:view", "project:member:view",
+                "project:task:view", "project:task:create", "project:task:submit", "project:task:comment",
+                "project:plan:view", "project:plan:manage"
+        };
+        insertRolePermissions(tenantId, projectId, member.getId(), memberPerms);
+        insertRoleMenus(tenantId, projectId, member.getId(), menuIdByCode, menus);
+
         return roleIdByCode;
     }
 
-    private List<String> readStringArrayFromObject(String contentJson, String fieldName) {
-        if (isBlank(contentJson)) {
-            return List.of();
-        }
-        try {
-            JsonNode root = objectMapper.readTree(contentJson);
-            JsonNode array = root.get(fieldName);
-            return toTextList(array);
-        } catch (Exception e) {
-            throw BusinessException.badRequest("模板阶段配置解析失败");
+    private void insertRolePermissions(Long tenantId, Long projectId, Long roleId, String[] permCodes) {
+        for (String permCode : permCodes) {
+            projectRoleMapper.insertRolePermission(idGenerator.nextId(), tenantId, projectId, roleId, permCode);
         }
     }
 
-    private List<String> readFlatStringArray(String json) {
-        if (isBlank(json)) {
-            return List.of();
-        }
-        try {
-            return toTextList(objectMapper.readTree(json));
-        } catch (Exception e) {
-            throw BusinessException.badRequest("角色模板权限配置解析失败");
-        }
-    }
-
-    private List<String> toTextList(JsonNode array) {
-        if (array == null || !array.isArray()) {
-            return List.of();
-        }
-        List<String> values = new ArrayList<>();
-        for (JsonNode item : array) {
-            if (item.isTextual() && !item.asText().isBlank()) {
-                values.add(item.asText());
-            }
-        }
-        return values;
-    }
-
-    // 菜单码转中文名称与前端路由，未知编码用编码本身兜底
-    private String menuNameOf(String menuCode) {
-        switch (menuCode) {
-            case "project:overview":
-                return "项目概览";
-            case "project:phases":
-                return "项目阶段";
-            case "project:tasks":
-                return "任务看板";
-            case "project:plans":
-                return "计划";
-            case "project:members":
-                return "项目成员";
-            case "project:roles":
-                return "项目角色";
-            default:
-                return menuCode;
+    private void insertRoleMenus(Long tenantId, Long projectId, Long roleId,
+                                 Map<String, Long> menuIdByCode, String[][] menus) {
+        for (String[] menu : menus) {
+            projectRoleMapper.insertRoleMenu(idGenerator.nextId(), tenantId, projectId,
+                    roleId, menuIdByCode.get(menu[0]));
         }
     }
 
@@ -454,19 +423,6 @@ public class ProjectServiceImpl implements ProjectService {
             suffix = menuCode.substring(index + 1);
         }
         return "/projects/" + projectId + "/" + suffix;
-    }
-
-    private String menuPermOf(String menuCode) {
-        switch (menuCode) {
-            case "project:plans":
-                return "project:plan:view";
-            case "project:members":
-                return "project:member:view";
-            case "project:roles":
-                return "project:role:view";
-            default:
-                return "project:view";
-        }
     }
 
     private ProjectApplyVO toApplyVO(ProjectApplyEntity apply) {
@@ -484,20 +440,6 @@ public class ProjectServiceImpl implements ProjectService {
         vo.setProjectId(apply.getProjectId());
         vo.setApplyTime(apply.getApplyTime());
         return vo;
-    }
-
-    // 申请未选模板时回退到「自定义」空模板
-    private Long defaultTemplateId() {
-        List<ProjectTemplateEntity> templates = projectTemplateMapper.selectAvailable();
-        for (ProjectTemplateEntity template : templates) {
-            if ("CUSTOM".equals(template.getTmplCode())) {
-                return template.getId();
-            }
-        }
-        if (templates.isEmpty()) {
-            throw BusinessException.badRequest("暂无可用项目模板");
-        }
-        return templates.get(0).getId();
     }
 
     private String nextProjectCode() {

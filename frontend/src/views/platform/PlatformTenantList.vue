@@ -15,8 +15,8 @@
     <div class="mini-kpis">
       <div class="mini-kpi"><b class="fig">{{ summary.tenantTotal }}</b><span>租户总数</span></div>
       <div class="mini-kpi"><b class="fig">{{ summary.seatUsed }} / {{ summary.seatLimit }}</b><span>已用 / 总席位</span></div>
-      <div class="mini-kpi"><b class="fig">{{ summary.paidTenants }}</b><span>付费租户</span></div>
-      <div class="mini-kpi"><b class="fig">{{ summary.trialTenants }}</b><span>试用 / 待激活</span></div>
+      <div class="mini-kpi"><b class="fig">{{ summary.tenantTotal - summary.trialTenants }}</b><span>正常租户</span></div>
+      <div class="mini-kpi"><b class="fig">{{ summary.trialTenants }}</b><span>待激活</span></div>
     </div>
 
     <section class="table-card">
@@ -33,12 +33,6 @@
           <el-option label="正常" value="ACTIVE" />
           <el-option label="待激活" value="PENDING" />
           <el-option label="已停用" value="SUSPENDED" />
-        </el-select>
-        <el-select v-model="query.planCode" placeholder="全部套餐" clearable style="width: 130px" @change="reload">
-          <el-option label="Starter" value="STARTER" />
-          <el-option label="Team" value="TEAM" />
-          <el-option label="Business" value="BUSINESS" />
-          <el-option label="Enterprise" value="ENTERPRISE" />
         </el-select>
         <el-button @click="reload">查询</el-button>
       </div>
@@ -60,9 +54,6 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="套餐" width="110">
-          <template #default="{ row }"><el-tag size="small" effect="plain">{{ row.planName }}</el-tag></template>
-        </el-table-column>
         <el-table-column label="席位" width="150">
           <template #default="{ row }">
             <div class="seat-cell">
@@ -75,9 +66,6 @@
               <span class="fig">{{ row.seatUsed }} / {{ row.seatLimit }}</span>
             </div>
           </template>
-        </el-table-column>
-        <el-table-column label="MRR" width="100" align="right">
-          <template #default="{ row }">¥{{ money(row.mrr) }}</template>
         </el-table-column>
         <el-table-column label="所有者" width="120">
           <template #default="{ row }">
@@ -117,15 +105,11 @@
           <el-tag :type="statusType(detail.status)">{{ statusLabel(detail.status) }}</el-tag>
         </div>
         <el-descriptions :column="1" border>
-          <el-descriptions-item label="套餐">{{ detail.planName }}（{{ detail.planCode }}）</el-descriptions-item>
           <el-descriptions-item label="席位">{{ detail.seatUsed }} / {{ detail.seatLimit }}</el-descriptions-item>
-          <el-descriptions-item label="MRR">¥{{ money(detail.mrr) }}</el-descriptions-item>
           <el-descriptions-item label="所有者">{{ detail.ownerName }}</el-descriptions-item>
           <el-descriptions-item label="邮箱">{{ detail.ownerEmail || '-' }}</el-descriptions-item>
           <el-descriptions-item label="行业">{{ detail.industry || '-' }}</el-descriptions-item>
           <el-descriptions-item label="生命周期">{{ detail.lifecycleStage }}</el-descriptions-item>
-          <el-descriptions-item label="试用到期">{{ detail.trialEnd || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="续费日期">{{ detail.renewDate || '-' }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">{{ timeText(detail.createTime) }}</el-descriptions-item>
           <el-descriptions-item label="激活时间">{{ timeText(detail.activatedAt) }}</el-descriptions-item>
           <el-descriptions-item label="初始化时间">{{ timeText(detail.initializedAt) }}</el-descriptions-item>
@@ -141,14 +125,6 @@
           <el-input v-model="form.tenantName" placeholder="例如：星舟科技" />
         </el-form-item>
         <el-form-item label="行业"><el-input v-model="form.industry" placeholder="例如：软件 / 工程 / 法务" /></el-form-item>
-        <el-form-item label="套餐" prop="planCode">
-          <el-select v-model="form.planCode" style="width: 100%">
-            <el-option label="Starter · 3 席" value="STARTER" />
-            <el-option label="Team · 10 席" value="TEAM" />
-            <el-option label="Business · 20 席" value="BUSINESS" />
-            <el-option label="Enterprise · 50 席" value="ENTERPRISE" />
-          </el-select>
-        </el-form-item>
         <el-form-item label="席位" prop="seatLimit"><el-input-number v-model="form.seatLimit" :min="1" :max="500" /></el-form-item>
         <el-form-item label="所有者" prop="ownerName"><el-input v-model="form.ownerName" /></el-form-item>
         <el-form-item label="所有者邮箱" prop="ownerEmail"><el-input v-model="form.ownerEmail" placeholder="用于发送激活邀请" /></el-form-item>
@@ -168,11 +144,10 @@ import { Plus } from '@element-plus/icons-vue'
 import AppTable from '@/components/AppTable.vue'
 import { platformOpsApi, type PlatformTenantVO } from '@/api/platform'
 import { HttpError } from '@/api/http'
-import { money } from '@/utils/billingDict'
 
 /**
  * 平台租户管理：列表 + 分页 + 详情 + 客服代建。
- * 席位、套餐、生命周期都来自 tenant 表，不做前端假数据。
+ * 席位、生命周期都来自 tenant 表，不做前端假数据。
  */
 const loading = ref(false)
 const rows = ref<PlatformTenantVO[]>([])
@@ -192,7 +167,6 @@ const formRef = ref<FormInstance>()
 const form = reactive({ tenantName: '', industry: '', planCode: 'TEAM', seatLimit: 10, ownerName: '', ownerEmail: '' })
 const rules: FormRules = {
   tenantName: [{ required: true, message: '请输入团队名称', trigger: 'blur' }],
-  planCode: [{ required: true, message: '请选择套餐', trigger: 'change' }],
   seatLimit: [{ required: true, message: '请输入席位数', trigger: 'change' }],
   ownerName: [{ required: true, message: '请输入所有者姓名', trigger: 'blur' }],
   ownerEmail: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }]

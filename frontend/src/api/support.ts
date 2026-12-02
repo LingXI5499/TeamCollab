@@ -109,10 +109,12 @@ export const supportApi = {
 /** 工单分类字典 */
 export const TICKET_CATEGORY: Record<string, string> = {
   ACCOUNT: '账号与登录',
-  BILLING: '账单与发票',
   INVITE: '成员与邀请',
   PERMISSION: '权限问题',
-  BUSINESS: '业务数据'
+  PROJECT: '项目与任务',
+  PLAN: '计划与进度',
+  CHAT: '群聊与通知',
+  OTHER: '其他问题'
 }
 
 /** 工单状态字典 */

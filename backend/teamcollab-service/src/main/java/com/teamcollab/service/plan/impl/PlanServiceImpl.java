@@ -94,6 +94,8 @@ public class PlanServiceImpl implements PlanService {
         week.setPlannedHours(dto.getPlannedHours());
         week.setCapacityHours(dto.getCapacityHours());
         week.setStatus("DRAFT");
+        // 乐观锁字段必须显式落 0，避免首次 update 时版本参数为空
+        week.setVersion(0);
         weekPlanMapper.insert(week);
         return weekPlanMapper.selectWeekPlan(week.getId());
     }
@@ -153,8 +155,13 @@ public class PlanServiceImpl implements PlanService {
         if (!"DRAFT".equals(week.getStatus())) {
             throw BusinessException.conflict("周计划已发布，不能重复发布");
         }
-        week.setStatus("SUBMITTED");
-        weekPlanMapper.updateById(week);
+        // 不用 updateById：实体带 @Version，BaseMapper 生成的乐观锁参数与自定义
+        // MyBatis 拦截器组合时会缺 MP_OPTLOCK_VERSION_ORIGINAL，直接显式按版本更新。
+        int updated = weekPlanMapper.publishWeek(week.getId(),
+                week.getVersion() == null ? 0 : week.getVersion());
+        if (updated == 0) {
+            throw BusinessException.conflict("周计划已被修改，请刷新后重试");
+        }
     }
 
     @Override

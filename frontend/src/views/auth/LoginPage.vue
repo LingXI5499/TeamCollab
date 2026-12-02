@@ -101,7 +101,7 @@ function platformLanding() {
     })
   }
   walk(permStore.menus || [])
-  return paths.find((path) => path.startsWith('/platform')) || '/platform/orders'
+  return paths.find((path) => path.startsWith('/platform')) || '/platform/tenants'
 }
 
 async function onSubmit() {

@@ -25,6 +25,10 @@ export const tokenStore = {
   getAccess: () => localStorage.getItem(ACCESS_KEY) || '',
   getRefresh: () => localStorage.getItem(REFRESH_KEY) || '',
   getTenant: () => localStorage.getItem(TENANT_KEY) || '',
+  getProject: () => localStorage.getItem(PROJECT_KEY) || '',
+  saveProject(projectId: string) {
+    localStorage.setItem(PROJECT_KEY, projectId)
+  },
   save(access: string, refresh: string) {
     localStorage.setItem(ACCESS_KEY, access)
     localStorage.setItem(REFRESH_KEY, refresh)

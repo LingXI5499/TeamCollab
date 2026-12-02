@@ -348,6 +348,7 @@ POST /api/teams/1/invitations
 | POST | `/api/tasks/{id}/dependencies` | `project:task:assign` | 加前置任务；服务层 DFS 检测多跳成环 |
 | DELETE | `/api/tasks/{id}/dependencies/{depId}` | `project:task:assign` | 移除依赖 |
 | GET | `/api/projects/{projectId}/gantt` | `project:task:view` | 甘特数据：任务 + 依赖边 + 关键路径 |
+| GET | `/api/projects/{projectId}/tasks` | `project:task:view` | 项目任务看板列表，支持 `status`、`phaseId`、`cursorId`、`limit` |
 
 ```json
 POST /api/tasks/96/submission
@@ -363,6 +364,8 @@ POST /api/tasks/96/verification
 ```
 
 **「我的任务」为什么单独开接口**：它跨项目、跨租户内的所有项目，`GET /api/tasks?assigneeId=me` 会让权限判断（用户能不能看别人的任务）混进列表接口。独立成 `/api/users/me/tasks` 后，主体恒为当前登录人，不需要传 `assigneeId`，也就没有越权空间。这也是 `task` 表需要 `(assignee_id, status, due_date)` 这条索引的原因——见 `docs/index-design.md` §2.1。
+
+**项目看板与我的任务分开**：项目看板的主体是项目，必须带 `X-Project-Id`，走 `GET /api/projects/{projectId}/tasks`，权限由团队角色和项目角色合并判定；我的任务是当前登录人的跨项目列表，走 `/api/users/me/tasks`，两者不互相替代。
 
 ### 4.4 计划 `/api/plans`
 

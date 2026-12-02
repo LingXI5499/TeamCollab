@@ -105,7 +105,7 @@
                 <b>待我验收</b>
                 <p>任务已提交，等我给结论</p>
               </div>
-              <el-button link type="primary" @click="router.push('/tasks')">去验收</el-button>
+              <el-button link type="primary" @click="router.push('/tasks/mine')">去验收</el-button>
             </div>
             <div class="risk-item">
               <span class="risk-num danger">{{ workbench?.overdueTasks?.length || 0 }}</span>
@@ -113,7 +113,7 @@
                 <b>逾期任务</b>
                 <p>已过截止日期仍未完成</p>
               </div>
-              <el-button link type="primary" @click="router.push('/tasks')">查看</el-button>
+              <el-button link type="primary" @click="router.push('/tasks/mine')">查看</el-button>
             </div>
           </div>
         </section>

@@ -204,6 +204,7 @@ Check-Get 'owner tenant roles' '/api/tenant/roles' $ownerToken $tenant
 Check-Get 'owner tenant permission catalog' '/api/tenant/permissions' $ownerToken $tenant
 Check-Get 'owner tenant menus' '/api/tenant/menus' $ownerToken $tenant
 Check-Get 'owner project rbac' '/api/projects/1/rbac' $ownerToken $tenant
+Check-Get 'owner project tasks' '/api/projects/1/tasks?limit=100' $ownerToken $tenant '1'
 Check-Get 'owner project channels' '/api/projects/1/channels' $ownerToken $tenant '1'
 Check-Get 'owner project members' '/api/projects/1/members' $ownerToken $tenant '1'
 Check-Get 'owner audit logs' '/api/audit-logs' $ownerToken $tenant

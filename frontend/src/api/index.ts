@@ -293,6 +293,12 @@ export const projectApi = {
     http.get<unknown, ProjectMemberItem[]>(`/projects/${id}/members`, {
       headers: { 'X-Project-Id': id }
     }),
+  /** 项目任务看板：按项目上下文加载全部状态任务 */
+  tasks: (id: string, params?: Record<string, unknown>) =>
+    http.get<unknown, TaskData[]>(`/projects/${id}/tasks`, {
+      params,
+      headers: { 'X-Project-Id': id }
+    }),
   templates: () => http.get<unknown, ProjectTemplateItem[]>('/project-templates'),
   create: (payload: {
     projectName: string
@@ -421,6 +427,21 @@ export const taskApi = {
 
   detail: (id: string) => http.get<unknown, unknown>(`/tasks/${id}`),
 
+  create: (payload: {
+    projectId: string
+    phaseId?: string
+    taskTitle: string
+    taskDesc?: string
+    assigneeId: string
+    verifierId?: string
+    priority?: string
+    dueDate?: string
+    estimateHours?: number
+    labels?: string
+    collaboratorIds?: string[]
+    conditions: Array<{ content: string; required: boolean }>
+  }) => http.post<unknown, unknown>('/tasks', payload),
+
   submit: (id: string, payload: { conditionIds: string[]; version: number }) =>
     http.post<unknown, unknown>(`/tasks/${id}/submission`, payload),
 
@@ -475,15 +496,21 @@ export interface TaskData {
   projectId: string
   projectName: string
   taskNo: string
+  phaseId?: string
   phaseName?: string
   taskTitle: string
+  assigneeId?: string
   assigneeName?: string
+  verifierId?: string
   verifierName?: string
   priority: string
   status: string
   dueDate?: string
   estimateHours?: number
   actualHours?: number
+  submittedAt?: string
+  completedAt?: string
+  version: number
 }
 
 export interface WorkbenchData {

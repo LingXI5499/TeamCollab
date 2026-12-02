@@ -13,7 +13,7 @@
         <el-button v-if="perm.hasPerm('team:plan:view')" text @click="router.push('/plans')">
           本周计划
         </el-button>
-        <el-button v-if="perm.hasPerm('team:task:view')" type="primary" @click="router.push('/tasks')">
+        <el-button v-if="perm.hasPerm('team:task:view')" type="primary" @click="router.push('/tasks/mine')">
           我的任务
         </el-button>
       </div>
@@ -155,7 +155,7 @@
               <span class="due fig">{{ task.dueDate?.slice(5) }}</span>
             </li>
           </ul>
-          <router-link v-if="pending.length" class="more" to="/tasks">查看全部任务</router-link>
+          <router-link v-if="pending.length" class="more" to="/tasks/mine">查看全部任务</router-link>
         </section>
 
         <section class="panel">

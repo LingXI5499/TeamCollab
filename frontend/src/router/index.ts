@@ -2,13 +2,12 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { setupGuards } from './guards'
 
 /**
- * 路由表：只保留核心交付闭环。
+ * 路由表：核心交付闭环 + 订单 + 三域 RBAC。
  *
- * 团队：工作台 / 项目 / 任务 / 计划 / 群聊 / 成员 / 通知 / 客服
- * 平台：租户 / 平台账号 / 工单
+ * 团队：工作台 / 项目 / 任务 / 计划 / 群聊 / 成员 / 角色权限 / 通知 / 客服 / 订单
+ * 平台：租户 / 订单 / 平台账号 / 角色 / 权限 / 菜单 / 工单
  *
- * 项目模板、自定义角色/权限/菜单、账单、文件、文档、审计、导出已下线，
- * 不要在路由表里重新加回来。
+ * 项目模板、退款、发票、文件、文档、审计、导出已下线，不要在路由表里重新加回来。
  */
 const routes: RouteRecordRaw[] = [
   {
@@ -53,6 +52,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '项目', perm: 'team:project:view' }
       },
       {
+        path: 'projects/:id/roles',
+        name: 'ProjectRoleConfig',
+        component: () => import('@/views/project/ProjectRoleConfig.vue'),
+        meta: { title: '项目角色' }
+      },
+      {
         path: 'tasks',
         name: 'ProjectTaskBoard',
         component: () => import('@/views/task/ProjectTaskBoard.vue'),
@@ -77,6 +82,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '团队成员', perm: 'team:member:view' }
       },
       {
+        path: 'team/roles',
+        name: 'TeamAccessControl',
+        component: () => import('@/views/team/TeamAccessControl.vue'),
+        meta: { title: '角色与权限', perm: 'team:role:view' }
+      },
+      {
         path: 'chat',
         name: 'ChatRoom',
         component: () => import('@/views/chat/ChatRoom.vue'),
@@ -93,6 +104,12 @@ const routes: RouteRecordRaw[] = [
         name: 'Support',
         component: () => import('@/views/support/SupportHome.vue'),
         meta: { title: '客服工单' }
+      },
+      {
+        path: 'billing/orders',
+        name: 'TeamOrderList',
+        component: () => import('@/views/billing/TeamOrderList.vue'),
+        meta: { title: '订单', perm: 'team:billing:view' }
       },
 
       // 账号安全：从右上角用户菜单进入，不进左侧导航
@@ -117,10 +134,34 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '租户管理', perm: 'platform:tenant:list' }
       },
       {
+        path: 'platform/orders',
+        name: 'PlatformOrderList',
+        component: () => import('@/views/platform/PlatformOrderList.vue'),
+        meta: { title: '订单管理', perm: 'platform:order:view' }
+      },
+      {
         path: 'platform/admins',
         name: 'PlatformAdminList',
         component: () => import('@/views/platform/PlatformAdminList.vue'),
         meta: { title: '平台账号', perm: 'platform:admin:view' }
+      },
+      {
+        path: 'platform/roles',
+        name: 'PlatformRoleList',
+        component: () => import('@/views/platform/PlatformRoleList.vue'),
+        meta: { title: '角色管理', perm: 'platform:role:view' }
+      },
+      {
+        path: 'platform/permissions',
+        name: 'PermissionCatalog',
+        component: () => import('@/views/platform/PermissionCatalog.vue'),
+        meta: { title: '权限管理', perm: 'platform:permission:view' }
+      },
+      {
+        path: 'platform/menus',
+        name: 'PlatformMenuTree',
+        component: () => import('@/views/platform/PlatformMenuTree.vue'),
+        meta: { title: '菜单管理', perm: 'platform:menu:view' }
       },
       {
         path: 'platform/tickets',

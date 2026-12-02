@@ -1,31 +1,66 @@
 <template>
-  <div class="login">
-    <div class="card">
-      <div class="brand">
-        <span class="logo">T</span>
-        <div>
-          <h1>TeamCollab</h1>
-          <p>团队协作与交付管理</p>
+  <div class="login-page">
+    <div class="login-shell">
+      <aside class="login-intro">
+        <div class="intro-brand">
+          <span class="logo">T</span>
+          <div>
+            <strong>TeamCollab</strong>
+            <small>团队协作工作台</small>
+          </div>
         </div>
-        <span class="environment">本地演示</span>
-      </div>
 
-      <div class="login-content">
+        <div class="intro-copy">
+          <h1>把项目、任务和计划，放在同一个工作台里。</h1>
+          <p>项目按阶段推进，任务有验收，周计划能复盘，团队沟通不离开上下文。</p>
+        </div>
+
+        <div class="intro-list" aria-label="产品能力">
+          <div class="intro-item">
+            <span>项目与阶段</span>
+            <small>固定四阶段，从需求到复盘一条线推进</small>
+          </div>
+          <div class="intro-item">
+            <span>任务与验收</span>
+            <small>负责人提交，验收人给结论，状态可追溯</small>
+          </div>
+          <div class="intro-item">
+            <span>计划与群聊</span>
+            <small>周计划、日安排和项目群在同一个上下文里</small>
+          </div>
+        </div>
+
+        <div class="intro-foot">
+          <span>TeamCollab</span>
+          <span>本地演示环境</span>
+        </div>
+      </aside>
+
+      <main class="login-main">
+        <header class="main-head">
+          <div>
+            <h2>登录</h2>
+            <p>使用团队账号，或选择一个演示身份直接进入。</p>
+          </div>
+          <span class="env-badge">DEMO</span>
+        </header>
+
         <DemoAccountGrid
           :loading-id="demoLoading"
           :disabled="loading || !!demoLoading"
           @select="loginDemo"
         />
 
-        <section class="manual-panel" aria-label="账号密码登录">
-          <div class="manual-heading">
-            <h2>账号密码登录</h2>
-          </div>
+        <div class="divider"><span>账号密码登录</span></div>
 
-          <el-radio-group v-model="form.principalType" size="small" class="identity-switch">
-            <el-radio-button value="TENANT_MEMBER">团队身份</el-radio-button>
-            <el-radio-button value="PLATFORM_ADMIN">平台身份</el-radio-button>
-          </el-radio-group>
+        <section class="manual-panel" aria-label="账号密码登录">
+          <div class="identity-row">
+            <span class="field-label">登录身份</span>
+            <el-radio-group v-model="form.principalType" size="small" class="identity-switch">
+              <el-radio-button value="TENANT_MEMBER">团队身份</el-radio-button>
+              <el-radio-button value="PLATFORM_ADMIN">平台身份</el-radio-button>
+            </el-radio-group>
+          </div>
 
           <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @submit.prevent="onSubmit">
             <el-form-item label="账号" prop="account">
@@ -48,13 +83,13 @@
               :disabled="!!demoLoading"
               @click="onSubmit"
             >
-              登录
+              登录工作台
             </el-button>
           </el-form>
 
           <p class="switch">还没有账号？<router-link to="/register">去注册</router-link></p>
         </section>
-      </div>
+      </main>
     </div>
   </div>
 </template>
@@ -140,147 +175,268 @@ async function loginDemo(account: DemoAccount) {
 </script>
 
 <style scoped>
-.login {
+.login-page {
   min-height: 100vh;
   display: grid;
   place-items: center;
   box-sizing: border-box;
   padding: 32px;
-  background-color: var(--tc-bg);
-  background-image:
-    linear-gradient(var(--tc-border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--tc-border) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
+  background: var(--tc-bg);
 }
 
-/* 纸张压住网格：中间是内容，边缘才露出底纹 */
-.card {
-  width: min(940px, 100%);
-  padding: 30px 32px 26px;
+.login-shell {
+  width: min(1100px, 100%);
+  min-height: 660px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  overflow: hidden;
   border: 1px solid var(--tc-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--tc-surface);
-  box-shadow: var(--tc-shadow-lift);
+  box-shadow: 0 32px 80px -40px rgba(16, 24, 40, 0.28);
 }
 
-.brand {
+.login-intro {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 38px 30px;
+  background: #0f172a;
+  color: var(--tc-ink-text);
+}
+
+.intro-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--tc-border);
+  gap: 11px;
 }
 
 .logo {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  background: var(--tc-ink);
-  color: var(--tc-accent);
-  font-family: var(--tc-font-figure);
-  font-size: 18px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--tc-primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.intro-brand div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.intro-brand strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.intro-brand small {
+  color: #98a2b3;
+  font-size: 10.5px;
+}
+
+.intro-copy {
+  margin-top: auto;
+  padding-top: 56px;
+}
+
+.intro-copy h1 {
+  max-width: 12.5em;
+  margin: 0;
+  color: #f8fafc;
+  font-size: 33px;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+}
+
+.intro-copy p {
+  max-width: 34em;
+  margin: 16px 0 0;
+  color: #98a2b3;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+.intro-list {
+  margin-top: 42px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.intro-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.intro-item span {
+  color: #e4e7ec;
+  font-size: 13px;
   font-weight: 500;
 }
 
-h1 {
+.intro-item small {
+  color: #667085;
+  font-size: 11.5px;
+}
+
+.intro-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 26px;
+  color: #475467;
+  font-size: 10.5px;
+}
+
+.login-main {
+  display: flex;
+  flex-direction: column;
+  padding: 42px 44px 34px;
+  background: var(--tc-surface);
+}
+
+.main-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.main-head h2 {
   margin: 0;
-  color: var(--tc-text);
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
-.brand p {
-  margin: 3px 0 0;
-  color: var(--tc-text-muted);
-  font-size: 12px;
+.main-head p {
+  margin: 6px 0 0;
+  color: var(--tc-text-secondary);
+  font-size: 12.5px;
 }
 
-.environment {
-  margin-left: auto;
-  padding: 3px 8px;
+.env-badge {
+  flex: none;
+  padding: 3px 7px;
   border: 1px solid var(--tc-border);
   border-radius: 4px;
   color: var(--tc-text-muted);
-  font-size: 10.5px;
-  font-weight: 500;
+  font-family: var(--tc-font-figure);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
 }
 
-.login-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(250px, 0.8fr);
-  gap: 30px;
-  padding-top: 24px;
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 18px;
+  color: var(--tc-text-muted);
+  font-size: 11px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--tc-border);
 }
 
 .manual-panel {
-  padding-left: 30px;
-  border-left: 1px solid var(--tc-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.manual-heading {
+.identity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.field-label {
+  color: var(--tc-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.manual-panel :deep(.el-form-item) {
   margin-bottom: 14px;
 }
 
-.manual-heading h2 {
-  margin: 0;
-  color: var(--tc-text);
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.identity-switch {
-  width: 100%;
-  margin-bottom: 18px;
-}
-
-.identity-switch :deep(.el-radio-button) {
-  width: 50%;
-}
-
-.identity-switch :deep(.el-radio-button__inner) {
-  width: 100%;
+.manual-panel :deep(.el-form-item__label) {
+  padding-bottom: 5px;
+  color: var(--tc-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .submit-button {
   width: 100%;
-  margin-top: 3px;
+  height: 40px;
+  margin-top: 2px;
 }
 
 .switch {
-  margin: 17px 0 0;
+  margin: 18px 0 0;
   color: var(--tc-text-muted);
-  font-size: 12px;
+  font-size: 11.5px;
   text-align: center;
 }
 
 .switch a {
   color: var(--tc-primary);
-  text-decoration: none;
+  font-weight: 500;
 }
 
-.switch a:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 800px) {
-  .login {
-    padding: 18px;
+@media (max-width: 860px) {
+  .login-page {
+    padding: 16px;
   }
-  .card {
-    padding: 22px;
-  }
-  .login-content {
+  .login-shell {
+    min-height: 0;
     grid-template-columns: 1fr;
   }
-  .manual-panel {
-    padding: 24px 0 0;
-    border-top: 1px solid var(--tc-border);
-    border-left: none;
+  .login-intro {
+    padding: 26px 26px 22px;
+  }
+  .intro-copy {
+    padding-top: 30px;
+  }
+  .intro-copy h1 {
+    font-size: 26px;
+  }
+  .intro-list,
+  .intro-foot {
+    display: none;
+  }
+  .login-main {
+    padding: 28px 26px;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-main {
+    padding: 24px 20px;
+  }
+  .main-head h2 {
+    font-size: 21px;
+  }
+  .identity-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 }
 </style>

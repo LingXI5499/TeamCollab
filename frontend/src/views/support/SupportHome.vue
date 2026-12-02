@@ -405,7 +405,7 @@ onMounted(() => {
   flex: 1;
 }
 .mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--tc-font-figure);
   font-size: 12px;
 }
 .muted {

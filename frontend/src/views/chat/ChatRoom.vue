@@ -4,7 +4,7 @@
     <div class="page-head">
       <div>
         <h1>团队群聊</h1>
-        <p>消息落库可追溯，实时靠推送；断线重连会自动补齐，发送失败可重试。</p>
+        <p>项目成员自动入群；消息仅群内可见，断线后自动补齐。</p>
       </div>
       <div class="page-actions">
         <el-select
@@ -508,13 +508,13 @@ onMounted(async () => {
   justify-content: space-between;
 }
 .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--tc-text-muted);
+  display: none;
 }
 .page-head h1 {
-  margin: 4px 0 6px;
-  font-size: 20px;
+  margin: 0 0 7px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--tc-text);
 }
 .page-head p {

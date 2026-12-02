@@ -268,13 +268,13 @@ onMounted(load)
   justify-content: space-between;
 }
 .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--tc-text-muted);
+  display: none;
 }
 .page-head h1 {
-  margin: 4px 0 6px;
-  font-size: 20px;
+  margin: 0 0 7px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--tc-text);
 }
 .page-head p {
@@ -288,7 +288,7 @@ onMounted(load)
   margin-bottom: 12px;
 }
 .mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--tc-font-figure);
   font-size: 12px;
 }
 .muted {

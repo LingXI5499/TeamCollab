@@ -5,7 +5,7 @@
         <p class="eyebrow">PLAN / WEEK</p>
         <h1>周 / 日计划</h1>
         <p class="sub">
-          上方是一周日期，默认选中今天；下方只看选中日期当天的任务。周计划按项目汇总，日计划按截止日期落到每一天。
+          默认显示今天；周计划按项目汇总，日计划按截止日期落到每天。
         </p>
       </div>
       <div class="head-stats">
@@ -477,16 +477,13 @@ onMounted(load)
 
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
 }
 
 .eyebrow {
-  margin: 0 0 6px;
-  color: var(--tc-text-muted);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  display: none;
 }
 
 .head h1 {
@@ -495,69 +492,69 @@ onMounted(load)
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .sub {
   margin: 7px 0 0;
   max-width: 620px;
   color: var(--tc-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .head-stats {
   display: flex;
-  align-items: stretch;
-  gap: 10px;
+  align-items: baseline;
+  gap: 18px;
   flex: none;
+  padding-top: 5px;
 }
 
 .head-stat {
-  min-width: 108px;
-  padding: 10px 14px;
-  border: 1px solid var(--tc-border);
-  border-radius: 8px;
-  background: var(--tc-surface);
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.head-stat + .head-stat {
+  padding-left: 18px;
+  border-left: 1px solid var(--tc-border);
 }
 
 .head-stat strong {
-  display: block;
   color: var(--tc-text);
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--tc-font-figure);
+  font-size: 16px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .head-stat span {
-  display: block;
-  margin-top: 3px;
   color: var(--tc-text-muted);
   font-size: 10.5px;
 }
 
-/* ---------- 一周日期看板 ---------- */
+/* ---------- 一周日期看板：白色横条 ---------- */
 .week-board {
-  padding: 18px 20px 20px;
+  padding: 15px 16px 16px;
+  border: 1px solid var(--tc-border);
   border-radius: var(--tc-radius);
-  background: var(--tc-ink);
-  color: var(--tc-ink-text);
-}
-
-.week-board .eyebrow {
-  color: var(--tc-ink-muted);
+  background: var(--tc-surface);
 }
 
 .week-board-head {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .week-board-head h2 {
   margin: 0;
-  color: var(--tc-ink-text);
-  font-size: 17px;
+  color: var(--tc-text);
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -566,74 +563,77 @@ onMounted(load)
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--tc-ink-muted);
+  color: var(--tc-text-muted);
   font-size: 11px;
 }
 
 .badge {
-  padding: 2px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  color: var(--tc-ink-text);
+  padding: 1px 6px;
+  border: 1px solid #d3e2fc;
+  border-radius: 4px;
+  background: var(--tc-primary-soft);
+  color: var(--tc-primary);
   font-size: 10px;
 }
 
 .dot-sep {
-  opacity: 0.5;
+  color: var(--tc-border-strong);
 }
 
 .week-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  gap: 7px;
 }
 
 .day-card {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 11px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--tc-ink-text);
+  gap: 2px;
+  padding: 9px 10px 10px;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius-sm);
+  background: var(--tc-surface);
+  color: var(--tc-text);
   text-align: left;
   cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .day-card:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.07);
+  border-color: #b2ccfb;
+  background: var(--tc-surface-2);
 }
 
 .day-card.active {
-  border-color: var(--tc-accent);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--tc-primary);
+  background: var(--tc-primary-soft);
 }
 
 .day-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--tc-ink-muted);
+  color: var(--tc-text-muted);
   font-size: 10.5px;
 }
 
 .today-tag {
-  color: var(--tc-accent);
-  font-weight: 600;
+  color: var(--tc-primary);
+  font-weight: 500;
 }
 
 .day-card strong {
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1.1;
+  color: var(--tc-text);
+  font-family: var(--tc-font-figure);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
 .day-month {
-  color: var(--tc-ink-muted);
+  color: var(--tc-text-muted);
   font-size: 10px;
 }
 
@@ -641,7 +641,7 @@ onMounted(load)
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
-  color: var(--tc-ink-muted);
+  color: var(--tc-text-muted);
   font-size: 10px;
 }
 
@@ -650,14 +650,14 @@ onMounted(load)
   margin-top: 5px;
   overflow: hidden;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--tc-surface-3);
 }
 
 .day-bar i {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--tc-accent);
+  background: var(--tc-primary);
 }
 
 /* ---------- 日计划 / 周计划 ---------- */

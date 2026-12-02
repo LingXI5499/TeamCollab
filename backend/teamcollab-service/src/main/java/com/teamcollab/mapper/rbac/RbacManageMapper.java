@@ -30,11 +30,15 @@ public interface RbacManageMapper {
 
     int updatePermission(PermissionEntity entity);
 
+    int deletePermission(@Param("id") Long id);
+
     int countPlatformRoleRef(@Param("permCode") String permCode);
 
     int countTenantRoleRef(@Param("permCode") String permCode);
 
     int countProjectRoleRef(@Param("permCode") String permCode);
+
+    int countMenuRef(@Param("permCode") String permCode);
 
     // ---------- 平台角色 ----------
 
@@ -77,6 +81,8 @@ public interface RbacManageMapper {
     int countMenuChildren(@Param("parentId") Long parentId);
 
     int countMenuRoles(@Param("menuId") Long menuId);
+
+    int deleteMenuRoles(@Param("menuId") Long menuId);
 
     int insertMenu(PlatformMenuEntity entity);
 

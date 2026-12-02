@@ -23,6 +23,8 @@ public interface RbacManageService {
 
     PermissionVO updatePermission(Long id, PermissionSaveRequest request);
 
+    void deletePermission(Long id);
+
     List<PlatformRoleVO> listRoles();
 
     PlatformRoleVO createRole(PlatformRoleSaveRequest request);

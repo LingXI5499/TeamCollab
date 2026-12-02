@@ -177,13 +177,24 @@ export const platformApi = {
   updatePermission: (id: string, payload: Omit<PermissionItem, 'id'>) =>
     http.put<unknown, PermissionItem>(`/permissions/${id}`, payload),
 
+  deletePermission: (id: string) => http.delete<unknown, void>(`/platform/permissions/${id}`),
+
   roles: () => http.get<unknown, PlatformRoleItem[]>('/platform/roles'),
 
-  createRole: (payload: { roleCode: string; roleName: string; dataScope?: string; remark?: string }) =>
-    http.post<unknown, PlatformRoleItem>('/platform/roles', payload),
+  createRole: (payload: {
+    roleCode: string
+    roleName: string
+    dataScope?: string
+    status?: number
+    remark?: string
+  }) => http.post<unknown, PlatformRoleItem>('/platform/roles', payload),
 
-  updateRole: (id: string, payload: { roleName: string; dataScope?: string; remark?: string }) =>
-    http.put<unknown, void>(`/platform/roles/${id}`, payload),
+  updateRole: (id: string, payload: {
+    roleName: string
+    dataScope?: string
+    status?: number
+    remark?: string
+  }) => http.put<unknown, void>(`/platform/roles/${id}`, payload),
 
   patchRole: (id: string, payload: { status: number }) =>
     http.patch<unknown, void>(`/platform/roles/${id}`, payload),

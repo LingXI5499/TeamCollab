@@ -36,7 +36,20 @@
           :title="collapsed ? '展开侧栏' : '收起侧栏'"
           @click="collapsed = !collapsed"
         >
-          <span aria-hidden="true">{{ collapsed ? '»' : '«' }}</span>
+          <svg
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            :class="{ flipped: collapsed }"
+          >
+            <path d="M10 3 5 8l5 5" />
+          </svg>
         </button>
       </div>
     </aside>
@@ -166,14 +179,14 @@ const GROUP_ORDER = [
 
 function groupOf(path: string) {
   if (path.startsWith('/platform')) {
-    if (/^\/platform\/tenants/.test(path)) return '平台运营'
+    if (/^\/platform\/(tenants|orders)/.test(path)) return '平台运营'
     if (/^\/platform\/(tickets)/.test(path)) return '客户服务'
     return '平台治理'
   }
 
   if (/^\/(workbench|plans|notices)/.test(path)) return '我的工作'
   if (/^\/(projects|tasks)/.test(path)) return '项目交付'
-  if (/^\/(chat|support|team\/members)/.test(path)) return '团队协作'
+  if (/^\/(chat|support|team\/|billing)/.test(path)) return '团队协作'
   return '其他'
 }
 
@@ -199,13 +212,20 @@ function isActive(path: string) {
 
 const ICONS: Array<[RegExp, string]> = [
   [/^\/workbench/, 'home'],
+  [/^\/projects\/[^/]+\/roles/, 'shield'],
   [/^\/projects/, 'folder'],
   [/^\/tasks/, 'check'],
   [/^\/plans/, 'calendar'],
+  [/^\/team\/roles/, 'shield'],
   [/^\/team/, 'users'],
   [/^\/notices/, 'bell'],
   [/^\/support/, 'lifebuoy'],
   [/^\/chat/, 'message'],
+  [/^\/billing/, 'card'],
+  [/^\/platform\/orders/, 'card'],
+  [/^\/platform\/roles/, 'shield'],
+  [/^\/platform\/permissions/, 'sliders'],
+  [/^\/platform\/menus/, 'file'],
   [/^\/platform/, 'building'],
   [/^\/settings/, 'sliders']
 ]
@@ -217,8 +237,8 @@ function iconFor(path: string) {
 const avatarLetter = computed(() => (userStore.displayName || 'T').slice(0, 1).toUpperCase())
 
 const ROLE_LABEL: Record<string, string> = {
-  OWNER: '组长 / 所有者',
-  MEMBER: '团队成员'
+  OWNER: '组长',
+  MEMBER: '成员'
 }
 
 const roleLabel = computed(() => {
@@ -264,11 +284,11 @@ async function onCommand(command: string) {
   background: var(--tc-bg);
 }
 
-/* ---------- 侧栏：一块墨色，靠一条珊瑚短线标位置 ---------- */
+/* ---------- 侧栏：深石墨底，信号蓝只标当前项 ---------- */
 .aside {
   display: flex;
   flex-direction: column;
-  width: 232px;
+  width: 236px;
   flex: none;
   background: var(--tc-ink);
   color: var(--tc-ink-text);
@@ -277,7 +297,7 @@ async function onCommand(command: string) {
 }
 
 .aside.collapsed {
-  width: 68px;
+  width: 64px;
 }
 
 .brand {
@@ -286,22 +306,24 @@ async function onCommand(command: string) {
   gap: 10px;
   min-height: 64px;
   padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   color: var(--tc-ink-text);
   text-decoration: none;
 }
 
 .mark {
-  width: 30px;
-  height: 30px;
+  width: 29px;
+  height: 29px;
   flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid var(--tc-ink-muted);
+  border: 0;
   border-radius: 7px;
-  color: var(--tc-accent);
-  font-family: var(--tc-font-figure);
-  font-size: 15px;
-  font-weight: 500;
+  background: var(--tc-primary);
+  color: #ffffff;
+  font-family: var(--tc-font-body);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .brand-text {
@@ -326,22 +348,23 @@ async function onCommand(command: string) {
 .nav {
   flex: 1;
   min-height: 0;
-  padding: 6px 10px 16px;
+  padding: 12px 10px 16px;
   overflow-y: auto;
 }
 
 .nav-group + .nav-group {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .nav-label {
-  margin: 0 0 4px;
-  padding: 0 8px;
-  color: color-mix(in oklab, var(--tc-ink-muted) 72%, transparent);
+  margin: 0 0 5px;
+  padding: 0 10px;
+  color: #667085;
   font-size: 10.5px;
   font-weight: 500;
+  letter-spacing: 0.03em;
 }
 
 .nav-item {
@@ -350,33 +373,26 @@ async function onCommand(command: string) {
   align-items: center;
   gap: 10px;
   height: 36px;
-  padding: 0 8px;
+  padding: 0 10px;
   border-radius: 6px;
-  color: color-mix(in oklab, var(--tc-ink-text) 76%, transparent);
+  color: var(--tc-ink-muted);
   font-size: 13px;
   text-decoration: none;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
 .nav-item:hover {
-  background: color-mix(in oklab, var(--tc-ink-text) 7%, transparent);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--tc-ink-text);
 }
 
 .nav-item.active {
-  background: color-mix(in oklab, var(--tc-ink-text) 9%, transparent);
-  color: var(--tc-ink-text);
+  background: rgba(37, 99, 235, 0.16);
+  color: #ffffff;
 }
 
-.nav-item.active::before {
-  content: '';
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: -10px;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--tc-accent);
+.nav-item.active :deep(.glyph) {
+  color: var(--tc-accent);
 }
 
 .nav-text {
@@ -391,11 +407,11 @@ async function onCommand(command: string) {
   justify-content: space-between;
   gap: 8px;
   padding: 12px 16px;
-  border-top: 1px solid color-mix(in oklab, var(--tc-ink-text) 10%, transparent);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .demo-badge {
-  color: var(--tc-ink-muted);
+  color: #667085;
   font-size: 10.5px;
 }
 
@@ -403,18 +419,26 @@ async function onCommand(command: string) {
   width: 26px;
   height: 26px;
   flex: none;
-  border: 1px solid color-mix(in oklab, var(--tc-ink-text) 18%, transparent);
-  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
   background: transparent;
   color: var(--tc-ink-muted);
-  font-size: 12px;
-  line-height: 1;
   cursor: pointer;
 }
 
 .collapse-btn:hover {
-  border-color: var(--tc-ink-muted);
+  border-color: rgba(255, 255, 255, 0.28);
   color: var(--tc-ink-text);
+}
+
+.collapse-btn svg {
+  transition: transform 180ms ease;
+}
+
+.collapse-btn svg.flipped {
+  transform: rotate(180deg);
 }
 
 /* ---------- 顶栏与内容 ---------- */
@@ -430,11 +454,11 @@ async function onCommand(command: string) {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  height: 56px;
+  height: 60px;
   flex: none;
-  padding: 0 26px;
+  padding: 0 28px;
   border-bottom: 1px solid var(--tc-border);
-  background: color-mix(in oklab, var(--tc-bg) 72%, var(--tc-surface));
+  background: var(--tc-surface);
 }
 
 .crumb {
@@ -442,7 +466,7 @@ async function onCommand(command: string) {
   align-items: baseline;
   gap: 8px;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .crumb-group {
@@ -464,7 +488,7 @@ async function onCommand(command: string) {
 .right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   flex: none;
 }
 
@@ -481,7 +505,7 @@ async function onCommand(command: string) {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 3px 4px;
+  padding: 3px 5px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -495,22 +519,22 @@ async function onCommand(command: string) {
 }
 
 .avatar {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--tc-surface-2);
-  border: 1px solid var(--tc-border);
-  color: var(--tc-text);
-  font-size: 12px;
+  background: var(--tc-primary-soft);
+  border: 0;
+  color: #1d4ed8;
+  font-size: 11.5px;
   font-weight: 600;
 }
 
 .user-meta {
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .user-meta strong {
@@ -531,20 +555,20 @@ async function onCommand(command: string) {
 .main {
   flex: 1;
   min-height: 0;
-  padding: 26px 28px 44px;
+  padding: 26px 32px 48px;
   overflow-y: auto;
   background: var(--tc-bg);
 }
 
 .stage {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
 @media (max-width: 960px) {
   .aside {
-    width: 68px;
+    width: 64px;
   }
   .aside .brand-text,
   .aside .nav-label,
@@ -553,7 +577,10 @@ async function onCommand(command: string) {
     display: none;
   }
   .main {
-    padding: 18px 16px 32px;
+    padding: 20px 18px 36px;
+  }
+  .header {
+    padding: 0 18px;
   }
   .today {
     display: none;

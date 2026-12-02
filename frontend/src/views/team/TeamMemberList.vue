@@ -5,8 +5,9 @@
         <p class="eyebrow">TEAM / MEMBERS</p>
         <h1>团队成员</h1>
         <p class="sub">
-          团队只有两种身份：组长 / 所有者 {{ roleCount('OWNER') }} 人（唯一）和团队成员 {{ roleCount('MEMBER') }} 人；
-          席位 {{ team?.seatUsed ?? '—' }} / {{ team?.seatLimit ?? '—' }}
+          组长 / 所有者 {{ roleCount('OWNER') }} 人（唯一），团队成员 {{ roleCount('MEMBER') }} 人
+          <span class="sep">·</span>席位 {{ team?.seatUsed ?? '—' }} / {{ team?.seatLimit ?? '—' }}
+          <span class="sep">·</span>待接受邀请 {{ pendingInviteCount }}
         </p>
       </div>
       <div class="head-actions">
@@ -19,24 +20,6 @@
         <el-button size="small" @click="load">重试</el-button>
       </template>
     </el-alert>
-
-    <section class="member-stats">
-      <article class="stat">
-        <span class="stat-label">已用席位</span>
-        <strong>{{ team?.seatUsed ?? members.length }} / {{ team?.seatLimit ?? '—' }}</strong>
-        <small>邀请待接受也占用席位</small>
-      </article>
-      <article class="stat">
-        <span class="stat-label">待接受邀请</span>
-        <strong>{{ pendingInviteCount }}</strong>
-        <small>{{ pendingInviteCount ? '可重发或撤回' : '当前没有待接受邀请' }}</small>
-      </article>
-      <article class="stat">
-        <span class="stat-label">团队身份</span>
-        <strong>2 类</strong>
-        <small>组长 1 · 成员 {{ roleCount('MEMBER') }}</small>
-      </article>
-    </section>
 
     <section class="toolbar">
       <div class="role-chips">
@@ -240,8 +223,8 @@ watch([keyword, roleFilter], () => {
   page.value = 1
 })
 
-const ROLE_META: Record<string, { label: string; type: 'success' | 'warning' | 'info' | 'danger' }> = {
-  OWNER: { label: '组长 / 所有者', type: 'danger' },
+const ROLE_META: Record<string, { label: string; type: 'primary' | 'success' | 'warning' | 'info' | 'danger' }> = {
+  OWNER: { label: '组长 / 所有者', type: 'primary' },
   MEMBER: { label: '团队成员', type: 'success' }
 }
 
@@ -372,57 +355,33 @@ onMounted(load)
 }
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
 }
 .eyebrow {
-  margin: 0 0 6px;
-  color: var(--tc-text-muted);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  display: none;
 }
 .head h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .sub {
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.6;
 }
 .head-actions {
   display: flex;
   gap: 8px;
 }
-.member-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 18px;
-  border: 1px solid var(--tc-border);
-  border-radius: 8px;
-  background: var(--tc-surface);
-}
-.stat-label {
-  color: var(--tc-text-muted);
-  font-size: 11px;
-}
-.stat strong {
-  color: var(--tc-text);
-  font-size: 22px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.stat small {
-  color: var(--tc-text-muted);
-  font-size: 10.5px;
+.sub .sep {
+  margin: 0 7px;
+  color: var(--tc-border-strong);
 }
 .toolbar {
   display: flex;

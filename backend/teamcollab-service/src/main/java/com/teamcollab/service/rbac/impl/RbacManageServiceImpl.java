@@ -144,6 +144,21 @@ public class RbacManageServiceImpl implements RbacManageService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deletePermission(Long id) {
+        PermissionEntity existing = rbacManageMapper.selectPermissionById(id);
+        if (existing == null) {
+            throw BusinessException.notFound("权限不存在");
+        }
+        // 权限码被角色或菜单引用时不能物理删除，否则会留下悬空授权
+        if (permissionReferenced(existing.getPermCode()) || rbacManageMapper.countMenuRef(existing.getPermCode()) > 0) {
+            throw BusinessException.conflict("权限码已被角色或菜单引用，不能删除");
+        }
+        rbacManageMapper.deletePermission(id);
+        writeLog("PERMISSION_DELETE", "PERMISSION", id, "删除权限 " + existing.getPermCode());
+    }
+
+    @Override
     public List<PlatformRoleVO> listRoles() {
         List<PlatformRoleVO> roles = rbacManageMapper.selectRoles();
         for (PlatformRoleVO role : roles) {
@@ -376,9 +391,8 @@ public class RbacManageServiceImpl implements RbacManageService {
         if (rbacManageMapper.countMenuChildren(id) > 0) {
             throw BusinessException.conflict("菜单存在子菜单，不能删除");
         }
-        if (rbacManageMapper.countMenuRoles(id) > 0) {
-            throw BusinessException.conflict("菜单已绑定角色，不能删除");
-        }
+        // 删除菜单时同步解除角色绑定，避免留下指向已删菜单的悬空关联
+        rbacManageMapper.deleteMenuRoles(id);
         rbacManageMapper.softDeleteMenu(id, LocalDateTime.now());
         writeLog("MENU_DELETE", "PLATFORM_MENU", id, "删除平台菜单 " + existing.getMenuCode());
     }

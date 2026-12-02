@@ -4,7 +4,7 @@
       <div>
         <p class="eyebrow">PROJECTS / NEW</p>
         <h1>新建项目</h1>
-        <p class="sub">填项目目标与周期 → 确认负责人和验收口径。创建后固定生成四个阶段：需求与原型、开发实现、测试验收、上线与复盘。</p>
+        <p class="sub">填写基本信息，确认负责人和验收口径；创建后固定生成四个阶段。</p>
       </div>
       <el-button @click="router.push('/projects')">返回项目列表</el-button>
     </header>
@@ -64,7 +64,7 @@
             </el-select>
             <p class="field-hint">负责人会自动加入项目并成为「项目负责人」。</p>
           </el-form-item>
-          <el-form-item label="验收口径">
+          <el-form-item label="验收口径" class="verifier-item">
             <el-radio-group v-model="form.verifierPolicy">
               <el-radio value="PHASE_OWNER">阶段负责人验收</el-radio>
               <el-radio value="PROJECT_OWNER">项目负责人验收</el-radio>
@@ -215,49 +215,68 @@ onMounted(load)
   gap: 20px;
 }
 .eyebrow {
-  margin: 0 0 6px;
-  color: var(--tc-text-muted);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  display: none;
 }
 .page-head h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .sub {
   max-width: 760px;
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .steps {
-  max-width: 640px;
+  max-width: 560px;
   margin: 0 auto;
 }
 .wizard-panel {
-  padding: 22px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
   border: 1px solid var(--tc-border);
-  border-radius: 9px;
+  border-radius: var(--tc-radius);
   background: var(--tc-surface);
 }
 .step-body {
-  min-height: 340px;
+  min-height: 300px;
 }
 .form {
-  max-width: 780px;
-  margin: 0 auto;
+  width: 100%;
 }
 .form-row {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.form-row :deep(.el-form-item) {
+  min-width: 0;
+  margin-bottom: 14px;
+}
+.form-row :deep(.el-date-editor) {
+  width: 100%;
 }
 .field-hint {
   margin: 4px 0 0;
   color: var(--tc-text-muted);
   font-size: 10.5px;
+}
+.verifier-item :deep(.el-form-item__content) {
+  display: block;
+}
+.verifier-item :deep(.el-radio-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.verifier-item .field-hint {
+  margin-top: 8px;
 }
 .phase-note {
   display: flex;
@@ -278,7 +297,7 @@ onMounted(load)
   font-size: 10.5px;
 }
 .summary {
-  max-width: 780px;
+  width: 100%;
   margin: 22px auto 0;
   padding-top: 18px;
   border-top: 1px solid var(--tc-border);

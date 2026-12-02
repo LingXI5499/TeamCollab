@@ -1,11 +1,10 @@
-﻿<template>
+<template>
   <div class="project-list">
     <header class="head">
       <div>
-        <p class="eyebrow">PROJECTS</p>
         <h1>项目</h1>
         <p class="sub">
-          我参与的全部项目。项目内只区分负责人和成员，点卡片进入任务看板。
+          按固定四阶段推进；进入看板查看阶段、任务与验收。
         </p>
       </div>
       <div class="head-actions">
@@ -15,112 +14,139 @@
       </div>
     </header>
 
-    <div class="view-tabs" role="tablist" aria-label="项目视图">
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="viewMode === 'mine'"
-        :class="{ active: viewMode === 'mine' }"
-        @click="viewMode = 'mine'"
-      >
-        我的项目 <span class="tab-count">{{ myProjects.length }}</span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="viewMode === 'all'"
-        :class="{ active: viewMode === 'all' }"
-        @click="viewMode = 'all'"
-      >
-        全部项目 <span class="tab-count">{{ rows.length }}</span>
-      </button>
+    <div class="view-bar">
+      <div class="view-tabs" role="tablist" aria-label="项目视图">
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="viewMode === 'mine'"
+          :class="{ active: viewMode === 'mine' }"
+          @click="viewMode = 'mine'"
+        >
+          我的项目
+        </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="viewMode === 'all'"
+          :class="{ active: viewMode === 'all' }"
+          @click="viewMode = 'all'"
+        >
+          全部项目
+        </button>
+      </div>
+      <div class="view-stats">
+        <span><strong>{{ myProjects.length }}</strong> 我参与</span>
+        <span><strong>{{ leadCount }}</strong> 我负责</span>
+        <span><strong>{{ verifyCount }}</strong> 待验收</span>
+      </div>
     </div>
 
+    <el-alert v-if="error" :title="error" type="error" show-icon :closable="false">
+      <template #default>
+        <el-button size="small" @click="load">重试</el-button>
+      </template>
+    </el-alert>
+
     <template v-if="viewMode === 'mine'">
-      <section class="metric-grid">
-        <article v-for="metric in metrics" :key="metric.label" class="metric">
-          <span class="metric-label">{{ metric.label }}</span>
-          <strong class="metric-value">{{ metric.value }}</strong>
-          <span class="metric-note">{{ metric.note }}</span>
-        </article>
-      </section>
-
-      <section class="section-head">
-        <div>
-          <h2>我参与的项目</h2>
-          <p>点击卡片进入该项目的任务看板；项目内角色只在该项目生效。</p>
-        </div>
-        <span class="section-badge">{{ myProjects.length }} 个项目</span>
-      </section>
-
-      <el-alert v-if="error" :title="error" type="error" show-icon :closable="false">
-        <template #default>
-          <el-button size="small" @click="load">重试</el-button>
-        </template>
-      </el-alert>
-
-      <div v-loading="loading" class="mine-grid">
-        <article
-          v-for="row in filteredMine"
-          :key="row.id"
-          class="mine-card"
-          tabindex="0"
-          @click="openBoard(row)"
-          @keydown.enter="openBoard(row)"
-        >
-          <div class="card-top">
-            <div>
-              <h3>{{ row.projectName }}</h3>
-              <span class="code">{{ row.projectCode }} · {{ industryLabel(row.industry) }}</span>
-            </div>
-            <el-tag size="small" :type="roleMeta(row).type" effect="plain">{{ roleMeta(row).label }}</el-tag>
-          </div>
-          <p class="goal">{{ row.goal || '还没有填写项目目标' }}</p>
-          <div class="progress-head">
-            <span>进度 {{ progressOf(row) }}%</span>
-            <span>{{ row.doneTaskCount || 0 }} / {{ row.taskCount || 0 }} 任务</span>
-          </div>
-          <el-progress
-            :percentage="progressOf(row)"
-            :stroke-width="5"
-            :show-text="false"
-            :color="progressOf(row) >= 80 ? 'var(--tc-success)' : 'var(--tc-primary)'"
-          />
-          <div class="card-foot">
-            <span>负责人 {{ row.ownerName || '未设' }}</span>
-            <span>{{ row.phaseCount || 0 }} 阶段</span>
-            <el-button link type="primary" @click.stop="openBoard(row)">进入看板</el-button>
-          </div>
-        </article>
-        <el-empty v-if="!loading && filteredMine.length === 0" description="没有匹配的项目" />
-      </div>
-
-      <template v-if="filteredOthers.length">
-        <section class="section-head other-head">
+      <section v-loading="loading" class="project-panel">
+        <header class="panel-head">
           <div>
-            <h2>团队其他项目</h2>
-            <p>这些项目还没有分配项目角色；加入后可进入任务看板。</p>
+            <h2>我参与的项目</h2>
+            <p>按项目编号排序，点击行进入任务看板。</p>
           </div>
-          <span class="section-badge muted">未加入 {{ filteredOthers.length }} 个</span>
-        </section>
-        <div class="other-grid">
-          <article v-for="row in filteredOthers" :key="row.id" class="mine-card muted">
-            <div class="card-top">
-              <div>
+          <el-input
+            v-model="keyword"
+            placeholder="搜索项目名称或编号"
+            clearable
+            class="panel-search"
+          />
+        </header>
+
+        <div v-if="filteredMine.length" class="project-rows">
+          <article
+            v-for="row in filteredMine"
+            :key="row.id"
+            class="project-row"
+            role="button"
+            tabindex="0"
+            @click="openBoard(row)"
+            @keydown.enter="openBoard(row)"
+          >
+            <div class="row-main">
+              <div class="row-title">
                 <h3>{{ row.projectName }}</h3>
-                <span class="code">{{ row.projectCode }} · {{ industryLabel(row.industry) }}</span>
+                <el-tag size="small" :type="roleMeta(row).type" effect="plain">{{ roleMeta(row).label }}</el-tag>
               </div>
-              <el-tag size="small" type="info" effect="plain">未加入</el-tag>
+              <p class="goal">{{ row.goal || '还没有填写项目目标' }}</p>
+              <div class="row-meta">
+                <span class="code">{{ row.projectCode }}</span>
+                <span>{{ industryLabel(row.industry) }}</span>
+                <span>负责人 {{ row.ownerName || '未设' }}</span>
+                <span>{{ row.phaseCount || 0 }} 阶段</span>
+              </div>
             </div>
-            <p class="goal">{{ row.goal || '还没有填写项目目标' }}</p>
-            <div class="card-foot">
-              <span>负责人 {{ row.ownerName || '未设' }}</span>
-              <span>{{ row.taskCount || 0 }} 任务</span>
-              <span class="muted-action">只读</span>
+
+            <div class="row-progress">
+              <div class="progress-label">
+                <span>{{ row.doneTaskCount || 0 }} / {{ row.taskCount || 0 }} 任务</span>
+                <strong>{{ progressOf(row) }}%</strong>
+              </div>
+              <el-progress
+                :percentage="progressOf(row)"
+                :stroke-width="5"
+                :show-text="false"
+                :color="progressOf(row) >= 80 ? 'var(--tc-success)' : 'var(--tc-primary)'"
+              />
+            </div>
+
+            <div class="row-action">
+              <el-button v-if="canConfigRoles" size="small" @click.stop="openRoles(row)">角色权限</el-button>
+              <el-button size="small" @click.stop="openBoard(row)">看板</el-button>
             </div>
           </article>
         </div>
-      </template>
+        <el-empty v-else-if="!loading" description="没有匹配的项目" />
+      </section>
+
+      <section v-if="filteredOthers.length" class="project-panel other-panel">
+        <header class="panel-head">
+          <div>
+            <h2>团队其他项目</h2>
+            <p>还没有分配项目角色，只能查看基础信息。</p>
+          </div>
+          <span class="panel-count">{{ filteredOthers.length }} 个</span>
+        </header>
+        <div class="project-rows">
+          <article v-for="row in filteredOthers" :key="row.id" class="project-row muted">
+            <div class="row-main">
+              <div class="row-title">
+                <h3>{{ row.projectName }}</h3>
+                <el-tag size="small" type="info" effect="plain">未加入</el-tag>
+              </div>
+              <p class="goal">{{ row.goal || '还没有填写项目目标' }}</p>
+              <div class="row-meta">
+                <span class="code">{{ row.projectCode }}</span>
+                <span>{{ industryLabel(row.industry) }}</span>
+                <span>负责人 {{ row.ownerName || '未设' }}</span>
+              </div>
+            </div>
+            <div class="row-progress">
+              <div class="progress-label">
+                <span>{{ row.taskCount || 0 }} 项任务</span>
+                <strong>{{ progressOf(row) }}%</strong>
+              </div>
+              <el-progress
+                :percentage="progressOf(row)"
+                :stroke-width="5"
+                :show-text="false"
+                color="var(--tc-border-strong)"
+              />
+            </div>
+            <div class="row-action"><span class="muted-action">只读</span></div>
+          </article>
+        </div>
+      </section>
     </template>
 
     <template v-else>
@@ -253,6 +279,7 @@ interface ProjectRow {
 const perm = usePermissionStore()
 const userStore = useUserStore()
 const router = useRouter()
+const canConfigRoles = computed(() => perm.hasPerm('team:role:manage'))
 const loading = ref(true)
 const error = ref('')
 const rows = ref<ProjectRow[]>([])
@@ -289,15 +316,9 @@ const otherProjects = computed(() =>
 )
 const filteredMine = computed(() => filterByKeyword(myProjects.value))
 const filteredOthers = computed(() => filterByKeyword(otherProjects.value))
-
-const metrics = computed(() => {
-  return [
-    { label: '我参与', value: myProjects.value.length, note: `团队共 ${rows.value.length} 个项目` },
-    { label: '我负责', value: myProjects.value.filter((row) => myRoles(row).includes('PROJECT_LEAD')).length, note: '可直接验收' },
-    { label: '待我验收', value: verifyCount.value, note: '跨项目汇总' },
-    { label: '团队项目', value: rows.value.length, note: '含我未加入的项目' }
-  ]
-})
+const leadCount = computed(
+  () => myProjects.value.filter((row) => myRoles(row).includes('PROJECT_LEAD')).length
+)
 
 function filterByKeyword(list: ProjectRow[]) {
   const text = keyword.value.trim().toLowerCase()
@@ -369,6 +390,10 @@ function openBoard(row: ProjectRow) {
   router.push({ path: '/tasks', query: { projectId: row.id } })
 }
 
+function openRoles(row: ProjectRow) {
+  router.push(`/projects/${row.id}/roles`)
+}
+
 async function load() {
   loading.value = true
   error.value = ''
@@ -398,52 +423,57 @@ onMounted(async () => {
 .project-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
+
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
 }
-.eyebrow {
-  margin: 0 0 6px;
-  color: var(--tc-text-muted);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-}
+
 .head h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
+
 .sub {
   max-width: 720px;
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   color: var(--tc-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
+
 .head-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* 视图切换与一行事实，不再使用四张指标卡 */
+.view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 2px;
+}
+
 .view-tabs {
   display: inline-flex;
-  align-self: flex-start;
-  gap: 4px;
+  gap: 2px;
   padding: 3px;
-  border: 1px solid var(--tc-border);
   border-radius: 8px;
-  background: var(--tc-surface);
+  background: var(--tc-surface-3);
 }
+
 .view-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
+  padding: 6px 13px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -451,234 +481,330 @@ onMounted(async () => {
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
 }
+
+.view-tabs button:hover {
+  color: var(--tc-text);
+}
+
 .view-tabs button.active {
-  background: var(--tc-primary-soft, #eeecff);
-  color: var(--tc-primary);
-  font-weight: 600;
+  background: var(--tc-surface);
+  color: var(--tc-text);
+  font-weight: 500;
+  box-shadow: var(--tc-shadow);
 }
-.tab-count {
-  padding: 0 6px;
-  border-radius: 99px;
-  background: rgba(0, 0, 0, 0.05);
-  font-family: var(--tc-font-figure);
-  font-size: 10px;
-}
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.metric {
+
+.view-stats {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 13px 15px;
+  align-items: center;
+  gap: 18px;
+  color: var(--tc-text-muted);
+  font-size: 11.5px;
+}
+
+.view-stats span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.view-stats strong {
+  color: var(--tc-text);
+  font-family: var(--tc-font-figure);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 项目行：一屏能扫完，信息按列对齐 */
+.project-panel {
+  overflow: hidden;
   border: 1px solid var(--tc-border);
-  border-radius: 8px;
+  border-radius: var(--tc-radius);
   background: var(--tc-surface);
 }
-.metric-label {
-  color: var(--tc-text-secondary);
-  font-size: 11px;
-}
-.metric-value {
-  font-family: var(--tc-font-figure);
-  font-size: 25px;
-  line-height: 1.15;
-}
-.metric-note {
-  color: var(--tc-text-muted);
-  font-size: 10.5px;
-}
-.section-head {
+
+.panel-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 20px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--tc-border);
 }
-.section-head h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-.section-head p {
-  margin: 4px 0 0;
-  color: var(--tc-text-muted);
-  font-size: 11px;
-}
-.section-badge {
-  padding: 3px 9px;
-  border-radius: 99px;
-  background: var(--tc-primary-soft, #eeecff);
-  color: var(--tc-primary);
-  font-size: 10.5px;
-}
-.section-badge.muted {
-  background: rgba(0, 0, 0, 0.04);
-  color: var(--tc-text-muted);
-}
-.other-head {
-  margin-top: 4px;
-}
-.mine-grid,
-.other-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.mine-card {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 14px;
-  border: 1px solid var(--tc-border);
-  border-radius: 9px;
-  background: var(--tc-surface);
-  cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-}
-.mine-card:hover,
-.mine-card:focus-visible {
-  border-color: var(--tc-primary-border, #cfc8f5);
-  box-shadow: 0 10px 24px -18px rgba(35, 27, 83, 0.35);
-  outline: none;
-  transform: translateY(-1px);
-}
-.mine-card.muted {
-  cursor: default;
-  opacity: 0.78;
-}
-.mine-card.muted:hover {
-  border-color: var(--tc-border);
-  box-shadow: none;
-  transform: none;
-}
-.card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.card-top h3 {
+
+.panel-head h2 {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
 }
-.code {
-  display: inline-block;
-  margin-top: 3px;
+
+.panel-head p {
+  margin: 3px 0 0;
   color: var(--tc-text-muted);
-  font-family: var(--tc-font-figure);
-  font-size: 9.5px;
+  font-size: 11.5px;
 }
-.card-top .el-tag {
+
+.panel-search {
+  width: 240px;
   flex: none;
 }
-.goal {
-  display: -webkit-box;
-  overflow: hidden;
-  min-height: 34px;
-  margin: 0;
-  color: var(--tc-text-secondary);
+
+.panel-count {
+  color: var(--tc-text-muted);
   font-size: 11.5px;
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
-.progress-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--tc-text-muted);
-  font-size: 10px;
-}
-.card-foot {
-  display: flex;
+
+.project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px 142px;
   align-items: center;
-  gap: 10px;
-  padding-top: 9px;
+  gap: 28px;
+  padding: 16px 20px;
   border-top: 1px solid var(--tc-border);
-  color: var(--tc-text-muted);
-  font-size: 10.5px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
 }
-.card-foot .el-button {
-  margin-left: auto;
+
+.project-rows > .project-row:first-child {
+  border-top: 0;
 }
-.muted-action {
-  margin-left: auto;
-  color: var(--tc-text-muted);
-  font-size: 12px;
+
+.project-row:hover,
+.project-row:focus-visible {
+  background: var(--tc-surface-2);
+  outline: none;
 }
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--tc-border);
-  border-radius: 8px;
+
+.project-row:focus-visible {
+  box-shadow: inset 2px 0 0 var(--tc-primary);
+}
+
+.project-row.muted {
+  cursor: default;
+}
+
+.project-row.muted:hover {
   background: var(--tc-surface);
 }
-.search {
-  max-width: 260px;
+
+.row-main {
+  min-width: 0;
 }
-.count {
-  margin-left: auto;
+
+.row-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.row-title h3 {
+  overflow: hidden;
+  margin: 0;
+  color: var(--tc-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-title .el-tag {
+  flex: none;
+}
+
+.goal {
+  overflow: hidden;
+  margin: 5px 0 0;
+  color: var(--tc-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  margin-top: 7px;
   color: var(--tc-text-muted);
   font-size: 11px;
 }
-.table {
-  border: 1px solid var(--tc-border);
-  border-radius: 8px;
+
+.row-meta span {
+  white-space: nowrap;
 }
+
+.row-meta span + span::before {
+  content: '·';
+  margin-right: 7px;
+  color: var(--tc-border-strong);
+}
+
+.row-meta .code {
+  font-family: var(--tc-font-figure);
+  font-size: 10px;
+}
+
+.row-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.progress-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--tc-text-muted);
+  font-size: 10.5px;
+}
+
+.progress-label strong {
+  color: var(--tc-text-secondary);
+  font-family: var(--tc-font-figure);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.row-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.muted-action {
+  color: var(--tc-text-muted);
+  font-size: 11.5px;
+}
+
+.other-panel .project-row {
+  opacity: 0.88;
+}
+
+/* 全部项目：筛选条 + 表 */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius);
+  background: var(--tc-surface);
+}
+
+.search {
+  max-width: 260px;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--tc-text-muted);
+  font-size: 11.5px;
+}
+
+.table {
+  overflow: hidden;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius);
+}
+
 .pager {
   display: flex;
   justify-content: flex-end;
 }
+
 .project-cell {
   display: flex;
   align-items: baseline;
   gap: 8px;
 }
+
 .project-cell strong {
   font-size: 13px;
   font-weight: 600;
 }
+
+.project-cell .goal {
+  margin-top: 3px;
+}
+
 .period {
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: 11px;
 }
+
 .progress-cell {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
+
 .progress-cell span {
   color: var(--tc-text-muted);
   font-size: 10px;
 }
+
 .role-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
-@media (max-width: 1100px) {
-  .mine-grid,
-  .other-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .metric-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+@media (max-width: 1080px) {
+  .project-row {
+    grid-template-columns: minmax(0, 1fr) 160px 136px;
+    gap: 20px;
   }
   .head {
-    align-items: flex-start;
     flex-direction: column;
   }
 }
-@media (max-width: 720px) {
-  .mine-grid,
-  .other-grid {
+
+@media (max-width: 760px) {
+  .view-bar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .view-stats {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-search {
+    width: 100%;
+  }
+  .project-row {
     grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .row-progress {
+    max-width: 320px;
+  }
+  .row-action {
+    justify-content: flex-start;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .search {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+  .count {
+    margin-left: 0;
   }
 }
 </style>

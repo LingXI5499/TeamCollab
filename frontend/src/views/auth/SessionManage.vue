@@ -2,7 +2,7 @@
   <div class="session-page">
     <header class="page-head">
       <div>
-        <h2>登录设备</h2>
+        <h1>登录设备</h1>
         <p>查看当前账号的登录会话，可单独下线陌生设备；改密后其他设备会自动退出。</p>
       </div>
       <el-button :loading="loading" @click="loadSessions">刷新</el-button>
@@ -221,16 +221,18 @@ onMounted(loadSessions)
   gap: 16px;
 }
 
-.page-head h2 {
+.page-head h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--tc-text);
 }
 
 .page-head p {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--tc-text-muted);
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: var(--tc-text-secondary);
 }
 
 .error-bar {

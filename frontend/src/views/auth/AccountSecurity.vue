@@ -2,7 +2,7 @@
   <div class="security-page">
     <header class="page-head">
       <div>
-        <h2>账号安全</h2>
+        <h1>账号安全</h1>
         <p>绑定可信邮箱与手机号，并为账号开启双因子验证。</p>
       </div>
       <el-button :loading="profileLoading" @click="reloadProfile">刷新</el-button>
@@ -276,16 +276,18 @@ onBeforeUnmount(() => {
   gap: 16px;
 }
 
-.page-head h2 {
+.page-head h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--tc-text);
 }
 
 .page-head p {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--tc-text-muted);
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: var(--tc-text-secondary);
 }
 
 .contact-row {

@@ -14,6 +14,7 @@ public interface ProjectMapper extends BaseMapper<ProjectEntity> {
     List<ProjectVO> selectProjectPage(@Param("cursorId") Long cursorId,
                                      @Param("keyword") String keyword,
                                      @Param("status") String status,
+                                     @Param("memberId") Long memberId,
                                      @Param("limit") int limit);
 
     ProjectVO selectProjectDetail(@Param("id") Long id);

@@ -11,6 +11,9 @@
         </p>
       </div>
       <div class="head-actions">
+        <el-button v-if="pendingInviteCount > 0" @click="inviteListVisible = true">
+          待接受邀请 {{ pendingInviteCount }}
+        </el-button>
         <el-button v-if="canInvite" type="primary" @click="openInvite">邀请成员</el-button>
       </div>
     </header>
@@ -62,14 +65,14 @@
           <el-tag size="small" :type="roleMeta(row.teamRole).type" effect="plain">
             {{ roleMeta(row.teamRole).label }}
           </el-tag>
-          <span v-if="row.teamRole === 'OWNER'" class="lock">唯一</span>
+          <span v-if="['OWNER', 'TENANT_OWNER'].includes(row.teamRole)" class="lock">唯一</span>
         </template>
       </el-table-column>
       <el-table-column label="项目数" width="82" align="center" prop="projectCount" />
       <el-table-column label="席位" width="92">
         <template #default="{ row }">
           <span class="seat" :class="row.seatStatus?.toLowerCase()">
-            {{ row.seatStatus === 'ACTIVE' ? '已占用' : row.seatStatus === 'INVITED' ? '待接受' : row.seatStatus }}
+            {{ row.seatStatus === 'ACTIVE' ? '已占用' : row.seatStatus === 'INVITED' ? '待接受' : row.seatStatus === 'DISABLED' ? '已停用' : row.seatStatus }}
           </span>
         </template>
       </el-table-column>
@@ -78,17 +81,16 @@
           <span class="mono">{{ (row.joinedAt || '').slice(0, 10) }}</span>
         </template>
       </el-table-column>
-      <el-table-column v-if="canRemove" label="操作" width="90" fixed="right">
+      <el-table-column v-if="canRemove" label="操作" width="190" fixed="right">
         <template #default="{ row }">
-          <el-button
-            v-if="row.teamRole !== 'OWNER'"
-            link
-            type="danger"
-            @click="remove(row)"
-          >
-            移除
-          </el-button>
-          <span v-else class="mono">不可移除</span>
+          <template v-if="row.teamRole !== 'OWNER'">
+            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
+            <el-button link :type="row.seatStatus === 'DISABLED' ? 'success' : 'warning'" @click="toggleStatus(row)">
+              {{ row.seatStatus === 'DISABLED' ? '启用' : '停用' }}
+            </el-button>
+            <el-button link type="danger" @click="remove(row)">移除</el-button>
+          </template>
+          <span v-else class="mono">不可操作</span>
         </template>
       </el-table-column>
     </el-table>
@@ -103,6 +105,41 @@
         background
       />
     </div>
+
+    <!-- 编辑成员：只改姓名、手机号、部门，邮箱和身份不在这里改 -->
+    <el-dialog v-model="editVisible" title="编辑成员" width="460px">
+      <el-form :model="editForm" label-width="80px">
+        <el-form-item label="姓名">
+          <el-input v-model="editForm.userName" maxlength="64" />
+        </el-form-item>
+        <el-form-item label="手机号">
+          <el-input v-model="editForm.phone" maxlength="32" placeholder="可选" />
+        </el-form-item>
+        <el-form-item label="部门">
+          <el-input v-model="editForm.dept" maxlength="64" placeholder="可选" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editVisible = false">取消</el-button>
+        <el-button type="primary" :loading="saving" @click="saveEdit">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 待接受邀请：取消后邀请链接立即失效 -->
+    <el-dialog v-model="inviteListVisible" title="待接受邀请" width="560px">
+      <el-table :data="invitations" size="small" empty-text="没有待接受邀请">
+        <el-table-column prop="email" label="邮箱" min-width="200" />
+        <el-table-column prop="userName" label="姓名" width="100" />
+        <el-table-column label="过期时间" width="150">
+          <template #default="{ row }">{{ String(row.expireTime || '').replace('T', ' ').slice(0, 16) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="90">
+          <template #default="{ row }">
+            <el-button link type="danger" @click="cancelInvite(row)">取消</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
 
     <!-- 邀请成员：生成邀请链接，对方登录后接受 -->
     <el-dialog v-model="inviteDialog" title="邀请成员" width="480px">
@@ -161,6 +198,7 @@ interface MemberRow {
   id: string
   userName: string
   email?: string
+  phone?: string
   dept?: string
   teamRole: string
   seatStatus?: string
@@ -176,12 +214,23 @@ interface TeamDetail {
   ownerName?: string
 }
 
+interface InvitationRow {
+  inviteId: string
+  email: string
+  userName?: string
+  teamRole: string
+  status: string
+  expireTime?: string
+  inviteUrl?: string
+}
+
 const userStore = useUserStore()
 const perm = usePermissionStore()
 const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
 const members = ref<MemberRow[]>([])
+const invitations = ref<InvitationRow[]>([])
 const team = ref<TeamDetail | null>(null)
 const keyword = ref('')
 const roleFilter = ref('')
@@ -237,7 +286,7 @@ function roleCount(role: string) {
 }
 
 const pendingInviteCount = computed(
-  () => members.value.filter((m) => m.seatStatus === 'INVITED').length
+  () => invitations.value.filter((invite) => invite.status === 'PENDING').length
 )
 
 const roleOptions = computed(() => [
@@ -248,6 +297,7 @@ const roleOptions = computed(() => [
 
 // ---------- 邀请 ----------
 const inviteDialog = ref(false)
+const inviteListVisible = ref(false)
 const inviteResultDialog = ref(false)
 const inviteFormRef = ref<FormInstance>()
 const inviteResult = ref<Record<string, unknown> | null>(null)
@@ -283,6 +333,7 @@ async function submitInvite() {
     inviteResult.value = await teamApi.invite(userStore.currentTenantId, inviteForm)
     inviteDialog.value = false
     inviteResultDialog.value = true
+    await load()
   } catch (e) {
     ElMessage.error(e instanceof HttpError ? e.message : '生成邀请失败')
   } finally {
@@ -296,6 +347,81 @@ async function copyInvite() {
     ElMessage.success('邀请链接已复制')
   } catch {
     ElMessage.warning('复制失败，请手动选中链接')
+  }
+}
+
+async function cancelInvite(row: InvitationRow) {
+  try {
+    await ElMessageBox.confirm(`取消后「${row.email}」的邀请链接立即失效，确认取消？`, '取消邀请', {
+      type: 'warning',
+      confirmButtonText: '取消邀请'
+    })
+  } catch {
+    return
+  }
+  try {
+    await teamApi.cancelInvitation(userStore.currentTenantId, row.inviteId)
+    ElMessage.success('邀请已取消')
+    await load()
+  } catch (e) {
+    ElMessage.error(e instanceof HttpError ? e.message : '取消失败')
+  }
+}
+
+// ---------- 编辑成员 ----------
+const editVisible = ref(false)
+const editMember = ref<MemberRow | null>(null)
+const editForm = reactive({ userName: '', phone: '', dept: '' })
+
+function openEdit(row: MemberRow) {
+  editMember.value = row
+  editForm.userName = row.userName || ''
+  editForm.phone = (row as MemberRow & { phone?: string }).phone || ''
+  editForm.dept = row.dept || ''
+  editVisible.value = true
+}
+
+async function saveEdit() {
+  if (!editMember.value || !editForm.userName.trim()) {
+    ElMessage.warning('成员姓名不能为空')
+    return
+  }
+  saving.value = true
+  try {
+    await teamApi.updateMember(userStore.currentTenantId, editMember.value.id, {
+      userName: editForm.userName.trim(),
+      phone: editForm.phone.trim(),
+      dept: editForm.dept.trim()
+    })
+    ElMessage.success('成员资料已更新')
+    editVisible.value = false
+    await load()
+  } catch (e) {
+    ElMessage.error(e instanceof HttpError ? e.message : '保存失败')
+  } finally {
+    saving.value = false
+  }
+}
+
+async function toggleStatus(row: MemberRow) {
+  const target = row.seatStatus === 'DISABLED' ? 'ACTIVE' : 'DISABLED'
+  try {
+    await ElMessageBox.confirm(
+      target === 'DISABLED'
+        ? `停用后「${row.userName}」将无法登录团队，席位会被释放。确认停用？`
+        : `启用后「${row.userName}」可以重新登录团队，并占用一个席位。确认启用？`,
+      target === 'DISABLED' ? '停用成员' : '启用成员',
+      { type: 'warning' }
+    )
+  } catch {
+    return
+  }
+  try {
+    await teamApi.updateMemberStatus(userStore.currentTenantId, row.id, target)
+    ElMessage.success(target === 'DISABLED' ? '成员已停用' : '成员已启用')
+    await load()
+  } catch (e) {
+    ElMessage.error(e instanceof HttpError ? e.message : '操作失败')
   }
 }
 
@@ -328,11 +454,13 @@ async function load() {
       error.value = '当前没有选中团队'
       return
     }
-    const [memberList, teamDetail] = await Promise.all([
+    const [memberList, teamDetail, inviteList] = await Promise.all([
       teamApi.members(tenantId),
-      teamApi.detail(tenantId).catch(() => null)
+      teamApi.detail(tenantId).catch(() => null),
+      teamApi.invitations(tenantId).catch(() => [])
     ])
     members.value = (memberList as MemberRow[]) || []
+    invitations.value = (inviteList as InvitationRow[]) || []
     team.value = teamDetail as TeamDetail | null
     // 数据刷新后页码可能越界
     const maxPage = Math.max(1, Math.ceil(filtered.value.length / pageSize.value))
@@ -469,6 +597,9 @@ onMounted(load)
 }
 .seat.invited {
   color: var(--tc-warning);
+}
+.seat.disabled {
+  color: var(--tc-danger);
 }
 .lock {
   margin-left: 4px;

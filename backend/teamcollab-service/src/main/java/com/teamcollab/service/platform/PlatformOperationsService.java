@@ -1,6 +1,7 @@
 package com.teamcollab.service.platform;
 
 import com.teamcollab.dto.PlatformTenantCreateDTO;
+import com.teamcollab.dto.PlatformTenantUpdateDTO;
 import com.teamcollab.pojo.vo.PlatformDashboardVO;
 import com.teamcollab.pojo.vo.PlatformTenantApplyVO;
 import com.teamcollab.pojo.vo.PlatformTenantVO;
@@ -16,6 +17,11 @@ public interface PlatformOperationsService {
     PlatformTenantVO tenantDetail(Long id);
 
     PlatformTenantVO createTenant(PlatformTenantCreateDTO request);
+
+    PlatformTenantVO updateTenant(Long id, PlatformTenantUpdateDTO request);
+
+    // ACTIVE 启用 / DISABLED 停用
+    PlatformTenantVO updateTenantStatus(Long id, String status);
 
     PageResult<PlatformTenantApplyVO> applies(String status, int page, int size);
 

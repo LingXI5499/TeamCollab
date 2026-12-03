@@ -141,6 +141,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if ("OPTIONS".equalsIgnoreCase(method)) {
             return true;
         }
+        // 邀请链接公开：GET 预览、匿名 POST 接受不要求登录；
+        // 带 token 的接受请求仍要解析身份，否则已有账号的人无法确认邮箱归属
+        if (path.startsWith("/api/invitations/")) {
+            if ("GET".equalsIgnoreCase(method)) {
+                return true;
+            }
+            if ("POST".equalsIgnoreCase(method) && path.endsWith("/accept")) {
+                String authorization = request.getHeader("Authorization");
+                return authorization == null || authorization.isBlank();
+            }
+            return false;
+        }
         return ("/api/sessions".equals(path) && "POST".equalsIgnoreCase(method))
                 || ("/api/sessions/current".equals(path) && "PUT".equalsIgnoreCase(method))
                 || ("/api/users".equals(path) && "POST".equalsIgnoreCase(method))

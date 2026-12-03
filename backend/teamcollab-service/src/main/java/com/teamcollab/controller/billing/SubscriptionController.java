@@ -4,8 +4,10 @@ import com.teamcollab.aspect.RequirePerm;
 import com.teamcollab.context.TenantContext;
 import com.teamcollab.service.billing.PlanService;
 import com.teamcollab.service.billing.SubscriptionService;
+import com.teamcollab.service.tenant.TenantAccessService;
 import com.teamcollab.vo.PlanVO;
 import com.teamcollab.vo.SubscriptionVO;
+import com.teamcollab.vo.TenantAccessVO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,10 +23,19 @@ public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;
     private final PlanService planService;
+    private final TenantAccessService tenantAccessService;
 
-    public SubscriptionController(SubscriptionService subscriptionService, PlanService planService) {
+    public SubscriptionController(SubscriptionService subscriptionService, PlanService planService,
+                                  TenantAccessService tenantAccessService) {
         this.subscriptionService = subscriptionService;
         this.planService = planService;
+        this.tenantAccessService = tenantAccessService;
+    }
+
+    // 前端启动时先读这里：canUse=false 直接引导到订单页，不进入业务页
+    @GetMapping("/access")
+    public TenantAccessVO access() {
+        return tenantAccessService.evaluate(TenantContext.get());
     }
 
     @GetMapping("/subscription")

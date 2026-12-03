@@ -6,6 +6,7 @@ import com.teamcollab.dto.TaskAssignDTO;
 import com.teamcollab.dto.TaskConditionDTO;
 import com.teamcollab.dto.TaskCreateDTO;
 import com.teamcollab.dto.TaskReasonDTO;
+import com.teamcollab.dto.TaskStatusDTO;
 import com.teamcollab.dto.TaskSubmitDTO;
 import com.teamcollab.dto.TaskUpdateDTO;
 import com.teamcollab.dto.TaskVerifyDTO;
@@ -13,20 +14,28 @@ import com.teamcollab.exception.BusinessException;
 import com.teamcollab.mapper.project.ProjectMapper;
 import com.teamcollab.mapper.project.ProjectPhaseMapper;
 import com.teamcollab.mapper.project.ProjectMemberMapper;
+import com.teamcollab.mapper.project.ProjectMemberRoleMapper;
+import com.teamcollab.mapper.project.ProjectRoleMapper;
 import com.teamcollab.mapper.taskmodule.TaskCollaboratorMapper;
 import com.teamcollab.mapper.taskmodule.TaskConditionMapper;
 import com.teamcollab.mapper.taskmodule.TaskEventMapper;
 import com.teamcollab.mapper.taskmodule.TaskMapper;
+import com.teamcollab.mapper.tenant.TenantMemberMapper;
+import com.teamcollab.pojo.entity.TenantMemberEntity;
 import com.teamcollab.pojo.entity.ProjectMemberEntity;
+import com.teamcollab.pojo.entity.ProjectMemberRoleEntity;
 import com.teamcollab.pojo.entity.ProjectPhaseEntity;
+import com.teamcollab.pojo.entity.ProjectRoleEntity;
 import com.teamcollab.pojo.entity.TaskCollaboratorEntity;
 import com.teamcollab.pojo.entity.TaskConditionEntity;
 import com.teamcollab.pojo.entity.TaskEntity;
 import com.teamcollab.pojo.entity.TaskEventEntity;
 import com.teamcollab.service.outbox.OutboxService;
 import com.teamcollab.service.taskmodule.TaskService;
+import com.teamcollab.utils.IdGenerator;
 import com.teamcollab.vo.ProjectVO;
 import com.teamcollab.vo.TaskConditionVO;
+import com.teamcollab.vo.TaskBoardVO;
 import com.teamcollab.vo.TaskDetailVO;
 import com.teamcollab.vo.TaskEventVO;
 import com.teamcollab.vo.TaskVO;
@@ -65,6 +74,10 @@ public class TaskServiceImpl implements TaskService {
     private final ProjectMapper projectMapper;
     private final ProjectPhaseMapper projectPhaseMapper;
     private final ProjectMemberMapper projectMemberMapper;
+    private final ProjectMemberRoleMapper projectMemberRoleMapper;
+    private final ProjectRoleMapper projectRoleMapper;
+    private final TenantMemberMapper tenantMemberMapper;
+    private final IdGenerator idGenerator;
     private final OutboxService outboxService;
 
     public TaskServiceImpl(TaskMapper taskMapper,
@@ -74,6 +87,10 @@ public class TaskServiceImpl implements TaskService {
                            ProjectMapper projectMapper,
                            ProjectPhaseMapper projectPhaseMapper,
                            ProjectMemberMapper projectMemberMapper,
+                           ProjectMemberRoleMapper projectMemberRoleMapper,
+                           ProjectRoleMapper projectRoleMapper,
+                           TenantMemberMapper tenantMemberMapper,
+                           IdGenerator idGenerator,
                            OutboxService outboxService) {
         this.taskMapper = taskMapper;
         this.taskConditionMapper = taskConditionMapper;
@@ -82,41 +99,34 @@ public class TaskServiceImpl implements TaskService {
         this.projectMapper = projectMapper;
         this.projectPhaseMapper = projectPhaseMapper;
         this.projectMemberMapper = projectMemberMapper;
+        this.projectMemberRoleMapper = projectMemberRoleMapper;
+        this.projectRoleMapper = projectRoleMapper;
+        this.tenantMemberMapper = tenantMemberMapper;
+        this.idGenerator = idGenerator;
         this.outboxService = outboxService;
     }
 
     @Override
     @Transactional
     public TaskDetailVO create(TaskCreateDTO dto) {
-        // 至少一条必选完成条件，否则提交时无从校验
-        boolean hasRequired = false;
-        for (TaskConditionDTO condition : dto.getConditions()) {
-            if (condition.getRequired() == null || condition.getRequired()) {
-                hasRequired = true;
-                break;
-            }
-        }
-        if (!hasRequired) {
-            throw BusinessException.badRequest("至少填写一条必选完成条件");
-        }
+        requireTenantOwner();
         ProjectVO project = projectMapper.selectProjectDetail(dto.getProjectId());
         if (project == null) {
             throw BusinessException.notFound("项目不存在");
         }
-        // 负责人必须是在册项目成员
+        // 负责人必须是团队成员；项目阶段已砍掉，不再生成阶段/验收人
         requireActiveMember(dto.getProjectId(), dto.getAssigneeId());
-        Long verifierId = resolveVerifier(project, dto.getPhaseId(), dto.getAssigneeId());
 
         TaskEntity task = new TaskEntity();
         task.setTenantId(UserContext.tenantId());
         task.setProjectId(dto.getProjectId());
         task.setTaskNo(generateTaskNo());
-        task.setPhaseId(dto.getPhaseId());
+        task.setPhaseId(null);
         task.setTaskTitle(dto.getTaskTitle());
         task.setTaskDesc(dto.getTaskDesc());
         task.setAssigneeId(dto.getAssigneeId());
         task.setCreatorId(UserContext.tenantMemberId());
-        task.setVerifierId(verifierId);
+        task.setVerifierId(dto.getVerifierId() == null ? UserContext.tenantMemberId() : dto.getVerifierId());
         task.setPriority(isBlank(dto.getPriority()) ? "NORMAL" : dto.getPriority());
         task.setStatus(STATUS_TODO);
         task.setDueDate(dto.getDueDate());
@@ -124,7 +134,9 @@ public class TaskServiceImpl implements TaskService {
         task.setLabels(dto.getLabels());
         taskMapper.insert(task);
 
-        saveConditions(task.getId(), dto.getConditions());
+        if (dto.getConditions() != null && !dto.getConditions().isEmpty()) {
+            saveConditions(task.getId(), dto.getConditions());
+        }
         saveCollaborators(task.getId(), dto.getCollaboratorIds());
         writeEvent(task.getId(), "CREATE", null, STATUS_TODO, null);
         return buildDetail(task.getId());
@@ -132,12 +144,18 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public TaskDetailVO detail(Long id) {
+        TaskEntity task = requireTask(id);
+        // MVP 数据范围：普通成员只能读自己的任务，BOSS 可读本租户全部任务
+        if (!isTenantOwner() && !UserContext.tenantMemberId().equals(task.getAssigneeId())) {
+            throw BusinessException.forbidden("只能查看分配给自己的任务");
+        }
         return buildDetail(id);
     }
 
     @Override
     @Transactional
     public TaskDetailVO update(Long id, TaskUpdateDTO dto) {
+        requireTenantOwner();
         TaskEntity task = requireTask(id);
         // 条件整体覆盖：先清空再重建，避免遗留旧条件
         if (dto.getConditions() != null) {
@@ -146,7 +164,7 @@ public class TaskServiceImpl implements TaskService {
         }
         task.setTaskTitle(dto.getTaskTitle());
         task.setTaskDesc(dto.getTaskDesc());
-        task.setPhaseId(dto.getPhaseId());
+        task.setPhaseId(null);
         if (!isBlank(dto.getPriority())) {
             task.setPriority(dto.getPriority());
         }
@@ -159,17 +177,42 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     @Transactional
+    public TaskDetailVO updateStatus(Long id, TaskStatusDTO dto) {
+        TaskEntity task = requireTask(id);
+        requireAssigneeOrOwner(task);
+        String status = dto.getStatus() == null ? "" : dto.getStatus().trim().toUpperCase();
+        if (!STATUS_TODO.equals(status) && !STATUS_DOING.equals(status) && !STATUS_DONE.equals(status)) {
+            throw BusinessException.badRequest("任务状态只支持 TODO / DOING / DONE");
+        }
+        String fromStatus = task.getStatus();
+        task.setStatus(status);
+        task.setCompletedAt(STATUS_DONE.equals(status) ? LocalDateTime.now() : null);
+        persist(task, dto.getVersion(), "STATUS", fromStatus, status, null);
+        return buildDetail(id);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        requireTenantOwner();
+        TaskEntity task = requireTask(id);
+        taskMapper.deleteById(task.getId());
+    }
+
+    @Override
+    @Transactional
     public TaskDetailVO assign(Long id, TaskAssignDTO dto) {
+        requireTenantOwner();
         TaskEntity task = requireTask(id);
         requireActiveMember(task.getProjectId(), dto.getAssigneeId());
         ProjectVO project = projectMapper.selectProjectDetail(task.getProjectId());
         if (project == null) {
             throw BusinessException.notFound("项目不存在");
         }
-        Long verifierId = resolveVerifier(project, task.getPhaseId(), dto.getAssigneeId());
         Long previousAssignee = task.getAssigneeId();
         task.setAssigneeId(dto.getAssigneeId());
-        task.setVerifierId(verifierId);
+        // MVP 不再做阶段验收，验收人固定为创建人/BOSS，避免沿用阶段负责人
+        task.setVerifierId(task.getCreatorId());
         persist(task, dto.getVersion(), "ASSIGN",
                 previousAssignee == null ? null : String.valueOf(previousAssignee),
                 String.valueOf(dto.getAssigneeId()), null);
@@ -291,12 +334,64 @@ public class TaskServiceImpl implements TaskService {
 
     @Override
     public List<TaskVO> listProjectTasks(Long projectId, String status, Long phaseId, Long cursorId, Integer limit) {
-        return taskMapper.selectProjectTasks(projectId, status, phaseId, cursorId, normalizeLimit(limit));
+        Long assigneeId = isTenantOwner() ? null : UserContext.tenantMemberId();
+        return taskMapper.selectProjectTasks(projectId, status, assigneeId, cursorId, normalizeLimit(limit));
     }
 
     @Override
     public List<TaskVO> listOverdueTasks(Long assigneeId, Long projectId, Integer limit) {
         return taskMapper.selectOverdueTasks(assigneeId, projectId, LocalDate.now(), normalizeLimit(limit));
+    }
+
+    @Override
+    public TaskBoardVO board() {
+        Long assigneeId = isTenantOwner() ? null : UserContext.tenantMemberId();
+        List<TaskVO> tasks = taskMapper.selectBoardTasks(assigneeId, 500);
+        LocalDate today = LocalDate.now();
+        TaskBoardVO vo = new TaskBoardVO();
+        int todo = 0;
+        int doing = 0;
+        int done = 0;
+        int overdue = 0;
+        for (TaskVO task : tasks) {
+            // 兼容历史任务状态：MVP 只展示 待办 / 进行中 / 已完成 三列
+            if (STATUS_TODO.equals(task.getStatus())
+                    || STATUS_REOPENED.equals(task.getStatus())
+                    || STATUS_REJECTED.equals(task.getStatus())) {
+                todo++;
+            } else if (STATUS_DOING.equals(task.getStatus())
+                    || STATUS_BLOCKED.equals(task.getStatus())
+                    || STATUS_SUBMITTED.equals(task.getStatus())) {
+                doing++;
+            } else if (STATUS_DONE.equals(task.getStatus())) {
+                done++;
+            }
+            if (!STATUS_DONE.equals(task.getStatus())
+                    && task.getDueDate() != null && task.getDueDate().isBefore(today)) {
+                overdue++;
+            }
+        }
+        vo.setTotal(tasks.size());
+        vo.setTodo(todo);
+        vo.setDoing(doing);
+        vo.setDone(done);
+        vo.setOverdue(overdue);
+        vo.setTasks(tasks);
+        return vo;
+    }
+
+    @Override
+    public List<TaskVO> listAllTasks(Integer limit) {
+        // 只有 BOSS 能看全租户任务；成员走 /users/me/tasks
+        requireTenantOwner();
+        int pageSize = limit == null ? MAX_LIMIT : limit;
+        if (pageSize <= 0) {
+            pageSize = MAX_LIMIT;
+        }
+        if (pageSize > MAX_LIMIT) {
+            pageSize = MAX_LIMIT;
+        }
+        return taskMapper.selectBoardTasks(null, pageSize);
     }
 
     // 唯一的状态机入口：校验流转、执行副作用、带版本落库、写事件与 outbox
@@ -353,6 +448,8 @@ public class TaskServiceImpl implements TaskService {
     }
 
     private TaskDetailVO buildDetail(Long taskId) {
+        TaskEntity task = requireTask(taskId);
+        requireCanView(task);
         TaskDetailVO detail = taskMapper.selectTaskDetail(taskId);
         if (detail == null) {
             throw BusinessException.notFound("任务不存在");
@@ -439,8 +536,41 @@ public class TaskServiceImpl implements TaskService {
 
     private void requireActiveMember(Long projectId, Long memberId) {
         ProjectMemberEntity member = projectMemberMapper.selectMember(projectId, memberId);
-        if (member == null) {
-            throw BusinessException.conflict("负责人必须是项目在册成员");
+        if (member != null) {
+            return;
+        }
+        // 新成员是项目创建之后才加入团队的：派任务时自动补项目成员，
+        // 避免 BOSS 先手工维护项目名单。只允许本租户在职成员。
+        TenantMemberEntity tenantMember = tenantMemberMapper.selectById(memberId);
+        if (tenantMember == null
+                || !UserContext.tenantId().equals(tenantMember.getTenantId())
+                || !"ACTIVE".equals(tenantMember.getSeatStatus())) {
+            throw BusinessException.conflict("负责人必须是在职团队成员");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        ProjectMemberEntity projectMember = new ProjectMemberEntity();
+        projectMember.setTenantId(UserContext.tenantId());
+        projectMember.setProjectId(projectId);
+        projectMember.setMemberId(memberId);
+        projectMember.setJoinStatus("ACTIVE");
+        projectMember.setJoinedAt(now);
+        projectMemberMapper.insert(projectMember);
+
+        // 补项目成员角色，保证他能看到项目并按成员权限操作
+        ProjectRoleEntity role = projectRoleMapper.selectOne(
+                new QueryWrapper<ProjectRoleEntity>()
+                        .eq("project_id", projectId)
+                        .eq("role_code", "PROJECT_MEMBER")
+                        .eq("status", 1)
+                        .last("LIMIT 1"));
+        if (role != null) {
+            ProjectMemberRoleEntity memberRole = new ProjectMemberRoleEntity();
+            memberRole.setId(idGenerator.nextId());
+            memberRole.setTenantId(UserContext.tenantId());
+            memberRole.setProjectId(projectId);
+            memberRole.setMemberId(memberId);
+            memberRole.setRoleId(role.getId());
+            projectMemberRoleMapper.insert(memberRole);
         }
     }
 
@@ -458,6 +588,38 @@ public class TaskServiceImpl implements TaskService {
             throw BusinessException.notFound("任务不存在");
         }
         return task;
+    }
+
+    // 普通成员只能看分配给自己的任务；BOSS 看全部
+    private void requireCanView(TaskEntity task) {
+        if (!isTenantOwner() && !UserContext.tenantMemberId().equals(task.getAssigneeId())) {
+            throw BusinessException.forbidden("只能查看分配给自己的任务");
+        }
+    }
+
+    private void requireAssigneeOrOwner(TaskEntity task) {
+        if (!isTenantOwner() && !UserContext.tenantMemberId().equals(task.getAssigneeId())) {
+            throw BusinessException.forbidden("只能修改分配给自己的任务");
+        }
+    }
+
+    private void requireTenantOwner() {
+        if (!isTenantOwner()) {
+            throw BusinessException.forbidden("只有团队 BOSS 可以维护任务");
+        }
+    }
+
+    private boolean isTenantOwner() {
+        Long memberId = UserContext.tenantMemberId();
+        if (memberId == null) {
+            return false;
+        }
+        // JWT 里不带团队角色，必须回查 tenant_member，避免 OWNER 被误判成普通成员
+        TenantMemberEntity member = tenantMemberMapper.selectById(memberId);
+        if (member == null) {
+            return false;
+        }
+        return "OWNER".equals(member.getTeamRole()) || "TENANT_OWNER".equals(member.getTeamRole());
     }
 
     // 解除阻塞时从事件流里找回阻塞前状态
@@ -504,10 +666,16 @@ public class TaskServiceImpl implements TaskService {
 
     private String generateTaskNo() {
         String prefix = "TSK-" + LocalDate.now().getYear() + "-";
-        QueryWrapper<TaskEntity> wrapper = new QueryWrapper<>();
-        wrapper.likeRight("task_no", prefix);
-        Long count = taskMapper.selectCount(wrapper);
-        long sequence = (count == null ? 0L : count) + 1L;
+        // 取最大编号而不是 count：软删除的任务仍占用唯一键，按数量生成会撞号
+        String maxNo = taskMapper.selectMaxTaskNo(UserContext.tenantId(), prefix);
+        long sequence = 1L;
+        if (!isBlank(maxNo) && maxNo.length() > prefix.length()) {
+            try {
+                sequence = Long.parseLong(maxNo.substring(prefix.length())) + 1L;
+            } catch (NumberFormatException ignored) {
+                sequence = 1L;
+            }
+        }
         return prefix + String.format("%03d", sequence);
     }
 

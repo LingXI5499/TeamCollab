@@ -89,9 +89,17 @@
         <el-table-column label="最近更新" width="140">
           <template #default="{ row }">{{ timeText(row.updateTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="82" fixed="right">
+        <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
+            <el-button
+              link
+              :type="row.status === 'ACTIVE' ? 'danger' : 'success'"
+              @click="toggleStatus(row)"
+            >
+              {{ row.status === 'ACTIVE' ? '停用' : '启用' }}
+            </el-button>
           </template>
         </el-table-column>
       </AppTable>
@@ -125,13 +133,26 @@
           <el-input v-model="form.tenantName" placeholder="例如：星舟科技" />
         </el-form-item>
         <el-form-item label="行业"><el-input v-model="form.industry" placeholder="例如：软件 / 工程 / 法务" /></el-form-item>
-        <el-form-item label="席位" prop="seatLimit"><el-input-number v-model="form.seatLimit" :min="1" :max="500" /></el-form-item>
         <el-form-item label="所有者" prop="ownerName"><el-input v-model="form.ownerName" /></el-form-item>
         <el-form-item label="所有者邮箱" prop="ownerEmail"><el-input v-model="form.ownerEmail" placeholder="用于发送激活邀请" /></el-form-item>
+        <el-alert title="MVP 固定全能版：200 元 / 30 天 / 20 席，开通后由团队成员在订单页完成支付。" type="info" :closable="false" />
       </el-form>
       <template #footer>
         <el-button @click="createVisible = false">取消</el-button>
         <el-button type="primary" :loading="creating" @click="submitCreate">创建并发送邀请</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="editVisible" title="编辑租户" width="480px" destroy-on-close>
+      <el-form ref="editFormRef" :model="editForm" :rules="editRules" label-width="86px">
+        <el-form-item label="团队名称" prop="tenantName"><el-input v-model="editForm.tenantName" /></el-form-item>
+        <el-form-item label="行业"><el-input v-model="editForm.industry" /></el-form-item>
+        <el-form-item label="所有者" prop="ownerName"><el-input v-model="editForm.ownerName" /></el-form-item>
+        <el-form-item label="邮箱" prop="ownerEmail"><el-input v-model="editForm.ownerEmail" /></el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editVisible = false">取消</el-button>
+        <el-button type="primary" :loading="saving" @click="submitEdit">保存</el-button>
       </template>
     </el-dialog>
   </div>
@@ -139,7 +160,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import AppTable from '@/components/AppTable.vue'
 import { platformOpsApi, type PlatformTenantVO } from '@/api/platform'
@@ -164,10 +185,20 @@ const detail = ref<PlatformTenantVO | null>(null)
 const createVisible = ref(false)
 const creating = ref(false)
 const formRef = ref<FormInstance>()
-const form = reactive({ tenantName: '', industry: '', planCode: 'TEAM', seatLimit: 10, ownerName: '', ownerEmail: '' })
+const form = reactive({ tenantName: '', industry: '', ownerName: '', ownerEmail: '' })
 const rules: FormRules = {
   tenantName: [{ required: true, message: '请输入团队名称', trigger: 'blur' }],
-  seatLimit: [{ required: true, message: '请输入席位数', trigger: 'change' }],
+  ownerName: [{ required: true, message: '请输入所有者姓名', trigger: 'blur' }],
+  ownerEmail: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }]
+}
+
+const editVisible = ref(false)
+const saving = ref(false)
+const editFormRef = ref<FormInstance>()
+const editingId = ref('')
+const editForm = reactive({ tenantName: '', industry: '', ownerName: '', ownerEmail: '' })
+const editRules: FormRules = {
+  tenantName: [{ required: true, message: '请输入团队名称', trigger: 'blur' }],
   ownerName: [{ required: true, message: '请输入所有者姓名', trigger: 'blur' }],
   ownerEmail: [{ type: 'email', message: '邮箱格式不正确', trigger: 'blur' }]
 }
@@ -241,6 +272,55 @@ function openDetail(row: PlatformTenantVO) {
   detailVisible.value = true
 }
 
+function openEdit(row: PlatformTenantVO) {
+  editingId.value = row.id
+  editForm.tenantName = row.tenantName
+  editForm.industry = row.industry || ''
+  editForm.ownerName = row.ownerName
+  editForm.ownerEmail = row.ownerEmail || ''
+  editVisible.value = true
+}
+
+async function submitEdit() {
+  if (!editFormRef.value) return
+  const valid = await editFormRef.value.validate().catch(() => false)
+  if (!valid) return
+  saving.value = true
+  try {
+    await platformOpsApi.updateTenant(editingId.value, { ...editForm })
+    ElMessage.success('租户信息已更新')
+    editVisible.value = false
+    await load()
+  } catch (e) {
+    ElMessage.error((e as HttpError).message)
+  } finally {
+    saving.value = false
+  }
+}
+
+async function toggleStatus(row: PlatformTenantVO) {
+  const next = row.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'
+  const action = next === 'SUSPENDED' ? '停用' : '启用'
+  try {
+    await ElMessageBox.confirm(
+      next === 'SUSPENDED'
+        ? `停用后「${row.tenantName}」全体成员将无法使用业务功能，只能看到订单页。确定停用？`
+        : `启用后「${row.tenantName}」恢复访问，但仍需有有效订阅才能使用业务功能。确定启用？`,
+      `${action}租户`,
+      { type: 'warning' }
+    )
+  } catch {
+    return
+  }
+  try {
+    await platformOpsApi.updateTenantStatus(row.id, next)
+    ElMessage.success(`已${action}`)
+    await Promise.all([load(), loadSummary()])
+  } catch (e) {
+    ElMessage.error((e as HttpError).message)
+  }
+}
+
 function resetForm() {
   formRef.value?.resetFields()
 }
@@ -252,7 +332,7 @@ async function submitCreate() {
   creating.value = true
   try {
     await platformOpsApi.createTenant({ ...form })
-    ElMessage.success('租户已创建')
+    ElMessage.success('租户已创建，BOSS 激活邀请已生成（7 天有效）')
     createVisible.value = false
     await Promise.all([load(), loadSummary()])
   } catch (e) {

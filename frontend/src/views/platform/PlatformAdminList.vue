@@ -2,8 +2,8 @@
   <div class="admin-page">
     <header class="page-head">
       <div>
-        <h1>平台账号</h1>
-        <p>新建账号默认绑定客服角色，创建后可在「角色」里追加其他平台角色；超管唯一，只能通过「转让超管」变更。</p>
+        <h1>客服账号</h1>
+        <p>MVP 平台只保留客服账号；超管是内置固定身份，不在这里创建或转让。</p>
       </div>
       <div class="head-actions">
         <el-button @click="load">刷新</el-button>
@@ -53,28 +53,12 @@
             <el-button
               v-if="!isSuper(row)"
               link
-              type="primary"
-              @click="openRoles(row)"
-            >
-              角色
-            </el-button>
-            <el-button
-              v-if="!isSuper(row)"
-              link
               :type="row.status === 1 ? 'warning' : 'success'"
               @click="toggleStatus(row)"
             >
               {{ row.status === 1 ? '停用' : '启用' }}
             </el-button>
-            <el-button
-              v-if="!isSuper(row) && row.status === 1"
-              link
-              type="warning"
-              @click="transfer(row)"
-            >
-              转让超管
-            </el-button>
-            <span v-if="isSuper(row)" class="locked-hint">超管身份只可转让</span>
+            <span v-if="isSuper(row)" class="locked-hint">内置超管</span>
           </template>
         </el-table-column>
       </el-table>
@@ -213,7 +197,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    admins.value = await platformApi.admins()
+    admins.value = (await platformApi.admins()).filter((admin) => !isSuper(admin))
     adminPage.value = 1
   } catch (e) {
     admins.value = []

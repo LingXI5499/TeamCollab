@@ -54,6 +54,10 @@ export const platformApi = {
 
   closeOrder: (id: string) => http.post<unknown, void>(`/platform/orders/${id}/close`, {}),
 
+  /** 平台代租户下单：服务端固定 TEAM / ¥200 / 20 席 / 30 天 */
+  createOrder: (payload: { tenantId: string; idempotencyKey?: string }) =>
+    http.post<unknown, OrderVO>('/platform/orders', payload),
+
   // ==================== 退款工作台 ====================
   refunds: (params: { tenantId?: string; status?: string; page?: number; size?: number }) =>
     http.get<unknown, PageResult<RefundVO>>('/platform/refunds', { params }),
@@ -157,6 +161,37 @@ export const platformApi = {
     http.patch<unknown, void>(`/platform/dunning-tasks/${id}`, { status, note })
 }
 
+export interface PlatformLogVO {
+  id: string
+  tenantId?: string
+  tenantName?: string
+  logType: string
+  action: string
+  actorType?: string
+  actorId?: string
+  actorName?: string
+  targetType?: string
+  targetId?: string
+  result?: string
+  ip?: string
+  createTime: string
+  detailJson?: string
+}
+
+export const platformLogApi = {
+  // 平台操作日志 / 审计日志共用一个只读接口，靠 logType 区分
+  query: (params: {
+    tenantId?: string
+    logType?: string
+    action?: string
+    actorType?: string
+    from?: string
+    to?: string
+    page: number
+    size: number
+  }) => http.get<unknown, PageResult<PlatformLogVO>>('/platform/audit-logs', { params })
+}
+
 /** 平台租户元数据（不读团队业务正文） */
 export interface PlatformTenantVO {
   id: string
@@ -245,11 +280,19 @@ export const platformOpsApi = {
   createTenant: (payload: {
     tenantName: string
     industry?: string
-    planCode: string
-    seatLimit: number
     ownerName: string
     ownerEmail?: string
   }) => http.post<unknown, PlatformTenantVO>('/platform/tenants', payload),
+
+  updateTenant: (id: string, payload: {
+    tenantName: string
+    industry?: string
+    ownerName: string
+    ownerEmail?: string
+  }) => http.put<unknown, PlatformTenantVO>(`/platform/tenants/${id}`, payload),
+
+  updateTenantStatus: (id: string, status: 'ACTIVE' | 'SUSPENDED') =>
+    http.put<unknown, PlatformTenantVO>(`/platform/tenants/${id}/status`, { status }),
 
   applies: (params: { status?: string; page: number; size: number }) =>
     http.get<unknown, PageResult<PlatformTenantApplyVO>>('/platform/tenant-applies', { params }),

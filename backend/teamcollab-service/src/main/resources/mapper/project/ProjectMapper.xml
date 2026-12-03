@@ -42,6 +42,15 @@
         <if test="status != null and status != ''">
             AND p.status = #{status}
         </if>
+        <!-- 普通成员只看自己参与的项目；BOSS 传空，不加限制 -->
+        <if test="memberId != null">
+            AND EXISTS (
+                SELECT 1 FROM project_member pm
+                WHERE pm.project_id = p.id
+                  AND pm.member_id = #{memberId}
+                  AND pm.join_status = 'ACTIVE'
+            )
+        </if>
         ORDER BY p.id DESC
         LIMIT #{limit}
     </select>

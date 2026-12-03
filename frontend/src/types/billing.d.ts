@@ -117,14 +117,23 @@ export interface InvoiceVO {
 
 /** 下单请求体：金额不在里面——服务端重算，前端传金额没有意义也不安全 */
 export interface OrderCreatePayload {
-  planCode: string
-  orderType: 'NEW' | 'RENEW' | 'SEAT_EXPAND'
-  billingMonths: number
-  seatCount: number
-  channel: string
-  couponCode?: string
+  // MVP 固定单套餐，前端只传幂等键；其余字段由后端固定
   idempotencyKey: string
-  autoRenew?: number
+}
+
+export interface TenantAccessVO {
+  canUse: boolean
+  reason?: 'TENANT_DISABLED' | 'NO_SUBSCRIPTION' | 'EXPIRED'
+  tenantStatus?: string
+  billingStatus?: string
+  planCode?: string
+  seatLimit?: number
+  periodStart?: string
+  periodEnd?: string
+  daysToExpire?: number
+  hasPendingOrder: boolean
+  pendingOrderNo?: string
+  message?: string
 }
 
 /** 退款申请 */

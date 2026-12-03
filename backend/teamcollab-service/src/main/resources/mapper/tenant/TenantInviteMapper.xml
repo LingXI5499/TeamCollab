@@ -10,6 +10,26 @@
                accept_member_id, accepted_user_id, create_time, update_time
         FROM tenant_invite
         WHERE invite_code = #{code}
+        LIMIT 1
     </select>
+
+    <update id="markAccepted">
+        UPDATE tenant_invite
+        SET status = 'ACCEPTED',
+            accepted_time = #{acceptedTime},
+            accept_member_id = #{acceptMemberId},
+            accepted_user_id = #{acceptedUserId},
+            update_time = #{acceptedTime}
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
+
+    <update id="markExpired">
+        UPDATE tenant_invite
+        SET status = 'EXPIRED',
+            update_time = NOW()
+        WHERE id = #{id}
+          AND status = 'PENDING'
+    </update>
 
 </mapper>

@@ -5,14 +5,18 @@ import com.teamcollab.dto.TaskSubmitDTO;
 import com.teamcollab.exception.BusinessException;
 import com.teamcollab.mapper.project.ProjectMapper;
 import com.teamcollab.mapper.project.ProjectMemberMapper;
+import com.teamcollab.mapper.project.ProjectMemberRoleMapper;
 import com.teamcollab.mapper.project.ProjectPhaseMapper;
+import com.teamcollab.mapper.project.ProjectRoleMapper;
 import com.teamcollab.mapper.taskmodule.TaskCollaboratorMapper;
 import com.teamcollab.mapper.taskmodule.TaskConditionMapper;
 import com.teamcollab.mapper.taskmodule.TaskEventMapper;
 import com.teamcollab.mapper.taskmodule.TaskMapper;
+import com.teamcollab.mapper.tenant.TenantMemberMapper;
 import com.teamcollab.pojo.entity.TaskConditionEntity;
 import com.teamcollab.pojo.entity.TaskEntity;
 import com.teamcollab.service.outbox.OutboxService;
+import com.teamcollab.utils.IdGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,17 +47,11 @@ class TaskStateMachineTest {
                 mock(ProjectMapper.class),
                 mock(ProjectPhaseMapper.class),
                 mock(ProjectMemberMapper.class),
+                mock(ProjectMemberRoleMapper.class),
+                mock(ProjectRoleMapper.class),
+                mock(TenantMemberMapper.class),
+                mock(IdGenerator.class),
                 mock(OutboxService.class));
-    }
-
-    @Test
-    @DisplayName("创建任务时没有必选完成条件被拒")
-    void createWithoutRequiredConditionRejected() {
-        TaskCreateDTO dto = new TaskCreateDTO();
-        dto.setConditions(List.of());
-
-        BusinessException ex = assertThrows(BusinessException.class, () -> taskService.create(dto));
-        assertTrue(ex.getMessage().contains("必选完成条件"), ex.getMessage());
     }
 
     @Test

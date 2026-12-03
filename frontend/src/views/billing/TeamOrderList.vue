@@ -3,9 +3,12 @@
     <header class="page-head">
       <div>
         <h1>订单</h1>
-        <p class="sub">当前套餐与历史订单；待支付订单由平台确认支付。</p>
+        <p class="sub">当前套餐与历史订单；待支付订单可在详情中立即支付。</p>
       </div>
       <div class="head-actions">
+        <el-button v-if="isOwner" type="primary" :loading="creating" @click="createAndPay">
+          {{ current ? '续费 1 个月 · ¥200' : '立即开通 · ¥200' }}
+        </el-button>
         <el-button @click="router.push('/support')">订单咨询</el-button>
       </div>
     </header>
@@ -73,9 +76,18 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="70" fixed="right">
+        <el-table-column label="操作" width="120" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
+            <el-button
+              v-if="isOwner && row.status === 'PENDING'"
+              link
+              type="success"
+              :loading="payingNo === row.orderNo"
+              @click="pay(row)"
+            >
+              支付
+            </el-button>
           </template>
         </el-table-column>
       </AppTable>
@@ -95,12 +107,19 @@ import { billingApi } from '@/api/billing'
 import type { OrderVO, PlanVO, SubscriptionVO } from '@/types/billing'
 import { HttpError } from '@/api/http'
 import { money, orderStatus, orderTypeLabel } from '@/utils/billingDict'
+import { useUserStore } from '@/stores/user'
+import { usePermissionStore } from '@/stores/permission'
 
 /**
- * 团队订单页：只读当前套餐与订单，不在这里做支付。
- * 待支付单由平台客服确认，避免前端伪造支付结果。
+ * 团队订单页：BOSS 可开通/续费/支付，成员只读。
+ * MVP 固定 TEAM 套餐 ¥200 / 1 个月 / 20 席，金额与席位由后端固定。
  */
 const router = useRouter()
+const userStore = useUserStore()
+const permissionStore = usePermissionStore()
+const isOwner = computed(() => ['OWNER', 'TENANT_OWNER'].includes(userStore.teamRole))
+const creating = ref(false)
+const payingNo = ref('')
 const loading = ref(false)
 const rows = ref<OrderVO[]>([])
 const total = ref(0)
@@ -150,6 +169,37 @@ async function loadContext() {
     plans.value = planList || []
   } catch (e) {
     ElMessage.error((e as HttpError).message)
+  }
+}
+
+async function createAndPay() {
+  creating.value = true
+  try {
+    const order = await billingApi.createOrder({ idempotencyKey: crypto.randomUUID() })
+    await billingApi.payOrder(order.orderNo)
+    ElMessage.success('支付成功，套餐已生效')
+    await userStore.fetchProfile()
+    await permissionStore.load()
+    await Promise.all([loadContext(), load()])
+  } catch (e) {
+    ElMessage.error((e as HttpError).message)
+  } finally {
+    creating.value = false
+  }
+}
+
+async function pay(row: OrderVO) {
+  payingNo.value = row.orderNo
+  try {
+    await billingApi.payOrder(row.orderNo)
+    ElMessage.success('支付成功，套餐已生效')
+    await userStore.fetchProfile()
+    await permissionStore.load()
+    await Promise.all([loadContext(), load()])
+  } catch (e) {
+    ElMessage.error((e as HttpError).message)
+  } finally {
+    payingNo.value = ''
   }
 }
 

@@ -5,8 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamcollab.exception.BusinessException;
 import com.teamcollab.mapper.billing.PackagePlanMapper;
 import com.teamcollab.mapper.billing.TenantSubscriptionMapper;
+import com.teamcollab.mapper.tenant.TenantMapper;
 import com.teamcollab.pojo.entity.PackagePlanEntity;
 import com.teamcollab.pojo.entity.SubscriptionOrderEntity;
+import com.teamcollab.pojo.entity.TenantEntity;
 import com.teamcollab.pojo.entity.TenantSubscriptionEntity;
 import com.teamcollab.service.billing.SubscriptionService;
 import com.teamcollab.utils.IdGenerator;
@@ -28,23 +30,27 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     private final TenantSubscriptionMapper subscriptionMapper;
     private final PackagePlanMapper planMapper;
+    private final TenantMapper tenantMapper;
     private final IdGenerator idGenerator;
     private final ObjectMapper objectMapper;
 
     public SubscriptionServiceImpl(TenantSubscriptionMapper subscriptionMapper,
                                    PackagePlanMapper planMapper,
+                                   TenantMapper tenantMapper,
                                    IdGenerator idGenerator,
                                    ObjectMapper objectMapper) {
         this.subscriptionMapper = subscriptionMapper;
         this.planMapper = planMapper;
+        this.tenantMapper = tenantMapper;
         this.idGenerator = idGenerator;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public SubscriptionVO current(Long tenantId) {
-        // 注意：本方法依赖 TenantContext 注入租户条件，调用前必须已设置上下文
-        TenantSubscriptionEntity entity = subscriptionMapper.selectLatestActive(tenantId);
+        // 注意：本方法依赖 TenantContext 注入租户条件，调用前必须已设置上下文。
+        // 续费单可能提前支付、服务期在未来，当前套餐必须取“覆盖今天”的一期。
+        TenantSubscriptionEntity entity = subscriptionMapper.selectCurrentActive(tenantId);
         if (entity == null) {
             return null;
         }
@@ -55,6 +61,12 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             vo.setDaysToExpire(ChronoUnit.DAYS.between(LocalDate.now(), entity.getPeriodEnd()));
         }
         return vo;
+    }
+
+    @Override
+    public LocalDate paidThrough(Long tenantId) {
+        TenantSubscriptionEntity entity = subscriptionMapper.selectLatestActive(tenantId);
+        return entity == null ? null : entity.getPeriodEnd();
     }
 
     @Override
@@ -100,9 +112,27 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
         if (previous != null) {
             snapshot.setPrevId(previous.getId());
-            subscriptionMapper.supersede(previous.getId());
+            // 未来生效的续费不与本期互斥：本期继续 ACTIVE，到期后自动切到新一期。
+            // 只有新一期从今天或更早开始，才把上一期置为 SUPERSEDED。
+            if (!snapshot.getPeriodStart().isAfter(LocalDate.now())) {
+                subscriptionMapper.supersede(previous.getId());
+            }
         }
         subscriptionMapper.insert(snapshot);
+
+        // 支付成功后同步租户侧快照：租户状态、套餐和续费日必须与权益一致
+        TenantEntity tenant = tenantMapper.selectById(order.getTenantId());
+        if (tenant != null) {
+            tenant.setPlanCode(order.getPlanCode());
+            tenant.setSeatLimit(plan.getSeatLimit());
+            tenant.setStatus("ACTIVE");
+            tenant.setBillingStatus("ACTIVE");
+            tenant.setLifecycleStage("ACTIVE");
+            tenant.setRenewDate(snapshot.getPeriodEnd());
+            tenant.setActivatedAt(tenant.getActivatedAt() == null ? java.time.LocalDateTime.now() : tenant.getActivatedAt());
+            tenant.setUpdateTime(java.time.LocalDateTime.now());
+            tenantMapper.updateById(tenant);
+        }
     }
 
     @Override

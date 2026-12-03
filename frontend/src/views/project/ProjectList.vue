@@ -4,11 +4,11 @@
       <div>
         <h1>项目</h1>
         <p class="sub">
-          按固定四阶段推进；进入看板查看阶段、任务与验收。
+          按任务推进；进入看板查看任务与进度。
         </p>
       </div>
       <div class="head-actions">
-        <el-button v-if="perm.hasPerm('team:project:create')" type="primary" @click="router.push('/projects/create')">
+        <el-button v-perm="'team:project:create'" type="primary" @click="router.push('/projects/create')">
           新建项目
         </el-button>
       </div>
@@ -23,7 +23,7 @@
           :class="{ active: viewMode === 'mine' }"
           @click="viewMode = 'mine'"
         >
-          我的项目
+          {{ isOwner ? '项目总览' : '我的项目' }}
         </button>
         <button
           type="button"
@@ -36,9 +36,9 @@
         </button>
       </div>
       <div class="view-stats">
-        <span><strong>{{ myProjects.length }}</strong> 我参与</span>
+        <span><strong>{{ myProjects.length }}</strong> {{ isOwner ? '个项目' : '我参与' }}</span>
         <span><strong>{{ leadCount }}</strong> 我负责</span>
-        <span><strong>{{ verifyCount }}</strong> 待验收</span>
+        <span><strong>{{ verifyCount }}</strong> 我的待办</span>
       </div>
     </div>
 
@@ -52,7 +52,7 @@
       <section v-loading="loading" class="project-panel">
         <header class="panel-head">
           <div>
-            <h2>我参与的项目</h2>
+            <h2>{{ isOwner ? '全部项目' : '我参与的项目' }}</h2>
             <p>按项目编号排序，点击行进入任务看板。</p>
           </div>
           <el-input
@@ -83,7 +83,7 @@
                 <span class="code">{{ row.projectCode }}</span>
                 <span>{{ industryLabel(row.industry) }}</span>
                 <span>负责人 {{ row.ownerName || '未设' }}</span>
-                <span>{{ row.phaseCount || 0 }} 阶段</span>
+                <span>{{ row.taskCount || 0 }} 任务</span>
               </div>
             </div>
 
@@ -101,7 +101,6 @@
             </div>
 
             <div class="row-action">
-              <el-button v-if="canConfigRoles" size="small" @click.stop="openRoles(row)">角色权限</el-button>
               <el-button size="small" @click.stop="openBoard(row)">看板</el-button>
             </div>
           </article>
@@ -201,7 +200,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="phaseCount" label="阶段" width="72" align="center" />
+        <el-table-column prop="taskCount" label="任务" width="72" align="center" />
         <el-table-column prop="ownerName" label="负责人" width="96" />
         <el-table-column label="我的角色" width="140">
           <template #default="{ row }">
@@ -210,6 +209,7 @@
                 {{ projectRoleLabel(role) }}
               </el-tag>
             </div>
+            <el-tag v-else-if="isOwner" size="small" type="info" effect="plain">团队项目</el-tag>
             <span v-else class="muted-action">未加入</span>
           </template>
         </el-table-column>
@@ -227,7 +227,7 @@
         </el-table-column>
         <el-table-column label="操作" width="90" fixed="right">
           <template #default="{ row }">
-            <el-button v-if="myRoles(row).length" link type="primary" @click="openBoard(row)">看板</el-button>
+            <el-button v-if="canOpenProject(row)" link type="primary" @click="openBoard(row)">看板</el-button>
             <span v-else class="muted-action">只读</span>
           </template>
         </el-table-column>
@@ -252,7 +252,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { projectApi, taskApi } from '@/api'
 import { HttpError, tokenStore } from '@/api/http'
-import { usePermissionStore } from '@/stores/permission'
 import { useUserStore } from '@/stores/user'
 
 /**
@@ -276,10 +275,8 @@ interface ProjectRow {
   doneTaskCount?: number
 }
 
-const perm = usePermissionStore()
 const userStore = useUserStore()
 const router = useRouter()
-const canConfigRoles = computed(() => perm.hasPerm('team:role:manage'))
 const loading = ref(true)
 const error = ref('')
 const rows = ref<ProjectRow[]>([])
@@ -289,6 +286,8 @@ const page = ref(1)
 const pageSize = ref(8)
 const viewMode = ref<'mine' | 'all'>('mine')
 const verifyCount = ref(0)
+// BOSS 对本租户所有项目有兜底管理权，项目页不再按“是否加入”限制
+const isOwner = computed(() => userStore.teamRole === 'OWNER' || userStore.teamRole === 'TENANT_OWNER')
 
 const filtered = computed(() => {
   const text = keyword.value.trim().toLowerCase()
@@ -302,22 +301,20 @@ const filtered = computed(() => {
   })
 })
 
-const myProjects = computed(() =>
-  rows.value
-    .filter((row) => myRoles(row).length > 0)
+const myProjects = computed(() => {
+  // BOSS 对本租户所有项目有兜底管理权；普通成员只看自己参与的项目
+  return rows.value
+    .filter((row) => isOwner.value || myRoles(row).length > 0)
     .slice()
     .sort((a, b) => a.projectCode.localeCompare(b.projectCode))
-)
-const otherProjects = computed(() =>
-  rows.value
-    .filter((row) => myRoles(row).length === 0)
-    .slice()
-    .sort((a, b) => a.projectCode.localeCompare(b.projectCode))
-)
+})
+const otherProjects = computed(() => [] as ProjectRow[])
 const filteredMine = computed(() => filterByKeyword(myProjects.value))
 const filteredOthers = computed(() => filterByKeyword(otherProjects.value))
-const leadCount = computed(
-  () => myProjects.value.filter((row) => myRoles(row).includes('PROJECT_LEAD')).length
+const leadCount = computed(() =>
+  myProjects.value.filter(
+    (row) => myRoles(row).includes('PROJECT_LEAD') || row.ownerName === userStore.displayName
+  ).length
 )
 
 function filterByKeyword(list: ProjectRow[]) {
@@ -381,29 +378,32 @@ function roleMeta(row: ProjectRow) {
   const roles = myRoles(row)
   if (roles.includes('PROJECT_LEAD')) return { label: '我负责', type: 'warning' as const }
   if (roles.includes('PROJECT_MEMBER')) return { label: '我参与', type: 'success' as const }
+  // BOSS 可管理全部项目，不再显示“未加入”造成误导
+  if (isOwner.value) return { label: '团队项目', type: 'info' as const }
   return { label: '未加入', type: 'info' as const }
 }
 
-function openBoard(row: ProjectRow) {
-  if (!myRoles(row).length) return
-  tokenStore.saveProject(row.id)
-  router.push({ path: '/tasks', query: { projectId: row.id } })
+function canOpenProject(row: ProjectRow) {
+  return isOwner.value || myRoles(row).length > 0
 }
 
-function openRoles(row: ProjectRow) {
-  router.push(`/projects/${row.id}/roles`)
+function openBoard(row: ProjectRow) {
+  if (!canOpenProject(row)) return
+  tokenStore.saveProject(row.id)
+  router.push({ path: '/tasks', query: { projectId: row.id } })
 }
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [list, verifications] = await Promise.all([
+    const [list, myTasks] = await Promise.all([
       projectApi.list(),
-      taskApi.toVerify().catch(() => [])
+      taskApi.mine({ limit: 100 }).catch(() => [])
     ])
     rows.value = (list as ProjectRow[]) || []
-    verifyCount.value = Array.isArray(verifications) ? verifications.length : 0
+    const tasks = Array.isArray(myTasks) ? (myTasks as Array<{ status?: string }>) : []
+    verifyCount.value = tasks.filter((task) => task.status !== 'DONE').length
     const maxPage = Math.max(1, Math.ceil(filtered.value.length / pageSize.value))
     if (page.value > maxPage) page.value = maxPage
   } catch (e) {

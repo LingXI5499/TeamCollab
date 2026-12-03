@@ -120,7 +120,7 @@
             @keydown.enter="onEnter"
           />
           <div class="compose-foot">
-            <span class="compose-hint">群消息对所有成员可见；敏感信息请走私聊。</span>
+            <span class="compose-hint">群消息对所有成员可见；敏感信息请联系团队管理员。</span>
             <el-button type="primary" :loading="sending" @click="send">发送</el-button>
           </div>
         </div>

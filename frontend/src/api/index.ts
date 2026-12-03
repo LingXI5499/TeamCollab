@@ -134,6 +134,38 @@ export const authApi = {
     http.post<unknown, { valid: boolean }>('/verification-code-checks', payload)
 }
 
+// 邀请链接：预览与接受都是公开接口，链接本身就是凭证
+export const invitationApi = {
+  preview: (token: string) =>
+    http.get<unknown, InvitationPreview>(`/invitations/${token}`),
+
+  accept: (token: string, payload: { realName?: string; password?: string }) =>
+    http.post<unknown, InvitationResult>(`/invitations/${token}/accept`, payload)
+}
+
+export interface InvitationPreview {
+  tenantId: string
+  tenantName: string
+  email?: string
+  userName?: string
+  teamRole: string
+  status: string
+  expireTime?: string
+  accountExists: boolean
+  valid: boolean
+}
+
+export interface InvitationResult {
+  inviteId: string
+  token: string
+  email?: string
+  userName?: string
+  teamRole: string
+  status: string
+  expireTime?: string
+  inviteUrl?: string
+}
+
 // ==================== 「我」（线 1） ====================
 export const meApi = {
   /** 当前用户资料 + 团队角色 */
@@ -290,6 +322,14 @@ export const teamApi = {
     http.get<unknown, unknown>(`/teams/${teamId}/members`, { params }),
   invite: (teamId: string, payload: { email: string; name: string; teamRole: 'MEMBER' }) =>
     http.post<unknown, Record<string, unknown>>(`/teams/${teamId}/invitations`, payload),
+  updateMember: (teamId: string, memberId: string, payload: { userName?: string; phone?: string; dept?: string }) =>
+    http.put<unknown, void>(`/teams/${teamId}/members/${memberId}`, payload),
+  updateMemberStatus: (teamId: string, memberId: string, status: 'ACTIVE' | 'DISABLED') =>
+    http.put<unknown, void>(`/teams/${teamId}/members/${memberId}/status`, { status }),
+  invitations: (teamId: string) =>
+    http.get<unknown, Array<Record<string, unknown>>>(`/teams/${teamId}/invitations`),
+  cancelInvitation: (teamId: string, invitationId: string) =>
+    http.delete<unknown, void>(`/teams/${teamId}/invitations/${invitationId}`),
   updateMemberRole: (teamId: string, memberId: string) =>
     http.put<unknown, void>(`/teams/${teamId}/members/${memberId}/role`, { teamRole: 'MEMBER' }),
   removeMember: (teamId: string, memberId: string) =>
@@ -428,6 +468,13 @@ export interface TenantMenuItem {
 
 // ==================== 任务与计划（线 2） ====================
 export const taskApi = {
+  /** 当前身份任务看板：BOSS 全租户，成员仅自己 */
+  board: () => http.get<unknown, TaskBoardData>('/tasks/board'),
+
+  /** BOSS 全租户任务列表：跨项目、跨成员 */
+  all: (params?: { limit?: number }) =>
+    http.get<unknown, TaskData[]>('/tasks', { params }),
+
   /** 我的任务（跨项目） */
   mine: (params?: Record<string, unknown>) =>
     http.get<unknown, unknown>('/users/me/tasks', { params }),
@@ -441,7 +488,6 @@ export const taskApi = {
 
   create: (payload: {
     projectId: string
-    phaseId?: string
     taskTitle: string
     taskDesc?: string
     assigneeId: string
@@ -451,8 +497,25 @@ export const taskApi = {
     estimateHours?: number
     labels?: string
     collaboratorIds?: string[]
-    conditions: Array<{ content: string; required: boolean }>
   }) => http.post<unknown, unknown>('/tasks', payload),
+
+  update: (id: string, payload: {
+    taskTitle: string
+    taskDesc?: string
+    priority?: string
+    dueDate?: string
+    estimateHours?: number
+    labels?: string
+    version?: number
+  }) => http.put<unknown, unknown>(`/tasks/${id}`, payload),
+
+  updateStatus: (id: string, payload: { status: 'TODO' | 'DOING' | 'DONE'; version?: number }) =>
+    http.put<unknown, unknown>(`/tasks/${id}/status`, payload),
+
+  assign: (id: string, payload: { assigneeId: string; version?: number }) =>
+    http.put<unknown, unknown>(`/tasks/${id}/assignee`, payload),
+
+  remove: (id: string) => http.delete<unknown, void>(`/tasks/${id}`),
 
   submit: (id: string, payload: { conditionIds: string[]; version: number }) =>
     http.post<unknown, unknown>(`/tasks/${id}/submission`, payload),
@@ -522,6 +585,15 @@ export interface TaskData {
   submittedAt?: string
   completedAt?: string
   version: number
+}
+
+export interface TaskBoardData {
+  total: number
+  todo: number
+  doing: number
+  done: number
+  overdue: number
+  tasks: TaskData[]
 }
 
 export interface WorkbenchData {

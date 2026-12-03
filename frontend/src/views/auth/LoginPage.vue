@@ -12,17 +12,17 @@
 
         <div class="intro-copy">
           <h1>把项目、任务和计划，放在同一个工作台里。</h1>
-          <p>项目按阶段推进，任务有验收，周计划能复盘，团队沟通不离开上下文。</p>
+          <p>项目按任务推进，任务由 BOSS 统一分配，周计划能复盘，团队沟通不离开上下文。</p>
         </div>
 
         <div class="intro-list" aria-label="产品能力">
           <div class="intro-item">
-            <span>项目与阶段</span>
-            <small>固定四阶段，从需求到复盘一条线推进</small>
+            <span>项目与任务</span>
+            <small>一个团队多个项目，任务看板按待办、进行中、已完成推进</small>
           </div>
           <div class="intro-item">
-            <span>任务与验收</span>
-            <small>负责人提交，验收人给结论，状态可追溯</small>
+            <span>分配与完成</span>
+            <small>BOSS 创建并分配任务，成员只更新自己的完成状态</small>
           </div>
           <div class="intro-item">
             <span>计划与群聊</span>
@@ -87,7 +87,7 @@
             </el-button>
           </el-form>
 
-          <p class="switch">还没有账号？<router-link to="/register">去注册</router-link></p>
+          <p class="switch">还没有账号？请联系团队 BOSS 获取邀请链接。</p>
         </section>
       </main>
     </div>

@@ -15,6 +15,9 @@ public interface TenantSubscriptionMapper {
     // 最新 ACTIVE 快照：权益判定的唯一入口
     TenantSubscriptionEntity selectLatestActive(@Param("tenantId") Long tenantId);
 
+    // 覆盖今天的 ACTIVE 快照：续费单提前支付后，当前页仍应展示本期而不是未来一期
+    TenantSubscriptionEntity selectCurrentActive(@Param("tenantId") Long tenantId);
+
     TenantSubscriptionEntity selectById(@Param("id") Long id);
 
     // 当前最大序号，新快照取 +1

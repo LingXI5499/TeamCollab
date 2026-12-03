@@ -11,6 +11,9 @@ public interface SubscriptionService {
     // 当前权益；没有有效订阅时返回 null（前端显示"未订阅"）
     SubscriptionVO current(Long tenantId);
 
+    // 已付费到哪一天：续费从最远一期往后接，不受未来续费单影响
+    java.time.LocalDate paidThrough(Long tenantId);
+
     // 权益变更历史（新→旧），客服排障看"什么时候变成这个套餐的"
     java.util.List<SubscriptionVO> history(Long tenantId, int limit);
 

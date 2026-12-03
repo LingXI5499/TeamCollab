@@ -79,8 +79,8 @@
         <if test="status != null and status != ''">
             AND t.status = #{status}
         </if>
-        <if test="phaseId != null">
-            AND t.phase_id = #{phaseId}
+        <if test="assigneeId != null">
+            AND t.assignee_id = #{assigneeId}
         </if>
         <if test="cursorId != null">
             AND t.id &lt; #{cursorId}
@@ -89,8 +89,19 @@
         LIMIT #{limit}
     </select>
 
-    <select id="selectTaskDetail" resultType="com.teamcollab.vo.TaskDetailVO">
+    <select id="selectBoardTasks" resultType="com.teamcollab.vo.TaskVO">
         SELECT
+        <include refid="TaskColumns"/>
+        FROM task t
+        WHERE t.is_deleted = 0
+        <if test="assigneeId != null">
+            AND t.assignee_id = #{assigneeId}
+        </if>
+        ORDER BY t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectTaskDetail" resultType="com.teamcollab.vo.TaskDetailVO">        SELECT
         <include refid="TaskColumns"/>,
         t.task_desc,
         t.labels,
@@ -163,5 +174,11 @@
           AND version = #{version}
           AND is_deleted = 0
     </update>
+    <select id="selectMaxTaskNo" resultType="java.lang.String">
+        SELECT MAX(t.task_no)
+        FROM task t
+        WHERE t.tenant_id = #{tenantId}
+          AND t.task_no LIKE CONCAT(#{prefix}, '%')
+    </select>
 
 </mapper>

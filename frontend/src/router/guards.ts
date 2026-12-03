@@ -76,6 +76,19 @@ export function setupGuards(router: Router) {
       return { path: landingPath() }
     }
 
+    // 未充值/已过期/被停用：BOSS 去订单页处理，成员只看提示页
+    const access = userStore.user?.tenantAccess
+    if (userStore.user?.principalType !== 'PLATFORM_ADMIN'
+        && access && access.canUse === false) {
+      const isOwner = userStore.teamRole === 'OWNER' || userStore.teamRole === 'TENANT_OWNER'
+      const allowed = to.path === '/billing/orders'
+        || to.path === '/tenant-blocked'
+        || to.path.startsWith('/settings')
+      if (!allowed) {
+        return isOwner ? { path: '/billing/orders' } : { path: '/tenant-blocked' }
+      }
+    }
+
     const required = to.meta.perm as string | string[] | undefined
     if (required && !permStore.hasPerm(required)) {
       return { name: 'Forbidden' }

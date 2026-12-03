@@ -44,17 +44,22 @@ public interface SupportTicketMapper {
                            @Param("assigneeId") Long assigneeId);
 
     // 分派：首次分派同时把状态从 OPEN 推到 PROCESSING
+    @InterceptorIgnore(tenantLine = "true")
     int assign(@Param("id") Long id, @Param("assigneeId") Long assigneeId);
 
     // 首次响应：SLA 计时结束点，只写一次
+    @InterceptorIgnore(tenantLine = "true")
     int markFirstResponse(@Param("id") Long id, @Param("at") LocalDateTime at);
 
+    @InterceptorIgnore(tenantLine = "true")
     int updateStatus(@Param("id") Long id,
                      @Param("fromStatus") String fromStatus,
                      @Param("toStatus") String toStatus);
 
+    @InterceptorIgnore(tenantLine = "true")
     int resolve(@Param("id") Long id, @Param("at") LocalDateTime at);
 
+    @InterceptorIgnore(tenantLine = "true")
     int close(@Param("id") Long id,
               @Param("csat") Integer csat,
               @Param("closedBy") Long closedBy,

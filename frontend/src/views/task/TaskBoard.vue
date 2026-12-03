@@ -45,7 +45,6 @@
         </template>
       </el-table-column>
       <el-table-column prop="projectName" label="项目" width="150" show-overflow-tooltip />
-      <el-table-column prop="phaseName" label="阶段" width="100" />
       <el-table-column label="优先级" width="86">
         <template #default="{ row }">
           <el-tag size="small" :type="priorityMeta(row.priority).type" effect="plain">

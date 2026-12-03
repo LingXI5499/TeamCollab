@@ -4,14 +4,14 @@
       <div>
         <p class="eyebrow">PROJECTS / NEW</p>
         <h1>新建项目</h1>
-        <p class="sub">填写基本信息，确认负责人和验收口径；创建后固定生成四个阶段。</p>
+        <p class="sub">填写基本信息，确认项目负责人；MVP 不生成阶段，创建后直接进入任务看板。</p>
       </div>
       <el-button @click="router.push('/projects')">返回项目列表</el-button>
     </header>
 
     <el-steps :active="step" finish-status="success" align-center class="steps">
       <el-step title="项目信息" description="名称、目标、周期" />
-      <el-step title="负责人" description="负责人、验收口径" />
+      <el-step title="负责人" description="负责人、创建确认" />
     </el-steps>
 
     <section class="wizard-panel">
@@ -27,7 +27,7 @@
               :rows="4"
               maxlength="500"
               show-word-limit
-              placeholder="说清楚这个项目要交付什么、给谁用、怎样算成功（至少 20 字）"
+              placeholder="说清楚这个项目要交付什么、给谁用、怎样算成功（可后补）"
             />
           </el-form-item>
           <el-form-item label="补充说明">
@@ -43,10 +43,6 @@
             <el-form-item label="结束日期">
               <el-date-picker v-model="form.endDate" type="date" value-format="YYYY-MM-DD" placeholder="选择结束" />
             </el-form-item>
-          </div>
-          <div class="phase-note">
-            <span class="phase-note-label">创建后自动生成</span>
-            <span v-for="phase in phases" :key="phase" class="phase-chip">{{ phase }}</span>
           </div>
         </el-form>
       </div>
@@ -64,19 +60,6 @@
             </el-select>
             <p class="field-hint">负责人会自动加入项目并成为「项目负责人」。</p>
           </el-form-item>
-          <el-form-item label="验收口径" class="verifier-item">
-            <el-radio-group v-model="form.verifierPolicy">
-              <el-radio value="PHASE_OWNER">阶段负责人验收</el-radio>
-              <el-radio value="PROJECT_OWNER">项目负责人验收</el-radio>
-              <el-radio value="DESIGNATED">指定验收人</el-radio>
-            </el-radio-group>
-            <p class="field-hint">验收人不能是任务负责人本人，后端会强制校验。</p>
-          </el-form-item>
-          <el-form-item v-if="form.verifierPolicy === 'DESIGNATED'" label="指定验收人">
-            <el-select v-model="form.defaultVerifierMemberId" filterable placeholder="选择成员" style="width: 100%">
-              <el-option v-for="member in memberOptions" :key="member.id" :label="member.userName" :value="member.id" />
-            </el-select>
-          </el-form-item>
         </el-form>
 
         <div class="summary">
@@ -84,7 +67,6 @@
           <el-descriptions :column="2" border size="small">
             <el-descriptions-item label="项目名称">{{ form.projectName || '—' }}</el-descriptions-item>
             <el-descriptions-item label="周期">{{ form.startDate || '未定' }} → {{ form.endDate || '未定' }}</el-descriptions-item>
-            <el-descriptions-item label="固定阶段" :span="2">{{ phases.join(' / ') }}</el-descriptions-item>
             <el-descriptions-item label="项目目标" :span="2">{{ form.goal || '—' }}</el-descriptions-item>
           </el-descriptions>
         </div>
@@ -110,7 +92,7 @@ import { useUserStore } from '@/stores/user'
 
 /**
  * 新建项目向导：信息 → 负责人。
- * 不再选择模板；阶段与两个项目角色由后端固定生成，避免“模板/自定义角色”把流程搞复杂。
+ * MVP 不选模板、不生成阶段，只创建项目与两个项目角色。
  */
 interface MemberOption {
   id: string
@@ -122,7 +104,6 @@ interface MemberOption {
 const router = useRouter()
 const userStore = useUserStore()
 
-const phases = ['需求与原型', '开发实现', '测试验收', '上线与复盘']
 const step = ref(0)
 const submitting = ref(false)
 const members = ref<MemberOption[]>([])
@@ -142,14 +123,11 @@ const form = reactive({
 
 const rules: FormRules = {
   projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
-  goal: [
-    { required: true, message: '请填写项目目标', trigger: 'blur' },
-    { min: 20, max: 500, message: '项目目标需 20–500 字', trigger: 'blur' }
-  ]
+  goal: [{ max: 500, message: '项目目标最多 500 字', trigger: 'blur' }]
 }
 
 const memberOptions = computed(() => members.value.filter((m) => m.seatStatus === 'ACTIVE'))
-const stepHint = computed(() => (step.value === 0 ? '目标至少 20 字' : '确认后立即创建，阶段与角色自动生成'))
+const stepHint = computed(() => (step.value === 0 ? '项目名称必填，目标可后补' : '确认后立即创建项目'))
 
 function roleLabel(role: string) {
   return { OWNER: '组长', MEMBER: '团队成员' }[role] || role
@@ -162,7 +140,7 @@ async function next() {
 }
 
 async function submit() {
-  if (!form.projectName || !form.goal) {
+  if (!form.projectName) {
     step.value = 0
     return
   }
@@ -180,7 +158,7 @@ async function submit() {
       defaultVerifierMemberId:
         form.verifierPolicy === 'DESIGNATED' ? form.defaultVerifierMemberId || undefined : undefined
     })
-    ElMessage.success('项目已创建，四个阶段已生成')
+    ElMessage.success('项目已创建，团队成员已自动加入项目')
     router.push('/projects')
   } catch (e) {
     ElMessage.error(e instanceof HttpError ? e.message : '创建项目失败')

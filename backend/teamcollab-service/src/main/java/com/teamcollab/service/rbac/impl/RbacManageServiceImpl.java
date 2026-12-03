@@ -49,14 +49,18 @@ public class RbacManageServiceImpl implements RbacManageService {
     private static final Set<String> ROLE_DATA_SCOPES = Set.of("ALL", "TENANT_SERVICE");
     private static final Pattern ROLE_CODE_PATTERN = Pattern.compile("^[A-Z][A-Z0-9_]{2,63}$");
 
-    // 文档规定的六项超管独有权限，客服角色一律不能获得
-    private static final Set<String> SUPPORT_FORBIDDEN = Set.of(
-            "platform:role:manage",
-            "platform:permission:manage",
-            "platform:menu:manage",
-            "platform:admin:manage",
-            "platform:finance:profit:view",
-            "platform:order:refund:approve"
+    // MVP 客服角色白名单：租户、订单、工单三组，其余平台能力一律不可分配
+    private static final Set<String> SUPPORT_ALLOWED = Set.of(
+            "platform:tenant:list",
+            "platform:tenant:detail",
+            "platform:tenant:create",
+            "platform:tenant:update",
+            "platform:tenant:suspend",
+            "platform:order:view",
+            "platform:order:manage",
+            "platform:ticket:view",
+            "platform:ticket:assign",
+            "platform:ticket:close"
     );
 
     private final RbacManageMapper rbacManageMapper;
@@ -259,8 +263,8 @@ public class RbacManageServiceImpl implements RbacManageService {
         validatePlatformPermissions(codes);
         if (SUPPORT_ROLE.equals(role.getRoleCode())) {
             for (String code : codes) {
-                if (SUPPORT_FORBIDDEN.contains(code)) {
-                    throw BusinessException.conflict("客服角色不能获得超管独有权限：" + code);
+                if (!SUPPORT_ALLOWED.contains(code)) {
+                    throw BusinessException.conflict("客服角色不能获得该权限：" + code);
                 }
             }
         }

@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1>通知中心</h1>
-        <p>任务、计划、验收和群聊提醒都会在这里留痕。</p>
+        <p>任务、计划和群聊提醒都会在这里留痕。</p>
       </div>
       <div class="page-actions">
         <el-radio-group v-model="filter" size="small" @change="reload">

@@ -1,5 +1,6 @@
 package com.teamcollab.mapper.taskmodule;
 
+import com.baomidou.mybatisplus.annotation.InterceptorIgnore;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.teamcollab.pojo.entity.TaskEntity;
 import com.teamcollab.vo.GanttVO;
@@ -29,9 +30,13 @@ public interface TaskMapper extends BaseMapper<TaskEntity> {
     // 项目任务看板：idx_project_status_due
     List<TaskVO> selectProjectTasks(@Param("projectId") Long projectId,
                                     @Param("status") String status,
-                                    @Param("phaseId") Long phaseId,
+                                    @Param("assigneeId") Long assigneeId,
                                     @Param("cursorId") Long cursorId,
                                     @Param("limit") int limit);
+
+    // 任务看板：按租户取任务，assigneeId 为空表示 BOSS 看全部
+    List<TaskVO> selectBoardTasks(@Param("assigneeId") Long assigneeId,
+                                  @Param("limit") int limit);
 
     TaskDetailVO selectTaskDetail(@Param("id") Long id);
 
@@ -45,4 +50,8 @@ public interface TaskMapper extends BaseMapper<TaskEntity> {
 
     // 统一的带版本更新：影响行数为 0 即乐观锁冲突
     int updateTask(TaskEntity task);
+
+    // 生成任务编号时取当前租户最大编号，包含已软删除任务，避免复用编号撞唯一键
+    @InterceptorIgnore(tenantLine = "true")
+    String selectMaxTaskNo(@Param("tenantId") Long tenantId, @Param("prefix") String prefix);
 }

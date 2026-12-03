@@ -25,6 +25,10 @@ public interface RbacMapper {
 
     List<String> selectProjectPermissions(@Param("projectId") Long projectId, @Param("memberId") Long memberId);
 
+    // BOSS 不是项目成员时，按项目内置角色取该角色权限，获得兜底管理能力
+    List<String> selectProjectRolePermissions(@Param("projectId") Long projectId,
+                                              @Param("roleCode") String roleCode);
+
     List<ProjectRoleRowVO> selectProjectRolesByMember(@Param("memberId") Long memberId);
 
     List<MenuNodeVO> selectTenantMenus(@Param("memberId") Long memberId);

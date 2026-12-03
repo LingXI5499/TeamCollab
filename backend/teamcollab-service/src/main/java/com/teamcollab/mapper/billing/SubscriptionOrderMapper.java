@@ -19,6 +19,9 @@ public interface SubscriptionOrderMapper {
     // 租户域按单号查（带租户隔离，跨租户查不到）
     SubscriptionOrderEntity selectByOrderNo(@Param("orderNo") String orderNo);
 
+    // 当前租户最近一笔待支付订单：访问门槛用它引导 BOSS 去支付
+    SubscriptionOrderEntity selectLatestPendingByTenant(@Param("tenantId") Long tenantId);
+
     // 支付回调入口：回调没有登录态，先按单号定位订单，再 runAs 到该租户继续处理
     @InterceptorIgnore(tenantLine = "true")
     SubscriptionOrderEntity selectByOrderNoAcrossTenant(@Param("orderNo") String orderNo);
@@ -82,6 +85,7 @@ public interface SubscriptionOrderMapper {
     int close(@Param("orderNo") String orderNo);
 
     // 平台关单按主键（契约是 /api/platform/orders/{id}/close）
+    @InterceptorIgnore(tenantLine = "true")
     int closeById(@Param("id") Long id);
 
     // 期间实收，平台收入指标用（只统计已支付及之后的订单）

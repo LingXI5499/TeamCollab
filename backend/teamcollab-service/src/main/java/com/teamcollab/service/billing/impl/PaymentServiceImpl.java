@@ -3,8 +3,10 @@ package com.teamcollab.service.billing.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamcollab.context.TenantContext;
+import com.teamcollab.context.UserContext;
 import com.teamcollab.dto.NotificationDispatchDTO;
 import com.teamcollab.dto.PaymentNotifyDTO;
+import com.teamcollab.exception.BusinessException;
 import com.teamcollab.mapper.billing.CouponRedemptionMapper;
 import com.teamcollab.mapper.billing.OrderEventMapper;
 import com.teamcollab.mapper.billing.PaymentNotifyMapper;
@@ -151,6 +153,28 @@ public class PaymentServiceImpl implements PaymentService {
         TenantContext.runAs(order.getTenantId(), () -> settled[0] = settle(order, "FREE", tradeNo));
         if (!settled[0]) {
             log.info("0 元单无需重复结算 orderNo={}", orderNo);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void mockPay(String orderNo) {
+        Long tenantId = UserContext.tenantId();
+        SubscriptionOrderEntity order = orderMapper.selectByOrderNo(orderNo);
+        if (order == null || !tenantId.equals(order.getTenantId())) {
+            throw BusinessException.notFound("订单不存在");
+        }
+        if (BillingConstants.ORDER_PAID.equals(order.getStatus())
+                || BillingConstants.ORDER_EFFECTIVE.equals(order.getStatus())) {
+            return;
+        }
+        if (!BillingConstants.ORDER_PENDING.equals(order.getStatus())) {
+            throw BusinessException.conflict("当前订单状态不可支付");
+        }
+        final boolean[] settled = {false};
+        TenantContext.runAs(tenantId, () -> settled[0] = settle(order, "MOCK", "MOCK-" + orderNo));
+        if (!settled[0]) {
+            throw BusinessException.conflict("订单已支付或状态已变化，请刷新后查看");
         }
     }
 

@@ -37,13 +37,20 @@ public class PlatformRoleController {
     @GetMapping
     @RequirePerm("platform:role:view")
     public List<PlatformRoleVO> listRoles() {
-        return rbacManageService.listRoles();
+        // MVP 平台侧只开放客服角色；超管是内置固定身份，不进角色列表
+        return rbacManageService.listRoles().stream()
+                .filter(role -> "PLATFORM_SUPPORT".equals(role.getRoleCode()))
+                .toList();
     }
 
     @PostMapping
     @RequirePerm("platform:role:manage")
     @ResponseStatus(HttpStatus.CREATED)
     public PlatformRoleVO createRole(@Valid @RequestBody PlatformRoleSaveRequest body) {
+        if (body.getRoleCode() != null && !"PLATFORM_SUPPORT".equalsIgnoreCase(body.getRoleCode())) {
+            throw com.teamcollab.exception.BusinessException.conflict("MVP 平台角色只保留客服角色");
+        }
+        body.setRoleCode("PLATFORM_SUPPORT");
         return rbacManageService.createRole(body);
     }
 

@@ -11,7 +11,9 @@ public class InvitationVO {
     private Long inviteId;
     private String token;
     private String email;
+    private String userName;
     private String teamRole;
+    private String status;
     private LocalDateTime expireTime;
     private String inviteUrl;
 }

@@ -32,6 +32,7 @@ import com.teamcollab.pojo.vo.TotpSecretVO;
 import com.teamcollab.pojo.vo.UserBriefVO;
 import com.teamcollab.pojo.vo.VerificationCodeVO;
 import com.teamcollab.service.auth.AuthService;
+import com.teamcollab.service.tenant.TenantAccessService;
 import com.teamcollab.utils.IdGenerator;
 import com.teamcollab.utils.JwtUtil;
 import org.slf4j.Logger;
@@ -87,6 +88,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtUtil jwtUtil;
     private final StringRedisTemplate redisTemplate;
     private final IdGenerator idGenerator;
+    private final TenantAccessService tenantAccessService;
 
     // 本地演示开关：打开后验证码随响应返回，生产必须关闭
     @Value("${teamcollab.auth.expose-code:false}")
@@ -97,13 +99,15 @@ public class AuthServiceImpl implements AuthService {
                            PasswordEncoder passwordEncoder,
                            JwtUtil jwtUtil,
                            StringRedisTemplate redisTemplate,
-                           IdGenerator idGenerator) {
+                           IdGenerator idGenerator,
+                           TenantAccessService tenantAccessService) {
         this.authMapper = authMapper;
         this.rbacMapper = rbacMapper;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.redisTemplate = redisTemplate;
         this.idGenerator = idGenerator;
+        this.tenantAccessService = tenantAccessService;
     }
 
     @Override
@@ -235,6 +239,14 @@ public class AuthServiceImpl implements AuthService {
         }
 
         List<TeamBriefVO> teams = authMapper.selectTeamsByUserId(user.getId());
+        // 成员被团队停用后不再出现在 teams 里，必须明确拒绝登录，
+        // 否则会得到一个没有租户上下文的“空账号”，前端表现为登录成功但什么都看不到
+        if (teams.isEmpty()) {
+            TenantMemberEntity membership = authMapper.selectAnyMembershipByUserId(user.getId());
+            if (membership != null && "DISABLED".equals(membership.getSeatStatus())) {
+                throw BusinessException.forbidden("账号已被团队停用，请联系团队管理员");
+            }
+        }
         TeamBriefVO selected = selectTeam(teams, request.getTenantId());
         Long tenantId = selected == null ? null : selected.getTenantId();
         Long memberId = selected == null ? null : selected.getMemberId();
@@ -511,6 +523,7 @@ public class AuthServiceImpl implements AuthService {
         CurrentUserVO vo = new CurrentUserVO();
         vo.setPrincipalType(current.getPrincipalType());
         vo.setTenantId(current.getTenantId());
+        vo.setTenantMemberId(current.getTenantMemberId());
         vo.setTeamRole(normalizeTeamRole(current.getTenantRole()));
         if (AuthConstant.PRINCIPAL_PLATFORM.equals(current.getPrincipalType())) {
             PlatformAdminEntity admin = authMapper.selectAdminById(current.getPrincipalId());
@@ -548,6 +561,9 @@ public class AuthServiceImpl implements AuthService {
                     break;
                 }
             }
+        }
+        if (current.getTenantId() != null) {
+            vo.setTenantAccess(tenantAccessService.evaluate(current.getTenantId()));
         }
         return vo;
     }

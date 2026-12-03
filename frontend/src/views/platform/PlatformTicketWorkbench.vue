@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1>客服工单台</h1>
-        <p>跨租户处理工单；内部备注只有客服可见，客户回复会把状态拉回处理中。</p>
+        <p>跨租户接单、回复、解决与关闭；工单关闭即归档，不会删除历史沟通记录。</p>
       </div>
       <el-button @click="load">刷新</el-button>
     </div>
@@ -52,14 +52,8 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="SLA" width="80">
-          <template #default="{ row }">
-            <el-tag v-if="row.slaStatus === 'OVERDUE'" size="small" type="danger">超时</el-tag>
-            <span v-else class="muted">正常</span>
-          </template>
-        </el-table-column>
         <el-table-column label="处理人" width="100">
-          <template #default="{ row }">{{ row.assigneeId ? `#${row.assigneeId}` : '未分派' }}</template>
+          <template #default="{ row }">{{ row.assigneeId ? assigneeName(row.assigneeId) : '未分派' }}</template>
         </el-table-column>
         <el-table-column label="提交时间" min-width="150">
           <template #default="{ row }">{{ row.createTime?.replace('T', ' ').slice(0, 16) }}</template>
@@ -104,10 +98,11 @@
         <div class="reply-box">
           <el-input v-model="replyContent" type="textarea" :rows="3" placeholder="回复客户或记录内部备注…" />
           <div class="reply-actions">
-            <el-checkbox v-model="internal">内部备注（客户不可见）</el-checkbox>
+            <span class="muted">关闭后工单归档，客户仍可查看历史回复</span>
             <div class="right">
               <el-button size="small" @click="openAssign">分派</el-button>
-              <el-button size="small" @click="resolve">标记已解决</el-button>
+              <el-button size="small" :disabled="detail.status === 'CLOSED'" @click="resolve">标记已解决</el-button>
+              <el-button size="small" type="danger" plain :disabled="detail.status === 'CLOSED'" @click="closeTicket">关闭工单</el-button>
               <el-button size="small" type="primary" :loading="replying" @click="sendReply">发送</el-button>
             </div>
           </div>
@@ -117,8 +112,10 @@
 
     <el-dialog v-model="assignVisible" title="分派工单" width="380px">
       <el-form label-width="80px">
-        <el-form-item label="客服 ID">
-          <el-input v-model="assigneeId" placeholder="平台账号 ID（客服列表接口待接入）" />
+        <el-form-item label="客服">
+          <el-select v-model="assigneeId" placeholder="选择客服" style="width: 100%">
+            <el-option v-for="staff in staffOptions" :key="staff.id" :label="staff.realName || staff.username" :value="staff.id" />
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -131,7 +128,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import AppTable from '@/components/AppTable.vue'
 import {
   supportApi,
@@ -161,10 +158,24 @@ const query = reactive<{ tenantId?: string; status?: string; category?: string }
 const drawerVisible = ref(false)
 const detail = ref<(TicketVO & { tenantId?: string }) | null>(null)
 const replyContent = ref('')
-const internal = ref(false)
 
 const assignVisible = ref(false)
 const assigneeId = ref('')
+const staffOptions = ref<Array<{ id: string; username: string; realName?: string }>>([])
+
+async function loadStaffOptions() {
+  try {
+    staffOptions.value = await supportApi.staffOptions()
+  } catch {
+    // 分派只是可选操作，客服账号列表失败不影响主流程
+  }
+}
+
+function assigneeName(id?: string) {
+  if (!id) return '未分派'
+  const staff = staffOptions.value.find((item) => String(item.id) === String(id))
+  return staff ? (staff.realName || staff.username) : `#${id}`
+}
 
 async function load() {
   // 平台客服台默认拉全租户工单；租户 ID 只是可选筛选条件，
@@ -195,7 +206,6 @@ function reload() {
 async function open(row: TicketVO) {
   drawerVisible.value = true
   replyContent.value = ''
-  internal.value = false
   try {
     detail.value = (await supportApi.ticketDetail(row.id)) as TicketVO & { tenantId?: string }
   } catch (e) {
@@ -207,7 +217,7 @@ async function sendReply() {
   if (!detail.value || !replyContent.value.trim()) return
   replying.value = true
   try {
-    await supportApi.staffReply(detail.value.id, replyContent.value.trim(), internal.value)
+    await supportApi.staffReply(detail.value.id, replyContent.value.trim(), false)
     replyContent.value = ''
     detail.value = (await supportApi.ticketDetail(detail.value.id)) as TicketVO & { tenantId?: string }
     await load()
@@ -219,13 +229,13 @@ async function sendReply() {
 }
 
 function openAssign() {
-  assigneeId.value = ''
+  assigneeId.value = detail.value?.assigneeId || ''
   assignVisible.value = true
 }
 
 async function doAssign() {
-  if (!detail.value || !assigneeId.value.trim()) {
-    ElMessage.warning('请填写客服 ID')
+  if (!detail.value || !assigneeId.value) {
+    ElMessage.warning('请选择客服')
     return
   }
   assigning.value = true
@@ -253,7 +263,31 @@ async function resolve() {
   }
 }
 
-onMounted(load)
+async function closeTicket() {
+  if (!detail.value || detail.value.status === 'CLOSED') return
+  try {
+    await ElMessageBox.confirm('关闭后工单归档，不能再继续处理。确认关闭？', '关闭工单', {
+      type: 'warning',
+      confirmButtonText: '关闭工单',
+      cancelButtonText: '取消'
+    })
+  } catch {
+    return
+  }
+  try {
+    await supportApi.closeTicket(detail.value.id)
+    ElMessage.success('工单已关闭')
+    detail.value = (await supportApi.ticketDetail(detail.value.id)) as TicketVO & { tenantId?: string }
+    await load()
+  } catch (e) {
+    ElMessage.error((e as HttpError).message)
+  }
+}
+
+onMounted(() => {
+  void load()
+  void loadStaffOptions()
+})
 </script>
 
 <style scoped>

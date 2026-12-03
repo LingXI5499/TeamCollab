@@ -4,6 +4,7 @@ import com.teamcollab.aspect.RequirePerm;
 import com.teamcollab.dto.PlatformApplyCreateDTO;
 import com.teamcollab.dto.PlatformApplyRejectDTO;
 import com.teamcollab.dto.PlatformTenantCreateDTO;
+import com.teamcollab.dto.PlatformTenantUpdateDTO;
 import com.teamcollab.pojo.vo.PlatformDashboardVO;
 import com.teamcollab.pojo.vo.PlatformTenantApplyVO;
 import com.teamcollab.pojo.vo.PlatformTenantVO;
@@ -14,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,7 +34,7 @@ public class PlatformOperationsController {
     }
 
     @GetMapping("/dashboard")
-    @RequirePerm("platform:dashboard:view")
+    @RequirePerm("platform:tenant:list")
     public PlatformDashboardVO dashboard() {
         return platformOperationsService.dashboard();
     }
@@ -59,6 +61,21 @@ public class PlatformOperationsController {
     @RequirePerm("platform:tenant:create")
     public PlatformTenantVO createTenant(@Valid @RequestBody PlatformTenantCreateDTO request) {
         return platformOperationsService.createTenant(request);
+    }
+
+    @PutMapping("/tenants/{id}")
+    @RequirePerm("platform:tenant:update")
+    public PlatformTenantVO updateTenant(@PathVariable Long id,
+                                         @Valid @RequestBody PlatformTenantUpdateDTO request) {
+        return platformOperationsService.updateTenant(id, request);
+    }
+
+    // 启用 / 停用：仅两个状态，停用后租户成员所有业务接口统一 403
+    @PutMapping("/tenants/{id}/status")
+    @RequirePerm("platform:tenant:suspend")
+    public PlatformTenantVO updateTenantStatus(@PathVariable Long id,
+                                               @RequestBody java.util.Map<String, String> body) {
+        return platformOperationsService.updateTenantStatus(id, body.get("status"));
     }
 
     @GetMapping("/tenant-applies")

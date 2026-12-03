@@ -12,8 +12,8 @@
         <el-button v-if="perm.hasPerm('team:plan:view')" @click="router.push('/plans')">
           本周计划
         </el-button>
-        <el-button v-if="perm.hasPerm('team:task:view')" type="primary" @click="router.push('/tasks/mine')">
-          我的任务
+        <el-button v-if="perm.hasPerm('team:task:view')" type="primary" @click="router.push('/tasks')">
+          任务看板
         </el-button>
       </div>
     </header>
@@ -30,6 +30,40 @@
         <el-button size="small" @click="load">重试</el-button>
       </template>
     </el-alert>
+
+    <!-- 租户 BOSS 的全租户任务看板，普通成员不显示 -->
+    <section v-if="isOwner" class="panel boss-board" v-loading="loading">
+      <div class="panel-head compact">
+        <div>
+          <h2>全租户任务看板</h2>
+          <p class="panel-sub">BOSS 视角 · 任务只由 BOSS 创建和分配</p>
+        </div>
+        <router-link class="meta link" to="/tasks">进入任务看板</router-link>
+      </div>
+      <div class="boss-figures">
+        <div><span>任务总数</span><strong>{{ board?.total || 0 }}</strong></div>
+        <div><span>待办</span><strong>{{ board?.todo || 0 }}</strong></div>
+        <div><span>进行中</span><strong>{{ board?.doing || 0 }}</strong></div>
+        <div><span>已完成</span><strong>{{ board?.done || 0 }}</strong></div>
+        <div><span>逾期</span><strong class="danger">{{ board?.overdue || 0 }}</strong></div>
+      </div>
+      <p v-if="!board?.tasks?.length" class="empty-line">还没有任务，去任务看板创建第一条。</p>
+      <el-table v-else :data="board.tasks.slice(0, 8)" size="small">
+        <el-table-column prop="taskTitle" label="任务" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="projectName" label="项目" min-width="110" show-overflow-tooltip />
+        <el-table-column prop="assigneeName" label="负责人" width="100" />
+        <el-table-column label="状态" width="84">
+          <template #default="{ row }">
+            <span class="task-status" :class="displayStatus(row.status).toLowerCase()">{{ statusLabel(row.status) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="截止" width="104">
+          <template #default="{ row }">
+            <span :class="{ 'due-danger': isOverdue(row) }">{{ row.dueDate || '未设置' }}</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </section>
 
     <!-- 周进度：白底概览带，一个主动作数字，其余是辅助事实 -->
     <section class="week-band" v-loading="loading">
@@ -54,9 +88,9 @@
 
       <div class="week-facts">
         <div class="fact">
-          <span>待我验收</span>
-          <strong>{{ pending.length }}</strong>
-          <small>{{ pending.length ? '对方已提交' : '已清空' }}</small>
+          <span>我的任务</span>
+          <strong>{{ myTasks.length }}</strong>
+          <small>{{ myTasks.length ? '分配给我' : '暂时清空' }}</small>
         </div>
         <div class="fact">
           <span>逾期任务</span>
@@ -79,7 +113,7 @@
             <h2>我的任务</h2>
             <p class="panel-sub">我是负责人 · 按截止时间排序</p>
           </div>
-          <router-link class="meta link" to="/tasks/mine">全部任务</router-link>
+          <router-link class="meta link" to="/tasks">全部任务</router-link>
         </div>
         <el-skeleton v-if="loading" :rows="3" animated />
         <p v-else-if="!myTasks.length" class="empty-line">暂时没有分配给我的任务。</p>
@@ -88,14 +122,14 @@
             <template #default="{ row }">
               <div class="task-cell">
                 <strong>{{ row.taskTitle }}</strong>
-                <span>{{ row.taskNo }}<template v-if="row.phaseName"> · {{ row.phaseName }}</template></span>
+                <span>{{ row.taskNo }}</span>
               </div>
             </template>
           </el-table-column>
           <el-table-column prop="projectName" label="项目" min-width="94" show-overflow-tooltip />
           <el-table-column label="状态" width="80">
             <template #default="{ row }">
-              <span class="task-status" :class="row.status.toLowerCase()">{{ statusLabel(row.status) }}</span>
+              <span class="task-status" :class="displayStatus(row.status).toLowerCase()">{{ statusLabel(row.status) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="截止" width="96">
@@ -105,7 +139,7 @@
           </el-table-column>
           <el-table-column label="操作" width="62" align="right">
             <template #default>
-              <el-button link type="primary" @click="router.push('/tasks/mine')">查看</el-button>
+              <el-button link type="primary" @click="router.push('/tasks')">查看</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -143,7 +177,7 @@
               <span class="task-title" :class="{ done: item.taskStatus === 'DONE' }">
                 {{ item.taskTitle }}
               </span>
-              <span class="task-status" :class="item.taskStatus.toLowerCase()">
+              <span class="task-status" :class="displayStatus(item.taskStatus).toLowerCase()">
                 {{ statusLabel(item.taskStatus) }}
               </span>
               <span class="task-hours fig">{{ item.plannedHours }}h</span>
@@ -165,12 +199,12 @@
           <p v-if="todayPlan.content" class="today-content">{{ todayPlan.content }}</p>
           <ul v-if="todayPlan.items?.length" class="today-list">
             <li v-for="item in todayPlan.items" :key="item.id">
-              <span class="today-dot" :class="item.taskStatus.toLowerCase()"></span>
+              <span class="today-dot" :class="displayStatus(item.taskStatus).toLowerCase()"></span>
               <div class="today-main">
                 <strong>{{ item.taskTitle }}</strong>
                 <span>{{ item.memberName || '我' }} · 计划 {{ item.plannedHours }}h</span>
               </div>
-              <span class="task-status" :class="item.taskStatus.toLowerCase()">{{ statusLabel(item.taskStatus) }}</span>
+              <span class="task-status" :class="displayStatus(item.taskStatus).toLowerCase()">{{ statusLabel(item.taskStatus) }}</span>
             </li>
           </ul>
           <p v-else class="empty-line">今天还没有安排具体任务。</p>
@@ -210,20 +244,20 @@
       <aside class="side">
         <section class="panel">
           <div class="panel-head compact">
-            <h2>待我验收</h2>
-            <span class="meta">{{ pending.length }} 项</span>
+            <h2>我的任务</h2>
+            <span class="meta">{{ myTasks.length }} 项</span>
           </div>
-          <p v-if="!pending.length" class="empty-line">暂时没有待验收任务。</p>
+          <p v-if="!myTasks.length" class="empty-line">暂时没有分配给我的任务。</p>
           <ul class="plain-list">
-            <li v-for="task in pending.slice(0, 4)" :key="task.id">
+            <li v-for="task in myTasks.slice(0, 4)" :key="task.id">
               <div class="plain-main">
                 <strong>{{ task.taskTitle }}</strong>
-                <span class="meta-line">{{ task.projectName }} · {{ task.assigneeName }} 提交</span>
+                <span class="meta-line">{{ task.projectName }} · {{ statusLabel(task.status) }}</span>
               </div>
-              <span class="due fig">{{ task.dueDate?.slice(5) }}</span>
+              <span class="due fig">{{ task.dueDate?.slice(5) || '—' }}</span>
             </li>
           </ul>
-          <router-link v-if="pending.length" class="more" to="/tasks/mine">查看全部任务</router-link>
+          <router-link v-if="myTasks.length" class="more" to="/tasks">查看全部任务</router-link>
         </section>
 
         <section class="panel">
@@ -261,7 +295,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { projectApi, reportApi, taskApi, type TaskData, type WeekPlanData, type WorkbenchData } from '@/api'
+import { projectApi, reportApi, taskApi, type TaskBoardData, type TaskData, type WeekPlanData, type WorkbenchData } from '@/api'
 import { noticeApi } from '@/api/notice'
 import { HttpError } from '@/api/http'
 import { useUserStore } from '@/stores/user'
@@ -283,6 +317,8 @@ const data = ref<WorkbenchData | null>(null)
 const unread = ref(0)
 const projects = ref<ProjectSummary[]>([])
 const myTasks = ref<TaskData[]>([])
+const board = ref<TaskBoardData | null>(null)
+const isOwner = computed(() => ['OWNER', 'TENANT_OWNER'].includes(userStore.teamRole))
 
 interface ProjectSummary {
   id: string
@@ -365,6 +401,18 @@ const quickLinks = computed(() =>
   ].filter((link) => perm.hasPerm(link.perm))
 )
 
+const DISPLAY_STATUS: Record<string, string> = {
+  SUBMITTED: 'DOING',
+  BLOCKED: 'DOING',
+  REOPENED: 'TODO',
+  REJECTED: 'TODO'
+}
+
+// 历史状态统一映射为 MVP 三态展示
+function displayStatus(status: string) {
+  return DISPLAY_STATUS[status] || status
+}
+
 const STATUS_LABEL: Record<string, string> = {
   TODO: '待开始',
   DOING: '进行中',
@@ -376,7 +424,7 @@ const STATUS_LABEL: Record<string, string> = {
 }
 
 function statusLabel(status: string) {
-  return STATUS_LABEL[status] || status
+  return STATUS_LABEL[displayStatus(status)] || status
 }
 
 function isOverdue(task: TaskData) {
@@ -391,17 +439,19 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [workbench, unreadResult, projectResult, mineResult] = await Promise.all([
+    const [workbench, unreadResult, projectResult, mineResult, boardResult] = await Promise.all([
       reportApi.workbench(),
       noticeApi.unreadCount().catch(() => ({ unread: 0 })),
       // 项目进度是增强信息，权限不足时留空，不影响工作台主体
       projectApi.list().catch(() => []),
       // 我的任务是增强信息，权限不足时留空
-      taskApi.mine({ limit: 50 }).catch(() => [])
+      taskApi.mine({ limit: 50 }).catch(() => []),
+      taskApi.board().catch(() => null)
     ])
     data.value = workbench
     unread.value = unreadResult?.unread || 0
     projects.value = (projectResult as ProjectSummary[]) || []
+    board.value = boardResult
     myTasks.value = ((mineResult as TaskData[]) || [])
       .slice()
       .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
@@ -420,6 +470,41 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.boss-board {
+  border: 1px solid #eaecf0;
+  border-radius: var(--tc-radius);
+  background: #fff;
+}
+
+.boss-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 4px 0 14px;
+}
+
+.boss-figures div {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.boss-figures span {
+  color: var(--tc-text-muted);
+  font-size: 11.5px;
+}
+
+.boss-figures strong {
+  color: var(--tc-text);
+  font-family: var(--tc-font-figure);
+  font-size: 22px;
+  font-weight: 550;
+}
+
+.boss-figures .danger {
+  color: var(--tc-danger);
 }
 
 /* ---------- 抬头 ---------- */

@@ -166,12 +166,11 @@ INSERT INTO platform_menu (menu_code, parent_id, menu_name, route_path, perm_cod
 ('platform:roles',        0, '角色管理',   '/platform/roles',             'platform:role:view',       60, 1),
 ('platform:permissions',  0, '权限管理',   '/platform/permissions',       'platform:permission:view', 70, 1),
 ('platform:menus',        0, '菜单管理',   '/platform/menus',             'platform:menu:view',       80, 1),
-('platform:operation-logs', 0, '操作日志', '/platform/operation-logs',    'platform:audit:view',      90, 1),
-('platform:audit-logs',   0, '审计日志',   '/platform/audit-logs',        'platform:audit:view',     100, 1)
+('platform:operation-logs', 0, '操作日志', '/platform/operation-logs',    'platform:audit:view',      90, 1)
 ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), route_path = VALUES(route_path),
     perm_code = VALUES(perm_code), sort_no = VALUES(sort_no), visible = VALUES(visible);
 
--- 超管可见 9 项
+-- 超管可见 8 项
 INSERT IGNORE INTO platform_role_menu (role_id, menu_id, visible)
 SELECT r.id, m.id, 1 FROM platform_role r, platform_menu m
 WHERE r.role_code = 'PLATFORM_SUPER_ADMIN' AND m.is_deleted = 0;

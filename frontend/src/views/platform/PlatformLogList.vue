@@ -2,8 +2,8 @@
   <div class="log-page">
     <div class="page-head">
       <div>
-        <h1>{{ isAudit ? '审计日志' : '操作日志' }}</h1>
-        <p>{{ isAudit ? '跨租户审计取证，只读，不提供修改与删除。' : '平台与租户的关键操作留痕，只读。' }}</p>
+        <h1>操作日志</h1>
+        <p>平台与租户的关键操作留痕，只读。</p>
       </div>
       <el-button :loading="loading" @click="load">刷新</el-button>
     </div>
@@ -70,19 +70,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import AppTable from '@/components/AppTable.vue'
 import { platformLogApi, type PlatformLogVO } from '@/api/platform'
 import { HttpError } from '@/api/http'
 
 /**
- * 平台日志：操作日志与审计日志复用同一张表与接口。
- * 两者都只读；页面差异只体现在默认 logType 与标题。
+ * 平台操作日志：只读查询 OPERATION 类型记录。
+ * 审计日志与操作日志内容重复，已下线该菜单。
  */
-const route = useRoute()
-const isAudit = computed(() => route.meta.logType === 'AUDIT')
 const loading = ref(false)
 const rows = ref<PlatformLogVO[]>([])
 const total = ref(0)
@@ -103,7 +100,7 @@ async function load() {
   loading.value = true
   try {
     const result = await platformLogApi.query({
-      logType: isAudit.value ? 'AUDIT' : 'OPERATION',
+      logType: 'OPERATION',
       action: query.action || undefined,
       actorType: query.actorType || undefined,
       from: range.value?.[0],

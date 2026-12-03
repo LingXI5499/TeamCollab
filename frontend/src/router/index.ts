@@ -184,12 +184,6 @@ const routes: RouteRecordRaw[] = [
         name: 'PlatformOperationLogs',
         component: () => import('@/views/platform/PlatformLogList.vue'),
         meta: { title: '操作日志', perm: 'platform:audit:view', logType: 'OPERATION' }
-      },
-      {
-        path: 'platform/audit-logs',
-        name: 'PlatformAuditLogs',
-        component: () => import('@/views/platform/PlatformLogList.vue'),
-        meta: { title: '审计日志', perm: 'platform:audit:view', logType: 'AUDIT' }
       }
     ]
   },

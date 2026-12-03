@@ -665,7 +665,7 @@ SELECT 'I 种子', '平台账号（超管+客服）', '2', COUNT(*), IF(COUNT(*)
 FROM platform_admin WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '平台菜单（MVP 9 项）', '9', COUNT(*), IF(COUNT(*) = 9, 'PASS', 'FAIL')
+SELECT 'I 种子', '平台菜单（MVP 8 项）', '8', COUNT(*), IF(COUNT(*) = 8, 'PASS', 'FAIL')
 FROM platform_menu WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)

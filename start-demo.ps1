@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [switch]$SkipBuild,
     [switch]$NoBrowser,
@@ -141,9 +141,9 @@ if ($useRabbit) {
 }
 
 if (-not $SkipBuild) {
-    Write-Output '[4/6] 构建后端（跳过测试）…'
+    Write-Output '[4/6] 全量构建后端（跳过测试，避免增量编译残留）…'
     $maven = Resolve-Tool 'mvn.cmd' 'mvn'
-    & $maven -q -f (Join-Path $backendDir 'pom.xml') -pl teamcollab-service -am -DskipTests package
+    & $maven -q -f (Join-Path $backendDir 'pom.xml') -DskipTests clean package
     if ($LASTEXITCODE -ne 0) {
         throw '后端构建失败。'
     }

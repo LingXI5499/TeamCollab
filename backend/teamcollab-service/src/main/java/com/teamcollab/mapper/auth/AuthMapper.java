@@ -34,6 +34,10 @@ public interface AuthMapper {
     @InterceptorIgnore(tenantLine = "true")
     List<TeamBriefVO> selectTeamsByUserId(@Param("userId") Long userId);
 
+    // 登录时判断是否存在被团队停用的成员关系：有成员关系但没有任何可用团队时要明确拒绝
+    @InterceptorIgnore(tenantLine = "true")
+    TenantMemberEntity selectAnyMembershipByUserId(@Param("userId") Long userId);
+
     int insertUser(SysUserEntity user);
 
     int insertSession(UserSessionEntity session);

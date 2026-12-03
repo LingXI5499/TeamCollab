@@ -52,6 +52,17 @@
           AND is_deleted = 0
     </select>
 
+    <select id="selectLatestPendingByTenant" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM subscription_order
+        WHERE tenant_id = #{tenantId}
+          AND status = 'PENDING'
+          AND is_deleted = 0
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
     <select id="selectByOrderNoAcrossTenant" resultType="com.teamcollab.pojo.entity.SubscriptionOrderEntity">
         SELECT
         <include refid="Columns"/>

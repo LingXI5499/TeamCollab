@@ -1,9 +1,13 @@
 package com.teamcollab.controller.tenant;
 
 import com.teamcollab.aspect.RequirePerm;
+import com.teamcollab.dto.InvitationAcceptDTO;
 import com.teamcollab.dto.TeamInviteDTO;
+import com.teamcollab.dto.TeamMemberStatusDTO;
+import com.teamcollab.dto.TeamMemberUpdateDTO;
 import com.teamcollab.dto.TeamRoleUpdateDTO;
 import com.teamcollab.service.tenant.TenantService;
+import com.teamcollab.vo.InvitationPreviewVO;
 import com.teamcollab.vo.InvitationVO;
 import com.teamcollab.vo.TeamMemberVO;
 import com.teamcollab.vo.TeamVO;
@@ -46,6 +50,31 @@ public class TeamController {
         return tenantService.listMembers(id, keyword);
     }
 
+    @RequirePerm("team:member:view")
+    @GetMapping("/teams/{id}/members/{memberId}")
+    public TeamMemberVO getMember(@PathVariable("id") Long id,
+                                  @PathVariable("memberId") Long memberId) {
+        return tenantService.getMember(id, memberId);
+    }
+
+    // MVP 成员身份固定，只允许 BOSS 改姓名、手机号、部门
+    @RequirePerm("team:member:view")
+    @PutMapping("/teams/{id}/members/{memberId}")
+    public void updateMember(@PathVariable("id") Long id,
+                             @PathVariable("memberId") Long memberId,
+                             @Valid @RequestBody TeamMemberUpdateDTO dto) {
+        tenantService.updateMember(id, memberId, dto);
+    }
+
+    // 启用/停用成员；OWNER 由服务层保护，不能被停用
+    @RequirePerm("team:member:view")
+    @PutMapping("/teams/{id}/members/{memberId}/status")
+    public void updateMemberStatus(@PathVariable("id") Long id,
+                                   @PathVariable("memberId") Long memberId,
+                                   @Valid @RequestBody TeamMemberStatusDTO dto) {
+        tenantService.updateMemberStatus(id, memberId, dto);
+    }
+
     // 生成邀请，7 天有效
     @RequirePerm("team:member:invite")
     @PostMapping("/teams/{id}/invitations")
@@ -54,10 +83,17 @@ public class TeamController {
         return tenantService.invite(id, dto);
     }
 
-    // 接受邀请，占席位；登录即可，无需团队权限
+    // 公开预览邀请：链接打开先展示团队、邮箱与身份，不要求登录
+    @GetMapping("/invitations/{token}")
+    public InvitationPreviewVO previewInvitation(@PathVariable("token") String token) {
+        return tenantService.previewInvitation(token);
+    }
+
+    // 接受邀请：登录用户直接加入；未注册邮箱可同时设置姓名和密码开户
     @PostMapping("/invitations/{token}/accept")
-    public InvitationVO acceptInvitation(@PathVariable("token") String token) {
-        return tenantService.acceptInvitation(token);
+    public InvitationVO acceptInvitation(@PathVariable("token") String token,
+                                         @Valid @RequestBody(required = false) InvitationAcceptDTO dto) {
+        return tenantService.acceptInvitation(token, dto);
     }
 
     // 重发邀请
@@ -65,6 +101,21 @@ public class TeamController {
     @PostMapping("/invitations/{token}/resend")
     public InvitationVO resendInvitation(@PathVariable("token") String token) {
         return tenantService.resendInvitation(token);
+    }
+
+    // BOSS 查看待接受/已过期邀请
+    @RequirePerm("team:member:invite")
+    @GetMapping("/teams/{id}/invitations")
+    public List<InvitationVO> listInvitations(@PathVariable("id") Long id) {
+        return tenantService.listInvitations(id);
+    }
+
+    // 取消邀请，释放邀请名额
+    @RequirePerm("team:member:invite")
+    @DeleteMapping("/teams/{id}/invitations/{invitationId}")
+    public void cancelInvitation(@PathVariable("id") Long id,
+                                 @PathVariable("invitationId") Long invitationId) {
+        tenantService.cancelInvitation(id, invitationId);
     }
 
     // 改团队内置身份

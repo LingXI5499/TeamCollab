@@ -22,14 +22,12 @@ public class ProjectTaskController {
         this.taskService = taskService;
     }
 
-    // 项目任务列表，游标分页；不传 status 时返回全部列，前端按状态分列展示
-    @RequirePerm("project:task:view")
+    // 项目任务列表：BOSS 看全部，成员只看自己的；phaseId 保留兼容但已不生效
     @GetMapping("/projects/{projectId}/tasks")
     public List<TaskVO> listProjectTasks(@PathVariable("projectId") Long projectId,
                                          @RequestParam(value = "status", required = false) String status,
-                                         @RequestParam(value = "phaseId", required = false) Long phaseId,
                                          @RequestParam(value = "cursorId", required = false) Long cursorId,
                                          @RequestParam(value = "limit", required = false) Integer limit) {
-        return taskService.listProjectTasks(projectId, status, phaseId, cursorId, limit);
+        return taskService.listProjectTasks(projectId, status, null, cursorId, limit);
     }
 }

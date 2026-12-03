@@ -4,6 +4,7 @@ import com.teamcollab.aspect.RequirePerm;
 import com.teamcollab.dto.OrderCreateDTO;
 import com.teamcollab.result.PageResult;
 import com.teamcollab.service.billing.OrderService;
+import com.teamcollab.service.billing.PaymentService;
 import com.teamcollab.vo.OrderVO;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
 
     private final OrderService orderService;
+    private final PaymentService paymentService;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, PaymentService paymentService) {
         this.orderService = orderService;
+        this.paymentService = paymentService;
     }
 
     // 下单。金额由服务端按套餐快照重算，请求体里没有金额字段可用
@@ -50,6 +53,14 @@ public class OrderController {
     @GetMapping("/{orderNo}")
     @RequirePerm("team:billing:view")
     public OrderVO detail(@PathVariable String orderNo) {
+        return orderService.detail(orderNo);
+    }
+
+    // MVP 演示支付：没有接真实渠道，BOSS 支付后立即生效
+    @PostMapping("/{orderNo}/pay")
+    @RequirePerm("team:billing:pay")
+    public OrderVO pay(@PathVariable String orderNo) {
+        paymentService.mockPay(orderNo);
         return orderService.detail(orderNo);
     }
 

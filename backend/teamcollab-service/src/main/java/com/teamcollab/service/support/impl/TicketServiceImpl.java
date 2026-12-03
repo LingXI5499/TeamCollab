@@ -219,6 +219,23 @@ public class TicketServiceImpl implements TicketService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void closeByTenant(Long id, TicketCloseDTO dto) {
+        // 租户接口必须走租户过滤，不能复用 requireAcrossTenant，否则会绕过多租户边界
+        SupportTicketEntity ticket = requireTenantScoped(id);
+        LoginUser user = UserContext.require();
+        if (ticket.getSubmitterId() != null && !ticket.getSubmitterId().equals(user.getTenantMemberId())) {
+            throw BusinessException.forbidden("只能关闭自己提交的工单");
+        }
+        int rows = ticketMapper.close(id, dto.getCsat(), user.getTenantMemberId(), LocalDateTime.now());
+        if (rows == 0) {
+            throw BusinessException.conflict("工单已关闭，无需重复操作");
+        }
+        auditLogService.success("TICKET_CLOSE", "TICKET", id,
+                "租户关闭工单 " + ticket.getTicketNo());
+    }
+
+    @Override
     public int escalateOverdue() {
         LocalDateTime deadline = LocalDateTime.now().minusHours(ESCALATE_HOURS);
         List<SupportTicketEntity> overdue = ticketMapper.selectNoResponseOverdue(deadline, 100);

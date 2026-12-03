@@ -3,6 +3,7 @@ package com.teamcollab.service.billing.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.teamcollab.context.UserContext;
+import com.teamcollab.context.TenantContext;
 import com.teamcollab.dto.OrderCreateDTO;
 import com.teamcollab.exception.BusinessException;
 import com.teamcollab.mapper.billing.CouponMapper;
@@ -96,13 +97,32 @@ public class OrderServiceImpl implements OrderService {
     public OrderVO create(OrderCreateDTO dto) {
         Long tenantId = UserContext.tenantId();
         Long memberId = UserContext.get() == null ? null : UserContext.get().getTenantMemberId();
+        return createInternal(tenantId, memberId, dto.getIdempotencyKey());
+    }
 
-        // 1) 幂等：同一个幂等键重复提交直接返回原单，不新建
-        String idempotencyKey = dto.getIdempotencyKey();
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public OrderVO createForTenant(Long tenantId, String idempotencyKey) {
+        // 平台入口没有租户上下文；查询订阅/计算周期仍按目标租户隔离，
+        // 否则续费会被误判成新购，服务期也会算错
+        Long previous = TenantContext.get();
+        TenantContext.set(tenantId);
+        try {
+            return createInternal(tenantId, null, idempotencyKey);
+        } finally {
+            if (previous == null) {
+                TenantContext.clear();
+            } else {
+                TenantContext.set(previous);
+            }
+        }
+    }
+
+    // MVP 固定单套餐：¥200 / 30 天 / 20 席，不接收前端传来的套餐、账期和席位
+    private OrderVO createInternal(Long tenantId, Long memberId, String idempotencyKey) {
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             SubscriptionOrderEntity existing = orderMapper.selectByIdempotencyKey(idempotencyKey);
             if (existing != null) {
-                // 幂等键全局唯一，撞到别的租户的单必须拒绝，不能把别人的订单返回给当前租户
                 if (!tenantId.equals(existing.getTenantId())) {
                     throw BusinessException.conflict("幂等键已被占用，请更换后重试");
                 }
@@ -110,106 +130,52 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        // 2) 套餐与渠道校验
-        PlanVO plan = planService.requireOnSale(dto.getPlanCode());
-        if (!gateway.supports(dto.getChannel())) {
-            throw BusinessException.badRequest("不支持的支付渠道：" + dto.getChannel());
-        }
+        PlanVO plan = planService.requireOnSale("TEAM");
+        SubscriptionVO current = subscriptionService.current(tenantId);
+        boolean hasValidPeriod = current != null && current.getPeriodEnd() != null
+                && !current.getPeriodEnd().isBefore(LocalDate.now());
+        String orderType = hasValidPeriod ? BillingConstants.TYPE_RENEW : BillingConstants.TYPE_NEW;
 
-        int months = dto.getBillingMonths();
-        int seats = dto.getSeatCount();
-        int extraSeat = Math.max(0, seats - (plan.getSeatLimit() == null ? 0 : plan.getSeatLimit()));
-
-        // 3) 金额全部服务端重算
+        int months = 1;
+        int seats = 20;
         BigDecimal monthly = nvl(plan.getMonthlyPrice());
-        BigDecimal seatPrice = nvl(plan.getSeatPrice());
-        BigDecimal subtotal = monthly.multiply(BigDecimal.valueOf(months))
-                .add(seatPrice.multiply(BigDecimal.valueOf(extraSeat)).multiply(BigDecimal.valueOf(months)))
-                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal subtotal = monthly.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal payable = subtotal;
+        LocalDate[] period = resolvePeriod(tenantId, orderType, months);
 
-        BigDecimal discount = BigDecimal.ZERO;
-        BigDecimal yearDiscount = plan.getYearDiscount();
-        if (months >= ANNUAL_MONTHS && yearDiscount != null
-                && yearDiscount.compareTo(BigDecimal.ZERO) > 0
-                && yearDiscount.compareTo(BigDecimal.ONE) < 0) {
-            discount = subtotal.multiply(BigDecimal.ONE.subtract(yearDiscount)).setScale(2, RoundingMode.HALF_UP);
-        }
-
-        CouponEntity coupon = null;
-        BigDecimal couponAmount = BigDecimal.ZERO;
-        if (dto.getCouponCode() != null && !dto.getCouponCode().isBlank()) {
-            coupon = requireUsableCoupon(dto.getCouponCode(), subtotal, plan.getPlanCode());
-            couponAmount = calcCouponAmount(coupon, subtotal);
-        }
-
-        BigDecimal payable = subtotal.subtract(discount).subtract(couponAmount).setScale(2, RoundingMode.HALF_UP);
-        if (payable.compareTo(BigDecimal.ZERO) < 0) {
-            // 券把订单抵成负数没有意义，最低 0 元
-            payable = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        }
-
-        // 4) 服务期：续费从上一期结束的次日起算，避免与上一期重叠或留空档
-        LocalDate[] period = resolvePeriod(tenantId, dto.getOrderType(), months);
-
-        // 5) 订单落库
         SubscriptionOrderEntity order = new SubscriptionOrderEntity();
         order.setId(idGenerator.nextId());
         order.setOrderNo(bizNoService.nextOrderNo());
         order.setTenantId(tenantId);
-        order.setOrderType(dto.getOrderType());
-        order.setPlanCode(plan.getPlanCode());
+        order.setOrderType(orderType);
+        order.setPlanCode("TEAM");
         order.setPlanVersion(plan.getPlanVersion());
         order.setBillingMonths(months);
         order.setSeatCount(seats);
-        order.setSeatUnitPrice(seatPrice);
-        order.setExtraSeatCount(extraSeat);
+        order.setSeatUnitPrice(nvl(plan.getSeatPrice()));
+        order.setExtraSeatCount(0);
         order.setSubtotal(subtotal);
-        order.setDiscount(discount);
-        order.setCouponId(coupon == null ? null : coupon.getId());
-        order.setCouponAmount(couponAmount);
-        // 税额暂按 0 处理：本项目不做价税分离，开票时按价税合计开
+        order.setDiscount(BigDecimal.ZERO);
+        order.setCouponId(null);
+        order.setCouponAmount(BigDecimal.ZERO);
         order.setTaxAmount(BigDecimal.ZERO);
         order.setAmount(payable);
         order.setPayableAmount(payable);
         order.setCurrency("CNY");
-        order.setChannel(dto.getChannel());
+        order.setChannel("MOCK");
         order.setStatus(BillingConstants.ORDER_PENDING);
         order.setGrantStatus(BillingConstants.GRANT_PENDING);
         order.setGrantRetry(0);
         order.setIdempotencyKey(idempotencyKey);
-        order.setAutoRenew(dto.getAutoRenew() == null ? 0 : dto.getAutoRenew());
+        order.setAutoRenew(0);
         order.setPeriodStart(period[0]);
         order.setPeriodEnd(period[1]);
         orderMapper.insert(order);
 
-        // 6) 锁券：先占额度再写核销记录，占不到直接回滚，不会出现"券还在但单已建"
-        if (coupon != null) {
-            int occupied = couponMapper.occupyQuota(coupon.getId());
-            if (occupied == 0) {
-                throw BusinessException.conflict("优惠券已被领完或已停用");
-            }
-            CouponRedemptionEntity redemption = new CouponRedemptionEntity();
-            redemption.setId(idGenerator.nextId());
-            redemption.setCouponId(coupon.getId());
-            redemption.setTenantId(tenantId);
-            redemption.setOrderNo(order.getOrderNo());
-            redemption.setStatus("LOCKED");
-            redemption.setLockedAt(LocalDateTime.now());
-            couponRedemptionMapper.insert(redemption);
-        }
-
-        // 7) 事件时间线
         appendEvent(order, "CREATE", null, BillingConstants.ORDER_PENDING,
-                BillingConstants.OPERATOR_TENANT_MEMBER, memberId,
-                Map.of("payableAmount", payable.toPlainString(), "seats", seats, "months", months));
-
-        // 8) 0 元单不需要渠道支付，直接内部结算（赠送/试用/全额券抵扣）
-        if (payable.compareTo(BigDecimal.ZERO) == 0) {
-            log.info("0 元订单直接结算 orderNo={}", order.getOrderNo());
-            paymentService.settleFreeOrder(order.getOrderNo());
-        }
-
-        return detail(order.getOrderNo());
+                memberId == null ? BillingConstants.OPERATOR_PLATFORM_ADMIN : BillingConstants.OPERATOR_TENANT_MEMBER,
+                memberId, Map.of("payableAmount", payable.toPlainString(), "seats", seats, "months", months));
+        return toVO(order, null);
     }
 
     @Override
@@ -281,17 +247,18 @@ public class OrderServiceImpl implements OrderService {
     private LocalDate[] resolvePeriod(Long tenantId, String orderType, int months) {
         LocalDate today = LocalDate.now();
         SubscriptionVO current = subscriptionService.current(tenantId);
-        boolean hasValidPeriod = current != null && current.getPeriodEnd() != null
-                && !current.getPeriodEnd().isBefore(today);
+        LocalDate paidThrough = subscriptionService.paidThrough(tenantId);
+        boolean hasValidPeriod = paidThrough != null && !paidThrough.isBefore(today);
 
         if (BillingConstants.TYPE_SEAT_EXPAND.equals(orderType) && hasValidPeriod) {
             // 扩席不改变服务期，只在当前周期内增加席位
-            LocalDate start = current.getPeriodStart() == null ? today : current.getPeriodStart();
-            return new LocalDate[]{start, current.getPeriodEnd()};
+            LocalDate start = current == null || current.getPeriodStart() == null ? today : current.getPeriodStart();
+            LocalDate end = current == null || current.getPeriodEnd() == null ? paidThrough : current.getPeriodEnd();
+            return new LocalDate[]{start, end};
         }
         if (hasValidPeriod) {
-            // 续费：接着上一期往后延
-            LocalDate start = current.getPeriodEnd().plusDays(1);
+            // 续费：接着已付费的最远一期往后延，避免提前续费时压掉未来一期
+            LocalDate start = paidThrough.plusDays(1);
             return new LocalDate[]{start, start.plusMonths(months).minusDays(1)};
         }
         // 新购或已过期后重新购买

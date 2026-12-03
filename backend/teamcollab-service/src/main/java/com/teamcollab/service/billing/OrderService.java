@@ -17,6 +17,9 @@ public interface OrderService {
     // 租户下单；幂等键相同返回同一张单
     OrderVO create(OrderCreateDTO dto);
 
+    // 平台代客户下单：固定套餐，只传租户；幂等键可选
+    OrderVO createForTenant(Long tenantId, String idempotencyKey);
+
     // 本租户订单列表
     PageResult<OrderVO> myOrders(String status, String orderType, int page, int size);
 

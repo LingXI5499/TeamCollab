@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-// 创建项目入参：项目内固定生成四个阶段，不再选择模板
+// MVP 创建项目入参：只保留名称、目标、时间和负责人，阶段/模板/验收策略全部砍掉
 @Data
 public class ProjectCreateDTO {
 
@@ -12,8 +12,7 @@ public class ProjectCreateDTO {
     @Size(max = 128, message = "项目名称不能超过 128 字")
     private String projectName;
 
-    @NotBlank(message = "项目目标不能为空")
-    @Size(min = 20, max = 500, message = "项目目标需 20–500 字")
+    @Size(max = 500, message = "项目目标不能超过 500 字")
     private String goal;
 
     private String description;

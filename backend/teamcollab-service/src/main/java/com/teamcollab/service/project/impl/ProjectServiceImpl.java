@@ -1,5 +1,6 @@
 package com.teamcollab.service.project.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.teamcollab.context.UserContext;
 import com.teamcollab.dto.ProjectApplyDTO;
 import com.teamcollab.dto.ProjectCreateDTO;
@@ -13,6 +14,7 @@ import com.teamcollab.mapper.project.ProjectMemberRoleMapper;
 import com.teamcollab.mapper.project.ProjectPhaseMapper;
 import com.teamcollab.mapper.project.ProjectRoleMapper;
 import com.teamcollab.mapper.project.ProjectTemplateMapper;
+import com.teamcollab.mapper.tenant.TenantMemberMapper;
 import com.teamcollab.pojo.entity.ProjectApplyEntity;
 import com.teamcollab.pojo.entity.ProjectApplyMemberEntity;
 import com.teamcollab.pojo.entity.ProjectEntity;
@@ -21,6 +23,7 @@ import com.teamcollab.pojo.entity.ProjectMemberRoleEntity;
 import com.teamcollab.pojo.entity.ProjectPhaseEntity;
 import com.teamcollab.pojo.entity.ProjectRoleEntity;
 import com.teamcollab.pojo.entity.ProjectTemplateEntity;
+import com.teamcollab.pojo.entity.TenantMemberEntity;
 import com.teamcollab.service.project.ProjectService;
 import com.teamcollab.utils.IdGenerator;
 import com.teamcollab.vo.ProjectApplyVO;
@@ -57,6 +60,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectMemberRoleMapper projectMemberRoleMapper;
     private final ProjectRoleMapper projectRoleMapper;
     private final ProjectPhaseMapper projectPhaseMapper;
+    private final TenantMemberMapper tenantMemberMapper;
     private final IdGenerator idGenerator;
 
     public ProjectServiceImpl(ProjectMapper projectMapper,
@@ -67,6 +71,7 @@ public class ProjectServiceImpl implements ProjectService {
                               ProjectMemberRoleMapper projectMemberRoleMapper,
                               ProjectRoleMapper projectRoleMapper,
                               ProjectPhaseMapper projectPhaseMapper,
+                              TenantMemberMapper tenantMemberMapper,
                               IdGenerator idGenerator) {
         this.projectMapper = projectMapper;
         this.projectTemplateMapper = projectTemplateMapper;
@@ -76,6 +81,7 @@ public class ProjectServiceImpl implements ProjectService {
         this.projectMemberRoleMapper = projectMemberRoleMapper;
         this.projectRoleMapper = projectRoleMapper;
         this.projectPhaseMapper = projectPhaseMapper;
+        this.tenantMemberMapper = tenantMemberMapper;
         this.idGenerator = idGenerator;
     }
 
@@ -105,7 +111,9 @@ public class ProjectServiceImpl implements ProjectService {
         if (pageSize > MAX_PAGE_SIZE) {
             pageSize = MAX_PAGE_SIZE;
         }
-        return projectMapper.selectProjectPage(cursorId, keyword, status, pageSize);
+        // MVP 数据范围：BOSS 看本租户全部项目，普通成员只看自己参与的项目
+        Long memberScope = isTenantOwner() ? null : UserContext.tenantMemberId();
+        return projectMapper.selectProjectPage(cursorId, keyword, status, memberScope, pageSize);
     }
 
     @Override
@@ -120,9 +128,8 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional
     public ProjectVO createProject(ProjectCreateDTO dto) {
-        String verifierPolicy = isBlank(dto.getVerifierPolicy())
-                ? DEFAULT_VERIFIER_POLICY : dto.getVerifierPolicy();
-        assertVerifierPolicy(verifierPolicy, dto.getDefaultVerifierMemberId());
+        // MVP 取消阶段与验收策略，统一由项目负责人兜底
+        String verifierPolicy = "PROJECT_OWNER";
         Long tenantId = UserContext.tenantId();
         Long currentMemberId = UserContext.tenantMemberId();
         Long ownerMemberId = dto.getOwnerMemberId() == null ? currentMemberId : dto.getOwnerMemberId();
@@ -143,13 +150,12 @@ public class ProjectServiceImpl implements ProjectService {
         project.setEndDate(dto.getEndDate());
         project.setRolePolicyVersion(1);
         project.setVerifierPolicy(verifierPolicy);
-        project.setDefaultVerifierMemberId(dto.getDefaultVerifierMemberId());
+        project.setDefaultVerifierMemberId(null);
         project.setStatus("ACTIVE");
         project.setCustomized(0);
         projectMapper.insert(project);
 
-        // 固定初始化四个阶段，项目内不再选模板
-        createCorePhases(tenantId, project.getId());
+        // MVP 不再生成项目阶段，任务直接挂在项目下
         // 只建“项目负责人 / 项目成员”两个内置角色
         Map<String, Long> roleIdByCode = createCoreRoles(tenantId, project.getId());
 
@@ -171,6 +177,37 @@ public class ProjectServiceImpl implements ProjectService {
             memberRole.setMemberId(ownerMemberId);
             memberRole.setRoleId(leadRoleId);
             projectMemberRoleMapper.insert(memberRole);
+        }
+
+        // MVP 小团队：项目默认对全团队可见，所有在职成员自动成为项目成员，
+        // BOSS 创建任务时才能直接派给任意成员，不需要再单独维护项目成员名单。
+        Long memberRoleId = roleIdByCode.get("PROJECT_MEMBER");
+        List<TenantMemberEntity> tenantMembers = tenantMemberMapper.selectList(
+                new QueryWrapper<TenantMemberEntity>()
+                        .eq("tenant_id", tenantId)
+                        .eq("is_deleted", 0)
+                        .eq("seat_status", "ACTIVE"));
+        for (TenantMemberEntity tenantMember : tenantMembers) {
+            if (tenantMember.getId().equals(ownerMemberId)) {
+                continue;
+            }
+            ProjectMemberEntity projectMember = new ProjectMemberEntity();
+            projectMember.setTenantId(tenantId);
+            projectMember.setProjectId(project.getId());
+            projectMember.setMemberId(tenantMember.getId());
+            projectMember.setJoinStatus("ACTIVE");
+            projectMember.setJoinedAt(LocalDateTime.now());
+            projectMemberMapper.insert(projectMember);
+
+            if (memberRoleId != null) {
+                ProjectMemberRoleEntity memberRole = new ProjectMemberRoleEntity();
+                memberRole.setId(idGenerator.nextId());
+                memberRole.setTenantId(tenantId);
+                memberRole.setProjectId(project.getId());
+                memberRole.setMemberId(tenantMember.getId());
+                memberRole.setRoleId(memberRoleId);
+                projectMemberRoleMapper.insert(memberRole);
+            }
         }
         return getProject(project.getId());
     }
@@ -336,10 +373,9 @@ public class ProjectServiceImpl implements ProjectService {
         Map<String, Long> menuIdByCode = new HashMap<>();
         int menuSort = 10;
 
-        // 项目菜单：只保留概览、阶段、任务、计划、成员五个入口
+        // 项目菜单：只保留概览、任务、计划、成员四个入口，阶段已砍掉
         String[][] menus = {
                 {"project:overview", "项目概览", "project:view"},
-                {"project:phases", "项目阶段", "project:phase:manage"},
                 {"project:tasks", "任务看板", "project:task:view"},
                 {"project:plans", "计划", "project:plan:view"},
                 {"project:members", "项目成员", "project:member:view"}
@@ -363,12 +399,12 @@ public class ProjectServiceImpl implements ProjectService {
         lead.setTemplateVersion(0);
         lead.setIsCustomized(0);
         lead.setStatus(1);
-        lead.setRemark("拆阶段、派任务、验收；不可验收本人提交");
+        lead.setRemark("项目负责人：建任务、派任务、看全部任务");
         projectRoleMapper.insert(lead);
         roleIdByCode.put(lead.getRoleCode(), lead.getId());
 
         String[] leadPerms = {
-                "project:view", "project:edit", "project:phase:manage", "project:phase:accept",
+                "project:view", "project:edit",
                 "project:member:view", "project:member:invite",
                 "project:task:view", "project:task:create", "project:task:assign", "project:task:verify",
                 "project:plan:view", "project:plan:manage"
@@ -387,13 +423,13 @@ public class ProjectServiceImpl implements ProjectService {
         member.setTemplateVersion(0);
         member.setIsCustomized(0);
         member.setStatus(1);
-        member.setRemark("领任务、写计划、提交完成条件");
+        member.setRemark("项目成员：查看自己的任务并更新完成状态");
         projectRoleMapper.insert(member);
         roleIdByCode.put(member.getRoleCode(), member.getId());
 
         String[] memberPerms = {
                 "project:view", "project:member:view",
-                "project:task:view", "project:task:create", "project:task:submit", "project:task:comment",
+                "project:task:view",
                 "project:plan:view", "project:plan:manage"
         };
         insertRolePermissions(tenantId, projectId, member.getId(), memberPerms);
@@ -454,5 +490,18 @@ public class ProjectServiceImpl implements ProjectService {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    // JWT 不带团队角色，回查成员表判断是否 BOSS；BOSS 不受项目成员范围限制
+    private boolean isTenantOwner() {
+        Long memberId = UserContext.tenantMemberId();
+        if (memberId == null) {
+            return false;
+        }
+        TenantMemberEntity member = tenantMemberMapper.selectById(memberId);
+        if (member == null) {
+            return false;
+        }
+        return "OWNER".equals(member.getTeamRole()) || "TENANT_OWNER".equals(member.getTeamRole());
     }
 }

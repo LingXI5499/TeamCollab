@@ -68,12 +68,27 @@ export interface CurrentUser {
   avatar?: string
   principalType: PrincipalType
   tenantId?: string
+  tenantMemberId?: string
   tenantName?: string
   teamRole?: string
   projectRoles?: Array<{ projectId: string; projectName: string; roles: string[] }>
   emailVerified?: boolean
   phoneVerified?: boolean
   twoFactorEnabled?: boolean
+  tenantAccess?: {
+    canUse: boolean
+    reason?: string
+    tenantStatus?: string
+    billingStatus?: string
+    planCode?: string
+    seatLimit?: number
+    periodStart?: string
+    periodEnd?: string
+    daysToExpire?: number
+    hasPendingOrder: boolean
+    pendingOrderNo?: string
+    message?: string
+  }
 }
 
 // ==================== 权限 ====================

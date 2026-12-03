@@ -7,7 +7,8 @@ import type {
   PlanVO,
   RefundApplyPayload,
   RefundVO,
-  SubscriptionVO
+  SubscriptionVO,
+  TenantAccessVO
 } from '@/types/billing'
 
 /**
@@ -26,6 +27,9 @@ export const billingApi = {
   /** 当前权益；未订阅时后端返回空字符串/null，页面按"未订阅"渲染 */
   subscription: () => http.get<unknown, SubscriptionVO | ''>('/billing/subscription'),
 
+  /** 租户可用性：未充值/停用/过期时 canUse=false */
+  access: () => http.get<unknown, TenantAccessVO>('/billing/access'),
+
   /** 权益变更历史 */
   subscriptionHistory: (limit = 20) =>
     http.get<unknown, SubscriptionVO[]>('/billing/subscription/history', { params: { limit } }),
@@ -39,6 +43,9 @@ export const billingApi = {
     http.get<unknown, PageResult<OrderVO>>('/billing/orders', { params }),
 
   orderDetail: (orderNo: string) => http.get<unknown, OrderVO>(`/billing/orders/${orderNo}`),
+
+  /** MVP 演示支付：没有真实渠道，支付后立即生效 */
+  payOrder: (orderNo: string) => http.post<unknown, OrderVO>(`/billing/orders/${orderNo}/pay`, {}),
 
   // ==================== 退款 ====================
 

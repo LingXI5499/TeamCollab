@@ -1,10 +1,16 @@
 package com.teamcollab.service.tenant.impl;
 
+import com.teamcollab.constant.AuthConstant;
 import com.teamcollab.context.UserContext;
 import com.teamcollab.context.LoginUser;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.teamcollab.dto.InvitationAcceptDTO;
 import com.teamcollab.dto.TeamInviteDTO;
+import com.teamcollab.dto.TeamMemberStatusDTO;
+import com.teamcollab.dto.TeamMemberUpdateDTO;
 import com.teamcollab.dto.TeamRoleUpdateDTO;
 import com.teamcollab.exception.BusinessException;
+import com.teamcollab.mapper.auth.AuthMapper;
 import com.teamcollab.mapper.project.ProjectMapper;
 import com.teamcollab.mapper.project.ProjectMemberMapper;
 import com.teamcollab.mapper.project.ProjectMemberRoleMapper;
@@ -12,15 +18,19 @@ import com.teamcollab.mapper.tenant.TenantInviteMapper;
 import com.teamcollab.mapper.tenant.TenantMapper;
 import com.teamcollab.mapper.tenant.TenantMemberMapper;
 import com.teamcollab.pojo.entity.ProjectMemberEntity;
+import com.teamcollab.pojo.entity.SysUserEntity;
 import com.teamcollab.pojo.entity.TenantEntity;
 import com.teamcollab.pojo.entity.TenantInviteEntity;
 import com.teamcollab.pojo.entity.TenantMemberEntity;
 import com.teamcollab.service.tenant.TenantService;
 import com.teamcollab.service.rbac.RbacService;
 import com.teamcollab.utils.IdGenerator;
+import com.teamcollab.vo.InvitationPreviewVO;
 import com.teamcollab.vo.InvitationVO;
 import com.teamcollab.vo.TeamMemberVO;
 import com.teamcollab.vo.TeamVO;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +38,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -45,6 +56,8 @@ public class TenantServiceImpl implements TenantService {
     private final ProjectMemberMapper projectMemberMapper;
     private final ProjectMemberRoleMapper projectMemberRoleMapper;
     private final RbacService rbacService;
+    private final AuthMapper authMapper;
+    private final PasswordEncoder passwordEncoder;
     private final IdGenerator idGenerator;
 
     public TenantServiceImpl(TenantMapper tenantMapper,
@@ -54,6 +67,8 @@ public class TenantServiceImpl implements TenantService {
                              ProjectMemberMapper projectMemberMapper,
                              ProjectMemberRoleMapper projectMemberRoleMapper,
                              RbacService rbacService,
+                             AuthMapper authMapper,
+                             PasswordEncoder passwordEncoder,
                              IdGenerator idGenerator) {
         this.tenantMapper = tenantMapper;
         this.tenantMemberMapper = tenantMemberMapper;
@@ -62,6 +77,8 @@ public class TenantServiceImpl implements TenantService {
         this.projectMemberMapper = projectMemberMapper;
         this.projectMemberRoleMapper = projectMemberRoleMapper;
         this.rbacService = rbacService;
+        this.authMapper = authMapper;
+        this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
     }
 
@@ -111,14 +128,80 @@ public class TenantServiceImpl implements TenantService {
     }
 
     @Override
+    public TeamMemberVO getMember(Long teamId, Long memberId) {
+        requireTeam(teamId);
+        return tenantMemberMapper.selectMemberList(null).stream()
+                .filter(member -> memberId.equals(member.getId()))
+                .findFirst()
+                .orElseThrow(() -> BusinessException.notFound("成员不存在"));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateMember(Long teamId, Long memberId, TeamMemberUpdateDTO dto) {
+        TenantMemberEntity member = requireMember(teamId, memberId);
+        if (dto.getUserName() != null) {
+            String userName = dto.getUserName().trim();
+            if (userName.isEmpty()) {
+                throw BusinessException.badRequest("成员姓名不能为空");
+            }
+            member.setUserName(userName);
+        }
+        if (dto.getPhone() != null) {
+            member.setPhone(trimToNull(dto.getPhone()));
+        }
+        if (dto.getDept() != null) {
+            member.setDept(trimToNull(dto.getDept()));
+        }
+        member.setUpdateTime(LocalDateTime.now());
+        tenantMemberMapper.updateById(member);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateMemberStatus(Long teamId, Long memberId, TeamMemberStatusDTO dto) {
+        TenantMemberEntity member = requireMember(teamId, memberId);
+        if ("OWNER".equals(member.getTeamRole())) {
+            throw BusinessException.forbidden("团队所有者不能被停用");
+        }
+        String target = dto.getStatus().trim().toUpperCase(java.util.Locale.ROOT);
+        String current = member.getSeatStatus();
+        if (target.equals(current)) {
+            return;
+        }
+        TenantEntity tenant = requireTeam(teamId);
+        if ("DISABLED".equals(target)) {
+            int used = tenant.getSeatUsed() == null ? 0 : tenant.getSeatUsed();
+            tenant.setSeatUsed(Math.max(0, used - 1));
+        } else {
+            int limit = tenant.getSeatLimit() == null ? 0 : tenant.getSeatLimit();
+            int used = tenant.getSeatUsed() == null ? 0 : tenant.getSeatUsed();
+            if (limit > 0 && used >= limit) {
+                throw BusinessException.conflict("席位已满，无法启用成员");
+            }
+            tenant.setSeatUsed(used + 1);
+        }
+        tenant.setUpdateTime(LocalDateTime.now());
+        tenantMapper.updateById(tenant);
+        member.setSeatStatus(target);
+        member.setUpdateTime(LocalDateTime.now());
+        tenantMemberMapper.updateById(member);
+    }
+
+    @Override
     @Transactional
     public InvitationVO invite(Long teamId, TeamInviteDTO dto) {
         TenantEntity tenant = requireTeam(teamId);
         int seatLimit = tenant.getSeatLimit() == null ? 0 : tenant.getSeatLimit();
         int seatUsed = tenant.getSeatUsed() == null ? 0 : tenant.getSeatUsed();
-        // 只有真正占用的席位（已激活成员）计入，待接受邀请不占
-        if (seatUsed >= seatLimit) {
-            throw BusinessException.conflict("席位已满（" + seatUsed + "/" + seatLimit + "），请先扩容或移除成员");
+        // 待接受邀请也占名额，避免并发邀请把团队撑过 20 席
+        long pendingInvites = tenantInviteMapper.selectCount(
+                new QueryWrapper<TenantInviteEntity>()
+                        .eq("tenant_id", teamId)
+                        .eq("status", "PENDING")
+                        .gt("expire_time", LocalDateTime.now()));
+        if (seatUsed + (int) pendingInvites >= seatLimit) {
+            throw BusinessException.conflict("席位已满（" + seatUsed + "/" + seatLimit + "），请先扩容、取消邀请或移除成员");
         }
         TenantInviteEntity invite = new TenantInviteEntity();
         invite.setTenantId(teamId);
@@ -135,8 +218,35 @@ public class TenantServiceImpl implements TenantService {
     }
 
     @Override
+    public InvitationPreviewVO previewInvitation(String token) {
+        TenantInviteEntity invite = tenantInviteMapper.selectByCode(token);
+        if (invite == null) {
+            throw BusinessException.notFound("邀请不存在");
+        }
+        TenantEntity tenant = tenantMapper.selectById(invite.getTenantId());
+        if (tenant == null) {
+            throw BusinessException.notFound("邀请对应的团队不存在");
+        }
+        boolean expired = invite.getExpireTime() != null && invite.getExpireTime().isBefore(LocalDateTime.now());
+        boolean accountExists = !isBlank(invite.getEmail())
+                && authMapper.selectUserByAccount(invite.getEmail().trim().toLowerCase(Locale.ROOT)) != null;
+
+        InvitationPreviewVO vo = new InvitationPreviewVO();
+        vo.setTenantId(tenant.getId());
+        vo.setTenantName(tenant.getTenantName());
+        vo.setEmail(invite.getEmail());
+        vo.setUserName(invite.getUserName());
+        vo.setTeamRole(invite.getTeamRole());
+        vo.setStatus(expired && "PENDING".equals(invite.getStatus()) ? "EXPIRED" : invite.getStatus());
+        vo.setExpireTime(invite.getExpireTime());
+        vo.setAccountExists(accountExists);
+        vo.setValid("PENDING".equals(invite.getStatus()) && !expired);
+        return vo;
+    }
+
+    @Override
     @Transactional
-    public InvitationVO acceptInvitation(String token) {
+    public InvitationVO acceptInvitation(String token, InvitationAcceptDTO dto) {
         TenantInviteEntity invite = tenantInviteMapper.selectByCode(token);
         if (invite == null) {
             throw BusinessException.notFound("邀请不存在");
@@ -145,27 +255,93 @@ public class TenantServiceImpl implements TenantService {
             throw BusinessException.conflict("邀请已失效，不能接受");
         }
         if (invite.getExpireTime() != null && invite.getExpireTime().isBefore(LocalDateTime.now())) {
-            invite.setStatus("EXPIRED");
-            tenantInviteMapper.updateById(invite);
+            tenantInviteMapper.markExpired(invite.getId());
             throw BusinessException.conflict("邀请已过期，请联系管理员重发");
         }
-        LoginUser loginUser = UserContext.require();
-        Long userId = loginUser.getPrincipalId();
-        // 已在当前团队里则无需再接受
-        if (tenantMemberMapper.selectByUserId(userId) != null) {
+
+        TenantEntity tenant = tenantMapper.selectById(invite.getTenantId());
+        if (tenant == null) {
+            throw BusinessException.notFound("邀请对应的团队不存在");
+        }
+        int seatLimit = tenant.getSeatLimit() == null ? 0 : tenant.getSeatLimit();
+        int seatUsed = tenant.getSeatUsed() == null ? 0 : tenant.getSeatUsed();
+        if (seatLimit > 0 && seatUsed >= seatLimit) {
+            throw BusinessException.conflict("团队席位已满，请联系管理员扩容");
+        }
+
+        LoginUser loginUser = UserContext.get();
+        SysUserEntity user;
+        if (loginUser != null) {
+            // 平台账号不能借邀请进入租户
+            if (!AuthConstant.PRINCIPAL_TENANT.equals(loginUser.getPrincipalType())) {
+                throw BusinessException.forbidden("平台账号不能接受团队邀请");
+            }
+            user = authMapper.selectUserById(loginUser.getPrincipalId());
+            if (user == null || user.getStatus() == null || user.getStatus() != 1) {
+                throw BusinessException.forbidden("当前账号不可用");
+            }
+            // 邀请是发给某个邮箱的，登录账号必须与邀请邮箱一致，避免链接被转发后越权
+            if (!isBlank(invite.getEmail())
+                    && (isBlank(user.getEmail())
+                    || !invite.getEmail().trim().equalsIgnoreCase(user.getEmail().trim()))) {
+                throw BusinessException.forbidden("邀请邮箱与当前登录账号不一致");
+            }
+        } else {
+            // 匿名接受只允许新账号：已有账号必须登录，不能借邀请链接重置密码
+            if (isBlank(invite.getEmail())) {
+                throw BusinessException.badRequest("该邀请未指定邮箱，请先登录后接受");
+            }
+            String email = invite.getEmail().trim().toLowerCase(Locale.ROOT);
+            if (authMapper.selectUserByAccount(email) != null) {
+                throw BusinessException.conflict("该邮箱已有账号，请先登录后接受邀请");
+            }
+            if (dto == null || isBlank(dto.getRealName()) || isBlank(dto.getPassword())) {
+                throw BusinessException.badRequest("请填写姓名和密码");
+            }
+            if (!dto.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d).{8,64}$")) {
+                throw BusinessException.badRequest("密码长度需为 8-64 位，且同时包含字母和数字");
+            }
+            LocalDateTime now = LocalDateTime.now();
+            user = new SysUserEntity();
+            user.setId(idGenerator.nextId());
+            user.setEmail(email);
+            user.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
+            user.setRealName(dto.getRealName().trim());
+            user.setTwoFactorEnabled(0);
+            user.setStatus(1);
+            // 邀请链接本身就是邮箱所有权的证明，接受后记为已验证
+            user.setEmailVerifiedAt(now);
+            user.setCreateTime(now);
+            user.setUpdateTime(now);
+            user.setIsDeleted(0);
+            try {
+                authMapper.insertUser(user);
+            } catch (DuplicateKeyException e) {
+                throw BusinessException.conflict("该邮箱已有账号，请先登录后接受邀请");
+            }
+        }
+
+        Long userId = user.getId();
+        if (tenantMemberMapper.selectByTenantAndUser(invite.getTenantId(), userId) != null) {
             throw BusinessException.conflict("你已经是该团队成员");
         }
+
         TenantMemberEntity member = new TenantMemberEntity();
         // 主键由后端雪花算法生成，实体为 IdType.INPUT，不依赖数据库自增
         member.setId(idGenerator.nextId());
         member.setTenantId(invite.getTenantId());
         member.setUserId(userId);
-        member.setUserName(isBlank(invite.getUserName()) ? loginUser.getUserName() : invite.getUserName());
+        member.setUserName(isBlank(invite.getUserName()) ? user.getRealName() : invite.getUserName());
         member.setEmail(invite.getEmail());
+        member.setPhone(user.getPhone());
         member.setTeamRole(isBlank(invite.getTeamRole()) ? "MEMBER" : invite.getTeamRole());
         member.setSeatStatus("ACTIVE");
-        member.setJoinedAt(LocalDateTime.now());
-        tenantMemberMapper.insert(member);
+        LocalDateTime joinedAt = LocalDateTime.now();
+        member.setJoinedAt(joinedAt);
+        member.setCreateTime(joinedAt);
+        member.setUpdateTime(joinedAt);
+        member.setIsDeleted(0);
+        tenantMemberMapper.insertAcceptedMember(member);
 
         // 团队角色必须同时落到 tenant_member_role，否则新成员登录后拿不到任何团队权限
         String teamRole = isBlank(invite.getTeamRole()) ? "MEMBER" : invite.getTeamRole();
@@ -174,18 +350,19 @@ public class TenantServiceImpl implements TenantService {
             tenantMemberMapper.insertMemberRole(invite.getTenantId(), member.getId(), roleId);
         }
 
+        LocalDateTime acceptedTime = LocalDateTime.now();
+        // 条件更新 status=PENDING：两个请求同时点接受时只有一个能成功
+        if (tenantInviteMapper.markAccepted(invite.getId(), member.getId(), userId, acceptedTime) == 0) {
+            throw BusinessException.conflict("邀请已被使用，请刷新后重试");
+        }
         invite.setStatus("ACCEPTED");
-        invite.setAcceptedTime(LocalDateTime.now());
+        invite.setAcceptedTime(acceptedTime);
         invite.setAcceptMemberId(member.getId());
         invite.setAcceptedUserId(userId);
-        tenantInviteMapper.updateById(invite);
 
         // 激活即占用一个席位
-        TenantEntity tenant = tenantMapper.selectById(invite.getTenantId());
-        if (tenant != null) {
-            tenant.setSeatUsed((tenant.getSeatUsed() == null ? 0 : tenant.getSeatUsed()) + 1);
-            tenantMapper.updateById(tenant);
-        }
+        tenant.setSeatUsed(seatUsed + 1);
+        tenantMapper.updateById(tenant);
         return toInvitationVO(invite);
     }
 
@@ -202,6 +379,37 @@ public class TenantServiceImpl implements TenantService {
         invite.setExpireTime(LocalDateTime.now().plusDays(INVITE_VALID_DAYS));
         tenantInviteMapper.updateById(invite);
         return toInvitationVO(invite);
+    }
+
+    @Override
+    public List<InvitationVO> listInvitations(Long teamId) {
+        requireTeam(teamId);
+        List<TenantInviteEntity> invites = tenantInviteMapper.selectList(
+                new QueryWrapper<TenantInviteEntity>()
+                        .eq("tenant_id", teamId)
+                        .in("status", List.of("PENDING", "EXPIRED"))
+                        .orderByDesc("create_time"));
+        List<InvitationVO> result = new ArrayList<>(invites.size());
+        for (TenantInviteEntity invite : invites) {
+            result.add(toInvitationVO(invite));
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelInvitation(Long teamId, Long invitationId) {
+        requireTeam(teamId);
+        TenantInviteEntity invite = tenantInviteMapper.selectById(invitationId);
+        if (invite == null || !teamId.equals(invite.getTenantId())) {
+            throw BusinessException.notFound("邀请不存在");
+        }
+        if (!"PENDING".equals(invite.getStatus())) {
+            throw BusinessException.conflict("邀请已失效，不能取消");
+        }
+        invite.setStatus("REVOKED");
+        invite.setUpdateTime(LocalDateTime.now());
+        tenantInviteMapper.updateById(invite);
     }
 
     @Override
@@ -288,9 +496,11 @@ public class TenantServiceImpl implements TenantService {
         vo.setInviteId(invite.getId());
         vo.setToken(invite.getInviteCode());
         vo.setEmail(invite.getEmail());
+        vo.setUserName(invite.getUserName());
         vo.setTeamRole(invite.getTeamRole());
+        vo.setStatus(invite.getStatus());
         vo.setExpireTime(invite.getExpireTime());
-        vo.setInviteUrl("https://app.teamcollab.cn/invite/" + invite.getInviteCode());
+        vo.setInviteUrl("/invite/" + invite.getInviteCode());
         return vo;
     }
 
@@ -310,5 +520,13 @@ public class TenantServiceImpl implements TenantService {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

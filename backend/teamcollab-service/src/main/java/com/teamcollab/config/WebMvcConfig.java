@@ -4,8 +4,10 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.teamcollab.interceptor.ProjectContextInterceptor;
+import com.teamcollab.interceptor.TenantAccessInterceptor;
 import com.teamcollab.interceptor.TenantHeaderInterceptor;
 import com.teamcollab.properties.TenantProperties;
+import com.teamcollab.service.tenant.TenantAccessService;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,11 +24,14 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     private final TenantProperties tenantProperties;
     private final ProjectContextInterceptor projectContextInterceptor;
+    private final TenantAccessService tenantAccessService;
 
     public WebMvcConfig(TenantProperties tenantProperties,
-                        @Lazy ProjectContextInterceptor projectContextInterceptor) {
+                        @Lazy ProjectContextInterceptor projectContextInterceptor,
+                        TenantAccessService tenantAccessService) {
         this.tenantProperties = tenantProperties;
         this.projectContextInterceptor = projectContextInterceptor;
+        this.tenantAccessService = tenantAccessService;
     }
 
     /**
@@ -61,6 +66,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/api/verification-code-checks");
         // 项目上下文必须排在租户之后：先确定团队，再补项目角色权限
         registry.addInterceptor(projectContextInterceptor)
+                .addPathPatterns("/api/**")
+                .excludePathPatterns(
+                        "/api/sessions",
+                        "/api/sessions/current",
+                        "/api/users",
+                        "/api/verification-codes",
+                        "/api/verification-code-checks");
+        // 最后校验租户是否已充值/未过期；平台账号与个人资料、订单支付入口自动放行
+        registry.addInterceptor(new TenantAccessInterceptor(tenantAccessService))
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
                         "/api/sessions",

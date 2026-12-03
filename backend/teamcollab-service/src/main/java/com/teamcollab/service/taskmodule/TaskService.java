@@ -3,9 +3,11 @@ package com.teamcollab.service.taskmodule;
 import com.teamcollab.dto.TaskAssignDTO;
 import com.teamcollab.dto.TaskCreateDTO;
 import com.teamcollab.dto.TaskReasonDTO;
+import com.teamcollab.dto.TaskStatusDTO;
 import com.teamcollab.dto.TaskSubmitDTO;
 import com.teamcollab.dto.TaskUpdateDTO;
 import com.teamcollab.dto.TaskVerifyDTO;
+import com.teamcollab.vo.TaskBoardVO;
 import com.teamcollab.vo.TaskDetailVO;
 import com.teamcollab.vo.TaskVO;
 
@@ -22,6 +24,12 @@ public interface TaskService {
 
     // 修改任务内容，条件整体覆盖
     TaskDetailVO update(Long id, TaskUpdateDTO dto);
+
+    // 成员只改自己的任务完成状态
+    TaskDetailVO updateStatus(Long id, TaskStatusDTO dto);
+
+    // BOSS 删除任务
+    void delete(Long id);
 
     // 改派负责人，同时按项目策略重算验收人
     TaskDetailVO assign(Long id, TaskAssignDTO dto);
@@ -55,6 +63,12 @@ public interface TaskService {
 
     // 项目任务看板
     List<TaskVO> listProjectTasks(Long projectId, String status, Long phaseId, Long cursorId, Integer limit);
+
+    // 当前身份的任务看板：BOSS 全租户，成员仅自己
+    TaskBoardVO board();
+
+    // BOSS 全租户任务列表：跨项目、跨成员，用于“全部项目”看板
+    List<TaskVO> listAllTasks(Integer limit);
 
     // 逾期任务
     List<TaskVO> listOverdueTasks(Long assigneeId, Long projectId, Integer limit);

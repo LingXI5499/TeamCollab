@@ -51,6 +51,23 @@
         LIMIT 1
     </select>
 
+    <select id="selectByTenantAndUser" resultType="com.teamcollab.pojo.entity.TenantMemberEntity">
+        SELECT id, tenant_id, user_id, user_name, email, phone, dept, team_role,
+               seat_status, joined_at, last_active, create_time, update_time, is_deleted
+        FROM tenant_member
+        WHERE tenant_id = #{tenantId}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insertAcceptedMember" parameterType="com.teamcollab.pojo.entity.TenantMemberEntity">
+        INSERT INTO tenant_member (id, tenant_id, user_id, user_name, email, phone, dept,
+                                   team_role, seat_status, joined_at, create_time, update_time, is_deleted)
+        VALUES (#{id}, #{tenantId}, #{userId}, #{userName}, #{email}, #{phone}, #{dept},
+                #{teamRole}, #{seatStatus}, #{joinedAt}, #{createTime}, #{updateTime}, #{isDeleted})
+    </insert>
+
     <select id="selectRoleIdByCode" resultType="java.lang.Long">
         SELECT id
         FROM tenant_role

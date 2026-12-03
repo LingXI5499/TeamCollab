@@ -3,11 +3,10 @@
     <header class="page-head">
       <div>
         <h1>角色管理</h1>
-        <p class="sub">角色绑定权限与菜单，决定平台账号能做什么、侧栏能看到什么；超管权限恒为平台全量。</p>
+        <p class="sub">MVP 平台只保留一个可管理的客服角色；超管是内置固定身份，不进入角色列表。</p>
       </div>
       <div class="head-actions">
         <el-button :loading="loading" @click="load">刷新</el-button>
-        <el-button v-if="canManageRoles" type="primary" @click="openCreate">新建角色</el-button>
       </div>
     </header>
 
@@ -59,7 +58,6 @@
             <el-button v-if="canToggle(row)" link :type="row.status === 1 ? 'warning' : 'success'" @click="toggleStatus(row)">
               {{ row.status === 1 ? '停用' : '启用' }}
             </el-button>
-            <el-button v-if="canDelete(row)" link type="danger" @click="remove(row)">删除</el-button>
             <span v-if="isSuper(row)" class="locked-hint">只读</span>
           </template>
         </el-table-column>
@@ -241,7 +239,9 @@ const selectedPermissions = ref<string[]>([])
 const activeRole = ref<PlatformRoleItem>()
 const permissionGroups = computed<PermissionGroup[]>(() => {
   const grouped = new Map<string, PermissionItem[]>()
+  const support = activeRole.value?.roleCode === 'PLATFORM_SUPPORT'
   for (const item of platformPermissions.value) {
+    if (support && !SUPPORT_ALLOWED.has(item.permCode)) continue
     const key = item.permGroup || 'other'
     if (!grouped.has(key)) grouped.set(key, [])
     grouped.get(key)?.push(item)
@@ -269,13 +269,18 @@ const menuTreeProps = computed(() => ({
   disabled: () => !canAssignMenus.value
 }))
 
-const SUPPORT_FORBIDDEN = new Set([
-  'platform:role:manage',
-  'platform:permission:manage',
-  'platform:menu:manage',
-  'platform:admin:manage',
-  'platform:finance:profit:view',
-  'platform:order:refund:approve'
+// MVP 客服角色白名单：租户、订单、工单三组；前端只展示可分配项，后端仍会校验
+const SUPPORT_ALLOWED = new Set([
+  'platform:tenant:list',
+  'platform:tenant:detail',
+  'platform:tenant:create',
+  'platform:tenant:update',
+  'platform:tenant:suspend',
+  'platform:order:view',
+  'platform:order:manage',
+  'platform:ticket:view',
+  'platform:ticket:assign',
+  'platform:ticket:close'
 ])
 
 const GROUP_LABEL: Record<string, string> = {
@@ -320,8 +325,8 @@ function canDelete(role: PlatformRoleItem) {
 
 function permissionDisabled(item: PermissionItem) {
   if (!canAssignPermissions.value) return true
-  if (activeRole.value?.roleCode === 'PLATFORM_SUPPORT' && SUPPORT_FORBIDDEN.has(item.permCode)) return true
-  return false
+  // 客服角色只渲染白名单内的权限，这里不再需要逐项黑名单判断
+  return item.status === 0
 }
 
 async function load() {
@@ -433,7 +438,7 @@ async function openPermissions(row: PlatformRoleItem) {
   await ensurePermissions()
   selectedPermissions.value = isSuper(row)
     ? platformPermissions.value.map((item) => item.permCode)
-    : [...row.permissions]
+    : row.permissions.filter((code) => row.roleCode !== 'PLATFORM_SUPPORT' || SUPPORT_ALLOWED.has(code))
   permissionDialog.value = true
 }
 

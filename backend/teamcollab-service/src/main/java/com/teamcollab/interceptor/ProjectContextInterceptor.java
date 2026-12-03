@@ -52,10 +52,6 @@ public class ProjectContextInterceptor implements HandlerInterceptor {
             throw BusinessException.badRequest("项目上下文不合法");
         }
         Long memberId = user.getTenantMemberId();
-        if (rbacMapper.selectProjectMemberId(projectId, memberId) == null) {
-            throw BusinessException.forbidden("你不是该项目成员");
-        }
-
         Set<String> merged = new LinkedHashSet<>();
         Set<String> current = user.getPermissions();
         if (current != null && !current.isEmpty()) {
@@ -67,6 +63,21 @@ public class ProjectContextInterceptor implements HandlerInterceptor {
                 merged.addAll(tenantPermissions);
             }
         }
+
+        // 团队 BOSS 对租户内全部项目有兜底管理权，不要求先被加入项目。
+        // JWT 不携带团队角色，这里回查一次，兼容 OWNER / TENANT_OWNER 两种历史口径。
+        java.util.List<String> tenantRoles = rbacMapper.selectTenantRoleCodes(memberId);
+        if (tenantRoles != null
+                && (tenantRoles.contains("OWNER") || tenantRoles.contains("TENANT_OWNER"))) {
+            // 非项目成员时按项目内置“项目负责人”角色补权限，保证项目详情、成员管理可用
+            merged.addAll(rbacMapper.selectProjectRolePermissions(projectId, "PROJECT_LEAD"));
+            user.setPermissions(merged);
+            return true;
+        }
+        if (rbacMapper.selectProjectMemberId(projectId, memberId) == null) {
+            throw BusinessException.forbidden("你不是该项目成员");
+        }
+
         merged.addAll(rbacMapper.selectProjectPermissions(projectId, memberId));
         user.setPermissions(merged);
         return true;

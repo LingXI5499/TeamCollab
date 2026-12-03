@@ -616,13 +616,13 @@ FROM (
 WHERE NOT EXISTS (SELECT 1 FROM permission p WHERE p.perm_code = m.perm_code);
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'H RBAC', '超管权限并集 = PLATFORM 权限全量', CONCAT((SELECT COUNT(*) FROM permission WHERE scope = 'PLATFORM'), ' 条'),
+SELECT 'H RBAC', '超管权限并集 = 启用的 PLATFORM 权限', CONCAT((SELECT COUNT(*) FROM permission WHERE scope = 'PLATFORM' AND status = 1), ' 条'),
        CONCAT((SELECT COUNT(*) FROM platform_role_permission rp
                JOIN platform_role r ON r.id = rp.role_id
                WHERE r.role_code = 'PLATFORM_SUPER_ADMIN'), ' 条'),
        IF((SELECT COUNT(*) FROM platform_role_permission rp
            JOIN platform_role r ON r.id = rp.role_id
-           WHERE r.role_code = 'PLATFORM_SUPER_ADMIN') = (SELECT COUNT(*) FROM permission WHERE scope = 'PLATFORM'),
+           WHERE r.role_code = 'PLATFORM_SUPER_ADMIN') = (SELECT COUNT(*) FROM permission WHERE scope = 'PLATFORM' AND status = 1),
           'PASS', 'FAIL');
 
 INSERT INTO _check (section, item, expected, actual, result)
@@ -665,12 +665,12 @@ SELECT 'I 种子', '平台账号（超管+客服）', '2', COUNT(*), IF(COUNT(*)
 FROM platform_admin WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '平台菜单', '7', COUNT(*), IF(COUNT(*) = 7, 'PASS', 'FAIL')
+SELECT 'I 种子', '平台菜单（MVP 9 项）', '9', COUNT(*), IF(COUNT(*) = 9, 'PASS', 'FAIL')
 FROM platform_menu WHERE is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '套餐档位', '4', COUNT(*), IF(COUNT(*) = 4, 'PASS', 'FAIL')
-FROM package_plan;
+SELECT 'I 种子', '上架套餐（仅 TEAM）', '1', COUNT(*), IF(COUNT(*) = 1, 'PASS', 'FAIL')
+FROM package_plan WHERE status = 1;
 
 INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'I 种子', '演示租户（星舟科技）', '1', COUNT(*), IF(COUNT(*) = 1, 'PASS', 'FAIL')
@@ -685,8 +685,34 @@ SELECT 'I 种子', '团队角色（组长 + 成员）', '2', COUNT(*), IF(COUNT(
 FROM tenant_role WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND is_deleted = 0;
 
 INSERT INTO _check (section, item, expected, actual, result)
-SELECT 'I 种子', '团队菜单', '10', COUNT(*), IF(COUNT(*) = 10, 'PASS', 'FAIL')
-FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001');
+SELECT 'I 种子', '团队菜单（BOSS 9 项可见）', '9', COUNT(*), IF(COUNT(*) = 9, 'PASS', 'FAIL')
+FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND visible = 1;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '成员菜单（6 项可见）', '6', COUNT(*), IF(COUNT(*) = 6, 'PASS', 'FAIL')
+FROM tenant_role_menu rm
+JOIN tenant_role r ON r.id = rm.role_id
+JOIN tenant_menu m ON m.id = rm.menu_id
+WHERE r.role_code = 'TENANT_MEMBER' AND r.is_deleted = 0 AND rm.visible = 1;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '平台客服权限（仅租户/订单/工单）', '10', COUNT(*), IF(COUNT(*) = 10, 'PASS', 'FAIL')
+FROM platform_role_permission rp
+JOIN platform_role r ON r.id = rp.role_id
+WHERE r.role_code = 'PLATFORM_SUPPORT';
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', 'TEAM 套餐为 200 元 / 20 席 / 30 天', '1', COUNT(*), IF(COUNT(*) = 1, 'PASS', 'FAIL')
+FROM package_plan
+WHERE plan_code = 'TEAM' AND status = 1 AND monthly_price = 200.00 AND seat_limit = 20;
+
+INSERT INTO _check (section, item, expected, actual, result)
+SELECT 'I 种子', '团队菜单包含订单、不包含角色权限', '1',
+       IF((SELECT COUNT(*) FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND menu_code = 'team:billing' AND visible = 1) = 1
+          AND (SELECT COUNT(*) FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND menu_code = 'team:roles' AND visible = 1) = 0, 1, 0),
+       IF((SELECT COUNT(*) FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND menu_code = 'team:billing' AND visible = 1) = 1
+          AND (SELECT COUNT(*) FROM tenant_menu WHERE tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001') AND menu_code = 'team:roles' AND visible = 1) = 0,
+          'PASS', 'FAIL');
 
 INSERT INTO _check (section, item, expected, actual, result)
 SELECT 'I 种子', '演示项目', '9', COUNT(*), IF(COUNT(*) = 9, 'PASS', 'FAIL')

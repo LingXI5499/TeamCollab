@@ -18,15 +18,25 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/register',
-    name: 'Register',
-    component: () => import('@/views/auth/RegisterPage.vue'),
-    meta: { requiresAuth: false, title: '注册' }
+    redirect: '/login'
+  },
+  {
+    path: '/invite/:token',
+    name: 'InvitationAccept',
+    component: () => import('@/views/auth/InvitationAccept.vue'),
+    meta: { requiresAuth: false, title: '接受邀请' }
   },
   {
     path: '/403',
     name: 'Forbidden',
     component: () => import('@/views/error/Forbidden.vue'),
     meta: { title: '无权限' }
+  },
+  {
+    path: '/tenant-blocked',
+    name: 'TenantBlocked',
+    component: () => import('@/views/error/TenantBlocked.vue'),
+    meta: { title: '团队不可用' }
   },
   {
     path: '/',
@@ -53,9 +63,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'projects/:id/roles',
-        name: 'ProjectRoleConfig',
-        component: () => import('@/views/project/ProjectRoleConfig.vue'),
-        meta: { title: '项目角色' }
+        redirect: '/projects'
       },
       {
         path: 'tasks',
@@ -65,9 +73,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'tasks/mine',
-        name: 'TaskBoard',
-        component: () => import('@/views/task/TaskBoard.vue'),
-        meta: { title: '我的任务', perm: ['project:task:view', 'team:task:view'] }
+        redirect: '/tasks'
       },
       {
         path: 'plans',
@@ -83,9 +89,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'team/roles',
-        name: 'TeamAccessControl',
-        component: () => import('@/views/team/TeamAccessControl.vue'),
-        meta: { title: '角色与权限', perm: 'team:role:view' }
+        redirect: '/team/members'
       },
       {
         path: 'chat',
@@ -146,6 +150,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '平台账号', perm: 'platform:admin:view' }
       },
       {
+        path: 'platform/support-accounts',
+        name: 'PlatformSupportAccounts',
+        component: () => import('@/views/platform/PlatformAdminList.vue'),
+        meta: { title: '客服账号', perm: 'platform:admin:view' }
+      },
+      {
         path: 'platform/roles',
         name: 'PlatformRoleList',
         component: () => import('@/views/platform/PlatformRoleList.vue'),
@@ -168,6 +178,18 @@ const routes: RouteRecordRaw[] = [
         name: 'PlatformTickets',
         component: () => import('@/views/platform/PlatformTicketWorkbench.vue'),
         meta: { title: '客服工单台', perm: 'platform:ticket:view' }
+      },
+      {
+        path: 'platform/operation-logs',
+        name: 'PlatformOperationLogs',
+        component: () => import('@/views/platform/PlatformLogList.vue'),
+        meta: { title: '操作日志', perm: 'platform:audit:view', logType: 'OPERATION' }
+      },
+      {
+        path: 'platform/audit-logs',
+        name: 'PlatformAuditLogs',
+        component: () => import('@/views/platform/PlatformLogList.vue'),
+        meta: { title: '审计日志', perm: 'platform:audit:view', logType: 'AUDIT' }
       }
     ]
   },

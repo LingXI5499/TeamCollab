@@ -64,4 +64,12 @@ public class TicketController {
     public TicketReplyVO reply(@PathVariable Long id, @Valid @RequestBody TicketReplyDTO dto) {
         return ticketService.reply(id, dto);
     }
+
+    // BOSS 关闭自己的工单；关闭即归档，不物理删除
+    @PostMapping("/{id}/tenant-close")
+    @RequirePerm("team:support:ticket:view")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void close(@PathVariable Long id, @RequestBody(required = false) TicketCloseDTO dto) {
+        ticketService.closeByTenant(id, dto == null ? new TicketCloseDTO() : dto);
+    }
 }

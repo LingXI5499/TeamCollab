@@ -1,13 +1,16 @@
 package com.teamcollab.controller.billing;
 
 import com.teamcollab.aspect.RequirePerm;
+import com.teamcollab.dto.PlatformOrderCreateDTO;
 import com.teamcollab.result.PageResult;
 import com.teamcollab.service.billing.OrderService;
 import com.teamcollab.vo.OrderVO;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -34,6 +37,14 @@ public class PlatformOrderController {
                                     @RequestParam(defaultValue = "20") int size) {
         int safeSize = size <= 0 ? 20 : Math.min(size, 100);
         return orderService.platformOrders(tenantId, status, orderType, page, safeSize);
+    }
+
+    // 代租户创建待支付订单：平台只传租户，金额与套餐由服务端固定
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @RequirePerm("platform:order:manage")
+    public OrderVO create(@Valid @RequestBody PlatformOrderCreateDTO dto) {
+        return orderService.createForTenant(dto.getTenantId(), dto.getIdempotencyKey());
     }
 
     // 关单：只对待支付订单生效，会释放锁定的优惠券

@@ -5,6 +5,7 @@ import com.teamcollab.dto.TicketAssignDTO;
 import com.teamcollab.dto.TicketCloseDTO;
 import com.teamcollab.dto.TicketReplyDTO;
 import com.teamcollab.result.PageResult;
+import com.teamcollab.service.platform.PlatformAdminService;
 import com.teamcollab.service.support.TicketService;
 import com.teamcollab.vo.TicketReplyVO;
 import com.teamcollab.vo.TicketVO;
@@ -19,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.Map;
+
 // 客服工单台接口：跨租户列表、分派、回复（含内部备注）、标记解决、关闭。
 // 走独立路径 /api/support/tickets/all 而不是复用租户接口：
 // 两条查询的数据范围完全不同，混在一个方法里早晚会有人把租户条件漏掉。
@@ -27,9 +31,26 @@ import org.springframework.web.bind.annotation.RestController;
 public class PlatformTicketController {
 
     private final TicketService ticketService;
+    private final PlatformAdminService platformAdminService;
 
-    public PlatformTicketController(TicketService ticketService) {
+    public PlatformTicketController(TicketService ticketService, PlatformAdminService platformAdminService) {
         this.ticketService = ticketService;
+        this.platformAdminService = platformAdminService;
+    }
+
+    // 分派下拉：只返回能处理工单的平台账号，不暴露账号管理页的其他字段
+    @GetMapping("/staff-options")
+    @RequirePerm("platform:ticket:view")
+    public List<Map<String, String>> staffOptions() {
+        return platformAdminService.listAdmins().stream()
+                .filter(admin -> admin.getRoleCodes() != null
+                        && admin.getRoleCodes().stream().anyMatch(code ->
+                        "PLATFORM_SUPER_ADMIN".equals(code) || "PLATFORM_SUPPORT".equals(code)))
+                .map(admin -> Map.of(
+                        "id", String.valueOf(admin.getId()),
+                        "username", admin.getUsername(),
+                        "realName", admin.getRealName() == null ? "" : admin.getRealName()))
+                .toList();
     }
 
     @GetMapping("/all")

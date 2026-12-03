@@ -55,8 +55,18 @@
         WHERE tm.user_id = #{userId}
           AND tm.is_deleted = 0
           AND tm.seat_status = 'ACTIVE'
-          AND t.status IN ('ACTIVE', 'TRIAL', 'WARNING')
+          AND t.status IN ('ACTIVE', 'TRIAL', 'WARNING', 'PENDING', 'SUSPENDED')
         ORDER BY tm.last_active DESC, tm.id ASC
+    </select>
+
+    <select id="selectAnyMembershipByUserId" resultType="com.teamcollab.pojo.entity.TenantMemberEntity">
+        SELECT id, tenant_id, user_id, user_name, email, phone, dept, team_role,
+               seat_status, joined_at, last_active, create_time, update_time, is_deleted
+        FROM tenant_member
+        WHERE user_id = #{userId}
+          AND is_deleted = 0
+        ORDER BY id ASC
+        LIMIT 1
     </select>
 
     <insert id="insertUser" parameterType="com.teamcollab.pojo.entity.SysUserEntity">

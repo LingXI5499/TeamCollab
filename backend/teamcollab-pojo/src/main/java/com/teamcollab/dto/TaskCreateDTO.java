@@ -2,7 +2,6 @@ package com.teamcollab.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -11,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-// 创建任务入参：至少 1 条必选完成条件
+// MVP 创建任务入参：不再要求阶段和完成条件，BOSS 指定项目、标题、负责人即可
 @Data
 public class TaskCreateDTO {
 
@@ -42,6 +41,5 @@ public class TaskCreateDTO {
     private List<Long> collaboratorIds;
 
     @Valid
-    @NotEmpty(message = "至少填写一条完成条件")
     private List<TaskConditionDTO> conditions;
 }

@@ -96,6 +96,10 @@ export const supportApi = {
   assignTicket: (id: string, assigneeId: string) =>
     http.post<unknown, void>(`/support/tickets/${id}/assign`, { assigneeId }),
 
+  /** 分派下拉：平台可处理工单的账号 */
+  staffOptions: () =>
+    http.get<unknown, Array<{ id: string; username: string; realName?: string }>>('/support/tickets/staff-options'),
+
   /** 客服回复；isInternal=true 写内部备注，租户侧永远看不到 */
   staffReply: (id: string, content: string, isInternal: boolean) =>
     http.post<unknown, TicketReplyVO>(`/support/tickets/${id}/staff-replies`, { content, isInternal }),
@@ -103,7 +107,11 @@ export const supportApi = {
   resolveTicket: (id: string) => http.post<unknown, void>(`/support/tickets/${id}/resolve`, {}),
 
   closeTicket: (id: string, csat?: number, remark?: string) =>
-    http.post<unknown, void>(`/support/tickets/${id}/close`, { csat, remark })
+    http.post<unknown, void>(`/support/tickets/${id}/close`, { csat, remark }),
+
+  /** 租户 BOSS 关闭自己的工单，服务端会校验租户与提交人 */
+  closeOwnTicket: (id: string) =>
+    http.post<unknown, void>(`/support/tickets/${id}/tenant-close`, {})
 }
 
 /** 工单分类字典 */

@@ -27,6 +27,17 @@
         LIMIT 1
     </select>
 
+    <select id="selectCurrentActive" resultType="com.teamcollab.pojo.entity.TenantSubscriptionEntity">
+        SELECT
+        <include refid="Columns"/>
+        FROM tenant_subscription
+        WHERE status = 'ACTIVE'
+          AND period_start &lt;= CURDATE()
+          AND period_end &gt;= CURDATE()
+        ORDER BY seq DESC
+        LIMIT 1
+    </select>
+
     <select id="selectById" resultType="com.teamcollab.pojo.entity.TenantSubscriptionEntity">
         SELECT
         <include refid="Columns"/>

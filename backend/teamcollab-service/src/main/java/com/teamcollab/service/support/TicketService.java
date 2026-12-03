@@ -34,8 +34,11 @@ public interface TicketService {
 
     void resolve(Long id);
 
-    // 关闭并记满意度
+    // 关闭并记满意度；平台客服关闭走 requireAcrossTenant
     void close(Long id, TicketCloseDTO dto);
+
+    // 租户 BOSS 关闭自己的工单：只允许当前租户内、且非他人提交的工单
+    void closeByTenant(Long id, TicketCloseDTO dto);
 
     // 扫出超时未响应的工单并标记逾期，返回处理条数
     int escalateOverdue();

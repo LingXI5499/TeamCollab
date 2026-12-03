@@ -6,7 +6,7 @@
 -- 特性   幂等：主数据 ON DUPLICATE KEY UPDATE，关联表 INSERT IGNORE，可重复执行
 -- 口径   平台 2 角色（超管/客服）；租户 2 角色（组长/成员）；项目 2 角色（负责人/成员）
 --        只保留工作台、项目、任务、计划、群聊、通知、成员、客服、订单九个入口
---        项目不选模板，创建时固定生成四个阶段
+--        项目不选模板，创建时不再生成阶段；任务只由 BOSS 创建和分配
 -- 密码   所有账号演示口令统一 TeamCollab@2026；生产部署前必须替换为真实用户密码
 -- ============================================================================
 
@@ -128,43 +128,59 @@ INSERT IGNORE INTO platform_admin_role (admin_id, role_id, role_code)
 SELECT a.id, r.id, r.role_code FROM platform_admin a, platform_role r
 WHERE a.username = 'support' AND r.role_code = 'PLATFORM_SUPPORT';
 
--- 超管：PLATFORM 全量 35 条（并集）
+-- MVP：平台只开放这些权限，其余保留记录但停用
+UPDATE permission SET status = 0
+WHERE scope = 'PLATFORM' AND perm_code NOT IN (
+    'platform:tenant:list', 'platform:tenant:detail', 'platform:tenant:create',
+    'platform:tenant:update', 'platform:tenant:suspend',
+    'platform:order:view', 'platform:order:manage',
+    'platform:admin:view', 'platform:admin:manage',
+    'platform:ticket:view', 'platform:ticket:assign', 'platform:ticket:close',
+    'platform:role:view', 'platform:role:manage',
+    'platform:permission:view', 'platform:permission:manage',
+    'platform:menu:view', 'platform:menu:manage',
+    'platform:audit:view'
+);
+
+-- 超管：保留全部平台权限（含历史记录），页面只显示启用的 MVP 权限
 INSERT IGNORE INTO platform_role_permission (role_id, perm_code)
 SELECT r.id, p.perm_code FROM platform_role r, permission p
 WHERE r.role_code = 'PLATFORM_SUPER_ADMIN' AND p.scope = 'PLATFORM';
 
--- 客服：28 条（只读查看 + 租户服务链，不含 7 条超管独有：RBAC 四项 + 盈利 + 退款终审 + 套餐维护）
+-- 客服：只允许租户、订单、工单三组；不能获得账号/RBAC/日志/财务/退款/套餐权限
 INSERT IGNORE INTO platform_role_permission (role_id, perm_code)
 SELECT r.id, p.perm_code FROM platform_role r, permission p
 WHERE r.role_code = 'PLATFORM_SUPPORT' AND p.scope = 'PLATFORM'
-  AND p.perm_code NOT IN (
-      'platform:role:manage', 'platform:permission:manage', 'platform:menu:manage',
-      'platform:admin:manage', 'platform:finance:profit:view', 'platform:order:refund:approve',
-      'platform:plan:manage'
+  AND p.perm_code IN (
+      'platform:tenant:list', 'platform:tenant:detail', 'platform:tenant:create',
+      'platform:tenant:update', 'platform:tenant:suspend',
+      'platform:order:view', 'platform:order:manage',
+      'platform:ticket:view', 'platform:ticket:assign', 'platform:ticket:close'
   );
 
 INSERT INTO platform_menu (menu_code, parent_id, menu_name, route_path, perm_code, sort_no, visible) VALUES
-('platform:tenants',    0, '租户管理',     '/platform/tenants',     'platform:tenant:list',     20, 1),
-('platform:orders',     0, '订单管理',     '/platform/orders',      'platform:order:view',      30, 1),
-('platform:admins',     0, '平台账号',     '/platform/admins',      'platform:admin:view',      40, 1),
-('platform:tickets',    0, '客服工单台',   '/platform/tickets',     'platform:ticket:view',     50, 1),
-('platform:roles',      0, '角色管理',     '/platform/roles',       'platform:role:view',       60, 1),
-('platform:permissions',0, '权限管理',     '/platform/permissions', 'platform:permission:view', 70, 1),
-('platform:menus',      0, '菜单管理',     '/platform/menus',       'platform:menu:view',       80, 1)
+('platform:tenants',      0, '租户管理',   '/platform/tenants',           'platform:tenant:list',     20, 1),
+('platform:orders',       0, '订单管理',   '/platform/orders',            'platform:order:view',      30, 1),
+('platform:admins',       0, '客服账号',   '/platform/support-accounts',  'platform:admin:view',      40, 1),
+('platform:tickets',      0, '客服工单',   '/platform/tickets',           'platform:ticket:view',     50, 1),
+('platform:roles',        0, '角色管理',   '/platform/roles',             'platform:role:view',       60, 1),
+('platform:permissions',  0, '权限管理',   '/platform/permissions',       'platform:permission:view', 70, 1),
+('platform:menus',        0, '菜单管理',   '/platform/menus',             'platform:menu:view',       80, 1),
+('platform:operation-logs', 0, '操作日志', '/platform/operation-logs',    'platform:audit:view',      90, 1),
+('platform:audit-logs',   0, '审计日志',   '/platform/audit-logs',        'platform:audit:view',     100, 1)
 ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), route_path = VALUES(route_path),
     perm_code = VALUES(perm_code), sort_no = VALUES(sort_no), visible = VALUES(visible);
 
--- 超管可见 7 项
+-- 超管可见 9 项
 INSERT IGNORE INTO platform_role_menu (role_id, menu_id, visible)
 SELECT r.id, m.id, 1 FROM platform_role r, platform_menu m
 WHERE r.role_code = 'PLATFORM_SUPER_ADMIN' AND m.is_deleted = 0;
 
--- 客服可见 6 项：租户、订单、RBAC 只读与工单；平台账号管理归超管
+-- 客服默认可见 3 项：租户、订单、工单
 INSERT IGNORE INTO platform_role_menu (role_id, menu_id, visible)
 SELECT r.id, m.id, 1 FROM platform_role r, platform_menu m
 WHERE r.role_code = 'PLATFORM_SUPPORT' AND m.is_deleted = 0
-  AND m.menu_code IN ('platform:tenants','platform:orders','platform:tickets',
-                      'platform:roles','platform:permissions','platform:menus');
+  AND m.menu_code IN ('platform:tenants','platform:orders','platform:tickets');
 
 -- ============================================================================
 -- 3. 套餐
@@ -173,13 +189,13 @@ INSERT INTO package_plan (plan_code, plan_name, monthly_price, year_discount, se
                           project_limit, audit_days, custom_role_limit, storage_gb, api_limit, trial_days,
                           feature_json, plan_version, status) VALUES
 ('STARTER',    'Starter',    0.00,    1.00,  3,  0.00,   3,   7,  2,   1,   10000, 14,
- '{"sso":false,"api":false,"export":false}', 1, 1),
-('TEAM',       'Team',       199.00,  0.80, 10, 20.00,  10,  90,  5,  10,   100000, 14,
- '{"sso":false,"api":true,"export":true}', 1, 1),
+ '{"sso":false,"api":false,"export":false}', 1, 0),
+('TEAM',       '全能版',     200.00,  1.00, 20,  0.00,  -1,  30, -1, 100,       0,  0,
+ '{"sso":true,"api":true,"export":true,"allPermissions":true}', 1, 1),
 ('BUSINESS',   'Business',   499.00,  0.80, 20, 20.00,  30, 180, 10,  50,   500000, 14,
- '{"sso":true,"api":true,"export":true}', 1, 1),
+ '{"sso":true,"api":true,"export":true}', 1, 0),
 ('ENTERPRISE', 'Enterprise', 1299.00, 0.80, 50, 30.00,  -1, 365, -1, 200,        0, 30,
- '{"sso":true,"api":true,"export":true,"dedicated":true}', 1, 1)
+ '{"sso":true,"api":true,"export":true,"dedicated":true}', 1, 0)
 ON DUPLICATE KEY UPDATE
     plan_name = VALUES(plan_name), monthly_price = VALUES(monthly_price),
     year_discount = VALUES(year_discount), seat_limit = VALUES(seat_limit),
@@ -189,13 +205,13 @@ ON DUPLICATE KEY UPDATE
     trial_days = VALUES(trial_days), feature_json = VALUES(feature_json), status = VALUES(status);
 
 -- ============================================================================
--- 4. 演示租户：星舟科技（BUSINESS 套餐，20 席）
+-- 4. 演示租户：星舟科技（MVP 全能版，20 席）
 -- ============================================================================
 INSERT INTO tenant (tenant_code, tenant_name, industry, company_size, plan_code, seat_limit, seat_used,
                     owner_name, owner_email, status, billing_status, lifecycle_stage,
                     trial_end, renew_date, period_start, period_end,
                     activated_at, initialized_at, first_project_at) VALUES
-('TENANT-001', '星舟科技', '互联网/软件', '11-20', 'BUSINESS', 20, 12,
+('TENANT-001', '星舟科技', '互联网/软件', '11-20', 'TEAM', 20, 12,
  '林知远', 'lin.zhiyuan@xingzhou.com', 'ACTIVE', 'ACTIVE', 'ACTIVE',
  NULL, '2026-12-20', '2026-08-12', '2026-12-20',
  '2026-08-12 09:20:00', '2026-08-12 11:40:00', '2026-08-13 10:05:00')
@@ -210,7 +226,7 @@ SET @tenant_id = (SELECT id FROM tenant WHERE tenant_code = 'TENANT-001');
 
 INSERT INTO tenant_subscription (tenant_id, seq, prev_id, plan_code, plan_version, seat_limit,
                                  project_limit, feature_json, period_start, period_end, status, source_order_no) VALUES
-(@tenant_id, 1, NULL, 'BUSINESS', 1, 20, 30, '{"sso":true,"api":true,"export":true,"storage_gb":50}',
+(@tenant_id, 1, NULL, 'TEAM', 1, 20, -1, '{"sso":true,"api":true,"export":true,"allPermissions":true}',
  '2026-08-12', '2026-12-20', 'ACTIVE', 'ORD-20261126-015')
 ON DUPLICATE KEY UPDATE plan_code = VALUES(plan_code), seat_limit = VALUES(seat_limit),
     project_limit = VALUES(project_limit), feature_json = VALUES(feature_json),
@@ -277,7 +293,7 @@ SELECT m.tenant_id, m.id,
 FROM tenant_member m
 WHERE m.tenant_id = @tenant_id AND m.is_deleted = 0;
 
--- 团队菜单：工作台、项目、任务、计划、群聊、成员、角色权限、通知、客服、订单
+-- 团队菜单：BOSS 9 项；成员 6 项（无成员、无工单、无订单、无角色权限）
 INSERT INTO tenant_menu (tenant_id, menu_code, parent_id, menu_name, route_path, perm_code, sort_no, visible, default_visible) VALUES
 (@tenant_id, 'team:workbench',     0, '工作台',   '/workbench',      'team:workbench:view',      10, 1, 1),
 (@tenant_id, 'team:projects',      0, '项目',     '/projects',       'team:project:view',        20, 1, 1),
@@ -285,7 +301,6 @@ INSERT INTO tenant_menu (tenant_id, menu_code, parent_id, menu_name, route_path,
 (@tenant_id, 'team:plans',         0, '计划',     '/plans',          'team:plan:view',           40, 1, 1),
 (@tenant_id, 'team:chat',          0, '团队群聊', '/chat',           'team:project:view',        50, 1, 1),
 (@tenant_id, 'team:members',       0, '成员',     '/team/members',   'team:member:view',         60, 1, 1),
-(@tenant_id, 'team:roles',         0, '角色权限', '/team/roles',    'team:role:view',           65, 1, 1),
 (@tenant_id, 'team:notifications', 0, '通知',     '/notices',        'team:notification:view',   70, 1, 1),
 (@tenant_id, 'team:support',       0, '客服工单', '/support',        'team:support:ticket:view', 80, 1, 1),
 (@tenant_id, 'team:billing',       0, '订单',     '/billing/orders', 'team:billing:view',        90, 1, 1)
@@ -293,27 +308,29 @@ ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), route_path = VALUES(route
     perm_code = VALUES(perm_code), sort_no = VALUES(sort_no), visible = VALUES(visible),
     default_visible = VALUES(default_visible);
 
--- 团队角色权限：OWNER 全量团队权限；MEMBER 只保留日常协作所需
+-- 兼容历史库：旧的角色权限菜单停止展示，不再写入新租户
+UPDATE tenant_menu SET visible = 0 WHERE tenant_id = @tenant_id AND menu_code = 'team:roles';
+
+-- 团队角色权限：BOSS 全量团队权限；成员只保留日常协作所需
 INSERT IGNORE INTO tenant_role_permission (tenant_id, role_id, perm_code)
 SELECT @tenant_id, @role_owner, p.perm_code FROM permission p WHERE p.scope = 'TENANT';
 
 INSERT IGNORE INTO tenant_role_permission (tenant_id, role_id, perm_code)
 SELECT @tenant_id, @role_member, p.perm_code FROM permission p
 WHERE p.scope = 'TENANT' AND p.perm_code IN
-      ('team:workbench:view','team:member:view','team:project:view',
+      ('team:workbench:view','team:project:view',
        'team:plan:view','team:plan:manage','team:task:view',
-       'team:attachment:upload','team:notification:view',
-       'team:support:ticket:create','team:support:ticket:view','team:notice:view');
+       'team:attachment:upload','team:notification:view','team:notice:view');
 
--- 团队角色菜单：组长 10 项；成员 8 项，不接触订单、角色权限与金额
+-- 团队角色菜单：BOSS 9 项；成员 6 项
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
 SELECT @tenant_id, @role_owner, m.id, 1 FROM tenant_menu m
-WHERE m.tenant_id = @tenant_id AND m.visible = 1;
+WHERE m.tenant_id = @tenant_id AND m.visible = 1 AND m.menu_code <> 'team:roles';
 
 INSERT IGNORE INTO tenant_role_menu (tenant_id, role_id, menu_id, visible)
 SELECT @tenant_id, @role_member, m.id, 1 FROM tenant_menu m
 WHERE m.tenant_id = @tenant_id AND m.visible = 1
-  AND m.menu_code NOT IN ('team:billing', 'team:roles');
+  AND m.menu_code IN ('team:workbench','team:projects','team:tasks','team:plans','team:chat','team:notifications');
 
 -- 江宁的待接受邀请（团队成员）
 INSERT INTO tenant_invite (tenant_id, user_id, email, user_name, team_role, invite_code, inviter_id,
@@ -326,7 +343,7 @@ ON DUPLICATE KEY UPDATE status = VALUES(status), expire_time = VALUES(expire_tim
 
 -- ============================================================================
 -- 6. 项目模板已移除
--- 新建项目由后端固定生成四个阶段和两个项目角色，不再维护模板/角色模板数据。
+-- 新建项目不再生成阶段/模板，只创建项目本身和内置项目角色。
 -- ============================================================================
 
 -- ============================================================================

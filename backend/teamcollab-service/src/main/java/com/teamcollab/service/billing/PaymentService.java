@@ -12,4 +12,7 @@ public interface PaymentService {
 
     // 0 元单内部结算：与回调共用同一套授予逻辑，避免两条路径算出两种权益
     void settleFreeOrder(String orderNo);
+
+    // MVP 演示支付：没有真实渠道，BOSS 点击支付后按 MOCK 渠道结算
+    void mockPay(String orderNo);
 }

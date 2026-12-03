@@ -7,6 +7,7 @@
       </div>
       <div class="head-actions">
         <span class="total"><b class="fig">{{ total }}</b> 笔订单</span>
+        <el-button v-if="canManage" type="primary" @click="openCreate">代下单</el-button>
         <el-button :loading="loading" @click="load">刷新</el-button>
       </div>
     </header>
@@ -92,10 +93,25 @@
       v-model="detailVisible"
       :order="detail"
       :tenant-name="detail ? tenantName(detail.tenantId) : ''"
-      :can-close="canClose"
+      :can-close="canManage"
       :closing="closing"
       @close-order="closeOrder"
     />
+
+    <el-dialog v-model="createVisible" title="代租户下单" width="460px" :close-on-click-modal="false">
+      <p class="dialog-hint">服务端固定 TEAM 套餐：¥200 / 30 天 / 20 席，订单创建后由租户 BOSS 完成支付。</p>
+      <el-form label-width="76px">
+        <el-form-item label="租户" required>
+          <el-select v-model="createForm.tenantId" filterable placeholder="选择要开通或续费的租户" style="width: 100%">
+            <el-option v-for="t in tenantOptions" :key="t.id" :label="t.tenantName" :value="t.id" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="createVisible = false">取消</el-button>
+        <el-button type="primary" :loading="creating" @click="createOrder">创建待支付订单</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -116,8 +132,8 @@ import { money, orderStatus, orderTypeLabel } from '@/utils/billingDict'
  */
 const loading = ref(false)
 const permission = usePermissionStore()
-// 平台客服只有查单权限，关单按钮只对超管展示；真正的拦截仍在后端
-const canClose = computed(() => permission.hasPerm('platform:order:manage'))
+// 平台客服只有查单权限，代下单与关单只对超管展示；真正的拦截仍在后端
+const canManage = computed(() => permission.hasPerm('platform:order:manage'))
 const rows = ref<OrderVO[]>([])
 const total = ref(0)
 const page = ref(1)
@@ -129,6 +145,10 @@ const tenantMap = ref<Record<string, string>>({})
 const detailVisible = ref(false)
 const detail = ref<OrderVO | null>(null)
 const closing = ref(false)
+
+const createVisible = ref(false)
+const creating = ref(false)
+const createForm = reactive<{ tenantId: string }>({ tenantId: '' })
 
 async function load() {
   loading.value = true
@@ -172,6 +192,29 @@ function tenantName(id?: string) {
 function openDetail(row: OrderVO) {
   detail.value = row
   detailVisible.value = true
+}
+
+function openCreate() {
+  createForm.tenantId = ''
+  createVisible.value = true
+}
+
+async function createOrder() {
+  if (!createForm.tenantId) {
+    ElMessage.warning('请选择租户')
+    return
+  }
+  creating.value = true
+  try {
+    const order = await platformApi.createOrder({ tenantId: createForm.tenantId })
+    ElMessage.success(`已创建待支付订单 ${order.orderNo}`)
+    createVisible.value = false
+    await load()
+  } catch (e) {
+    ElMessage.error((e as HttpError).message)
+  } finally {
+    creating.value = false
+  }
 }
 
 async function closeOrder(order: OrderVO) {
@@ -302,6 +345,15 @@ onMounted(() => {
   font-family: var(--tc-font-figure);
   font-size: 12.5px;
   font-weight: 600;
+}
+.dialog-hint {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--tc-surface-2);
+  color: var(--tc-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
 }
 </style>
 

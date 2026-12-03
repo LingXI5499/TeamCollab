@@ -407,6 +407,7 @@ public class ProjectServiceImpl implements ProjectService {
                 "project:view", "project:edit",
                 "project:member:view", "project:member:invite",
                 "project:task:view", "project:task:create", "project:task:assign", "project:task:verify",
+                "project:chat:view", "project:chat:send", "project:chat:manage",
                 "project:plan:view", "project:plan:manage"
         };
         insertRolePermissions(tenantId, projectId, lead.getId(), leadPerms);
@@ -430,6 +431,7 @@ public class ProjectServiceImpl implements ProjectService {
         String[] memberPerms = {
                 "project:view", "project:member:view",
                 "project:task:view",
+                "project:chat:view", "project:chat:send",
                 "project:plan:view", "project:plan:manage"
         };
         insertRolePermissions(tenantId, projectId, member.getId(), memberPerms);

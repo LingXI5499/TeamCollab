@@ -14,7 +14,7 @@ SET NAMES utf8mb4;
 USE teamcollab;
 
 -- ============================================================================
--- 1. 权限目录（三域 77 条，唯一真相源）
+-- 1. 权限目录（三域 83 条，唯一真相源）
 -- ============================================================================
 INSERT INTO permission (perm_code, perm_name, scope, perm_type, perm_group, status, remark) VALUES
 -- 平台域 35 条：客服 28 + 超管独有 7
@@ -54,7 +54,7 @@ INSERT INTO permission (perm_code, perm_name, scope, perm_type, perm_group, stat
 ('platform:finance:profit:view',   '盈利查看',           'PLATFORM', 'API',    'billing',   1, '超管独有：成本/毛利/净利'),
 ('platform:order:refund:approve',  '退款终审',           'PLATFORM', 'BUTTON', 'billing',   1, '超管独有：定金额并发起退款'),
 
--- 租户域 24 条
+-- 租户域 27 条
 ('team:workbench:view',     '团队工作台',       'TENANT', 'MENU',   'team',    1, '团队首页'),
 ('team:member:view',        '成员查看',         'TENANT', 'API',    'team',    1, '成员列表与详情'),
 ('team:member:invite',      '邀请成员',         'TENANT', 'BUTTON', 'team',    1, '发邀请、占席位'),
@@ -83,7 +83,7 @@ INSERT INTO permission (perm_code, perm_name, scope, perm_type, perm_group, stat
 ('team:support:ticket:view',   '查看工单',       'TENANT', 'API',    'support', 1, '仅本租户工单与回复'),
 ('team:notice:view',           '公告查看',       'TENANT', 'API',    'team',    1, '平台公告与版本更新'),
 
--- 项目域 18 条
+-- 项目域 21 条
 ('project:view',            '项目查看',         'PROJECT', 'API',    'project', 1, '项目概览与看板'),
 ('project:edit',            '项目编辑',         'PROJECT', 'BUTTON', 'project', 1, '改名称、目标、起止'),
 ('project:phase:manage',    '阶段管理',         'PROJECT', 'BUTTON', 'project', 1, '拆阶段、设负责人'),
@@ -100,6 +100,9 @@ INSERT INTO permission (perm_code, perm_name, scope, perm_type, perm_group, stat
 ('project:task:submit',     '提交任务',         'PROJECT', 'BUTTON', 'task',    1, '提交待验收'),
 ('project:task:verify',     '验收任务',         'PROJECT', 'BUTTON', 'task',    1, '不可验收本人提交'),
 ('project:task:comment',    '任务评论',         'PROJECT', 'BUTTON', 'task',    1, '评论与 @'),
+('project:chat:view',       '项目群查看',       'PROJECT', 'MENU',   'collab',  1, '查看项目群和消息'),
+('project:chat:send',       '项目群发言',       'PROJECT', 'BUTTON', 'collab',  1, '在项目群发消息'),
+('project:chat:manage',     '项目群管理',       'PROJECT', 'BUTTON', 'collab',  1, '创建项目群频道'),
 ('project:plan:view',       '计划查看',         'PROJECT', 'API',    'plan',    1, '项目周/日计划'),
 ('project:plan:manage',     '计划提交',         'PROJECT', 'BUTTON', 'plan',    1, '写与提交周/日计划')
 ON DUPLICATE KEY UPDATE
@@ -499,7 +502,7 @@ JOIN (
 ) r
 WHERE p.tenant_id = @tenant_id AND p.is_deleted = 0;
 
--- 项目角色权限：负责人 12 条，成员 9 条；计划管理两边都要，避免组长建不了自己的计划
+-- 项目角色权限：负责人和成员均可使用项目群，创建频道由负责人管理。
 INSERT IGNORE INTO project_role_permission (tenant_id, project_id, role_id, perm_code)
 SELECT r.tenant_id, r.project_id, r.id, p.perm_code
 FROM project_role r JOIN permission p ON p.scope = 'PROJECT'
@@ -507,6 +510,7 @@ WHERE r.role_code = 'PROJECT_LEAD' AND p.perm_code IN
       ('project:view','project:edit','project:phase:manage','project:phase:accept',
        'project:member:view','project:member:invite',
        'project:task:view','project:task:create','project:task:assign','project:task:verify',
+       'project:chat:view','project:chat:send','project:chat:manage',
        'project:plan:view','project:plan:manage');
 
 INSERT IGNORE INTO project_role_permission (tenant_id, project_id, role_id, perm_code)
@@ -515,6 +519,7 @@ FROM project_role r JOIN permission p ON p.scope = 'PROJECT'
 WHERE r.role_code = 'PROJECT_MEMBER' AND p.perm_code IN
       ('project:view','project:member:view','project:task:view',
        'project:task:create','project:task:submit','project:task:comment',
+       'project:chat:view','project:chat:send',
        'project:plan:view','project:plan:manage');
 
 -- 项目菜单：每个项目 5 项，去掉角色、菜单、动态

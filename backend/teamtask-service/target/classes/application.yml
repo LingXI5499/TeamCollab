@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: teamtask
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:teamtask}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  rabbitmq:
+    host: ${MQ_HOST:localhost}
+    port: ${MQ_PORT:5672}
+    username: ${MQ_USERNAME:guest}
+    password: ${MQ_PASSWORD:guest}
+    listener:
+      simple:
+        auto-startup: ${MQ_LISTENER_ENABLED:false}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+  web:
+    resources:
+      add-mappings: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+teamtask:
+  jwt:
+    secret: ${JWT_SECRET:teamtask-local-secret-key-please-change-32bytes}
+    expire-hours: ${JWT_EXPIRE_HOURS:72}
+  storage:
+    path: ${STORAGE_PATH:./storage}
+  trial:
+    days: ${TRIAL_DAYS:7}
+    seat-limit: ${TRIAL_SEAT_LIMIT:5}
+    project-limit: ${TRIAL_PROJECT_LIMIT:3}
+
+logging:
+  level:
+    com.teamtask: info

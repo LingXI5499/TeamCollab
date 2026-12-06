@@ -1,0 +1,386 @@
+/**
+ * TeamCollab 设计基线 —— 现代产品工作台
+ *
+ * 方向：冷灰工作区、白色内容面、单一信号蓝；靠层级、密度与状态色建立秩序。
+ * 约束：不写紫渐变、不堆同等大小的卡片、不用装饰性玻璃与光晕。
+ */
+:root {
+  /* 工作区与表面 */
+  --tc-bg: #f6f7f9;
+  --tc-bg-deep: #f2f4f7;
+  --tc-surface: #ffffff;
+  --tc-surface-2: #f9fafb;
+  --tc-surface-3: #f2f4f7;
+
+  /* 墨色与分隔 */
+  --tc-text: #101828;
+  --tc-text-secondary: #475467;
+  --tc-text-muted: #667085;
+  --tc-border: #e4e7ec;
+  --tc-border-strong: #d0d5dd;
+
+  /* 信号蓝：只用于主操作、当前项和焦点 */
+  --tc-primary: #2563eb;
+  --tc-primary-soft: #eff4ff;
+  --tc-accent: #60a5fa;
+  --tc-focus: #2563eb;
+
+  /* 深色侧栏 */
+  --tc-ink: #101828;
+  --tc-ink-2: #1d2939;
+  --tc-ink-text: #f8fafc;
+  --tc-ink-muted: #98a2b3;
+
+  /* 语义色 */
+  --tc-success: #067647;
+  --tc-warning: #b54708;
+  --tc-danger: #b42318;
+  --tc-info: #175cd3;
+
+  /* 图表色板 */
+  --tc-chart-1: #2563eb;
+  --tc-chart-2: #0e9384;
+  --tc-chart-3: #dc6803;
+  --tc-chart-4: #067647;
+  --tc-chart-5: #667085;
+
+  /* 字体：一个无衬线家族承担界面，数字单独等宽 */
+  --tc-font-display: 'Geist', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --tc-font-body: var(--tc-font-display);
+  --tc-font-figure: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* 圆角与阴影：线先行，阴影只做一层纸的厚度 */
+  --tc-radius: 8px;
+  --tc-radius-sm: 6px;
+  --tc-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --tc-shadow-lift: 0 12px 24px -16px rgba(16, 24, 40, 0.18);
+
+  /* Element Plus 变量映射 */
+  --el-color-primary: var(--tc-primary);
+  --el-color-primary-light-3: #4f83f1;
+  --el-color-primary-light-5: #85adf7;
+  --el-color-primary-light-7: #b9d0fa;
+  --el-color-primary-light-8: #d3e2fc;
+  --el-color-primary-light-9: #eaf1fe;
+  --el-color-primary-dark-2: #1d4ed8;
+  --el-color-success: var(--tc-success);
+  --el-color-warning: var(--tc-warning);
+  --el-color-danger: var(--tc-danger);
+  --el-color-info: var(--tc-info);
+  --el-font-family: var(--tc-font-body);
+  --el-text-color-primary: var(--tc-text);
+  --el-text-color-regular: var(--tc-text-secondary);
+  --el-text-color-secondary: var(--tc-text-muted);
+  --el-text-color-placeholder: #98a2b3;
+  --el-border-color: var(--tc-border-strong);
+  --el-border-color-light: var(--tc-border);
+  --el-border-color-lighter: var(--tc-border);
+  --el-border-color-extra-light: var(--tc-surface-3);
+  --el-border-color-dark: #98a2b3;
+  --el-border-color-darker: #667085;
+  --el-fill-color: var(--tc-surface-2);
+  --el-fill-color-light: var(--tc-surface-2);
+  --el-fill-color-lighter: var(--tc-surface);
+  --el-fill-color-blank: var(--tc-surface);
+  --el-bg-color: var(--tc-surface);
+  --el-bg-color-page: var(--tc-bg);
+  --el-bg-color-overlay: var(--tc-surface);
+  --el-border-radius-base: var(--tc-radius-sm);
+  --el-border-radius-small: 4px;
+  --el-box-shadow-light: var(--tc-shadow);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--tc-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tc-text);
+  background: var(--tc-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  color-scheme: light;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--tc-text);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--tc-primary);
+}
+
+::selection {
+  background: #d3e2fc;
+  color: var(--tc-text);
+}
+
+/* 键盘焦点必须立刻可见，且不被裁切 */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--tc-focus);
+  outline-offset: 2px;
+}
+
+code,
+.mono,
+.fig {
+  font-family: var(--tc-font-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--tc-surface-3);
+  color: var(--tc-text-secondary);
+  font-size: 0.92em;
+}
+
+/* 页面骨架：宽屏留白，不把表格拉成一条 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+}
+
+.page-head h1,
+.page-head h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.page-head .sub {
+  margin: 7px 0 0;
+  color: var(--tc-text-secondary);
+  font-size: 13.5px;
+}
+
+/* 细分隔面板：靠线分层，不靠一排卡片 */
+.panel {
+  min-width: 0;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius);
+  background: var(--tc-surface);
+}
+
+.label {
+  color: var(--tc-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 删除装饰性小标题，标题自己承担层级 */
+.eyebrow {
+  display: none !important;
+}
+
+/* ---------- Element Plus 落地样式 ---------- */
+
+.el-button {
+  font-weight: 500;
+  border-radius: var(--tc-radius-sm);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--tc-primary);
+  --el-button-border-color: var(--tc-primary);
+  --el-button-text-color: #ffffff;
+  --el-button-hover-bg-color: #1d4ed8;
+  --el-button-hover-border-color: #1d4ed8;
+  --el-button-hover-text-color: #ffffff;
+  --el-button-active-bg-color: #1e40af;
+  --el-button-active-border-color: #1e40af;
+  --el-button-disabled-bg-color: #b2ccfb;
+  --el-button-disabled-border-color: #b2ccfb;
+}
+
+.el-button:not(.el-button--primary):not(.is-text):not(.is-link) {
+  background: var(--tc-surface);
+  border-color: var(--tc-border-strong);
+  color: var(--tc-text);
+}
+
+.el-button:not(.el-button--primary):not(.is-text):not(.is-link):hover {
+  border-color: #98a2b3;
+  background: var(--tc-surface-2);
+  color: var(--tc-text);
+}
+
+.el-button.is-text {
+  color: var(--tc-text-secondary);
+}
+
+.el-button.is-text:hover {
+  background: var(--tc-surface-3);
+  color: var(--tc-text);
+}
+
+.el-table {
+  --el-table-border-color: var(--tc-border);
+  --el-table-header-bg-color: var(--tc-surface-2);
+  --el-table-header-text-color: var(--tc-text-muted);
+  --el-table-row-hover-bg-color: var(--tc-surface-2);
+  --el-table-text-color: var(--tc-text);
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  height: 40px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.el-table .cell {
+  line-height: 1.5;
+}
+
+.el-table .el-button.is-link:not(.el-button--danger) {
+  color: var(--tc-text-secondary);
+  font-weight: 500;
+}
+
+.el-table .el-button.is-link:not(.el-button--danger):hover {
+  color: var(--tc-primary);
+  text-decoration: none;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: var(--tc-radius-sm);
+  background: var(--tc-surface);
+  box-shadow: 0 0 0 1px var(--tc-border-strong) inset;
+}
+
+.el-input__wrapper:hover,
+.el-textarea__inner:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px #98a2b3 inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus,
+.el-select__wrapper.is-focused {
+  box-shadow:
+    0 0 0 1px var(--tc-primary) inset,
+    0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.el-card {
+  border-color: var(--tc-border);
+  border-radius: var(--tc-radius);
+  box-shadow: none;
+}
+
+.el-tag {
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* 系统启用“减少动态效果”时，Element Plus 的标签入场过渡可能停在 enter-from，导致标签不可见 */
+.el-tag.el-zoom-in-center-enter-from,
+.el-tag.el-zoom-in-center-enter-active,
+.el-tag.el-zoom-in-center-leave-to {
+  opacity: 1;
+  transform: none;
+}
+
+.el-dialog,
+.el-drawer {
+  border-radius: 10px;
+  box-shadow: var(--tc-shadow-lift);
+}
+
+.el-empty__description p {
+  color: var(--tc-text-muted);
+  font-size: 13px;
+}
+
+.el-alert {
+  border-radius: var(--tc-radius-sm);
+}
+
+.el-progress-bar__outer {
+  background: #eaecf0;
+}
+
+.el-progress-bar__inner {
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.el-pagination.is-background .el-pager li.is-active {
+  background: var(--tc-primary);
+}
+
+/* 滚动条：细、冷灰，不抢内容 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tc-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: var(--tc-border-strong);
+}
+
+/* 减弱动效时只关闭原生平滑滚动；不要全局清零 Element Plus 的 transition，否则 Vue 过渡可能收不到 transitionend */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

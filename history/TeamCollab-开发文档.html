@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamCollab 开发文档 · 多租户团队协作与任务管理</title>
+<style>
+:root{
+  --bg:#f2f5f8;
+  --panel:#ffffff;
+  --ink:#15253a;
+  --body:#3d4d61;
+  --muted:#6d7f93;
+  --line:#dbe3ec;
+  --brand:#0b3b66;
+  --brand-2:#0f6370;
+  --accent:#c27803;
+  --green:#0f7b4f;
+  --red:#b42318;
+  --code:#0d1b2b;
+  --radius:15px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--body);
+  line-height:1.75;
+  font-size:15px;
+}
+a{color:var(--brand-2)}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;background:linear-gradient(90deg,#0b3b66,#0f766e,#d97706)}
+.shell{display:grid;grid-template-columns:255px minmax(0,1fr);min-height:100vh}
+.sidebar{
+  position:sticky;top:0;height:100vh;overflow:auto;
+  background:#0b1a2b;color:#c6d4e2;
+  padding:26px 16px 18px;border-right:1px solid rgba(255,255,255,.08);
+}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px 21px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand-mark{
+  width:40px;height:40px;border-radius:12px;flex:0 0 40px;
+  display:grid;place-items:center;font-family:Consolas,monospace;font-weight:800;font-size:14px;
+  color:#062128;background:linear-gradient(135deg,#5eead4,#fbbf24);
+  box-shadow:0 6px 18px rgba(45,212,191,.18);
+}
+.brand b{display:block;color:#f1f7fb;font-size:15px;letter-spacing:.02em}
+.brand span{display:block;color:#7890a5;font-size:11.5px;margin-top:1px}
+.nav{padding:16px 0 0}
+.nav-label{font-size:10.5px;letter-spacing:.16em;color:#657d94;padding:0 10px 8px;text-transform:uppercase}
+.nav a{
+  display:flex;gap:9px;align-items:flex-start;text-decoration:none;
+  color:#a9bbcd;font-size:13px;line-height:1.4;
+  padding:8px 10px;border-radius:7px;margin:2px 0;
+  border-left:3px solid transparent;transition:.18s ease;
+}
+.nav a:hover{background:rgba(255,255,255,.055);color:#e8f3fa}
+.nav a.active{background:rgba(45,212,191,.11);color:#ecfffb;border-left-color:#2dd4bf}
+.nav .num{font-family:Consolas,monospace;font-size:10.5px;color:#6f8499;min-width:20px;padding-top:1px}
+.nav a.active .num{color:#5eead4}
+.sidebar-foot{margin-top:22px;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:11.5px;color:#71879b;line-height:1.7}
+.sidebar-foot code{background:rgba(255,255,255,.07);border:0;color:#a9d8d2;padding:1px 5px}
+main{min-width:0}
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(128deg,#081c31 0%,#0d3555 56%,#0f5d65 100%);
+  padding:54px 56px 38px;
+}
+.hero:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.38;
+  background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);
+  background-size:23px 23px;
+}
+.hero:after{
+  content:"";position:absolute;width:430px;height:430px;right:-130px;top:-150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(94,234,212,.22),transparent 66%);pointer-events:none;
+}
+.hero-inner{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);gap:40px;align-items:end}
+.eyebrow{font-family:Consolas,monospace;font-size:11px;letter-spacing:.16em;color:#83d8d2;text-transform:uppercase}
+.hero h1{font-size:44px;line-height:1.15;margin:13px 0 14px;letter-spacing:-.025em;color:#fff;font-weight:800}
+.hero h1 em{font-style:normal;color:#7ee7dc}
+.hero .lead{font-size:16px;line-height:1.85;color:#d3e2ee;max-width:760px;margin:0}
+.hero .lead strong{color:#fff;font-weight:700}
+.hero .lead em{color:#ffd58a;font-style:normal}
+.hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}
+.hero-meta div{
+  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);
+  border-radius:8px;padding:7px 11px;font-size:11.5px;color:#c7d8e5;
+}
+.hero-meta b{display:block;color:#fff;font-size:12px;font-weight:600;margin-top:1px}
+.scope-card{
+  background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:19px 20px;backdrop-filter:blur(8px);
+}
+.scope-card .scope-label{font-family:Consolas,monospace;font-size:10.5px;letter-spacing:.15em;color:#7ee7dc;margin-bottom:9px}
+.scope-card p{margin:0 0 9px;color:#e5eff6;font-size:13.5px;line-height:1.7}
+.scope-card ul{margin:0;padding-left:17px;color:#c5d8e5;font-size:12.3px;line-height:1.75}
+.scope-card li{margin:2px 0}
+.scope-sign{margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.13);font-family:Consolas,monospace;font-size:10.5px;color:#9fc3d2;line-height:1.65}
+.content{max-width:1240px;margin:0 auto;padding:26px 56px 70px}
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:-1px 0 22px;
+  box-shadow:0 10px 30px rgba(14,34,57,.04);
+}
+.kpi{background:#fff;padding:17px 15px 15px}
+.kpi b{display:block;font-size:25px;line-height:1.1;color:var(--brand);font-family:Consolas,monospace;letter-spacing:-.03em}
+.kpi span{display:block;font-size:12px;color:#43566b;margin-top:5px}
+.kpi small{display:block;font-size:10.5px;color:#8a9aab;margin-top:2px}
+.section{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:32px 36px;margin:20px 0;box-shadow:0 8px 28px rgba(15,35,60,.035);
+  scroll-margin-top:22px;
+}
+.section-head{display:flex;gap:15px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:22px}
+.section-no{
+  font-family:Consolas,monospace;font-size:13px;font-weight:700;color:#0f766e;
+  background:#eaf7f5;border:1px solid #cbe7e3;border-radius:8px;padding:5px 8px;line-height:1;margin-top:4px;
+}
+.section-head h2{font-size:27px;line-height:1.25;margin:2px 0 4px;color:var(--ink);letter-spacing:-.02em}
+.section-head .sub{font-size:12.5px;color:var(--muted);margin:0}
+.section h3{font-size:18px;line-height:1.4;color:var(--ink);margin:29px 0 10px;padding-left:11px;border-left:4px solid #0f766e}
+.section h3:first-of-type{margin-top:15px}
+.section h4{font-size:14px;color:#243b52;margin:19px 0 7px}
+p{margin:9px 0;color:var(--body)}
+ul,ol{margin:8px 0 10px 21px;padding:0}
+li{margin:4px 0}
+strong{color:#1c3249}
+code{
+  font-family:Consolas,"Courier New",monospace;font-size:.89em;
+  background:#eef3f8;border:1px solid #dce6ef;border-radius:5px;
+  padding:1px 5px;color:#0b4d6c;white-space:nowrap;
+}
+pre{
+  background:var(--code);color:#d7e3f1;border:1px solid #1d334a;border-radius:10px;
+  padding:17px 19px;overflow:auto;line-height:1.62;font-size:12.3px;
+  font-family:Consolas,"Courier New",monospace;margin:12px 0 17px;
+}
+pre code{background:none;border:0;color:inherit;padding:0;white-space:pre}
+pre .c{color:#7f9ab5}
+pre .k{color:#7ee7dc}
+pre .s{color:#f5c97a}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0 19px}
+table{width:100%;border-collapse:collapse;min-width:680px;background:#fff;font-size:13.2px}
+.db-core{table-layout:fixed}
+.db-core th:nth-child(1),.db-core td:nth-child(1){width:23%}
+.db-core th:nth-child(2),.db-core td:nth-child(2){width:39%}
+.db-core th:nth-child(3),.db-core td:nth-child(3){width:38%}
+.map-table{table-layout:fixed}
+.map-table th:nth-child(1),.map-table td:nth-child(1){width:27%}
+.map-table th:nth-child(2),.map-table td:nth-child(2){width:20%}
+.map-table th:nth-child(3),.map-table td:nth-child(3){width:53%}
+th{
+  background:#f3f7fa;color:#40556c;text-align:left;font-size:11.5px;font-weight:700;
+  letter-spacing:.035em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{padding:9px 12px;border-bottom:1px solid #edf1f5;vertical-align:top;line-height:1.65}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f8fbfd}
+td code{font-size:11.5px;white-space:normal;overflow-wrap:break-word}
+.group-row td{background:#edf5f6;color:#0b5567;font-weight:700;font-size:11.5px;letter-spacing:.06em;padding:8px 12px}
+.method{
+  display:inline-block;min-width:43px;text-align:center;padding:1px 5px;border-radius:5px;
+  font-family:Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.02em;
+}
+.get{background:#e8f4ff;color:#0b5ea8;border:1px solid #c9e3fb}
+.post{background:#e8f8ef;color:#0d6b42;border:1px solid #c8ebd8}
+.put{background:#fff4e5;color:#9a5b00;border:1px solid #f2d7ac}
+.patch{background:#f1efff;color:#5b46a4;border:1px solid #dcd5f5}
+.delete{background:#fdecec;color:#a51d1d;border:1px solid #f4caca}
+.tag{
+  display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;
+  background:#eef3f8;border:1px solid #dce6ef;color:#405a71;white-space:nowrap;
+}
+.tag.green{background:#eaf8f0;border-color:#c9e9d7;color:#0f6b43}
+.tag.amber{background:#fff7e8;border-color:#f1ddb2;color:#7a5608}
+.tag.red{background:#fdeeee;border-color:#f3cccc;color:#9d2424}
+.tag.blue{background:#edf6ff;border-color:#cee3f7;color:#0b568f}
+.callout{display:flex;gap:12px;padding:13px 16px;border:1px solid;border-radius:10px;margin:15px 0;font-size:13.2px;line-height:1.75}
+.callout .ico{font-family:Consolas,monospace;font-weight:800;font-size:13px;flex:0 0 auto;margin-top:1px}
+.callout.info{background:#f1f7fd;border-color:#cfe2f5;color:#1e4f78}
+.callout.warn{background:#fff8eb;border-color:#f0d8a7;color:#74500b}
+.callout.success{background:#eefaf4;border-color:#c7e9d8;color:#135d40}
+.callout.danger{background:#fdf1f1;border-color:#f0cccc;color:#82201a}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0 19px}
+.flow-step{position:relative;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:13px 13px 12px}
+.flow-step .num{
+  display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;
+  background:#0f6370;color:#fff;font-family:Consolas,monospace;font-size:10.5px;margin-bottom:7px;
+}
+.flow-step b{display:block;font-size:13px;color:#1b344b;margin-bottom:3px;line-height:1.45}
+.flow-step p{font-size:12px;line-height:1.58;color:#65778a;margin:0}
+.flow-step:after{content:"→";position:absolute;right:-9px;top:46%;font-family:Consolas,monospace;color:#a3b4c3;font-size:13px}
+.flow-step:last-child:after{display:none}
+.arch{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:17px;margin:15px 0 18px}
+.arch-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.arch-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.arch-card{background:#fff;border:1px solid #dce6ef;border-radius:9px;padding:11px 13px;font-size:12px;line-height:1.55}
+.arch-card b{display:block;color:#1a334b;font-size:12.8px;margin-bottom:1px}
+.arch-card span{color:#6a7d90;font-size:11.5px}
+.arch-bar{
+  background:#0b2a45;color:#d7e7f2;border-radius:8px;padding:9px 12px;
+  text-align:center;font-family:Consolas,monospace;font-size:10.8px;letter-spacing:.02em;margin:9px 0;
+}
+.arch-arrow{text-align:center;color:#8095a8;font-size:10.5px;font-family:Consolas,monospace;margin:5px 0}
+.arch-data .arch-card{background:#eef7f5;border-color:#cee5e1}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:13px 0}
+.mini-card{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:15px 16px}
+.mini-card h4{margin:0 0 5px;font-size:13.5px;color:#1b344b}
+.mini-card p{font-size:12.6px;line-height:1.68;margin:4px 0;color:#53667a}
+.mini-card ul{margin:5px 0 0 18px;font-size:12.6px;color:#53667a}
+.mini-card li{margin:3px 0}
+.relation-line{
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  background:#f8fafc;border:1px solid var(--line);border-left:4px solid #0f766e;
+  border-radius:7px;padding:9px 12px;margin:7px 0;font-size:12px;line-height:1.7;
+}
+.relation-line b{color:#0b4a6f;font-weight:600}
+.relation-line .arrow{color:#c27803;font-family:Consolas,monospace;font-weight:700;padding:0 1px}
+.chip{display:inline-block;background:#fff;border:1px solid #d7e2ec;border-radius:5px;padding:0 5px;font-family:Consolas,monospace;font-size:11px;color:#274b68;white-space:nowrap}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13px;margin:9px 0}
+.kv dt{color:#6d7f93}
+.kv dd{margin:0;color:#3d4d61}
+.tree{margin-top:9px}
+.tree code{color:#d7e3f1}
+.small{font-size:12px;color:#718396}
+.dim{color:#7d8fa2}
+.footer{color:#718396;font-size:11.8px;line-height:1.8;padding:22px 4px 0;border-top:1px solid var(--line);margin-top:25px}
+.footer b{color:#40566c}
+@media (max-width:1120px){
+  .hero-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow-step:nth-child(2n):after{display:none}
+}
+@media (max-width:860px){
+  .shell{display:block}
+  .sidebar{position:relative;height:auto;padding:17px 14px 13px}
+  .brand{padding-bottom:14px}
+  .nav{display:flex;flex-wrap:wrap;gap:3px;padding-top:11px}
+  .nav-label{display:none}
+  .nav a{font-size:11.5px;padding:5px 7px;border-left:0;border-bottom:2px solid transparent}
+  .nav a.active{border-left:0;border-bottom-color:#2dd4bf}
+  .nav .num{display:none}
+  .sidebar-foot{display:none}
+  .hero{padding:34px 21px 27px}
+  .hero h1{font-size:33px}
+  .hero .lead{font-size:14px}
+  .content{padding:16px 13px 46px}
+  .section{padding:22px 17px;border-radius:13px}
+  .section-head{display:block}
+  .section-no{display:inline-block;margin-bottom:8px}
+  .section-head h2{font-size:22px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .arch-row,.arch-row.two{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}
+  .flow-step:after{display:none}
+  .kv{grid-template-columns:1fr}
+  .hero-meta div{flex:1 1 140px}
+}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .sidebar,.progress{display:none!important}
+  .shell{display:block}
+  .hero{background:#0b2a45!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;padding:24px}
+  .content{max-width:none;padding:0}
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow-step:nth-child(2n):after{display:none}
+  .two-col{grid-template-columns:1fr 1fr}
+  .arch-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .arch-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kv{grid-template-columns:140px 1fr}
+  table{min-width:0;font-size:9.5pt}
+  th,td{padding:6px 7px}
+  .section{box-shadow:none;border-color:#c9d4df;break-inside:auto;page-break-inside:auto;margin:12px 0;padding:18px 20px}
+  .section-head{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+  .section h3{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  .table-wrap{break-inside:auto;page-break-inside:auto}
+  .table-wrap thead{display:table-header-group}
+  pre,.flow,.arch,.callout{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">TC</div>
+      <div><b>TeamCollab</b><span>开发文档 · AS-BUILT</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-label">CONTENTS</div>
+      <a href="#scope"><span class="num">00</span><span>阅读说明与范围</span></a>
+      <a href="#background"><span class="num">01</span><span>项目背景</span></a>
+      <a href="#features"><span class="num">02</span><span>功能清单</span></a>
+      <a href="#architecture"><span class="num">03</span><span>技术架构与实现</span></a>
+      <a href="#packages"><span class="num">04</span><span>前后端分包与结构</span></a>
+      <a href="#logic"><span class="num">05</span><span>核心业务逻辑</span></a>
+      <a href="#database"><span class="num">06</span><span>数据库设计</span></a>
+      <a href="#api"><span class="num">07</span><span>接口设计</span></a>
+      <a href="#setup"><span class="num">08</span><span>环境初始化与编码流程</span></a>
+      <a href="#testing"><span class="num">09</span><span>测试流程</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      代码基线 <code>b0fdb75</code><br>
+      文档生成时 HEAD <code>3e7a0da</code><br>
+      2026-12-03 · 仅描述当前实装
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero" id="top">
+      <div class="hero-inner">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">AS-BUILT DOCUMENT · V1.0 · 2026.12.03</div>
+            <h1>TeamCollab<br><em>开发文档</em></h1>
+            <p class="lead">
+              一个面向小团队的多租户协作系统：把项目、任务、计划、项目群聊、通知、客服工单和套餐订单放进同一套租户边界里。
+              本文只描述当前分支中<strong>真实可运行、页面可达、数据库有数据链路</strong>的实现，不把规划写成现状。
+            </p>
+            <div class="hero-meta">
+              <div>后端<b>JDK 17 · Spring Boot 3.5.16</b></div>
+              <div>前端<b>Vue 3.5 · Vite · Element Plus</b></div>
+              <div>数据<b>MySQL 8 · Redis 7</b></div>
+              <div>架构<b>模块化单体 · 三 Maven 模块</b></div>
+            </div>
+          </div>
+          <aside class="scope-card">
+            <div class="scope-label">SCOPE / 本文口径</div>
+            <p><b>范围收口：</b>以当前路由、Controller、Mapper XML 和 <code>teamcollab</code> 库为准。</p>
+            <ul>
+              <li>只写已开放页面与主链路</li>
+              <li>只列实际使用的核心表</li>
+              <li>不写部署运维、扩容与上云</li>
+              <li>不把“保留接口/历史表”算成当前功能</li>
+            </ul>
+            <div class="scope-sign">REPO: LingXI5499/TeamCollab<br>BRANCH: feat/line2-project-chat-permissions</div>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="kpi-grid">
+        <div class="kpi"><b>1</b><span>演示租户</span><small>星舟科技 · 20 席</small></div>
+        <div class="kpi"><b>12</b><span>团队成员</span><small>1 组长 + 11 成员</small></div>
+        <div class="kpi"><b>9</b><span>项目</span><small>26 条项目成员关系</small></div>
+        <div class="kpi"><b>17</b><span>任务</span><small>12 条任务事件</small></div>
+        <div class="kpi"><b>90</b><span>权限码</span><small>平台 36 / 租户 29 / 项目 25</small></div>
+        <div class="kpi"><b>45</b><span>核心表</span><small>库中保留 81 张</small></div>
+      </div>
+
+      <section class="section" id="scope">
+        <div class="section-head">
+          <div class="section-no">00</div>
+          <div><div class="eyebrow">READING BOUNDARY</div><h2>阅读说明与范围边界</h2><p class="sub">先把“现在有什么”说清楚，后面的设计才不会失真。</p></div>
+        </div>
+        <p>
+          这份文档是<strong>实现说明（as-built）</strong>，不是需求白皮书。判断一个能力是否算“已实现”，采用三个条件：前端路由或页面可达、后端接口可调用、数据库中对应的主链路可读写。只有后端残留 Controller、但页面已经下线的模块，本文归入“保留能力”，不计入当前功能清单。
+        </p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>本文回答什么</h4>
+            <ul>
+              <li>项目为什么做成“一个团队一个租户”</li>
+              <li>当前页面到底能完成哪些业务动作</li>
+              <li>代码如何分层、前后端如何分包</li>
+              <li>登录、权限、项目、任务、群聊、工单、订单怎么跑</li>
+              <li>用到了哪些表、表和表之间怎么关联</li>
+              <li>本地如何初始化、编码、测试</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>本文不回答什么</h4>
+            <ul>
+              <li>服务器、域名、Nginx、Docker 部署与运维</li>
+              <li>未开放的模板、阶段验收、文件/文档协同</li>
+              <li>退款、发票、对账、催收的产品流程</li>
+              <li>完整周计划编制、审批与锁定</li>
+              <li>压测、容量规划、生产监控告警</li>
+              <li>把“数据库里存在的表”全部当成已用功能</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>0.1 当前版本明确收口</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:30%">范围</th><th>当前事实</th><th style="width:18%">处理方式</th></tr></thead>
+            <tbody>
+              <tr><td>页面范围</td><td>登录/邀请、工作台、项目、任务看板、计划、团队成员、项目群聊、通知、客服工单、订单、平台运营与平台 RBAC、账号安全。</td><td><span class="tag green">写入本文</span></td></tr>
+              <tr><td>项目创建</td><td>两步向导：项目信息 → 负责人；<strong>不选模板、不生成阶段</strong>，创建后直接进入任务看板。</td><td><span class="tag green">按现状写</span></td></tr>
+              <tr><td>任务</td><td>页面只保留<strong>待办 / 进行中 / 已完成</strong>三列；BOSS 创建、编辑、改派、删除；成员只看自己的任务并更新状态。</td><td><span class="tag green">按现状写</span></td></tr>
+              <tr><td>计划</td><td>周/日计划是<strong>读取视图</strong>：周计划按项目汇总，日计划按任务截止日期落到每天；页面不提供创建、发布、审批。</td><td><span class="tag amber">只写读侧</span></td></tr>
+              <tr><td>后端保留能力</td><td>阶段、任务完成条件、任务依赖、项目申请、只读授权、退款/发票/对账/催收、文件/文档等仍有 Controller 或表。</td><td><span class="tag amber">保留，不算当前功能</span></td></tr>
+              <tr><td>部署运维</td><td>当前只覆盖本机开发与演示启动，不包含生产部署方案。</td><td><span class="tag red">不写</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>0.2 当前演示数据基线</h3>
+        <p>以下数字来自当前 <code>teamcollab</code> 库，用于说明“这套文档对应的真实数据规模”，不是产品指标。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>数据对象</th><th>数量</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>tenant</code></td><td>1</td><td>星舟科技，状态 ACTIVE，20 席，已用 12 席</td></tr>
+              <tr><td><code>tenant_member</code></td><td>12</td><td>1 个 OWNER、11 个 MEMBER，全部 ACTIVE</td></tr>
+              <tr><td><code>project</code> / <code>project_member</code></td><td>9 / 26</td><td>9 个项目；项目成员关系 26 条，负责人 9 条</td></tr>
+              <tr><td><code>task</code> / <code>task_event</code></td><td>17 / 12</td><td>任务主表与任务事件时间线</td></tr>
+              <tr><td><code>chat_channel</code> / <code>chat_message</code></td><td>3 / 4</td><td>3 个项目群频道，4 条消息</td></tr>
+              <tr><td><code>support_ticket</code> / <code>subscription_order</code></td><td>4 / 3</td><td>工单与订单演示数据</td></tr>
+              <tr><td><code>permission</code> / <code>outbox_event</code></td><td>90 / 22</td><td>三域权限目录；事务消息表</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <div class="ico">!</div>
+          <div><b>不要把“表存在”当成“功能已实现”。</b> 库中保留 81 张表，但当前页面主链路实际依赖的核心表约 45 张。阶段、完成条件、依赖、文件、文档、退款、发票、对账、催收等表或 Controller 属于历史/扩展能力，本文只在“保留表”中点到为止。</div>
+        </div>
+      </section>
+
+      <section class="section" id="background">
+        <div class="section-head">
+          <div class="section-no">01</div>
+          <div><div class="eyebrow">CONTEXT</div><h2>项目背景</h2><p class="sub">为什么不是“又一个任务看板”，而是带租户、权限和商业闭环的协作系统。</p></div>
+        </div>
+
+        <h3>1.1 问题与场景</h3>
+        <p>
+          小团队的协作工具通常死在两个极端：要么是“一个团队一套独立部署”，账号、数据、升级各管各的，平台方无法统一运营；要么是“所有人一个大工作区”，项目之间、团队之间靠自觉隔离，权限一复杂就只能堆角色。TeamCollab 选择中间路线：<strong>共享一套应用和数据库，用 <code>tenant_id</code> 做行级隔离；每个团队一个租户，团队内再按项目划分协作边界。</strong>
+        </p>
+        <p>
+          当前版本面向的是 10～20 人规模的小团队：组长负责建项目、派任务、买套餐；成员负责推进自己的任务、看本周计划、在项目群里沟通；平台方负责开通租户、处理工单、维护平台账号与权限。系统不追求大而全，而是把“项目—任务—计划—沟通—服务—订阅”这条最短闭环跑通。
+        </p>
+
+        <h3>1.2 三个域，三层身份</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:17%">域</th><th style="width:23%">身份</th><th>能做什么</th><th style="width:22%">不能做什么</th></tr></thead>
+            <tbody>
+              <tr><td>平台域</td><td><code>PLATFORM_SUPER_ADMIN</code><br><code>PLATFORM_SUPPORT</code></td><td>租户开通/停用、订单查询、平台账号、角色/权限/菜单、客服工单台、操作/审计日志。</td><td>不能进入租户项目、不能读团队任务正文；平台身份不能授予租户成员。</td></tr>
+              <tr><td>租户域</td><td><code>TENANT_OWNER</code>（组长）<br><code>TENANT_MEMBER</code>（成员）</td><td>组长管成员、项目、订单、工单；成员参与项目、处理自己的任务、看计划、群聊、通知。</td><td>成员不能建项目、不能改他人任务、不能看团队账单的支付操作；租户身份不能进平台后台。</td></tr>
+              <tr><td>项目域</td><td><code>PROJECT_LEAD</code><br><code>PROJECT_MEMBER</code></td><td>项目内角色与权限，跟着项目走；一个用户可在不同项目担任不同角色。</td><td>项目角色不跨项目、不跨租户；不能替代团队身份做平台级操作。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">说明：数据库里还能看到 <code>TENANT_ADMIN</code>、<code>TENANT_VIEWER</code>、<code>PROJECT_VIEWER</code> 等历史角色行，但当前创建流程和页面只使用组长/成员、项目负责人/项目成员两套口径，历史角色不再分配。</p>
+
+        <h3>1.3 本期目标</h3>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>能登录、能进团队</b><p>账号密码登录、邀请链接接受、租户席位与访问门槛校验。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>能建项目、能派任务</b><p>组长建项目，负责人自动入项目；任务三态看板与成员数据范围。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>能看见节奏</b><p>工作台、周/日计划、逾期提醒、项目进度与未读通知。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>能协作、能服务</b><p>项目群聊、站内通知、租户工单与平台客服处理。</p></div>
+          <div class="flow-step"><span class="num">05</span><b>能开通、能付费</b><p>平台开租户，组长购买固定 TEAM 套餐，支付后权益生效。</p></div>
+          <div class="flow-step"><span class="num">06</span><b>能管住边界</b><p>三域 RBAC、租户头、项目头、审计日志与数据范围校验。</p></div>
+          <div class="flow-step"><span class="num">07</span><b>能本地跑起来</b><p>数据库脚本、一键启动、演示账号、可重复的测试路径。</p></div>
+          <div class="flow-step"><span class="num">08</span><b>不把摊子铺大</b><p>模板、阶段验收、文件/文档、退款发票等不在本期页面范围。</p></div>
+        </div>
+
+        <h3>1.4 非目标与关键假设</h3>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>非目标</h4>
+            <ul>
+              <li>不做微服务拆分，不做多库分片</li>
+              <li>不做项目模板与阶段验收的前端</li>
+              <li>不做完整周计划编制/审批流</li>
+              <li>不接真实支付渠道，演示支付为 mock</li>
+              <li>不做文件、协作文档、审计导出</li>
+              <li>不做退款、发票、对账、催收页面</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>关键假设</h4>
+            <ul>
+              <li>一个团队对应一个租户，当前演示租户固定为 <code>1</code></li>
+              <li>小团队项目默认对全团队可见，所有在职成员自动成为项目成员</li>
+              <li>项目负责人是项目内最高业务角色，任务派发以其为准</li>
+              <li>成员的任务数据范围按“负责人 = 当前成员”收敛</li>
+              <li>平台账号不进入租户业务数据，跨租户查询走平台专用接口</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-head">
+          <div class="section-no">02</div>
+          <div><div class="eyebrow">FEATURE MAP</div><h2>功能清单</h2><p class="sub">按“用户能看到的页面 + 实际能完成的动作”列，不按后端类名堆功能。</p></div>
+        </div>
+
+        <h3>2.1 功能地图</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:15%">功能域</th><th style="width:20%">页面 / 入口</th><th>当前实际行为</th><th style="width:15%">主要角色</th></tr></thead>
+            <tbody>
+              <tr><td>认证与账号</td><td><code>/login</code>、<code>/invite/:token</code>、<code>/settings/security</code>、<code>/settings/sessions</code></td><td>密码登录、邀请接受、登录设备列表与下线、改密、绑定邮箱/手机号、TOTP。</td><td>全部</td></tr>
+              <tr><td>工作台</td><td><code>/workbench</code></td><td>组长看全租户任务看板、本周进度、我的任务、本周计划、今日安排、项目进度、未读通知、逾期提醒；成员看自己的聚合视图。</td><td>组长 / 成员</td></tr>
+              <tr><td>项目</td><td><code>/projects</code>、<code>/projects/create</code></td><td>项目总览/我的项目、全部项目、搜索与状态筛选；两步创建（信息 → 负责人），创建后自动拉入全部在职成员。</td><td>组长</td></tr>
+              <tr><td>任务</td><td><code>/tasks</code></td><td>三列看板（待办/进行中/已完成）；组长新建、编辑、改派、删除、查看全部项目任务；成员只看自己的任务并更新状态。</td><td>组长 / 成员</td></tr>
+              <tr><td>计划</td><td><code>/plans</code></td><td>周/日计划读取视图，默认今天；周计划按项目汇总，日计划按任务截止日期落到每天；任务详情只读。</td><td>组长 / 成员</td></tr>
+              <tr><td>团队成员</td><td><code>/team/members</code></td><td>成员列表、席位、项目数、待接受邀请；邀请（7 天链接）、编辑姓名/手机/部门、停用/启用、移除；OWNER 不可操作。</td><td>组长</td></tr>
+              <tr><td>项目群聊</td><td><code>/chat</code></td><td>项目群频道、历史消息、发送、撤回、已读游标、未读角标、会话搜索、成员列表；REST 落库 + WebSocket 收新消息。</td><td>项目成员</td></tr>
+              <tr><td>通知中心</td><td><code>/notices</code></td><td>通知列表、未读数、单条已读、全部已读。</td><td>全部登录用户</td></tr>
+              <tr><td>客服工单</td><td><code>/support</code></td><td>租户提交工单、查看详情、补充回复、关闭自己的工单；分类、优先级、状态。</td><td>租户成员 / 组长</td></tr>
+              <tr><td>订单</td><td><code>/billing/orders</code></td><td>当前套餐、历史订单、待支付订单支付；固定 TEAM 套餐 ¥200 / 30 天 / 20 席；组长可开通/续费/支付，成员只读。</td><td>组长 / 成员</td></tr>
+              <tr><td>平台租户</td><td><code>/platform/tenants</code></td><td>租户列表、统计、详情、开通、编辑、停用/启用；开通后生成 BOSS 激活邀请。</td><td>平台超管 / 客服</td></tr>
+              <tr><td>平台订单</td><td><code>/platform/orders</code></td><td>平台侧订单查询、代下单、关闭未支付订单。</td><td>平台超管 / 客服</td></tr>
+              <tr><td>平台账号</td><td><code>/platform/admins</code>、<code>/platform/support-accounts</code></td><td>平台账号与客服账号列表、创建、编辑、状态、角色分配、超管转让。</td><td>平台超管</td></tr>
+              <tr><td>平台 RBAC</td><td><code>/platform/roles</code>、<code>/platform/permissions</code>、<code>/platform/menus</code></td><td>平台角色、权限目录、菜单树；角色绑定权限和菜单；权限码按域维护。</td><td>平台超管</td></tr>
+              <tr><td>平台工单台</td><td><code>/platform/tickets</code></td><td>跨租户工单列表、筛选、分配客服、回复、解决、关闭。</td><td>平台超管 / 客服</td></tr>
+              <tr><td>平台日志</td><td><code>/platform/operation-logs</code>、<code>/platform/audit-logs</code></td><td>操作日志与审计日志两套查询视图，支持分页与条件筛选。</td><td>平台超管 / 客服（只读）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2.2 关键页面不是“摆设”</h3>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>工作台：按身份分叉</h4>
+            <p>同一路径 <code>/workbench</code>，组长和成员看到的不是同一套数据。组长的聚合包含全租户任务看板（总数、逾期、完成率）、本周进度和项目进度；成员的数据由后端按 <code>tenant_member_id</code> 收敛，页面不会出现别人的任务。</p>
+            <p>工作台一次并行取三类数据：工作台聚合、未读数、项目进度。项目进度是增强信息，权限不足时留空，不影响主体。</p>
+          </div>
+          <div class="mini-card">
+            <h4>任务看板：只做三列</h4>
+            <p>页面列固定为 <code>TODO / DOING / DONE</code>，不展示阶段泳道。新建任务表单只有：项目（页头选择）、标题、负责人、优先级、截止日期、预估工时、任务说明。</p>
+            <p>成员只能在“我的任务”范围内改状态；组长可以跨项目看全部任务。任务有 <code>version</code> 乐观锁，状态更新携带版本号，避免并发覆盖。</p>
+          </div>
+          <div class="mini-card">
+            <h4>项目群聊：REST 是真相源</h4>
+            <p>发送消息先 <code>POST /api/channels/{id}/messages</code> 落库，再由 outbox 投递到 MQ，消费端通过 Redis Pub/Sub 广播到各实例，最后推给 WebSocket 订阅者。断线重连后用 REST 拉历史，消息不会因为 WS 掉线而丢失。</p>
+          </div>
+          <div class="mini-card">
+            <h4>平台运营：只读元数据</h4>
+            <p>平台租户页的文案明确写了“只看运营元数据与席位，不读团队任务、文档正文”。平台侧的能力集中在开通、停用、订单、账号、RBAC、工单和日志，不是超级管理员随便进租户看数据。</p>
+          </div>
+        </div>
+
+        <h3>2.3 明确不在当前页面范围</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:24%">能力</th><th>当前状态</th><th style="width:24%">为什么不写进功能清单</th></tr></thead>
+            <tbody>
+              <tr><td>项目模板</td><td>后端仍有模板查询/平台模板接口，项目创建已传 <code>templateId=null</code></td><td>新建项目向导没有模板选择，模板不参与当前主流程</td></tr>
+              <tr><td>阶段与验收</td><td><code>project_phase</code> 仍有历史数据，任务创建把 <code>phaseId</code> 置空</td><td>页面已取消阶段与完成条件，不把阶段验收算作当前功能</td></tr>
+              <tr><td>任务完成条件 / 依赖</td><td>后端保留提交、验收、依赖、阻塞等接口与表</td><td>当前看板只做三态更新，不暴露条件勾选与依赖配置</td></tr>
+              <tr><td>完整周计划 CRUD</td><td><code>week_plan</code> / <code>plan_item</code> 有数据，页面只读</td><td>计划页不提供创建、发布、日计划生成与提交</td></tr>
+              <tr><td>项目/团队角色配置页</td><td><code>/projects/:id/roles</code>、<code>/team/roles</code> 均重定向</td><td>底层 RBAC 仍在，但当前页面不开放配置入口</td></tr>
+              <tr><td>文件 / 协作文档</td><td>后端有 file/doc 模块与表，前端路由未挂载</td><td>不属于本期演示链路</td></tr>
+              <tr><td>退款 / 发票 / 对账 / 催收</td><td>后端保留 Controller 与表，平台菜单不展示</td><td>MVP 只做套餐订单与支付，不做退款开票</td></tr>
+              <tr><td>审计导出 / 租户注销</td><td>后端有导出与 offboarding 接口</td><td>页面未开放，不写入当前功能</td></tr>
+              <tr><td>SLA / 只读授权 / 满意度</td><td>工单表有字段，当前页面不做 SLA 看板与授权流程</td><td>工单只做提交、回复、分配、解决、关闭</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout info">
+          <div class="ico">i</div>
+          <div><b>功能清单的验收口径：</b>以页面能完成的动作和接口返回为准。比如“项目创建”只验收“信息 + 负责人 + 自动成员”，不验收“选模板/生成阶段”；“任务”只验收三态流转，不验收“条件勾选后提交验收”。</div>
+        </div>
+      </section>
+
+      <section class="section" id="architecture">
+        <div class="section-head">
+          <div class="section-no">03</div>
+          <div><div class="eyebrow">ARCHITECTURE</div><h2>技术架构与实现</h2><p class="sub">单应用、三模块、前后端分离；复杂度放在权限、租户隔离和异步消息，而不是服务拆分。</p></div>
+        </div>
+
+        <h3>3.1 总体架构</h3>
+        <div class="arch">
+          <div class="arch-row">
+            <div class="arch-card"><b>浏览器 / Vue SPA</b><span>Vue Router · Pinia · Element Plus · Axios</span></div>
+            <div class="arch-card"><b>REST 请求</b><span><code>/api/**</code> · JSON · Bearer Token</span></div>
+            <div class="arch-card"><b>WebSocket</b><span><code>/ws/chat?token=...</code> · 只收推送</span></div>
+          </div>
+          <div class="arch-arrow">HTTP / WS ↓</div>
+          <div class="arch-bar">JwtAuthenticationFilter · TenantHeaderInterceptor · ProjectContextInterceptor · GlobalExceptionHandler</div>
+          <div class="arch-row">
+            <div class="arch-card"><b>Controller</b><span>按模块分包，REST 契约与权限注解</span></div>
+            <div class="arch-card"><b>Service 接口 + Impl</b><span>业务规则、事务、数据范围、状态机</span></div>
+            <div class="arch-card"><b>Mapper + XML</b><span>MyBatis-Plus · 显式列名 · 租户 SQL 注入</span></div>
+          </div>
+          <div class="arch-row" style="margin-top:9px">
+            <div class="arch-card"><b>RBAC / 菜单</b><span>三域权限、Redis 缓存、版本失效</span></div>
+            <div class="arch-card"><b>Outbox / 消息</b><span>业务事务写事件，异步投递</span></div>
+            <div class="arch-card"><b>审计 / 日志</b><span>operation_log · login_log · traceId</span></div>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-row arch-data">
+            <div class="arch-card"><b>MySQL 8</b><span>共享库 · tenant_id 行级隔离 · 45 张核心表</span></div>
+            <div class="arch-card"><b>Redis 7</b><span>Token 黑名单 · 登录失败计数 · RBAC 缓存 / 版本</span></div>
+            <div class="arch-card"><b>RabbitMQ（可选）</b><span>当前一键启动用进程内 memory 模式，保留 Rabbit 模式</span></div>
+          </div>
+        </div>
+
+        <h3>3.2 技术选型</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">层</th><th style="width:28%">技术</th><th>在当前项目中的用途</th></tr></thead>
+            <tbody>
+              <tr><td>后端运行时</td><td>JDK 17 / Spring Boot 3.5.16</td><td>单体应用，内嵌 Tomcat，统一 REST 与 JSON。</td></tr>
+              <tr><td>安全</td><td>Spring Security 6.5 / JJWT 0.11.5</td><td>JWT 认证过滤器、BCrypt 密码、接口权限注解、401/403 统一处理。</td></tr>
+              <tr><td>数据访问</td><td>MyBatis-Plus 3.5.7 / MySQL 8</td><td>Mapper + XML；租户拦截器自动追加 <code>tenant_id</code>；分页上限 100。</td></tr>
+              <tr><td>缓存与会话</td><td>Redis 7 / Lettuce</td><td>refresh token 索引、access token 黑名单、登录失败计数、RBAC 权限缓存、群聊 Pub/Sub。</td></tr>
+              <tr><td>消息</td><td>RabbitMQ（可选）/ 进程内 memory</td><td>outbox 事件投递；本地没有 broker 时用 memory 模式保证演示可跑。</td></tr>
+              <tr><td>前端</td><td>Vue 3.5 / Vite 6 / Element Plus / Pinia / Vue Router</td><td>SPA、路由守卫、权限菜单、统一请求封装、页面四态。</td></tr>
+              <tr><td>实时</td><td>原生 WebSocket</td><td>群聊下行推送；上行仍走 REST，保证落库、幂等与审计。</td></tr>
+              <tr><td>构建</td><td>Maven（后端）/ npm + vue-tsc（前端）</td><td>后端三模块聚合；前端类型检查后 Vite 构建。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3.3 后端关键实现</h3>
+        <h4>认证：JWT + 会话表 + Redis 黑名单</h4>
+        <p>
+          登录成功后签发 access token（2 小时）与 refresh token（30 天）。refresh token 的 SHA-256 哈希写入 <code>user_session</code>，刷新时轮换 refresh token，旧 token 立即失效。登出或管理员强制下线时，会话置为撤销，同时把当前 access token 的 <code>jti</code> 写入 Redis 黑名单，直到自然过期。平台账号与租户账号用 <code>principalType</code> 区分，平台账号不携带租户身份。
+        </p>
+
+        <h4>多租户：共享库 + 行级隔离</h4>
+        <p>
+          所有租户业务表带 <code>tenant_id</code>。MyBatis-Plus 的 <code>TenantLineInnerInterceptor</code> 在 SQL 上自动追加 <code>tenant_id = ?</code>；平台级表（无 <code>tenant_id</code> 或允许为空）在 <code>application.yml</code> 的 <code>teamcollab.tenant.ignore-tables</code> 中声明，由 Service 层显式做平台范围查询。请求进入时，<code>TenantHeaderInterceptor</code> 解析 <code>X-Tenant-Id</code>：如果 Token 已带租户而请求头写了另一个租户，直接 403；平台账号不走租户头强制校验。
+        </p>
+
+        <h4>权限：三域权限集合，项目上下文按需合并</h4>
+        <p>
+          <code>RbacServiceImpl</code> 同时实现 <code>PermissionLoader</code>。平台账号加载平台权限；租户成员加载团队权限；请求带 <code>X-Project-Id</code> 时，<code>ProjectContextInterceptor</code> 先校验“是项目成员”，再把项目角色权限并入当前请求。租户组长对租户内全部项目有兜底管理权，不要求先被加入项目；普通成员不是项目成员则直接拒绝。权限集合按租户版本号缓存，角色/菜单变更时递增版本，缓存自然失效。
+        </p>
+
+        <h4>数据访问：Controller → Service 接口 → Impl → Mapper XML</h4>
+        <p>
+          Controller 只做契约与参数校验；业务规则、状态机、事务、审计在 Service 实现类；Mapper 接口只声明方法，SQL 全部写在 <code>resources/mapper/{module}/XxxMapper.xml</code>。禁止 <code>SELECT *</code>，列名显式；列表分页上限 100；任务表用 <code>version</code> 做乐观锁。
+        </p>
+
+        <h4>异步：outbox 保证“业务落库”和“事件投递”不分裂</h4>
+        <p>
+          聊天消息、订单支付通知等场景，业务写入与 <code>outbox_event</code> 写入在同一本地事务；<code>OutboxRelayJob</code> 异步投递到 MQ。消费端按事件 ID 做幂等。当前一键启动默认 memory 模式，没有 RabbitMQ 也能演示；切到 Rabbit 模式时不需要改业务代码。
+        </p>
+
+        <h3>3.4 前端关键实现</h3>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>统一请求出口</h4>
+            <p><code>src/api/http.ts</code> 是唯一 Axios 实例：注入 <code>Authorization</code>、<code>X-Tenant-Id</code>、<code>X-Trace-Id</code>，只对项目域接口注入 <code>X-Project-Id</code>。401 时单飞刷新 token，其他请求排队重放；403 不踢人，交给页面提示。</p>
+          </div>
+          <div class="mini-card">
+            <h4>路由守卫 + 菜单</h4>
+            <p>路由 <code>meta.perm</code> 声明页面级权限，守卫从 <code>permissionStore</code> 取当前权限集合；没权限跳 <code>/403</code>。登录后按 <code>/users/me/menus</code> 渲染侧栏，菜单只负责导航可见性，真正授权仍由后端权限码兜底。</p>
+          </div>
+          <div class="mini-card">
+            <h4>租户访问门槛</h4>
+            <p>登录返回 <code>tenantAccess</code>；租户停用、无订阅、订阅过期时，组长被引导到订单页，成员进入 <code>/tenant-blocked</code>。这让“没付费”成为明确产品状态，而不是接口随机 403。</p>
+          </div>
+          <div class="mini-card">
+            <h4>页面四态</h4>
+            <p>列表页统一处理 loading / empty / error / success；错误用页面内提示，不用 <code>alert</code>。任务看板、成员列表、工单、订单都遵循同一套交互节奏。</p>
+          </div>
+        </div>
+
+        <h3>3.5 架构取舍（真实而非理想化）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:22%">决策</th><th>当前做法</th><th style="width:26%">代价 / 边界</th></tr></thead>
+            <tbody>
+              <tr><td>模块化单体</td><td>一个 Spring Boot 应用，三 Maven 模块，按业务模块分三层包。</td><td>部署简单、事务简单；横向扩容和独立发布能力有限。</td></tr>
+              <tr><td>共享库多租户</td><td>单库 + <code>tenant_id</code> 行级隔离，平台表忽略租户拦截。</td><td>开发效率高；大租户隔离与跨库扩展需要后续演进。</td></tr>
+              <tr><td>无物理外键</td><td>表间关系由应用层保证，数据库有唯一索引与校验脚本。</td><td>写入灵活；孤儿数据要靠测试与巡检发现。</td></tr>
+              <tr><td>MVP 支付</td><td><code>POST /billing/orders/{orderNo}/pay</code> 走 mock 支付，直接结算并授予权益。</td><td>能演示完整订单链路；真实渠道回调、退款、对账不在本期页面。</td></tr>
+              <tr><td>计划只读</td><td>周/日计划页面读取既有数据，日视图按任务截止日期展示。</td><td>能看到节奏；不承担计划编制、发布、审批的完整闭环。</td></tr>
+              <tr><td>MQ 可降级</td><td>默认 memory 模式，保留 RabbitMQ 模式与 outbox 表。</td><td>本机演示不依赖 broker；生产消息可靠性需切回 Rabbit 并做好运维。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="packages">
+        <div class="section-head">
+          <div class="section-no">04</div>
+          <div><div class="eyebrow">CODE LAYOUT</div><h2>前后端分包与结构</h2><p class="sub">先分层、再分模块；一个业务模块在 Controller、Service、Mapper 三处同名，资源 XML 也同名。</p></div>
+        </div>
+
+        <h3>4.1 后端三 Maven 模块</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:22%">模块</th><th style="width:30%">固定包结构</th><th>职责</th></tr></thead>
+            <tbody>
+              <tr><td><code>teamcollab-common</code></td><td><code>constant / context / enums / exception / json / properties / result / utils</code></td><td>无业务语义的公共能力：统一返回、错误码、JWT 工具、上下文、序列化、配置属性。</td></tr>
+              <tr><td><code>teamcollab-pojo</code></td><td><code>entity / dto / vo</code></td><td>纯数据对象：数据库实体、入参 DTO、出参 VO；不依赖 Service。</td></tr>
+              <tr><td><code>teamcollab-service</code></td><td>三层 <code>controller / service / mapper</code> + 横切包</td><td>业务实现、事务、权限、拦截器、定时任务、MQ 监听、WebSocket。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4.2 后端目录</h3>
+        <pre class="tree"><code>backend/
+├─ pom.xml                         <span class="c"># 父 POM：三模块聚合 + 依赖版本管理</span>
+├─ teamcollab-common/
+│  └─ src/main/java/com/teamcollab/
+│     ├─ constant/                 <span class="c"># AuthConstant / RedisKeyConstant / PermissionConstant</span>
+│     ├─ context/                  <span class="c"># TenantContext / UserContext / LoginUser</span>
+│     ├─ enums/                    <span class="c"># ResultCode / 通用状态</span>
+│     ├─ exception/                <span class="c"># BusinessException / AuthException / TenantException</span>
+│     ├─ json/                     <span class="c"># LongToStringSerializer 等</span>
+│     ├─ properties/               <span class="c"># JwtProperties / TenantProperties</span>
+│     ├─ result/                   <span class="c"># Result&lt;T&gt; / PageResult&lt;T&gt;</span>
+│     └─ utils/                    <span class="c"># JwtUtil / IdGenerator / 脱敏工具</span>
+├─ teamcollab-pojo/
+│  └─ src/main/java/com/teamcollab/
+│     ├─ entity/                   <span class="c"># 与表对应</span>
+│     ├─ dto/                      <span class="c"># 入参</span>
+│     └─ vo/                       <span class="c"># 出参</span>
+└─ teamcollab-service/
+   ├─ src/main/java/com/teamcollab/
+   │  ├─ controller/{module}/      <span class="c"># HTTP 入口</span>
+   │  ├─ service/{module}/         <span class="c"># XxxService 接口</span>
+   │  ├─ service/{module}/impl/    <span class="c"># XxxServiceImpl 实现</span>
+   │  ├─ mapper/{module}/          <span class="c"># Mapper 接口（不写注解 SQL）</span>
+   │  ├─ aspect/                   <span class="c"># @RequirePerm / @AuditLog 切面</span>
+   │  ├─ config/                   <span class="c"># Security / MyBatis-Plus / Rabbit / WebMvc / WebSocket</span>
+   │  ├─ handler/                  <span class="c"># GlobalExceptionHandler</span>
+   │  ├─ interceptor/              <span class="c"># JWT / 租户头 / 项目上下文</span>
+   │  ├─ job/                      <span class="c"># OutboxRelayJob 等</span>
+   │  ├─ listener/                 <span class="c"># MQ 消费入口</span>
+   │  ├─ security/                 <span class="c"># PermissionLoader</span>
+   │  ├─ websocket/                <span class="c"># 群聊 WS 接入与推送</span>
+   │  └─ mq/                       <span class="c"># memory / Rabbit 投递适配</span>
+   └─ src/main/resources/
+      ├─ application.yml
+      └─ mapper/{module}/XxxMapper.xml</code></pre>
+
+        <h3>4.3 三层与模块的硬规则</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:24%">规则</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>三层顶格</td><td><code>com.teamcollab.controller</code>、<code>service</code>、<code>mapper</code> 直接位于根包下，不在模块包里再放三层。</td></tr>
+              <tr><td>模块同名</td><td>一个业务模块在三个层各有一个同名子包，例如 <code>controller/taskmodule</code> ↔ <code>service/taskmodule</code> ↔ <code>mapper/taskmodule</code>。</td></tr>
+              <tr><td>接口 + 实现</td><td>Service 写成 <code>XxxService</code> 接口 + <code>impl/XxxServiceImpl</code>；跨模块只依赖接口。</td></tr>
+              <tr><td>SQL 在 XML</td><td>Mapper 接口只声明方法；SQL 放 <code>resources/mapper/{module}</code>；禁止注解 SQL 与 <code>SELECT *</code>。</td></tr>
+              <tr><td>横切包不混业务</td><td>配置、切面、异常、拦截器、定时任务、MQ 监听、WS 接入平铺在根包下，不塞进业务模块。</td></tr>
+              <tr><td>当前 18 个业务模块</td><td><code>auth / rbac / platform / tenant / project / taskmodule / plan / comment / stats / billing / support / chat / file / doc / audit / notification / dict / outbox</code>；页面未开放的模块仍保留代码。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4.4 前端目录</h3>
+        <pre class="tree"><code>frontend/
+├─ vite.config.ts                  <span class="c"># @ 别名；/api 代理 8080；/ws 代理 WebSocket</span>
+├─ package.json                    <span class="c"># dev / build（vue-tsc --noEmit && vite build）</span>
+└─ src/
+   ├─ api/                         <span class="c"># http.ts 唯一出口 + index/billing/support/chat/notice/platform...</span>
+   ├─ components/                  <span class="c"># AppTable / NavGlyph / OrderDetailDrawer / PlaceholderPage</span>
+   ├─ composables/                 <span class="c"># useChatSocket / useYjsDoc</span>
+   ├─ directives/                  <span class="c"># v-perm 按钮级权限</span>
+   ├─ layouts/                     <span class="c"># DefaultLayout</span>
+   ├─ router/                      <span class="c"># index.ts 路由表 + guards.ts 守卫</span>
+   ├─ stores/                      <span class="c"># user / permission 等 Pinia store</span>
+   ├─ styles/                      <span class="c"># 全局样式与设计变量</span>
+   ├─ types/                       <span class="c"># API 类型</span>
+   ├─ utils/                       <span class="c"># billingDict 等</span>
+   └─ views/
+      ├─ auth/                     <span class="c"># LoginPage / InvitationAccept / SessionManage / AccountSecurity</span>
+      ├─ workbench/                <span class="c"># WorkbenchHome</span>
+      ├─ project/                  <span class="c"># ProjectList / ProjectCreateWizard</span>
+      ├─ task/                     <span class="c"># ProjectTaskBoard</span>
+      ├─ plan/                     <span class="c"># PlanWeek</span>
+      ├─ team/                     <span class="c"># TeamMemberList</span>
+      ├─ chat/                     <span class="c"># ChatRoom</span>
+      ├─ notification/             <span class="c"># NoticeCenter</span>
+      ├─ support/                  <span class="c"># SupportHome</span>
+      ├─ billing/                  <span class="c"># TeamOrderList</span>
+      ├─ platform/                 <span class="c"># 租户/订单/账号/RBAC/工单/日志</span>
+      └─ error/                    <span class="c"># 403 / 404 / TenantBlocked</span></code></pre>
+
+        <h3>4.5 页面到后端的映射</h3>
+        <div class="table-wrap">
+          <table class="map-table">
+            <thead><tr><th style="width:26%">前端页面</th><th style="width:24%">主要 API 文件</th><th>后端入口</th></tr></thead>
+            <tbody>
+              <tr><td><code>views/auth/*</code></td><td><code>api/index.ts</code></td><td><code>controller/auth/AuthController</code>、<code>SessionController</code></td></tr>
+              <tr><td><code>views/workbench/WorkbenchHome.vue</code></td><td><code>api/index.ts</code>、<code>notice.ts</code></td><td><code>controller/stats/ReportController</code>、<code>notification</code></td></tr>
+              <tr><td><code>views/project/*</code></td><td><code>api/index.ts</code></td><td><code>controller/project/ProjectController</code>、<code>ProjectMemberController</code></td></tr>
+              <tr><td><code>views/task/ProjectTaskBoard.vue</code></td><td><code>api/index.ts</code></td><td><code>controller/taskmodule/TaskController</code></td></tr>
+              <tr><td><code>views/plan/PlanWeek.vue</code></td><td><code>api/index.ts</code></td><td><code>controller/plan/PlanController</code>、<code>stats/ReportController</code></td></tr>
+              <tr><td><code>views/team/TeamMemberList.vue</code></td><td><code>api/index.ts</code></td><td><code>controller/tenant/TeamController</code></td></tr>
+              <tr><td><code>views/chat/ChatRoom.vue</code></td><td><code>api/chat.ts</code>、<code>composables/useChatSocket.ts</code></td><td><code>controller/chat/*</code>、<code>websocket/ChatWebSocketHandler</code></td></tr>
+              <tr><td><code>views/notification/NoticeCenter.vue</code></td><td><code>api/notice.ts</code></td><td><code>controller/notification/NotificationController</code></td></tr>
+              <tr><td><code>views/support/SupportHome.vue</code></td><td><code>api/support.ts</code></td><td><code>controller/support/TicketController</code></td></tr>
+              <tr><td><code>views/billing/TeamOrderList.vue</code></td><td><code>api/billing.ts</code></td><td><code>controller/billing/OrderController</code>、<code>SubscriptionController</code></td></tr>
+              <tr><td><code>views/platform/*</code></td><td><code>api/platform.ts</code>、<code>billing.ts</code>、<code>support.ts</code></td><td><code>controller/platform/*</code>、<code>billing/PlatformOrderController</code>、<code>support/PlatformTicketController</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4.6 命名与归属</h3>
+        <p>
+          前端文件名必须能说明页面作用，禁止 <code>index.vue</code> 这类泛名；组件按目录区分，且不出现同名文件。后端一个业务模块的文件归属固定：<code>controller/{module}</code>、<code>service/{module}</code>、<code>mapper/{module}</code>、<code>resources/mapper/{module}</code> 四处同名。共用文件（common、pojo、config、handler、aspect、interceptor、job、listener、security、websocket）由阶段 0 统一搭好，业务线不各自改。
+        </p>
+      </section>
+
+      <section class="section" id="logic">
+        <div class="section-head">
+          <div class="section-no">05</div>
+          <div><div class="eyebrow">CORE LOGIC</div><h2>核心业务逻辑实现</h2><p class="sub">按真实请求链路写：先校验身份和边界，再改业务状态，最后写事件/审计。</p></div>
+        </div>
+
+        <h3>5.1 登录与会话</h3>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>提交账号</b><p><code>POST /api/sessions</code>，参数含账号、密码、principalType、登录类型。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>锁定检查</b><p>Redis 记录账号失败次数，5 次失败锁 15 分钟。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>身份校验</b><p>平台账号查 <code>platform_admin</code>；租户账号查 <code>sys_user</code> 与成员席位。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>签发双 Token</b><p>access 2h、refresh 30d；refresh 哈希写入 <code>user_session</code>。</p></div>
+          <div class="flow-step"><span class="num">05</span><b>返回首屏信息</b><p>用户、团队列表、当前租户、tenantAccess；前端决定进工作台/订单页。</p></div>
+          <div class="flow-step"><span class="num">06</span><b>刷新与登出</b><p>刷新轮换 refresh；登出撤销会话并把 access 的 jti 加黑名单。</p></div>
+        </div>
+        <ul>
+          <li>密码使用 BCrypt 校验；平台账号与租户账号不共用一套主体。</li>
+          <li>租户账号必须存在有效团队成员关系；席位为 <code>DISABLED</code> 时拒绝登录。</li>
+          <li>登录成功/失败都写 <code>login_log</code>；会话列表按主体类型与主体 ID 查询。</li>
+          <li>改密后撤销其他会话；当前设备保留，避免用户改完密码自己被踢。</li>
+        </ul>
+
+        <h3>5.2 权限与租户隔离</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:23%">层</th><th>校验点</th><th style="width:28%">失败结果</th></tr></thead>
+            <tbody>
+              <tr><td>认证层</td><td><code>JwtAuthenticationFilter</code> 解析 Bearer Token，拒绝 refresh token 冒充 access token，检查黑名单。</td><td>401</td></tr>
+              <tr><td>租户层</td><td><code>TenantHeaderInterceptor</code> 解析 <code>X-Tenant-Id</code>；与 Token 租户不一致直接拒绝；需要租户的路径未带且非平台账号则拒绝。</td><td>403</td></tr>
+              <tr><td>项目层</td><td><code>ProjectContextInterceptor</code> 校验项目成员；组长兜底；普通成员不是项目成员则拒绝。</td><td>403</td></tr>
+              <tr><td>权限码层</td><td><code>@RequirePerm</code> 读取当前权限集合；三域权限码分别以 <code>platform:</code> / <code>team:</code> / <code>project:</code> 开头。</td><td>403</td></tr>
+              <tr><td>数据范围层</td><td>Service 内再校验“任务负责人 / 工单提交人 / 订单租户 / 项目成员”等归属，不能只靠前端隐藏按钮。</td><td>403 / 404 / 409</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          权限读取采用“版本号 + 短 TTL 缓存”：<code>tc:cache:rbac:ver:{tenantId}</code> 是版本，权限集合键带版本；角色或菜单变更时 <code>INCR</code> 版本，旧缓存不再命中。平台超管的权限恒等于平台全量权限，这是硬规则，不依赖角色关联表。
+        </p>
+        <pre><code><span class="c">// 某人在某项目的有效权限（库内核对口径）</span>
+SELECT rp.perm_code
+FROM project_member_role mr
+JOIN project_role_permission rp ON rp.role_id = mr.role_id
+WHERE mr.project_id = ? AND mr.member_id = ?;</code></pre>
+
+        <h3>5.3 项目创建</h3>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>组长发起</b><p><code>POST /api/projects</code>，要求 <code>team:project:create</code>。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>生成项目编号</b><p>租户内生成 <code>PRJ-YYYY-XXX</code>，写入项目主表。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>创建两个角色</b><p>只建 <code>PROJECT_LEAD</code> 与 <code>PROJECT_MEMBER</code>；不生成阶段。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>负责人入项目</b><p>负责人写 <code>project_member</code>，并授予 <code>PROJECT_LEAD</code>。</p></div>
+          <div class="flow-step"><span class="num">05</span><b>全员自动加入</b><p>租户内所有 <code>ACTIVE</code> 成员写项目成员并授予 <code>PROJECT_MEMBER</code>。</p></div>
+          <div class="flow-step"><span class="num">06</span><b>返回详情</b><p>创建后直接进入项目/任务看板，不经过模板或阶段初始化。</p></div>
+        </div>
+        <ul>
+          <li>项目负责人必须是有效项目成员；不传时默认当前登录成员。</li>
+          <li>项目不选模板；<code>templateId</code>、<code>templateVersion</code> 等字段保留为空/0，历史数据仍可读。</li>
+          <li>项目状态为 <code>ACTIVE</code>；归档走 <code>POST /api/projects/{id}/archive</code>。</li>
+          <li>“全员自动加入”是小团队 MVP 的取舍：减少项目成员维护，让组长可以直接把任务派给任意在职成员。</li>
+        </ul>
+
+        <h3>5.4 任务看板与数据范围</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:20%">动作</th><th style="width:22%">谁可以</th><th>规则</th></tr></thead>
+            <tbody>
+              <tr><td>创建任务</td><td>组长</td><td>项目、标题、负责人、优先级、截止日期、预估工时、说明；负责人必须是项目有效成员。</td></tr>
+              <tr><td>查看看板</td><td>组长 / 成员</td><td>组长查全租户任务；成员只查 <code>assignee_id = 自己</code> 的任务。</td></tr>
+              <tr><td>更新状态</td><td>负责人本人 / 组长</td><td>页面只允许 <code>TODO / DOING / DONE</code>；携带 <code>version</code> 乐观锁。</td></tr>
+              <tr><td>编辑 / 改派 / 删除</td><td>组长</td><td>改派目标必须是项目有效成员；删除是逻辑删除。</td></tr>
+              <tr><td>写事件</td><td>系统</td><td>创建、改派、状态变化写 <code>task_event</code>，保留操作者与前后值。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          当前任务页把后端历史状态折叠成三列：<code>REOPENED</code>、<code>REJECTED</code> 显示在“待办”，<code>BLOCKED</code>、<code>SUBMITTED</code> 显示在“进行中”，<code>DONE</code> 显示在“已完成”。但成员通过 <code>PUT /api/tasks/{id}/status</code> 提交时，后端只接受三态，避免页面出现无法解释的中间状态。
+        </p>
+        <pre><code><span class="c">// 任务状态更新的核心约束（Service 层）</span>
+requireAssigneeOrOwner(task);          <span class="c">// 负责人本人或组长</span>
+if (!TODO.equals(status) &amp;&amp; !DOING.equals(status) &amp;&amp; !DONE.equals(status)) {
+    throw BusinessException.badRequest("任务状态只允许 TODO / DOING / DONE");
+}
+task.setStatus(status);
+task.setCompletedAt(DONE.equals(status) ? now : null);
+<span class="c">// Mapper 更新带 version 条件，影响 0 行即乐观锁冲突</span></code></pre>
+
+        <h3>5.5 工作台与计划视图</h3>
+        <p>
+          工作台聚合由 <code>ReportController</code> 提供，一次返回本周计划、今日计划、我的任务、逾期任务、项目进度等。组长与成员的差异不在前端写死，而是后端按团队角色决定是否查全租户。计划页则复用工作台的周计划数据，并把任务按 <code>dueDate</code> 落到每一天：
+        </p>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>取本周一</b><p>以周一为周起点，默认选中今天。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>聚合周计划</b><p>按项目汇总 <code>week_plan</code> 与 <code>plan_item</code>。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>落到每日</b><p>任务按截止日期分组，选中日期展示当天到期任务。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>只读详情</b><p>任务详情走 <code>GET /api/tasks/{id}</code>，不在计划页改状态。</p></div>
+        </div>
+        <p class="small">当前演示库 <code>daily_plan</code> 为 0 行，日视图主要由任务截止日期驱动；<code>week_plan</code> 有 7 行、<code>plan_item</code> 有 9 行，用于演示周计划汇总。</p>
+
+        <h3>5.6 项目群聊与实时推送</h3>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>REST 发送</b><p>消息先落 <code>chat_message</code>，<code>clientMsgId</code> 做幂等。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>写 Outbox</b><p>同事务写 <code>CHAT_MESSAGE_CREATED</code> 事件。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>投递 MQ</b><p>OutboxRelay 发到 memory 或 RabbitMQ。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>Redis 广播</b><p>ChatPushListener 发布到 <code>tc:chat:ch:{channelId}</code>。</p></div>
+          <div class="flow-step"><span class="num">05</span><b>WS 推送</b><p>各实例订阅者向本机订阅该频道的连接广播。</p></div>
+          <div class="flow-step"><span class="num">06</span><b>已读游标</b><p><code>PUT /read-cursor</code> 更新 <code>chat_read_cursor</code>，未读数按游标计算。</p></div>
+        </div>
+        <ul>
+          <li>频道默认是项目群 <code>group</code>，项目成员自动有访问权；WebSocket 握手校验 JWT 与租户/成员身份。</li>
+          <li>撤回是软删除：只允许发送人撤回自己的消息，<code>is_deleted=1</code>，消息行保留。</li>
+          <li>发送限流按成员维度；弱网重发用 <code>clientMsgId</code> 去重，重复提交返回已存在消息。</li>
+        </ul>
+
+        <h3>5.7 客服工单</h3>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>租户侧</h4>
+            <ul>
+              <li>提交：分类、标题、描述、优先级，生成工单号。</li>
+              <li>查看：只看本租户、且按角色可见的工单。</li>
+              <li>回复：客户补充；关闭：只能关闭自己提交的工单。</li>
+              <li>状态：<code>OPEN</code> → <code>PROCESSING</code> → <code>WAITING</code> → <code>RESOLVED</code> → <code>CLOSED</code>。</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>平台侧</h4>
+            <ul>
+              <li>跨租户列表、按状态/分类/客服筛选。</li>
+              <li>分配客服、对外回复、内部备注（仅客服可见）。</li>
+              <li>解决、关闭；关闭后客户不能再回复。</li>
+              <li>首次对外回复把 <code>OPEN</code>/<code>WAITING</code>/<code>RESOLVED</code> 推进到 <code>PROCESSING</code>。</li>
+            </ul>
+          </div>
+        </div>
+        <p class="small">工单表还保留 SLA、满意度、只读授权等字段，但当前页面不做 SLA 看板、授权申请与满意度评价，不写入本期主流程。</p>
+
+        <h3>5.8 订单与订阅</h3>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>读取套餐</b><p>固定 <code>TEAM</code>：¥200 / 30 天 / 20 席；其他套餐在库中停用。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>创建订单</b><p>服务端重算金额，写 <code>PENDING</code> 与幂等键。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>演示支付</b><p><code>POST /pay</code> 走 mock 结算，不接真实渠道。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>权益生效</b><p>订单 <code>PAID → EFFECTIVE</code>；写 <code>tenant_subscription</code> 快照。</p></div>
+          <div class="flow-step"><span class="num">05</span><b>访问判定</b><p>租户状态、订阅状态、服务期共同决定 <code>tenantAccess</code>。</p></div>
+          <div class="flow-step"><span class="num">06</span><b>事件与通知</b><p><code>order_event</code> 记录状态变化，通知走 outbox。</p></div>
+        </div>
+        <ul>
+          <li>金额由服务端按套餐快照重算，请求体不接收金额、套餐、账期、席位。</li>
+          <li>下单幂等键唯一；重复提交返回已有订单，不重复创建。</li>
+          <li>支付回调若接入真实渠道，<code>payment_notify</code> 的 <code>(channel, trade_no)</code> 唯一键与订单状态条件共同防重。</li>
+          <li>当前演示支付是 mock：支付后立即生效；退款、发票、对账不在本期页面。</li>
+        </ul>
+
+        <h3>5.9 通知与审计</h3>
+        <p>
+          通知由业务事件触发，经 outbox 投递后落 <code>notification</code>；页面只读列表、未读数和已读操作。审计分两套：<code>login_log</code> 记录登录成功/失败；<code>operation_log</code> 记录业务操作与拒绝，<code>@AuditLog</code> 切面统一写入。平台侧把“操作日志”和“审计日志”做成两个查询视图，底层都走审计查询接口，不额外造一套数据。
+        </p>
+
+        <h3>5.10 关键状态机</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">对象</th><th>当前页面使用的状态</th><th style="width:28%">说明</th></tr></thead>
+            <tbody>
+              <tr><td>任务</td><td><code>TODO</code> → <code>DOING</code> → <code>DONE</code></td><td>页面三态；历史 <code>SUBMITTED/REJECTED/REOPENED/BLOCKED</code> 仅作兼容显示。</td></tr>
+              <tr><td>订单</td><td><code>PENDING</code> → <code>PAID</code> → <code>EFFECTIVE</code>；可 <code>CLOSED</code></td><td>mock 支付直接结算；退款状态保留但不开放页面。</td></tr>
+              <tr><td>工单</td><td><code>OPEN</code> / <code>PROCESSING</code> / <code>WAITING</code> / <code>RESOLVED</code> / <code>CLOSED</code></td><td>平台回复推进处理中；客户关闭后归档。</td></tr>
+              <tr><td>租户访问</td><td><code>ACTIVE</code> / <code>NO_SUBSCRIPTION</code> / <code>EXPIRED</code> / <code>TENANT_DISABLED</code></td><td>由租户状态、订阅状态、服务期共同判定。</td></tr>
+              <tr><td>项目</td><td><code>ACTIVE</code> / <code>ARCHIVED</code></td><td>归档后项目只读，不物理删除。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="database">
+        <div class="section-head">
+          <div class="section-no">06</div>
+          <div><div class="eyebrow">DATA MODEL</div><h2>数据库设计</h2><p class="sub">只列当前主链路真正读写的 45 张核心表；关系是逻辑关系，库内不建物理外键。</p></div>
+        </div>
+
+        <h3>6.1 数据库与通用约定</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:20%">项</th><th>当前值</th></tr></thead>
+            <tbody>
+              <tr><td>关系库</td><td>MySQL 8.0，库名 <code>teamcollab</code>，InnoDB，utf8mb4。</td></tr>
+              <tr><td>连接</td><td>本机 <code>127.0.0.1:3306</code>，演示账号 <code>root/123456</code>；启动脚本支持 <code>DB_USERNAME</code> / <code>DB_PASSWORD</code> 覆盖。</td></tr>
+              <tr><td>表规模</td><td>库中保留 81 张表；本文覆盖 45 张当前主链路核心表。</td></tr>
+              <tr><td>公共字段</td><td>业务表普遍包含 <code>id</code>（bigint）、<code>tenant_id</code>、<code>create_time</code>、<code>update_time</code>、<code>is_deleted</code>；ID 由后端雪花算法生成。</td></tr>
+              <tr><td>外键策略</td><td>不建物理外键（当前库 0 个）；一致性由 Service 校验、唯一索引和 <code>02-verify.sql</code> 的孤儿检查保证。</td></tr>
+              <tr><td>索引</td><td>当前库约 450 条索引记录；业务表索引普遍以 <code>tenant_id</code> 开头；分页上限 100，禁止深分页。</td></tr>
+              <tr><td>逻辑删除</td><td><code>is_deleted=1</code> 表示删除；MyBatis-Plus 全局逻辑删除字段。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.2 核心表清单</h3>
+        <p>按“当前页面/接口确实依赖”列出。表后的“关系”是逻辑关系，不是数据库外键。</p>
+        <div class="table-wrap">
+          <table class="db-core">
+            <thead><tr><th style="width:23%">表</th><th>用途</th><th style="width:35%">关键关系 / 说明</th></tr></thead>
+            <tbody>
+              <tr class="group-row"><td colspan="3">A. 身份、租户与三域权限</td></tr>
+              <tr><td><code>tenant</code></td><td>租户主表，一个团队一个租户；席位、生命周期、套餐编码。</td><td>1—N <code>tenant_member</code> / <code>project</code> / <code>support_ticket</code> / <code>subscription_order</code>。</td></tr>
+              <tr><td><code>sys_user</code></td><td>全局账号，邮箱全局唯一；密码 BCrypt。</td><td>1—N <code>tenant_member</code> / <code>user_session</code>。</td></tr>
+              <tr><td><code>tenant_member</code></td><td>租户成员，团队身份、席位状态、展示名、部门。</td><td>N—1 <code>tenant</code>、<code>sys_user</code>；N—M <code>tenant_role</code>，经 <code>tenant_member_role</code>。</td></tr>
+              <tr><td><code>tenant_role</code></td><td>团队角色。当前使用 <code>TENANT_OWNER</code> / <code>TENANT_MEMBER</code>；历史角色行保留。</td><td>N—M <code>permission</code> / <code>tenant_menu</code>。</td></tr>
+              <tr><td><code>tenant_member_role</code></td><td>成员与团队角色的关联。</td><td><code>tenant_member</code> × <code>tenant_role</code>。</td></tr>
+              <tr><td><code>tenant_role_permission</code></td><td>团队角色拥有的权限码。</td><td><code>tenant_role</code> × <code>permission</code>。</td></tr>
+              <tr><td><code>tenant_role_menu</code></td><td>团队角色可见的菜单。</td><td><code>tenant_role</code> × <code>tenant_menu</code>。</td></tr>
+              <tr><td><code>tenant_menu</code></td><td>团队侧菜单树。</td><td>被 <code>tenant_role_menu</code> 引用。</td></tr>
+              <tr><td><code>tenant_invite</code></td><td>7 天有效的团队邀请链接；接受后写成员。</td><td>N—1 <code>tenant</code>；接受后关联 <code>tenant_member</code>。</td></tr>
+              <tr><td><code>user_session</code></td><td>登录会话：主体、租户、refresh 哈希、设备、过期时间、状态。</td><td>N—1 <code>sys_user</code> 或 <code>platform_admin</code>。</td></tr>
+              <tr><td><code>login_log</code></td><td>登录审计：成功/失败、IP、UA、原因。</td><td>记录账号、租户、平台/租户主体。</td></tr>
+              <tr><td><code>operation_log</code></td><td>业务操作审计：操作者、动作、对象、结果、traceId。</td><td>平台/租户操作共用。</td></tr>
+              <tr><td><code>verification_code</code></td><td>邮箱/手机验证码，账号安全绑定使用。</td><td>按目标与场景限流、校验。</td></tr>
+              <tr><td><code>permission</code></td><td>三域权限目录，当前 90 条：平台 36、租户 29、项目 25。</td><td>被平台/租户/项目三套 <code>role_permission</code> 引用。</td></tr>
+              <tr><td><code>platform_admin</code></td><td>平台账号：超管与客服。</td><td>N—M <code>platform_role</code>，经 <code>platform_admin_role</code>。</td></tr>
+              <tr><td><code>platform_role</code></td><td>平台角色：<code>PLATFORM_SUPER_ADMIN</code> / <code>PLATFORM_SUPPORT</code>。</td><td>N—M <code>permission</code> / <code>platform_menu</code>。</td></tr>
+              <tr><td><code>platform_admin_role</code></td><td>平台账号与角色关联；<code>super_slot</code> 唯一保证全平台一个超管。</td><td><code>platform_admin</code> × <code>platform_role</code>。</td></tr>
+              <tr><td><code>platform_role_permission</code></td><td>平台角色权限。</td><td><code>platform_role</code> × <code>permission</code>。</td></tr>
+              <tr><td><code>platform_role_menu</code></td><td>平台角色菜单。</td><td><code>platform_role</code> × <code>platform_menu</code>。</td></tr>
+              <tr><td><code>platform_menu</code></td><td>平台侧菜单树。</td><td>被 <code>platform_role_menu</code> 引用。</td></tr>
+
+              <tr class="group-row"><td colspan="3">B. 项目、任务与计划</td></tr>
+              <tr><td><code>project</code></td><td>项目主表：编号、名称、目标、负责人、状态、验收策略。</td><td>N—1 <code>tenant</code>；1—N <code>project_member</code> / <code>task</code> / <code>week_plan</code> / <code>chat_channel</code>。</td></tr>
+              <tr><td><code>project_member</code></td><td>项目成员关系，<code>ACTIVE</code> / <code>LEFT</code>。</td><td><code>project</code> × <code>tenant_member</code>。</td></tr>
+              <tr><td><code>project_role</code></td><td>项目角色。当前使用 <code>PROJECT_LEAD</code> / <code>PROJECT_MEMBER</code>；历史 <code>PROJECT_VIEWER</code> 保留。</td><td>N—M <code>permission</code> / <code>project_menu</code>。</td></tr>
+              <tr><td><code>project_member_role</code></td><td>项目成员与项目角色关联。</td><td><code>project_member</code> × <code>project_role</code>。</td></tr>
+              <tr><td><code>project_role_permission</code></td><td>项目角色权限。</td><td><code>project_role</code> × <code>permission</code>。</td></tr>
+              <tr><td><code>project_role_menu</code></td><td>项目角色菜单。</td><td><code>project_role</code> × <code>project_menu</code>。</td></tr>
+              <tr><td><code>project_menu</code></td><td>项目侧菜单树。</td><td>被 <code>project_role_menu</code> 引用。</td></tr>
+              <tr><td><code>task</code></td><td>任务主表：项目、标题、负责人、创建人、验收人、优先级、状态、截止日期、预估工时、version。</td><td>N—1 <code>project</code>；N—1 <code>tenant_member</code>（负责人/创建人/验收人）；1—N <code>task_event</code> / <code>plan_item</code>。</td></tr>
+              <tr><td><code>task_event</code></td><td>任务事件时间线：创建、改派、状态变化。</td><td>N—1 <code>task</code>；记录操作者、前后值。</td></tr>
+              <tr><td><code>week_plan</code></td><td>周计划，按项目 + 成员 + 周起点唯一。</td><td>N—1 <code>project</code> / <code>tenant_member</code>；1—N <code>plan_item</code>。</td></tr>
+              <tr><td><code>plan_item</code></td><td>计划条目，关联周计划/日计划与任务。</td><td>N—1 <code>week_plan</code> / <code>daily_plan</code> / <code>task</code>；当前主链路主要读周计划。</td></tr>
+              <tr><td><code>daily_plan</code></td><td>日计划快照，按成员 + 日期唯一；当前演示库为空。</td><td>N—1 <code>tenant_member</code> / <code>week_plan</code>；1—N <code>plan_item</code>。</td></tr>
+
+              <tr class="group-row"><td colspan="3">C. 协作、通知与客服</td></tr>
+              <tr><td><code>chat_channel</code></td><td>项目群频道，默认 <code>group</code>，类型 PROJECT/TOPIC。</td><td>N—1 <code>project</code>；1—N <code>chat_message</code> / <code>chat_read_cursor</code>。</td></tr>
+              <tr><td><code>chat_message</code></td><td>群聊消息；<code>client_msg_id</code> 做弱网重发幂等；撤回软删除。</td><td>N—1 <code>chat_channel</code> / <code>tenant_member</code>（发送人）。</td></tr>
+              <tr><td><code>chat_read_cursor</code></td><td>成员在频道的最后已读消息。</td><td><code>chat_channel</code> × <code>tenant_member</code> 唯一。</td></tr>
+              <tr><td><code>notification</code></td><td>站内信：接收人、标题、内容、已读状态、业务链接。</td><td>N—1 <code>tenant</code> / <code>tenant_member</code>；N—1 <code>notification_template</code>。</td></tr>
+              <tr><td><code>notification_template</code></td><td>通知模板，按场景渲染变量。</td><td>1—N <code>notification</code>。</td></tr>
+              <tr><td><code>support_ticket</code></td><td>工单：分类、优先级、状态、提交人、客服、SLA 字段。</td><td>N—1 <code>tenant</code>；1—N <code>support_ticket_reply</code>。</td></tr>
+              <tr><td><code>support_ticket_reply</code></td><td>工单回复；区分客户回复与客服内部备注。</td><td>N—1 <code>support_ticket</code>。</td></tr>
+
+              <tr class="group-row"><td colspan="3">D. 商业化</td></tr>
+              <tr><td><code>package_plan</code></td><td>套餐定义；当前启用 <code>TEAM</code> ¥200 / 20 席；其他套餐停用。</td><td>1—N <code>subscription_order</code> / <code>tenant_subscription</code>。</td></tr>
+              <tr><td><code>subscription_order</code></td><td>订单：租户、套餐快照、金额、状态、支付时间、服务期、幂等键。</td><td>N—1 <code>tenant</code> / <code>package_plan</code>；1—N <code>order_event</code> / <code>tenant_subscription</code>。</td></tr>
+              <tr><td><code>order_event</code></td><td>订单状态事件：CREATE / PAY_SUCCESS / GRANT / EFFECTIVE / CLOSE。</td><td>N—1 <code>subscription_order</code>（逻辑按 order_no）。</td></tr>
+              <tr><td><code>payment_notify</code></td><td>支付回调原文与处理结果；渠道流水唯一。</td><td>逻辑关联 <code>subscription_order.order_no</code>。</td></tr>
+              <tr><td><code>tenant_subscription</code></td><td>租户权益快照：套餐、席位、项目上限、服务期、来源订单。</td><td>N—1 <code>tenant</code>；按 <code>source_order_no</code> 关联订单。</td></tr>
+
+              <tr class="group-row"><td colspan="3">E. 基础设施</td></tr>
+              <tr><td><code>outbox_event</code></td><td>事务消息：业务写入同事务落事件，异步投递 MQ。</td><td>无业务外键；由 relay job 消费，按事件 ID 幂等。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.3 关系主线</h3>
+        <div class="relation-line"><b>租户主线</b><span class="chip">tenant</span><span class="arrow">1 ── N</span><span class="chip">tenant_member</span><span class="arrow">N ── M</span><span class="chip">tenant_role</span><span class="arrow">N ── M</span><span class="chip">permission</span></div>
+        <div class="relation-line"><b>项目主线</b><span class="chip">tenant</span><span class="arrow">1 ── N</span><span class="chip">project</span><span class="arrow">1 ── N</span><span class="chip">project_member</span><span class="arrow">N ── M</span><span class="chip">project_role</span><span class="arrow">N ── M</span><span class="chip">permission</span></div>
+        <div class="relation-line"><b>任务主线</b><span class="chip">project</span><span class="arrow">1 ── N</span><span class="chip">task</span><span class="arrow">1 ── N</span><span class="chip">task_event</span><span class="arrow">；</span><span class="chip">task</span><span class="arrow">N ── 1</span><span class="chip">tenant_member</span></div>
+        <div class="relation-line"><b>计划主线</b><span class="chip">project</span><span class="arrow">1 ── N</span><span class="chip">week_plan</span><span class="arrow">1 ── N</span><span class="chip">plan_item</span><span class="arrow">N ── 1</span><span class="chip">task</span><span class="arrow">；</span><span class="chip">daily_plan</span><span class="arrow">1 ── N</span><span class="chip">plan_item</span></div>
+        <div class="relation-line"><b>群聊主线</b><span class="chip">project</span><span class="arrow">1 ── N</span><span class="chip">chat_channel</span><span class="arrow">1 ── N</span><span class="chip">chat_message</span><span class="arrow">；</span><span class="chip">chat_read_cursor</span><span class="arrow">记录成员已读</span></div>
+        <div class="relation-line"><b>工单主线</b><span class="chip">tenant</span><span class="arrow">1 ── N</span><span class="chip">support_ticket</span><span class="arrow">1 ── N</span><span class="chip">support_ticket_reply</span></div>
+        <div class="relation-line"><b>商业化主线</b><span class="chip">tenant</span><span class="arrow">1 ── N</span><span class="chip">subscription_order</span><span class="arrow">1 ── N</span><span class="chip">tenant_subscription</span><span class="arrow">；</span><span class="chip">package_plan</span><span class="arrow">1 ── N</span><span class="chip">subscription_order</span></div>
+        <div class="relation-line"><b>平台权限主线</b><span class="chip">platform_admin</span><span class="arrow">N ── M</span><span class="chip">platform_role</span><span class="arrow">N ── M</span><span class="chip">permission</span><span class="arrow">；</span><span class="chip">platform_menu</span></div>
+
+        <h3>6.4 关键唯一约束与索引</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:24%">表</th><th style="width:32%">唯一约束 / 索引</th><th>作用</th></tr></thead>
+            <tbody>
+              <tr><td><code>tenant_member</code></td><td><code>(tenant_id, user_id)</code>、<code>(tenant_id, email)</code>、<code>(tenant_id, owner_slot)</code></td><td>一人一个租户一条成员；租户内邮箱唯一；每租户一个 OWNER。</td></tr>
+              <tr><td><code>platform_admin_role</code></td><td><code>(admin_id, role_id)</code>、<code>super_slot</code> 唯一</td><td>防重复授权；全平台一个超管。</td></tr>
+              <tr><td><code>task</code></td><td><code>(tenant_id, task_no)</code>；<code>(assignee_id,status,due_date)</code>、<code>(project_id,status,due_date)</code>、<code>(verifier_id,status,submitted_at)</code></td><td>任务编号唯一；看板/我的任务/验收列表命中索引。</td></tr>
+              <tr><td><code>subscription_order</code></td><td><code>order_no</code>、<code>idempotency_key</code>；<code>(tenant_id,order_type,status)</code></td><td>订单号与幂等键唯一；租户订单列表走组合索引。</td></tr>
+              <tr><td><code>payment_notify</code></td><td><code>(channel, trade_no)</code> 唯一</td><td>支付回调幂等，重复推送不重复记账。</td></tr>
+              <tr><td><code>chat_message</code></td><td><code>(channel_id, client_msg_id)</code> 唯一；<code>(channel_id,id)</code></td><td>弱网重发去重；按频道倒序拉历史。</td></tr>
+              <tr><td><code>chat_read_cursor</code></td><td><code>(channel_id, member_id)</code> 唯一</td><td>一个成员在一个频道只有一条游标。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">当前库 0 个物理外键；关系由应用层维护。索引设计以“租户 + 业务过滤 + 排序”组合为主，分页接口统一限制 <code>size ≤ 100</code>，避免全表扫描与深分页。</p>
+
+        <h3>6.5 Redis 键空间</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:35%">Key 模式</th><th>用途</th><th style="width:18%">TTL</th></tr></thead>
+            <tbody>
+              <tr><td><code>tc:state:auth:refresh:{principalType}:{id}</code></td><td>refresh token 索引（与 <code>user_session</code> 配合）</td><td>30 天</td></tr>
+              <tr><td><code>tc:state:auth:blacklist:{jti}</code></td><td>登出/强制下线后的 access token 黑名单</td><td>剩余有效期</td></tr>
+              <tr><td><code>tc:state:auth:fail:{account}</code></td><td>登录失败次数，5 次锁 15 分钟</td><td>15 分钟</td></tr>
+              <tr><td><code>tc:cache:rbac:perm:P:{adminId}</code></td><td>平台账号权限集合</td><td>10 分钟</td></tr>
+              <tr><td><code>tc:cache:rbac:perm:T:{tenantId}:{memberId}</code></td><td>团队成员权限集合</td><td>10 分钟</td></tr>
+              <tr><td><code>tc:cache:rbac:perm:J:{projectId}:{memberId}</code></td><td>项目内权限集合，不跨项目叠加</td><td>10 分钟</td></tr>
+              <tr><td><code>tc:cache:rbac:ver:{tenantId}</code></td><td>权限版本号，角色/菜单变更时递增</td><td>无 TTL</td></tr>
+              <tr><td><code>tc:cache:chat:ch:{channelId}</code></td><td>群聊广播 Pub/Sub 频道（不持久化）</td><td>—</td></tr>
+              <tr><td><code>tc:state:idem:{biz}:{key}</code></td><td>通用幂等键</td><td>24 小时</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.6 保留但不在本期主流程的表</h3>
+        <p>
+          <code>project_phase</code>、<code>phase_acceptance</code>、<code>task_condition</code>、<code>task_collaborator</code>、<code>task_dependency</code>、<code>task_delay_apply</code>、<code>project_apply</code>、<code>project_apply_member</code>、<code>support_grant</code>、<code>dunning_task</code>、<code>refund_order</code>、<code>invoice</code>、<code>recon_diff</code>、<code>project_file*</code>、<code>project_doc*</code> 等表仍在库中，部分后端接口也保留。它们不属于当前页面主流程，本文不把它们计入“当前功能清单”，也不展开表关系，避免把系统写得比实际大。
+        </p>
+      </section>
+
+      <section class="section" id="api">
+        <div class="section-head">
+          <div class="section-no">07</div>
+          <div><div class="eyebrow">API CONTRACT</div><h2>接口设计</h2><p class="sub">统一 <code>/api</code> 前缀、Bearer Token、租户头与项目头；成功不套壳，失败返回状态码 + 统一错误体。</p></div>
+        </div>
+
+        <h3>7.1 通用约定</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:21%">项</th><th>约定</th></tr></thead>
+            <tbody>
+              <tr><td>Base URL</td><td><code>/api</code>；前端 Vite 开发期代理到 <code>http://localhost:8080</code>。</td></tr>
+              <tr><td>认证</td><td><code>Authorization: Bearer {accessToken}</code>；access 2 小时，refresh 30 天。</td></tr>
+              <tr><td>租户上下文</td><td><code>X-Tenant-Id</code>；租户/项目域接口需要，平台域接口不传。</td></tr>
+              <tr><td>项目上下文</td><td><code>X-Project-Id</code>；项目详情、任务、计划、群聊等项目域接口由前端按需注入。</td></tr>
+              <tr><td>链路追踪</td><td><code>X-Trace-Id</code>；前端生成，后端写入响应错误体与日志。</td></tr>
+              <tr><td>成功响应</td><td>直接返回资源对象或 <code>PageResult&lt;T&gt;</code>；创建可能返回 201，删除可能返回 204。</td></tr>
+              <tr><td>分页</td><td>请求 <code>page</code>（从 1 开始）/ <code>size</code>；响应 <code>{ page, size, total, items }</code>；<code>size</code> 上限 100。</td></tr>
+              <tr><td>错误响应</td><td>HTTP 状态码 + <code>{ code, message, traceId }</code>；403 同时覆盖“无权限”和“资源不属于你”。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.2 认证、账号与“我”</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:10%">方法</th><th style="width:35%">路径</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/sessions</code></td><td>登录，返回 access/refresh、用户、团队、tenantAccess。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/sessions/current</code></td><td>用 refresh token 换新 access，并轮换 refresh。</td></tr>
+              <tr><td><span class="method delete">DELETE</span></td><td><code>/api/sessions/current</code></td><td>登出，撤销当前会话。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/sessions</code></td><td>当前主体的登录设备列表。</td></tr>
+              <tr><td><span class="method delete">DELETE</span></td><td><code>/api/sessions/{sessionId}</code></td><td>下线指定设备；<code>current</code> 等同登出。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/users/me</code></td><td>当前用户、团队角色、租户访问状态。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/users/me/teams</code></td><td>我加入的团队。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/users/me/password</code></td><td>改密；成功后撤销其他会话。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/users/me</code></td><td>修改个人资料/绑定联系方式。</td></tr>
+              <tr><td><span class="method post">POST</span> / <span class="method put">PUT</span></td><td><code>/api/users/me/totp-secret</code></td><td>生成 TOTP 密钥 / 校验并完成绑定。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/users/me/permissions</code>、<code>/menus</code></td><td>当前权限集合与菜单树。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/users/me/permission-checks</code></td><td>批量检查权限码。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/verification-codes</code>、<code>/verification-code-checks</code></td><td>发送/校验邮箱或手机验证码。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.3 团队与邀请</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:10%">方法</th><th style="width:39%">路径</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/teams/{id}</code></td><td>团队详情、席位、套餐概览。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/teams/{id}/members</code></td><td>成员列表，含项目角色、席位、待接受邀请。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/teams/{id}/members/{memberId}</code></td><td>编辑姓名、手机号、部门。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/teams/{id}/members/{memberId}/status</code></td><td>停用/启用成员；OWNER 不可操作。</td></tr>
+              <tr><td><span class="method delete">DELETE</span></td><td><code>/api/teams/{id}/members/{memberId}</code></td><td>移除成员；OWNER 不可移除。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/teams/{id}/invitations</code></td><td>创建 7 天有效邀请；席位满时拒绝。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/teams/{id}/invitations</code></td><td>待接受/历史邀请。</td></tr>
+              <tr><td><span class="method delete">DELETE</span></td><td><code>/api/teams/{id}/invitations/{invitationId}</code></td><td>取消邀请。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/invitations/{token}</code></td><td>邀请预览，不要求登录。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/invitations/{token}/accept</code></td><td>接受邀请，创建成员关系与团队角色。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.4 项目与任务</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:10%">方法</th><th style="width:39%">路径</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/projects</code></td><td>项目列表，游标分页 + 关键词/状态筛选；组长看全部，成员看参与项目。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/projects</code></td><td>创建项目，自动创建两个项目角色、负责人入项目、全员加入。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/projects/{id}</code></td><td>项目详情、负责人、状态、进度摘要。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/projects/{id}</code></td><td>修改项目信息。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/projects/{id}/archive</code></td><td>归档项目。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/projects/{id}/members</code></td><td>项目成员与项目角色。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/projects/{id}/members/{memberId}/roles</code></td><td>调整项目成员角色（页面未开放配置入口，接口保留）。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/tasks</code></td><td>创建任务；负责人必须是项目有效成员。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/tasks/board</code></td><td>任务看板；组长全租户，成员只看自己。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/tasks</code></td><td>组长全租户任务列表。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/tasks/{id}</code></td><td>任务详情；成员只能看自己的。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/tasks/{id}</code></td><td>编辑任务（组长）。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/tasks/{id}/status</code></td><td>更新状态；<code>TODO/DOING/DONE</code> + version。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/tasks/{id}/assignee</code></td><td>改派负责人（组长）。</td></tr>
+              <tr><td><span class="method delete">DELETE</span></td><td><code>/api/tasks/{id}</code></td><td>逻辑删除任务（组长）。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/users/me/tasks</code>、<code>/task-verifications</code></td><td>我的任务 / 待我验收。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/projects/{projectId}/tasks</code></td><td>项目任务列表。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/tasks/{id}/start</code>、<code>/submission</code>、<code>/verification</code>、<code>/rejection</code>、<code>/reopening</code>、<code>/blockage</code></td><td>后端保留的完整状态机接口；当前页面主要使用三态 <code>PUT /status</code>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.5 计划、工作台与统计</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:10%">方法</th><th style="width:39%">路径</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/plans</code></td><td>周/日计划列表，支持项目、成员、周起点筛选。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/plans/weeks/{id}</code></td><td>周计划详情与条目。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/plans/weeks</code>、<code>/{id}/tasks</code>、<code>/{id}/publish</code></td><td>周计划创建、排任务、发布；当前页面未开放入口。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/plans/daily/generate</code>、<code>/{id}/tasks</code>、<code>/{id}/submit</code></td><td>日计划生成/排任务/提交；当前页面未开放入口。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/reports/workbench</code></td><td>工作台聚合：本周计划、今日计划、我的任务、逾期、项目进度。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/reports/projects/{id}/overview</code></td><td>项目概览与进度。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/reports/overdue</code></td><td>逾期任务。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.6 群聊与通知</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:10%">方法</th><th style="width:39%">路径</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/projects/{projectId}/channels</code></td><td>项目频道列表，含未读数。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/projects/{projectId}/channels</code></td><td>创建话题频道。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/channels/{channelId}/messages</code></td><td>按 before/after 游标拉历史消息。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/channels/{channelId}/messages</code></td><td>发送消息；<code>clientMsgId</code> 幂等。</td></tr>
+              <tr><td><span class="method delete">DELETE</span></td><td><code>/api/channels/{channelId}/messages/{messageId}</code></td><td>撤回自己的消息，软删除。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/channels/{channelId}/read-cursor</code></td><td>更新已读位置。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/ws/chat?token=...</code></td><td>WebSocket 握手；订阅/取消订阅频道，收 MESSAGE 帧。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/notices</code></td><td>通知分页列表。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/notices/unread-count</code></td><td>未读数。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/notices/{id}/read</code>、<code>/notices/read-all</code></td><td>单条已读 / 全部已读。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.7 客服工单与订单</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:10%">方法</th><th style="width:39%">路径</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/support/tickets</code></td><td>租户提交工单。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/support/tickets</code></td><td>我的工单列表。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/support/tickets/{id}</code></td><td>工单详情；租户/客服共用，按主体过滤内部备注。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/support/tickets/{id}/replies</code></td><td>客户补充回复。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/support/tickets/{id}/tenant-close</code></td><td>关闭自己提交的工单。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/support/tickets/all</code>、<code>/staff-options</code></td><td>平台跨租户工单列表 / 客服选项。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/support/tickets/{id}/assign</code>、<code>/staff-replies</code>、<code>/resolve</code>、<code>/close</code></td><td>平台分配、回复、解决、关闭。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/billing/access</code></td><td>租户访问门槛：状态、原因、套餐、到期日、待支付订单。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/billing/subscription</code>、<code>/history</code>、<code>/plans</code></td><td>当前订阅、历史快照、套餐列表。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/billing/orders</code></td><td>创建订单；服务端固定 TEAM 套餐并重算金额。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/billing/orders</code>、<code>/{orderNo}</code></td><td>我的订单分页 / 订单详情。</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/billing/orders/{orderNo}/pay</code></td><td>演示支付（mock），结算并授予权益。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.8 平台运营与 RBAC</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:10%">方法</th><th style="width:39%">路径</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/platform/dashboard</code></td><td>平台首页统计。</td></tr>
+              <tr><td><span class="method get">GET</span> / <span class="method post">POST</span></td><td><code>/api/platform/tenants</code></td><td>租户列表 / 开通租户（生成 BOSS 邀请）。</td></tr>
+              <tr><td><span class="method get">GET</span> / <span class="method put">PUT</span></td><td><code>/api/platform/tenants/{id}</code>、<code>/{id}/status</code></td><td>租户详情、编辑、停用/启用。</td></tr>
+              <tr><td><span class="method get">GET</span> / <span class="method post">POST</span></td><td><code>/api/platform/orders</code>、<code>/{id}/close</code></td><td>平台订单列表、代下单、关闭未支付订单。</td></tr>
+              <tr><td><span class="method get">GET</span> / <span class="method post">POST</span></td><td><code>/api/platform/admins</code></td><td>平台账号/客服账号列表、创建。</td></tr>
+              <tr><td><span class="method put">PUT</span></td><td><code>/api/platform/admins/{id}</code>、<code>/{id}/status</code>、<code>/{id}/roles</code>、<code>/{id}/transfer</code></td><td>编辑、启停、角色分配、超管转让。</td></tr>
+              <tr><td><span class="method get">GET</span> / <span class="method post">POST</span> / <span class="method put">PUT</span> / <span class="method patch">PATCH</span> / <span class="method delete">DELETE</span></td><td><code>/api/platform/roles</code>、<code>/{id}/permissions</code>、<code>/{id}/menus</code></td><td>平台角色 CRUD、绑定权限、绑定菜单。</td></tr>
+              <tr><td><span class="method get">GET</span> / <span class="method post">POST</span> / <span class="method put">PUT</span> / <span class="method delete">DELETE</span></td><td><code>/api/platform/permissions</code></td><td>权限目录 CRUD。</td></tr>
+              <tr><td><span class="method get">GET</span> / <span class="method post">POST</span> / <span class="method put">PUT</span> / <span class="method patch">PATCH</span> / <span class="method delete">DELETE</span></td><td><code>/api/platform/menus</code></td><td>平台菜单树 CRUD。</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/platform/audit-logs</code>、<code>/api/audit-logs</code></td><td>平台审计日志 / 租户操作日志查询。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.9 请求与错误示例</h3>
+        <pre><code><span class="c">// 登录</span>
+POST /api/sessions
+{
+  "account": "lin.zhiyuan@xingzhou.com",
+  "password": "TeamCollab@2026",
+  "principalType": "TENANT_MEMBER",
+  "loginType": "PASSWORD"
+}
+
+<span class="c">// 成功：直接返回资源，不套 data 壳</span>
+{
+  "accessToken": "eyJ...",
+  "refreshToken": "eyJ...",
+  "expiresIn": 7200,
+  "user": { "tenantMemberId": "12", "userName": "林知远", "teamRole": "OWNER" },
+  "teams": [{ "tenantId": "1", "tenantName": "星舟科技" }],
+  "tenantAccess": { "canUse": true, "planCode": "TEAM", "seatLimit": 20 }
+}</code></pre>
+        <pre><code><span class="c">// 更新任务状态</span>
+PUT /api/tasks/96/status
+{ "status": "DONE", "version": 3 }
+
+<span class="c">// 失败：HTTP 状态码 + 统一错误体</span>
+HTTP/1.1 409 Conflict
+{
+  "code": 409,
+  "message": "任务已被他人更新，请刷新后重试",
+  "traceId": "k3j8x2a9"
+}</code></pre>
+        <div class="callout info">
+          <div class="ico">i</div>
+          <div><b>接口清单的读法：</b>表中是当前页面主链路实际调用的接口；后端还保留阶段、完成条件、退款、发票、文件、文档等接口，因前端未挂载，不在上表展开。权限码以 <code>permission</code> 表为准，当前共 90 条。</div>
+        </div>
+      </section>
+
+      <section class="section" id="setup">
+        <div class="section-head">
+          <div class="section-no">08</div>
+          <div><div class="eyebrow">SETUP &amp; WORKFLOW</div><h2>环境初始化与编码流程</h2><p class="sub">从空机器到可登录的本地环境，再按项目约定写代码；不写部署运维。</p></div>
+        </div>
+
+        <h3>8.1 前置环境</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">组件</th><th style="width:22%">建议版本</th><th>用途 / 检查</th></tr></thead>
+            <tbody>
+              <tr><td>JDK</td><td>17</td><td><code>java -version</code>；后端编译与运行。</td></tr>
+              <tr><td>Maven</td><td>3.9+</td><td><code>mvn -v</code>；三模块聚合构建。</td></tr>
+              <tr><td>Node.js / npm</td><td>18+</td><td><code>node -v</code>、<code>npm -v</code>；前端 Vite 构建。</td></tr>
+              <tr><td>MySQL</td><td>8.0.16+</td><td><code>127.0.0.1:3306</code>，库 <code>teamcollab</code>。</td></tr>
+              <tr><td>Redis</td><td>7.x</td><td><code>127.0.0.1:6379</code>；会话、缓存、群聊 Pub/Sub。</td></tr>
+              <tr><td>RabbitMQ</td><td>可选</td><td>不装也可用 memory 模式跑通演示；真实 MQ 模式需要 5672。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>8.2 数据库初始化</h3>
+        <p>全新库按 <code>database/README.md</code> 的顺序执行三个脚本；已有库只按文件名顺序执行 <code>database/migration/</code> 中尚未执行的迁移，<strong>不要对已有库重跑 01-schema</strong>。</p>
+        <pre><code><span class="c"># 全新库（会先 DROP 同名表，切勿对已有库执行）</span>
+mysql -u root -p &lt; database/01-schema.sql
+mysql -u root -p &lt; database/03-seed.sql
+mysql -u root -p teamcollab &lt; database/02-verify.sql
+
+<span class="c"># 期望最后一行</span>
+ALL PASS · 建表与种子数据全部合规</code></pre>
+        <ul>
+          <li><code>01-schema.sql</code>：建库 + 81 张表，分 7 个模块。</li>
+          <li><code>02-verify.sql</code>：逐项校验表、列、索引、约束、RBAC、租户隔离、种子数据；会临时建校验表并自动删除。</li>
+          <li><code>03-seed.sql</code>：平台 2 角色、租户 2 角色、项目 2 角色、菜单、演示账号与基础业务数据。</li>
+          <li>当前本机库已初始化；启动脚本只检查 MySQL/Redis 是否可连，不会自动重建数据库。</li>
+        </ul>
+
+        <h3>8.3 启动后端与前端</h3>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>方式一：一键启动（推荐演示）</h4>
+            <p>双击项目根目录 <code>启动项目.bat</code>，内部调用 <code>start-demo.ps1 -MemoryMq</code>：</p>
+            <ol>
+              <li>停止本项目旧的前后端进程（只匹配本项目路径）</li>
+              <li>检查 MySQL / Redis，必要时启动本机服务</li>
+              <li>全量构建后端：<code>mvn -DskipTests clean package</code></li>
+              <li>启动后端 8080、前端 5174，并打开登录页</li>
+            </ol>
+          </div>
+          <div class="mini-card">
+            <h4>方式二：手动启动</h4>
+            <p>后端：</p>
+            <pre style="margin:7px 0"><code>cd backend
+mvn -DskipTests clean package
+java -jar teamcollab-service/target/teamcollab-service-0.0.1-SNAPSHOT.jar</code></pre>
+            <p>前端：</p>
+            <pre style="margin:7px 0"><code>cd frontend
+npm ci
+npm run dev -- --port 5174</code></pre>
+          </div>
+        </div>
+        <p class="small">Vite 配置里的默认端口是 5173；一键启动脚本显式传 <code>--port 5174</code>，文档与演示统一按 5174 访问。登录页：<code>http://127.0.0.1:5174/login</code>；健康检查：<code>http://127.0.0.1:8080/actuator/health</code>。</p>
+
+        <h3>8.4 关键环境变量</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:25%">变量</th><th style="width:22%">默认值</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>DB_HOST</code> / <code>DB_PORT</code></td><td><code>localhost</code> / <code>3306</code></td><td>MySQL 地址。</td></tr>
+              <tr><td><code>DB_NAME</code></td><td><code>teamcollab</code></td><td>数据库名。</td></tr>
+              <tr><td><code>DB_USERNAME</code> / <code>DB_PASSWORD</code></td><td><code>root</code> / <code>root</code>（启动脚本默认 123456）</td><td>本机演示用环境变量覆盖；不要把真实密码写进仓库。</td></tr>
+              <tr><td><code>REDIS_HOST</code> / <code>REDIS_PORT</code></td><td><code>localhost</code> / <code>6379</code></td><td>Redis 地址。</td></tr>
+              <tr><td><code>MQ_MODE</code></td><td><code>rabbit</code>（一键启动传 <code>memory</code>）</td><td><code>memory</code>：进程内直投；<code>rabbit</code>：真实 broker。</td></tr>
+              <tr><td><code>MQ_LISTENER_ENABLED</code></td><td><code>true</code></td><td>memory 模式下置 <code>false</code>，避免容器反复重连。</td></tr>
+              <tr><td><code>JWT_SECRET</code></td><td>开发默认值</td><td>必须 ≥32 字节；生产必须用环境变量注入。</td></tr>
+              <tr><td><code>SERVER_PORT</code></td><td><code>8080</code></td><td>后端端口。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>8.5 演示账号</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:24%">身份</th><th style="width:34%">账号</th><th>密码</th><th style="width:18%">租户</th></tr></thead>
+            <tbody>
+              <tr><td>组长（OWNER）</td><td><code>lin.zhiyuan@xingzhou.com</code></td><td><code>TeamCollab@2026</code></td><td>1</td></tr>
+              <tr><td>成员（MEMBER）</td><td><code>chen.fang@xingzhou.com</code></td><td><code>TeamCollab@2026</code></td><td>1</td></tr>
+              <tr><td>平台超管</td><td><code>admin</code></td><td><code>TeamCollab@2026</code></td><td>平台域</td></tr>
+              <tr><td>平台客服</td><td><code>support</code></td><td><code>TeamCollab@2026</code></td><td>平台域</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>8.6 编码流程（先拉后改）</h3>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>拉取 main</b><p><code>git checkout main &amp;&amp; git pull origin main</code>，确认基线。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>建功能分支</b><p><code>feat/lineX-*</code>；不在 main 上直接开发。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>先编译</b><p><code>mvn -q -DskipTests compile</code>；基线不通先说明，不私改公共类。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>按顺序写</b><p>Controller → Service 接口 → Impl → Mapper → XML → 注解回填。</p></div>
+          <div class="flow-step"><span class="num">05</span><b>每 2 小时同步</b><p><code>git fetch origin &amp;&amp; git rebase origin/main</code>，冲突早发现。</p></div>
+          <div class="flow-step"><span class="num">06</span><b>提交前再拉</b><p>再次 rebase，编译通过后只 add 自己的文件。</p></div>
+          <div class="flow-step"><span class="num">07</span><b>原子提交</b><p><code>feat/fix/docs(模块): 说明</code>；禁止 <code>git add -A</code>。</p></div>
+          <div class="flow-step"><span class="num">08</span><b>推送开 PR</b><p>推自己的分支，不直接推 main，不强制推送别人的分支。</p></div>
+        </div>
+
+        <h3>8.7 一个接口的编码顺序</h3>
+        <ol>
+          <li><strong>Controller</strong>：定 RESTful 路径、HTTP 方法、权限码、入参 DTO、出参 VO、状态码。</li>
+          <li><strong>Service 接口</strong>：按用例定义方法签名，写清业务语义与数据范围。</li>
+          <li><strong>Service 实现</strong>：状态机校验 → 归属校验 → 变更 → 写审计 → 发事件；事务加在这一层。</li>
+          <li><strong>Mapper 接口</strong>：只声明方法签名与参数，不写注解 SQL。</li>
+          <li><strong>Mapper XML</strong>：列名显式、参数 <code>#{}</code>、租户条件由拦截器负责。</li>
+          <li><strong>回填注解</strong>：<code>@RestController</code> / <code>@RequestMapping</code> / <code>@Valid</code> / <code>@Service</code> / <code>@Transactional</code> / <code>@RequirePerm</code> 逐个确认。</li>
+          <li><strong>前端</strong>：先补 API 类型与请求方法，再接页面四态与权限指令。</li>
+        </ol>
+
+        <h3>8.8 常见坑位</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:28%">坑</th><th>正确做法</th></tr></thead>
+            <tbody>
+              <tr><td>把 Controller 写进模块包</td><td>三层顶格：<code>com.teamcollab.controller.{module}</code>，不是 <code>com.teamcollab.{module}.controller</code>。</td></tr>
+              <tr><td>忘记租户头</td><td>租户/项目域请求带 <code>X-Tenant-Id</code>；平台域不强制；Token 租户与头不一致会被 403。</td></tr>
+              <tr><td>项目接口不带 <code>X-Project-Id</code></td><td>项目详情、任务、计划、群聊等接口需要项目上下文；前端只对项目域接口注入，避免全局接口被旧项目卡住。</td></tr>
+              <tr><td>在 SQL 里手写 <code>tenant_id</code></td><td>业务 SQL 交给租户拦截器；平台表写入 <code>ignore-tables</code> 并在 Service 显式限权。</td></tr>
+              <tr><td>任务状态并发覆盖</td><td>更新必须带 <code>version</code>；影响 0 行按 409 处理，前端提示刷新。</td></tr>
+              <tr><td>群聊消息重复</td><td>发送带 <code>clientMsgId</code>；后端按 <code>(channel_id, client_msg_id)</code> 唯一键去重。</td></tr>
+              <tr><td>订单金额由前端传</td><td>服务端按套餐快照重算；请求体不接收金额、套餐、账期、席位。</td></tr>
+              <tr><td>把未开放模块写进验收</td><td>以路由和页面为准；后端保留接口不等于当前产品功能。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="testing">
+        <div class="section-head">
+          <div class="section-no">09</div>
+          <div><div class="eyebrow">TESTING</div><h2>测试流程</h2><p class="sub">先构建与健康检查，再按角色走真实页面链路；自动化测试只覆盖它真正覆盖的部分。</p></div>
+        </div>
+
+        <h3>9.1 测试分层</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">层级</th><th style="width:30%">命令 / 方式</th><th>覆盖内容</th></tr></thead>
+            <tbody>
+              <tr><td>后端单元测试</td><td><code>mvn -f backend/pom.xml test</code></td><td>JWT、租户头、任务状态机、监听器注解等；不启动完整 Web 环境。</td></tr>
+              <tr><td>后端集成测试</td><td><code>mvn -f backend/pom.xml -Dtest=ClassName test</code></td><td><code>*IT</code> 类覆盖计费金额、聊天实时、跨线 smoke；默认 surefire 不自动跑 <code>*IT</code>。</td></tr>
+              <tr><td>前端构建检查</td><td><code>npm --prefix frontend run build</code></td><td><code>vue-tsc --noEmit</code> 类型检查 + Vite 生产构建。</td></tr>
+              <tr><td>API 冒烟</td><td><code>powershell -File scripts/api-smoke.ps1</code></td><td>按账号走接口；脚本包含历史模块，失败项需按当前范围解读。</td></tr>
+              <tr><td>UI 手工验收</td><td>浏览器按角色走查</td><td>页面四态、权限、数据范围、群聊实时、订单支付、工单回复。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>9.2 当前实测基线</h3>
+        <div class="callout success">
+          <div class="ico">✓</div>
+          <div><b>本次文档生成时实际执行结果：</b>后端 <code>mvn test</code> 通过 6 个测试类、28 个用例，0 失败；前端 <code>npm run build</code> 通过（有 chunk &gt; 500kB 警告，不影响构建）；后端 <code>/actuator/health</code> 返回 200；前端 <code>/login</code> 返回 200。</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:30%">测试类</th><th style="width:16%">用例数</th><th>覆盖主题</th></tr></thead>
+            <tbody>
+              <tr><td><code>FoundationTest</code></td><td>9</td><td>JWT 签发/解析、tokenType 隔离、篡改/过期拒绝。</td></tr>
+              <tr><td><code>TenantHeaderInterceptorTest</code></td><td>3</td><td>租户头跨租户拒绝、缺头、平台账号例外。</td></tr>
+              <tr><td><code>TaskStateMachineTest</code></td><td>3</td><td>任务状态流转、完成条件校验（历史能力）。</td></tr>
+              <tr><td><code>ListenerAnnotationTest</code></td><td>2</td><td>MQ 监听器注解与队列声明一致性。</td></tr>
+              <tr><td><code>DocIndexTest</code> / <code>FileSecurityTest</code></td><td>5 / 6</td><td>文档派生索引、文件扩展名与魔数校验；属于保留模块测试。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">另有 <code>BillingMoneyPathIT</code>、<code>ChatRealtimeIT</code>、<code>CrossLineSmokeIT</code> 三个集成测试类，按 <code>*IT</code> 命名默认不被 surefire 执行；需要时用 <code>-Dtest=类名</code> 单独运行，或后续接入 failsafe。</p>
+
+        <h3>9.3 API 冒烟脚本怎么读</h3>
+        <p>
+          仓库里的 <code>scripts/api-smoke.ps1</code> 是阶段 0 的全量冒烟脚本，覆盖登录、租户头、工作台、项目、任务、群聊、通知、工单、订单、平台 RBAC 等路径。当前版本实际执行结果为 <strong>81 PASS / 11 FAIL</strong>，失败项均为 403，集中在：
+        </p>
+        <ul>
+          <li>团队管理员访问账单/审计（当前账单与审计只授权组长）；</li>
+          <li>普通成员访问工单列表（当前工单入口按组长权限收敛）；</li>
+          <li>平台客服访问租户申请、项目模板、套餐、发票等已下线或未授权菜单。</li>
+        </ul>
+        <p>没有 5xx，说明权限边界在生效；这些失败不能直接当成“系统坏了”，也不能把脚本当成当前 MVP 的唯一验收标准。当前页面链路以 9.4 的手工用例为准。</p>
+
+        <h3>9.4 按角色的手工验收路径</h3>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>健康检查</b><p>打开 <code>/actuator/health</code> 与 <code>/login</code>，确认 200。</p></div>
+          <div class="flow-step"><span class="num">02</span><b>组长登录</b><p>组长账号登录，确认工作台、菜单、租户状态正常。</p></div>
+          <div class="flow-step"><span class="num">03</span><b>创建项目</b><p>两步向导：填信息 → 选负责人 → 创建，确认成员自动加入。</p></div>
+          <div class="flow-step"><span class="num">04</span><b>创建任务</b><p>在任务看板建任务，指派成员，确认三列与逾期标记。</p></div>
+          <div class="flow-step"><span class="num">05</span><b>成员登录</b><p>成员只看自己的任务，切换 TODO/DOING/DONE。</p></div>
+          <div class="flow-step"><span class="num">06</span><b>计划视图</b><p>周计划按项目汇总，日计划按截止日期展示，详情只读。</p></div>
+          <div class="flow-step"><span class="num">07</span><b>项目群聊</b><p>发消息、另一账号实时收到、撤回、已读角标变化。</p></div>
+          <div class="flow-step"><span class="num">08</span><b>通知与工单</b><p>通知已读；提交工单、补充回复、关闭。</p></div>
+          <div class="flow-step"><span class="num">09</span><b>订单</b><p>组长开通/支付固定套餐，确认订阅与访问状态。</p></div>
+          <div class="flow-step"><span class="num">10</span><b>平台侧</b><p>超管查租户、订单、账号、角色、日志；客服处理工单。</p></div>
+        </div>
+
+        <h3>9.5 回归检查表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:18%">领域</th><th>必须确认</th></tr></thead>
+            <tbody>
+              <tr><td>认证</td><td>正确密码登录、错误密码 401、5 次失败锁定、refresh 轮换、登出后旧 token 失效。</td></tr>
+              <tr><td>租户边界</td><td>改 <code>X-Tenant-Id</code> 访问他人数据返回 403；平台账号不强制租户头；无 token 401。</td></tr>
+              <tr><td>权限</td><td>组长可见建项目/订单支付；成员不可见；项目接口带 <code>X-Project-Id</code> 后权限合并；无权限页面跳 403。</td></tr>
+              <tr><td>项目</td><td>创建后负责人入项目、全部 ACTIVE 成员入项目、两个项目角色生成、无阶段生成。</td></tr>
+              <tr><td>任务</td><td>组长全量、成员仅自己；状态三态；version 冲突 409；改派目标必须是项目成员；删除后列表不可见。</td></tr>
+              <tr><td>群聊</td><td>REST 历史、WS 实时、clientMsgId 去重、撤回软删除、已读游标与未读数一致。</td></tr>
+              <tr><td>工单</td><td>租户提交/回复/关闭；平台分配/回复/解决/关闭；关闭后不可回复。</td></tr>
+              <tr><td>订单</td><td>固定 TEAM 200/20 席；幂等键防重；支付后订阅快照；无订阅访问被拦截。</td></tr>
+              <tr><td>平台</td><td>租户开通生成邀请；停用后租户访问被拦；角色/菜单变更后权限缓存失效；日志可查。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>9.6 测试数据与限制</h3>
+        <ul>
+          <li>测试前确认当前库是演示库；<strong>不要对已有库执行 <code>01-schema.sql</code></strong>，它会 DROP 同名表。</li>
+          <li>需要重置演示数据时，使用 <code>03-seed.sql</code> 或按迁移脚本恢复；先备份。</li>
+          <li>群聊实时测试至少开两个浏览器会话（组长 + 成员），否则只能验证 REST 历史，验证不了 WS 推送。</li>
+          <li>支付测试走 mock，不产生真实扣款；不要把它当成真实渠道联调。</li>
+          <li>当前没有前端自动化测试；UI 回归以手工路径为准，不能声称“完整 E2E 覆盖”。</li>
+        </ul>
+
+        <div class="callout warn">
+          <div class="ico">!</div>
+          <div><b>测试结论的边界：</b>当前可复现的是“构建通过 + 28 个后端单测通过 + 核心页面手工链路可走通”。三个 <code>*IT</code> 集成类、前端 E2E、真实支付渠道、生产级压测都不在本期测试结论内。</div>
+        </div>
+
+        <div class="footer">
+          <b>TeamCollab 开发文档 · V1.0</b><br>
+          代码仓库：<code>https://github.com/LingXI5499/TeamCollab.git</code> · 分支：<code>feat/line2-project-chat-permissions</code> · 内容基线：<code>b0fdb75</code> · 生成时 HEAD：<code>3e7a0da</code><br>
+          本文依据当前仓库代码、当前 <code>teamcollab</code> 库与本地实测结果编写；只描述已实现范围，不包含部署运维与未开放模块。
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  var progress = document.getElementById('progress');
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  function escapeHtml(value) {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // 表格里的路径优先在“/”后换行，避免把 project、WorkbenchHome 这类词从中间劈开
+  Array.prototype.forEach.call(document.querySelectorAll('td code'), function (el) {
+    var text = el.textContent;
+    if (text.indexOf('/') === -1 || el.children.length) return;
+    el.innerHTML = escapeHtml(text).replace(/\//g, '/<wbr>');
+  });
+
+  function setActive(id) {
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+    progress.style.width = Math.min(100, Math.max(0, pct)) + '%';
+
+    var current = sections[0] ? sections[0].id : '';
+    var offset = 90;
+    sections.forEach(function (section) {
+      if (section.getBoundingClientRect().top <= offset) {
+        current = section.id;
+      }
+    });
+    if (current) setActive(current);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>

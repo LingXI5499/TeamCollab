@@ -1,0 +1,208 @@
+/* 现代化设计规范 - 参考钉钉/飞书 */
+$primary: #3370FF;
+$primary-light: #5B8FF9;
+$primary-dark: #2952CC;
+$primary-bg: #F0F5FF;
+$success: #00B42A;
+$success-bg: #E8FFEA;
+$warning: #FF7D00;
+$warning-bg: #FFF7E8;
+$danger: #F53F3F;
+$danger-bg: #FFECE8;
+$info: #86909C;
+$info-bg: #F2F3F5;
+$bg: #F5F6F7;
+$card-bg: #FFFFFF;
+$text: #1D2129;
+$text-secondary: #4E5969;
+$muted: #86909C;
+$border: #E5E6EB;
+$radius-sm: 12rpx;
+$radius: 20rpx;
+$radius-lg: 28rpx;
+$shadow-sm: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+$shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 16rpx 48rpx rgba(0, 0, 0, 0.08);
+
+/* 通用卡片 */
+.card {
+  background: $card-bg;
+  border-radius: $radius;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: $shadow;
+  border: 1rpx solid rgba(229, 230, 235, 0.5);
+}
+
+/* 通用按钮 */
+.btn-primary {
+  background: linear-gradient(135deg, $primary, $primary-light);
+  color: #fff;
+  border-radius: $radius-sm;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 24rpx 40rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 24rpx rgba(51, 112, 255, 0.3);
+  border: none;
+  &::after {
+    border: none;
+  }
+}
+
+/* 文本省略 */
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 弹性布局 */
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 间距 */
+.mt-10 { margin-top: 10rpx; }
+.mt-20 { margin-top: 20rpx; }
+.mt-30 { margin-top: 30rpx; }
+.mb-10 { margin-bottom: 10rpx; }
+.mb-20 { margin-bottom: 20rpx; }
+
+/* 状态标签 - 现代化设计 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.tag-primary { background: $primary-bg; color: $primary; }
+.tag-success { background: $success-bg; color: $success; }
+.tag-warning { background: $warning-bg; color: $warning; }
+.tag-danger { background: $danger-bg; color: $danger; }
+.tag-info { background: $info-bg; color: $info; }
+
+/* 页面容器 */
+.page-container {
+  padding: 24rpx;
+  min-height: 100vh;
+  background: $bg;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 100rpx 0;
+  text-align: center;
+  color: $muted;
+  font-size: 26rpx;
+}
+
+/* 卡片标题 */
+.card-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: $text;
+  letter-spacing: -0.01em;
+}
+
+/* 次要文字 */
+.text-secondary {
+  color: $text-secondary;
+}
+
+.text-muted {
+  color: $muted;
+}
+
+/* 分割线 */
+.divider {
+  height: 1rpx;
+  background: $border;
+  margin: 24rpx 0;
+}
+
+/* 头像 */
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, $primary-light, $primary);
+}
+
+/* 图标容器 */
+.icon-box {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+
+/* 进度条 */
+.progress-bar {
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: #E5E6EB;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, $primary, $primary-light);
+  transition: width 0.3s ease;
+}
+
+/* 列表项 */
+.list-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid $border;
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+/* 徽章 */
+.badge {
+  min-width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  background: $danger;
+  color: #fff;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  padding: 0 10rpx;
+  font-weight: 600;
+}

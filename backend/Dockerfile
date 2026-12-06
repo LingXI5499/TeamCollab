@@ -1,16 +1,16 @@
-# 后端镜像：Maven 构建 + JRE 运行
-# 说明：构建上下文是 backend/，多模块按 reactor 一起打包，只有 service 模块出可执行 jar。
 FROM maven:3.9.9-eclipse-temurin-17 AS build
-WORKDIR /workspace
+WORKDIR /build
+COPY pom.xml .
+COPY teamtask-common/pom.xml teamtask-common/pom.xml
+COPY teamtask-pojo/pom.xml teamtask-pojo/pom.xml
+COPY teamtask-service/pom.xml teamtask-service/pom.xml
+RUN mvn -q -DskipTests dependency:go-offline
 COPY . .
-RUN mvn -B -q -DskipTests package
+RUN mvn -q -DskipTests package
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre
 WORKDIR /app
-RUN addgroup -S app && adduser -S app -G app
-COPY --from=build --chown=app:app /workspace/teamcollab-service/target/teamcollab-service-0.0.1-SNAPSHOT.jar /app/app.jar
-USER app
+ENV TZ=Asia/Shanghai
+COPY --from=build /build/teamtask-service/target/teamtask-service-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8080
-ENV TZ=Asia/Shanghai \
-    JAVA_OPTS="-Xms256m -Xmx512m -Dfile.encoding=UTF-8"
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

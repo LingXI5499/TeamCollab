@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  TeamCollab 后端父 POM（聚合 + 版本统一管理）
-
-  坐标：com.teamcollab:teamcollab:0.0.1-SNAPSHOT
-  模块：teamcollab-common / teamcollab-pojo / teamcollab-service
-  说明：Spring Boot 官方管理的依赖不写版本，只有 MyBatis-Plus 与 JJWT 显式管理，
-        避免版本漂移；子模块只声明 GAV。
-  常用命令：mvn -q -DskipTests compile / mvn test / mvn clean package
--->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
@@ -19,12 +11,12 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.teamcollab</groupId>
-    <artifactId>teamcollab</artifactId>
+    <groupId>com.teamtask</groupId>
+    <artifactId>teamtask</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>teamcollab</name>
-    <description>多租户团队协作任务管理</description>
+    <name>teamtask</name>
+    <description>多租户团队任务协作系统</description>
 
     <properties>
         <java.version>17</java.version>
@@ -33,32 +25,28 @@
     </properties>
 
     <modules>
-        <module>teamcollab-common</module>
-        <module>teamcollab-pojo</module>
-        <module>teamcollab-service</module>
+        <module>teamtask-common</module>
+        <module>teamtask-pojo</module>
+        <module>teamtask-service</module>
     </modules>
 
     <dependencyManagement>
         <dependencies>
-            <!-- 内部模块，版本跟随父 POM -->
             <dependency>
-                <groupId>com.teamcollab</groupId>
-                <artifactId>teamcollab-common</artifactId>
+                <groupId>com.teamtask</groupId>
+                <artifactId>teamtask-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.teamcollab</groupId>
-                <artifactId>teamcollab-pojo</artifactId>
+                <groupId>com.teamtask</groupId>
+                <artifactId>teamtask-pojo</artifactId>
                 <version>${project.version}</version>
             </dependency>
-
-            <!-- Spring Boot 父 POM 未管理，显式定版本 -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
-            <!-- 实体注解包：pojo 只引它，不引 Spring 相关 starter -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-annotation</artifactId>

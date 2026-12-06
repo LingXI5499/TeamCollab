@@ -1,13 +1,13 @@
-name: teamcollab
+name: teamtask
 
 services:
   mysql:
     image: mysql:8.0
-    container_name: teamcollab-mysql
+    container_name: teamtask-mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
-      MYSQL_DATABASE: teamcollab
+      MYSQL_DATABASE: teamtask
       TZ: Asia/Shanghai
     command:
       - --character-set-server=utf8mb4
@@ -16,8 +16,7 @@ services:
       - "${MYSQL_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/03-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
       interval: 10s
@@ -27,7 +26,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: teamcollab-redis
+    container_name: teamtask-redis
     restart: unless-stopped
     command: redis-server --appendonly yes
     ports:
@@ -42,11 +41,11 @@ services:
 
   rabbitmq:
     image: rabbitmq:4.1-management-alpine
-    container_name: teamcollab-rabbitmq
+    container_name: teamtask-rabbitmq
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: ${MQ_USERNAME:-teamcollab}
-      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD:-TeamCollab@2026}
+      RABBITMQ_DEFAULT_USER: ${MQ_USERNAME:-teamtask}
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD:-TeamTask@2026}
       TZ: Asia/Shanghai
     ports:
       - "${RABBITMQ_PORT:-5673}:5672"
@@ -64,59 +63,44 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: teamcollab-backend
+    container_name: teamtask-backend
     restart: unless-stopped
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
-      DB_NAME: teamcollab
+      DB_NAME: teamtask
       DB_USERNAME: root
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       MQ_HOST: rabbitmq
       MQ_PORT: 5672
-      MQ_USERNAME: ${MQ_USERNAME:-teamcollab}
-      MQ_PASSWORD: ${MQ_PASSWORD:-TeamCollab@2026}
-      MQ_MODE: rabbit
-      MQ_LISTENER_ENABLED: "true"
-      MQ_HEALTH_ENABLED: "true"
-      JWT_SECRET: ${JWT_SECRET:-teamcollab-docker-local-secret-key-32bytes-min}
-      WORKER_ID: "1"
+      MQ_USERNAME: ${MQ_USERNAME:-teamtask}
+      MQ_PASSWORD: ${MQ_PASSWORD:-TeamTask@2026}
+      MQ_LISTENER_ENABLED: "false"
+      JWT_SECRET: ${JWT_SECRET:-teamtask-local-secret-key-please-change-32bytes}
+      STORAGE_PATH: /app/storage
       TZ: Asia/Shanghai
-      JAVA_OPTS: "-Xms256m -Xmx512m -Dfile.encoding=UTF-8"
     ports:
-      - "${BACKEND_PORT:-8081}:8080"
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - ./storage:/app/storage
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
-      interval: 15s
-      timeout: 5s
-      retries: 20
-      start_period: 60s
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: teamcollab-frontend
+    container_name: teamtask-frontend
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8088}:80"
     depends_on:
-      backend:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
-      interval: 15s
-      timeout: 5s
-      retries: 10
+      - backend
 
 volumes:
   mysql_data:
